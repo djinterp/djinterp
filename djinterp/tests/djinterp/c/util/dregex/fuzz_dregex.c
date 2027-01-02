@@ -11,26 +11,33 @@
 *     The generator avoids constructs POSIX leaves undefined - empty
 * alternation branches, escapes, quantified anchors - since an implementation
 * is free to differ there and a difference would not be a finding.
+*     On a few patterns glibc's regexec never returns, 32 in 200,000, so each
+* of its answers has a second to come.  A round that gets none is counted
+* and compares nothing.
 *
 *
 * requires:  C99 <--> C23
 * path:      /tests/djinterp/c/util/dregex/fuzz_dregex.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/dregex.h"  // the engine under test
 // std
 #include <regex.h>      // regcomp, regexec, regfree, REG_EXTENDED
-#include <stdio.h>      // printf, fprintf
+#include <setjmp.h>     // sigjmp_buf, sigsetjmp, siglongjmp
+#include <signal.h>     // sigaction, sigemptyset, SIGALRM
+#include <stdio.h>      // printf, fprintf, perror
 #include <stdlib.h>     // strtoul, EXIT_SUCCESS
 #include <string.h>     // strlen
 #include <sys/types.h>  // ssize_t, for reporting an absent group
+#include <unistd.h>     // alarm
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint64_t
 
 
-static uint64_t dj_internal_state = 0x2545F4914F6CDD1DULL;
+static uint64_t   dj_internal_state = 0x2545F4914F6CDD1DULL;
+static sigjmp_buf dj_internal_late;  // where a regexec out of time lands
 
 /**
  * @brief Produces the next value of the xorshift generator driving the test.
@@ -414,11 +421,13 @@ d_internal_fuzz_slots(
 
 // dj_internal_fuzz_outcome
 //   enum: what one round came to: a pattern not worth comparing, one either
-// side could not take, an agreement, or a disagreement.
+// side could not take, one on which the oracle ran out of time, an agreement,
+// or a disagreement.
 enum dj_internal_fuzz_outcome
 {
     D_INTERNAL_FUZZ_SKIPPED = 0,
     D_INTERNAL_FUZZ_UNSUPPORTED,
+    D_INTERNAL_FUZZ_LATE,
     D_INTERNAL_FUZZ_AGREES,
     D_INTERNAL_FUZZ_DIFFERS
 };
@@ -546,6 +555,68 @@ d_internal_fuzz_agree(
 }
 
 /**
+ * @brief Leaves a regexec that is out of time.
+ *
+ * @param[in] _signal  SIGALRM, the one signal that this answers.
+ */
+static
+void
+d_internal_fuzz_late(
+    int _signal
+)
+{
+    (void)_signal;
+
+    siglongjmp(dj_internal_late, 1);
+
+    return;
+}
+
+/**
+ * @brief Asks the system matcher, and waits a second for its answer.
+ *
+ * @param[in]  _oracle   the system matcher's pattern.
+ * @param[in]  _subject  the subject.
+ * @param[in]  _slots    the slots of _groups.
+ * @param[out] _groups   receives the extents.
+ * @param[out] _found    receives whether it matched.
+ * @return false when no answer came in time; _groups and _found are then not
+ *         to be read.
+ * @note glibc's endless loop allocates nothing, so a jump out of it leaves the
+ *       heap whole, and the pattern can be freed. What that one call had
+ *       allocated before is lost, a few hundred bytes, which a leak checker
+ *       reports.
+ */
+static
+bool
+d_internal_fuzz_oracle(
+    const regex_t* _oracle,
+    const char*    _subject,
+    size_t         _slots,
+    regmatch_t*    _groups,
+    bool*          _found
+)
+{
+    // the alarm's jump arrives here
+    if (sigsetjmp(dj_internal_late, 1) != 0)
+    {
+        return false;
+    }
+
+    alarm(1u);
+
+    *_found = (regexec(_oracle,
+                       _subject,
+                       _slots,
+                       _groups,
+                       0) == 0);
+
+    alarm(0u);
+
+    return true;
+}
+
+/**
  * @brief Runs one compiled pair over a subject and compares their answers,
  *        reporting the first few disagreements in reproducible form.
  *
@@ -556,7 +627,8 @@ d_internal_fuzz_agree(
  * @param[in] _subject_length  its length.
  * @param[in] _mismatches      the disagreements before this round.
  * @return what the comparison came to; a pass out of budget is not a
- *         disagreement, and comes back unsupported.
+ *         disagreement, and comes back unsupported, and an oracle out of time
+ *         comes back late.
  */
 static
 enum dj_internal_fuzz_outcome
@@ -572,11 +644,17 @@ d_internal_fuzz_compare(
     const size_t slots = d_internal_fuzz_slots(_oracle);
 
     regmatch_t oracle_groups[D_REGEX_GROUP_MAX + 1] = {0};
-    const bool oracle_found                         = (regexec(_oracle,
-                                                               _subject,
-                                                               slots,
-                                                               oracle_groups,
-                                                               0) == 0);
+    bool       oracle_found                         = false;
+
+    // without the oracle's answer there is nothing to compare with
+    if (!d_internal_fuzz_oracle(_oracle,
+                                _subject,
+                                slots,
+                                oracle_groups,
+                                &oracle_found))
+    {
+        return D_INTERNAL_FUZZ_LATE;
+    }
 
     struct dj_regex_match groups[D_REGEX_GROUP_MAX + 1] = {0};
     bool                  found                         = false;
@@ -689,6 +767,25 @@ d_internal_fuzz_round(
     return outcome;
 }
 
+/**
+ * @brief Has SIGALRM leave the system matcher.
+ *
+ * @return true when the signal is answered from now on.
+ */
+static
+bool
+d_internal_fuzz_answer_alarm(void)
+{
+    struct sigaction action = {0};
+
+    action.sa_handler = d_internal_fuzz_late;
+    sigemptyset(&action.sa_mask);
+
+    return (sigaction(SIGALRM,
+                      &action,
+                      NULL) == 0);
+}
+
 /*
 main
   Generates random pattern and subject pairs and compares the engine against
@@ -729,9 +826,18 @@ main(
                           10);
     }
 
+    // without the alarm, one pattern could hold the run for good
+    if (!d_internal_fuzz_answer_alarm())
+    {
+        perror("fuzz_dregex: sigaction");
+
+        return 1;
+    }
+
     unsigned long compared    = 0ul;
     unsigned long mismatches  = 0ul;
     unsigned long unsupported = 0ul;
+    unsigned long late        = 0ul;
 
     // each round counts where it came to
     for (unsigned long round = 0ul; round < rounds; ++round)
@@ -742,6 +848,7 @@ main(
         compared    += (outcome >= D_INTERNAL_FUZZ_AGREES) ? 1ul : 0ul;
         mismatches  += (outcome == D_INTERNAL_FUZZ_DIFFERS) ? 1ul : 0ul;
         unsupported += (outcome == D_INTERNAL_FUZZ_UNSUPPORTED) ? 1ul : 0ul;
+        late        += (outcome == D_INTERNAL_FUZZ_LATE) ? 1ul : 0ul;
     }
 
     const double rate = (compared > 0ul)
@@ -749,11 +856,12 @@ main(
                       : 0.0;
 
     printf("%lu compared, %lu mismatches (%.2f per thousand), "
-           "%lu not comparable\n",
+           "%lu not comparable, %lu out of time\n",
            compared,
            mismatches,
            rate,
-           unsupported);
+           unsupported,
+           late);
 
     // a tolerance of zero is the default, so the fast path stays strict
     if (rate > (double)allowed)
