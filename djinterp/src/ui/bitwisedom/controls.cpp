@@ -45,7 +45,7 @@
 * path:      /src/ui/bitwisedom/controls.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "../../../inc/ui/bitwisedom/elements.hpp"  // corresponding header
 
@@ -78,6 +78,7 @@ namespace
 {
 
 using uxoxo::option_set;
+using uxoxo::option_value;
 using uxoxo::platform::imgui_blueprint;
 using uxoxo::platform::imgui_frame;
 
@@ -1370,8 +1371,8 @@ draw_add_new(
     if ( (chosen) &&
          (!action.empty()) )
     {
-        option_set                            payload;
-        const ::djinterp::DOptionValue* const value = _attrs.find("value");
+        option_set                payload;
+        const option_value* const value = _attrs.find("value");
 
         if (value != nullptr)
         {

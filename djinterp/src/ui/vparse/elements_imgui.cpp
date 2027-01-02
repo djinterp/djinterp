@@ -56,6 +56,7 @@ namespace
 {
 
 using uxoxo::option_set;
+using uxoxo::option_value;
 using uxoxo::platform::imgui_blueprint;
 using uxoxo::platform::imgui_frame;
 using uxoxo::platform::imgui_platform;
@@ -428,8 +429,8 @@ imgui_blueprint keyed(
     return imgui_blueprint{
         [_attrs, _draw](imgui_frame& _frame)
         {
-            const std::size_t               before = _frame.events.size();
-            const ::djinterp::DOptionValue* target = _attrs.find("target");
+            const std::size_t   before = _frame.events.size();
+            const option_value* target = _attrs.find("target");
 
             _draw(_frame);
 

@@ -273,9 +273,13 @@ djinterp from its root by absolute path and builds the model, the
 generator, the command line and their tests; the window's includes it,
 takes uxoxo from its own root, and builds the window's module and the
 smoke test.</p>
-<p>Since 2026.12.21 it is written for djinterp as its December names
-have it (<code>DOptionRecord</code>, <code>DOptionValue</code>) and for
-<strong>the uxoxo of 2026.12.06</strong>, laid out as djinterp is: its
+<p>Since 2027.01.01 it is written for <strong>the uxoxo of
+2026.12.23</strong>, whose elements hold values and records of uxoxo's
+own (<code>option_value</code>, <code>option_set</code>) where they held
+djinterp's: a whole number in them has 64 bits on every platform, and
+<code>inc/uxoxo/cpp/templates/value.hpp</code>, where they are, is asked
+for by name. Since 2026.12.21 it was written for djinterp as its December
+names have it and for the uxoxo of 2026.12.06, laid out as djinterp is: its
 framework is the folder <code>uxoxo-initiative</code> of its repository,
 each part's header under <code>inc/uxoxo/cpp/</code> - an element's
 under <code>cpp/templates/elements/</code> - and the ImGui platform under
@@ -300,13 +304,14 @@ drawing, so a tree of a thousand rows is realized in linear time.</p>
 <hr />
 <h2 id="before-the-first-build">Before the first build</h2>
 <ol type="1">
-<li><strong>uxoxo is the one of 2026.12.06 or later</strong>, its
+<li><strong>uxoxo is the one of 2026.12.23 or later</strong>, its
 framework <code>uxoxo-initiative</code> named in
 <code>UXOXO_ROOT</code> (its repository is taken for it):
 configure refuses one without <code>build/cmake/config/CMakeLists.txt</code>,
 the tree node, the popup and the window elements under
-<code>inc/uxoxo/cpp/templates/elements/</code>, or the ImGui platform,
-by name. <strong>Its Dear ImGui is the docking branch</strong>
+<code>inc/uxoxo/cpp/templates/elements/</code>, <code>value.hpp</code>
+beside that folder, or the ImGui platform, by name.
+<strong>Its Dear ImGui is the docking branch</strong>
 (2026.10.18), named in <code>UXOXO_IMGUI_ROOT</code>: its
 <code>imgui.h</code> defines <code>IMGUI_HAS_DOCK</code>, or configure
 refuses it by name. (The window's build alone reads uxoxo.) Until

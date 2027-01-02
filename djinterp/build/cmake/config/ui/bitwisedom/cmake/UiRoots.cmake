@@ -21,7 +21,7 @@
 # path:      /build/cmake/config/ui/bitwisedom/cmake/UiRoots.cmake
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-#                                                            revised: 2026.12.21
+#                                                            revised: 2027.01.01
 #*******************************************************************************
 include_guard(GLOBAL)
 
@@ -106,7 +106,7 @@ if(NOT EXISTS "${UXOXO_ROOT}/inc/uxoxo/cpp/templates/element.hpp")
         "does not look like uxoxo's framework: expected to find "
         "'inc/uxoxo/cpp/templates/element.hpp' inside it.\n"
         "Set -DUXOXO_ROOT=<path> to uxoxo-initiative, uxoxo's framework of "
-        "2026.12.06 or later.")
+        "2026.12.23 or later.")
 endif()
 
 # never a copy inside djinterp, which knows nothing of uxoxo (ruling cli e)

@@ -9,7 +9,8 @@
 # defines, which this build adds first. A uxoxo laid out before 2026.12.06,
 # whose parts are not under inc/uxoxo/cpp/, is refused by name, as is one
 # without the tree node, the popup and the window elements the window is made
-# of.
+# of, or without a value of its own, which an attribute holds since
+# 2026.12.23 where it held djinterp's.
 #   Dear ImGui is the one in UXOXO_IMGUI_ROOT, by -D or the environment, or
 # else uxoxo's own third-party/imgui. It must be the docking branch, which
 # the window's dock spaces and dockable windows are made of (2026.10.18), and
@@ -26,7 +27,7 @@
 # path:      /build/cmake/config/ui/bitwisedom/cmake/Uxoxo.cmake
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-#                                                            revised: 2026.12.21
+#                                                            revised: 2027.01.01
 #*******************************************************************************
 include_guard(GLOBAL)
 
@@ -39,18 +40,19 @@ endif()
 if(NOT EXISTS "${UXOXO_ROOT}/build/cmake/config/CMakeLists.txt")
     message(FATAL_ERROR
         "uxoxo at ${UXOXO_ROOT} has no build/cmake/config/CMakeLists.txt.\n"
-        "bitwisedom needs uxoxo laid out as djinterp is (2026.12.06 or "
+        "bitwisedom needs uxoxo laid out as djinterp is (2026.12.23 or "
         "later): set UXOXO_ROOT to its framework, uxoxo-initiative.")
 endif()
 
 foreach(_bitwisedom_part "cpp/templates/elements/tree_node.hpp"
                          "cpp/templates/elements/popup.hpp"
                          "cpp/templates/elements/window.hpp"
+                         "cpp/templates/value.hpp"
                          "modules/imgui/cpp/imgui_platform.hpp")
     if(NOT EXISTS "${UXOXO_ROOT}/inc/uxoxo/${_bitwisedom_part}")
         message(FATAL_ERROR
             "uxoxo at ${UXOXO_ROOT} has no inc/uxoxo/${_bitwisedom_part}, "
-            "which the window is made of. Use uxoxo of 2026.12.06 or later.")
+            "which the window is made of. Use uxoxo of 2026.12.23 or later.")
     endif()
 endforeach()
 

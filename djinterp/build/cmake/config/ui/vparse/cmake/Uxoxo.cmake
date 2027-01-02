@@ -9,8 +9,9 @@
 # asked for, with neither its programs nor, unless
 # VPARSE_UI_BUILD_UXOXO_TESTS, its tests. A uxoxo without that file predates
 # its layout of 2026.12.06, which the window includes it by, and is refused
-# by name; so is one that lacks a header the window includes, or the Dear
-# ImGui under third-party/imgui (or UXOXO_IMGUI_ROOT).
+# by name; so is one that lacks a header the window includes - the value an
+# attribute holds is uxoxo's own since 2026.12.23 - or the Dear ImGui under
+# third-party/imgui (or UXOXO_IMGUI_ROOT).
 #   uxoxo's compiled libraries are given the reading djinterp's headers need
 # (vparse_apply_reading, from djinterp's vparse build). UiRoots.cmake has
 # found and checked UXOXO_ROOT; this file is included after djinterp's
@@ -19,7 +20,7 @@
 # path:      /build/cmake/config/ui/vparse/cmake/Uxoxo.cmake
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-#                                                            revised: 2026.12.28
+#                                                            revised: 2027.01.01
 #*******************************************************************************
 include_guard(GLOBAL)
 
@@ -36,9 +37,9 @@ vparse_require_root(UXOXO_ROOT "${UXOXO_ROOT}"
 if(NOT EXISTS "${UXOXO_ROOT}/build/cmake/config/CMakeLists.txt")
     message(FATAL_ERROR
         "uxoxo at ${UXOXO_ROOT} has no build/cmake/config/CMakeLists.txt.\n"
-        "The workbench needs uxoxo of 2026.12.06 or later, laid out as it "
-        "has been since. Extract a current uxoxo over UXOXO_ROOT; vparse's "
-        "command line and its suites build without it, from "
+        "The workbench needs uxoxo of 2026.12.23 or later, laid out as it "
+        "has been since 2026.12.06. Extract a current uxoxo over UXOXO_ROOT; "
+        "vparse's command line and its suites build without it, from "
         "build/cmake/djinterp/tools/vparse.")
 endif()
 
@@ -58,6 +59,7 @@ set(_vparse_uxoxo_needs
     "${_vparse_uxoxo_templates}/elements/text_field.hpp"
     "${_vparse_uxoxo_templates}/elements/toggle.hpp"
     "${_vparse_uxoxo_templates}/realize.hpp"
+    "${_vparse_uxoxo_templates}/value.hpp"
     "inc/uxoxo/modules/imgui/cpp/imgui_platform.hpp")
 set(_vparse_uxoxo_missing "")
 

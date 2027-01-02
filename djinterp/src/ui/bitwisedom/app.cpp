@@ -21,7 +21,7 @@
 * path:      /src/ui/bitwisedom/app.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "../../../inc/ui/bitwisedom/app.hpp"  // corresponding header
 
@@ -40,7 +40,6 @@
 #include <map>           // std::map
 #include <system_error>  // std::error_code
 #include <utility>       // std::move
-#include <variant>       // std::get_if
 // windows
 #if defined(_WIN32)
     // NOMINMAX
@@ -89,6 +88,7 @@ namespace
 
 using uxoxo::event;
 using uxoxo::option_set;
+using uxoxo::option_value;
 
 /**
  * @brief The local date, as the generator's banner wants it, through dtime's
@@ -155,21 +155,21 @@ as_number(
     double             _fallback
 )
 {
-    const ::djinterp::DOptionValue* const found = _payload.find(_key);
+    const option_value* const found = _payload.find(_key);
 
     if (found == nullptr)
     {
         return _fallback;
     }
 
-    if (const long* const whole = std::get_if<long>(found))
+    if (found->is_integer())
     {
-        return static_cast<double>(*whole);
+        return static_cast<double>(found->as_integer());
     }
 
-    if (const double* const real = std::get_if<double>(found))
+    if (found->is_double())
     {
-        return *real;
+        return found->as_double();
     }
 
     return _fallback;
@@ -6612,35 +6612,35 @@ const char* const QUIET[] = { "window.focus", "window.arranged" };
  *         characters, its line breaks made spaces.
  */
 std::string
-value_text(
-    const ::djinterp::DOptionValue& _value
+written_value(
+    const option_value& _value
 )
 {
-    if (const bool* const flag = std::get_if<bool>(&_value))
+    if (_value.is_bool())
     {
-        return *flag ? "true" : "false";
+        return _value.as_bool() ? "true" : "false";
     }
 
-    if (const long* const whole = std::get_if<long>(&_value))
+    if (_value.is_integer())
     {
-        return std::to_string(*whole);
+        return std::to_string(_value.as_integer());
     }
 
-    if (const double* const real = std::get_if<double>(&_value))
+    if (_value.is_double())
     {
         char written[32];  // filled before it is read
 
         std::snprintf(written,
                       sizeof(written),
                       "%g",
-                      *real);
+                      _value.as_double());
 
         return written;
     }
 
-    const std::string& text = std::get<std::string>(_value);
-    std::string        line = text.substr(0,
-                                          48);
+    const std::string text = _value.as_string();
+    std::string       line = text.substr(0,
+                                         48);
 
     std::replace(line.begin(),
                  line.end(),
@@ -6682,15 +6682,15 @@ void DApp::m_note_action(
 
     std::string detail;
 
-    for (const auto& entry : _event.payload.m_entries)
+    for (const auto& entry : _event.payload)
     {
-        if (entry.first == "document")
+        if (entry.key() == "document")
         {
             continue;
         }
 
-        detail += (detail.empty() ? "" : ", ") + entry.first + " " +
-                  value_text(entry.second);
+        detail += (detail.empty() ? "" : ", ") + std::string(entry.key()) +
+                  " " + written_value(entry.value());
     }
 
     const long           owner    = _event.payload.as_long("document",
@@ -6715,8 +6715,8 @@ void DApp::m_note_action(
                             local);
     }
 
-    std::vector<DActionEntry>&            actions = m_shell.actions;
-    const ::djinterp::DOptionValue* const target  =
+    std::vector<DActionEntry>& actions = m_shell.actions;
+    const option_value* const  target  =
         _event.payload.find("target");
 
     // the same action again, on the same target: one more time
@@ -6725,9 +6725,9 @@ void DApp::m_note_action(
          (actions.back().sheet == sheet)       &&
          ( (actions.back().detail == detail) ||
            ( (target != nullptr)  &&
-             (detail.find("target " + value_text(*target)) !=
+             (detail.find("target " + written_value(*target)) !=
               std::string::npos)  &&
-             (actions.back().detail.find("target " + value_text(*target)) !=
+             (actions.back().detail.find("target " + written_value(*target)) !=
               std::string::npos) ) ) )
     {
         ++actions.back().times;

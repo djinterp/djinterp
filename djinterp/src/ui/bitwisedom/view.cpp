@@ -38,7 +38,7 @@
 * path:      /src/ui/bitwisedom/view.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "../../../inc/ui/bitwisedom/view.hpp"  // corresponding header
 
@@ -315,8 +315,8 @@ action_button(
 
     return button(label(_text),
                   _enabled,
-                  ::djinterp::overlay(made,
-                                      _extra));
+                  ::uxoxo::overlay(made,
+                                   _extra));
 }
 
 /**
@@ -479,8 +479,8 @@ setting_control(
                                  { "key", _path },
                                  { "tooltip", found->help } });
 
-    base = ::djinterp::overlay(base,
-                               _extra);
+    base = ::uxoxo::overlay(base,
+                            _extra);
 
     switch (found->kind)
     {
@@ -493,7 +493,7 @@ setting_control(
         case DSettingKind::integer:
             return int_field(static_cast<long>(value),
                              "set",
-                             ::djinterp::overlay(
+                             ::uxoxo::overlay(
                                  attrs({ { "min", static_cast<long>(
                                                       found->low) },
                                          { "max", static_cast<long>(
@@ -507,7 +507,7 @@ setting_control(
                           found->low,
                           found->high,
                           "set",
-                          ::djinterp::overlay(
+                          ::uxoxo::overlay(
                               attrs({ { "format", (found->high <= 1.0)
                                                       ? "%.2f" : "%.1f" },
                                       { "width", 1.0 } }),
@@ -533,8 +533,8 @@ setting_control(
             return combo(found->choices,
                          static_cast<long>(value),
                          "set",
-                         ::djinterp::overlay(attrs({ { "width", 1.0 } }),
-                                             base));
+                         ::uxoxo::overlay(attrs({ { "width", 1.0 } }),
+                                          base));
 
         case DSettingKind::text:
             return text_field(found->read_text(_model.doc),
@@ -1057,7 +1057,7 @@ display_items(
 
         items.push_back(menu_item(text,
                                   "display.set",
-                                  ::djinterp::overlay(
+                                  ::uxoxo::overlay(
                                       attrs({ { "checkable", true },
                                               { "checked", state == 2 } }),
                                       event(part,
@@ -1082,10 +1082,10 @@ display_items(
     items.push_back(separator());
     items.push_back(menu_item("As the rest of the grid",
                               "display.reset",
-                              ::djinterp::overlay(attrs({ { "enabled", own } }),
-                                                  event(DShownPart::digits,
-                                                        -1L,
-                                                        false))));
+                              ::uxoxo::overlay(attrs({ { "enabled", own } }),
+                                               event(DShownPart::digits,
+                                                     -1L,
+                                                     false))));
     items.push_back(menu_item("Every display rule...",
                               "tool.open",
                               attrs({ { "value",
@@ -5045,8 +5045,8 @@ env_control(
             return combo(found->choices,
                          static_cast<long>(value),
                          "set",
-                         ::djinterp::overlay(attrs({ { "width", 1.0 } }),
-                                             base));
+                         ::uxoxo::overlay(attrs({ { "width", 1.0 } }),
+                                          base));
 
         case DSettingKind::colour:
         {
@@ -5724,23 +5724,23 @@ add_node_window(
 
     if (tab)
     {
-        made = ::djinterp::overlay(made,
-                                   attrs({ { "dockspace", dock_text(here) },
-                                           { "dock_with",
-                                             document_key(_view.front.id) },
-                                           { "pinned",
-                                             pinned_here(here,
-                                                         key) },
-                                           { "tab_menu_action",
-                                             "context.tab" },
-                                           { "hscroll", true } }));
+        made = ::uxoxo::overlay(made,
+                                attrs({ { "dockspace", dock_text(here) },
+                                        { "dock_with",
+                                          document_key(_view.front.id) },
+                                        { "pinned",
+                                          pinned_here(here,
+                                                      key) },
+                                        { "tab_menu_action",
+                                          "context.tab" },
+                                        { "hscroll", true } }));
     }
     else
     {
-        made = ::djinterp::overlay(made,
-                                   attrs({ { "dockable", false },
-                                           { "width", 560.0 },
-                                           { "height", 640.0 } }));
+        made = ::uxoxo::overlay(made,
+                                attrs({ { "dockable", false },
+                                        { "width", 560.0 },
+                                        { "height", 640.0 } }));
     }
 
     return dock_window(key,
