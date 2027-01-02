@@ -277,13 +277,22 @@ using DOp = ::dj_parse_op;
                                    std::is_empty<Op>::value  &&
                                    std::is_default_constructible<Op>::value );
 
-    #define D_INTERNAL_PARSE_VOP          Voperator
-    #define D_INTERNAL_PARSE_VOP_STATELESS      StatelessVoperator
+    // D_INTERNAL_PARSE_VOP
+    //   macro: what heads a template's operator parameter: the concept that
+    // checks it where the language has concepts, and typename where not.
+    #define D_INTERNAL_PARSE_VOP            Voperator
+    // D_INTERNAL_PARSE_VOP_STATELESS
+    //   macro: the same, for an operator that carries nothing.
+    #define D_INTERNAL_PARSE_VOP_STATELESS  StatelessVoperator
 
 #else
 
-    #define D_INTERNAL_PARSE_VOP          typename
-    #define D_INTERNAL_PARSE_VOP_STATELESS      typename
+    // D_INTERNAL_PARSE_VOP
+    //   macro: an operator parameter's head, unchecked.
+    #define D_INTERNAL_PARSE_VOP            typename
+    // D_INTERNAL_PARSE_VOP_STATELESS
+    //   macro: a stateless operator parameter's head, unchecked.
+    #define D_INTERNAL_PARSE_VOP_STATELESS  typename
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 

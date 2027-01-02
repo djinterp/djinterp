@@ -556,10 +556,10 @@ void settle_heights(
 }  // anonymous namespace
 
 /*
-generate (EBNF)
-  The heights first, by fixpoint; then the walks, each a fresh text from the
-start rule, and its near-misses after it, a text kept only the first time it
-is made.
+generate
+  From EBNF's rules: the heights first, by fixpoint; then the walks, each a
+fresh text from the start rule, and its near-misses after it, a text kept only
+the first time it is made.
 */
 std::vector<DSample> generate(
     const ebnf::DRules& _rules,
@@ -650,8 +650,8 @@ std::vector<DSample> generate(
 }
 
 /*
-generate (notation)
-  The notation's rules as EBNF's tree spells them: a rule a choice of its
+generate
+  From the notation's rules, as EBNF's tree spells them: a rule a choice of its
 alternatives, an alternative a sequence of its terms, and a starred term a
 repetition of it.
 */

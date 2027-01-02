@@ -14,7 +14,7 @@
 * path:      /src/djinterp/modules/parsegen/c/abnf.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parsegen/c/abnf.h"  // corresponding header
 // std
@@ -1693,13 +1693,13 @@ d_internal_setup(
 
 #endif  // D_INTERNAL_PARSEGEN_GRAMMAR_HEAP
 
-// dj_parsegen_abnf_internal_core_rules
+// dj_internal_abnf_core_rules
 //   constant: RFC 5234's core rules (Appendix B), as ABNF read over bytes.
 static const struct
 {
     const char* name;
     const char* body;
-} dj_parsegen_abnf_internal_core_rules[] =
+} dj_internal_abnf_core_rules[] =
 {
     { "alpha",  "%x41-5A / %x61-7A"                                  },
     { "bit",    "\"0\" / \"1\""                                      },
@@ -1744,7 +1744,7 @@ d_internal_core_define(
     struct dj_parsegen_internal_abnf abnf    = {0};
     struct dj_parsegen_abnf_options  options = {0};
     const char* const                body    =
-        dj_parsegen_abnf_internal_core_rules[_index].body;
+        dj_internal_abnf_core_rules[_index].body;
     const uint32_t                   source  = _grammar->source;
     int32_t                          node    = D_PARSEGEN_NO_NODE;
     int                              result  = -1;
@@ -1834,13 +1834,13 @@ d_parsegen_abnf_internal_core(
 )
 {
     const uint32_t count =
-        (uint32_t)(sizeof(dj_parsegen_abnf_internal_core_rules) /
-                   sizeof(dj_parsegen_abnf_internal_core_rules[0]));
+        (uint32_t)(sizeof(dj_internal_abnf_core_rules) /
+                   sizeof(dj_internal_abnf_core_rules[0]));
     uint32_t       index = 0u;
 
     // the core rule of the name, if there is one
     while ( (index < count)                                              &&
-            (strcmp(dj_parsegen_abnf_internal_core_rules[index].name,
+            (strcmp(dj_internal_abnf_core_rules[index].name,
                     _name) != 0)                                         )
     {
         index++;
@@ -1856,7 +1856,7 @@ d_parsegen_abnf_internal_core(
     // table's name
     return d_internal_core_define(
                _grammar,
-               dj_parsegen_abnf_internal_core_rules[index].name,
+               dj_internal_abnf_core_rules[index].name,
                index,
                _diag);
 }

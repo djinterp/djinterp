@@ -1178,8 +1178,8 @@ bool run(
 }
 
 /*
-run (caller's machine)
-  The driver with a capture sink and no profile.
+run
+  On the caller's machine: the driver with a capture sink and no profile.
 */
 bool run(
     DMachine&              _machine,
@@ -1199,6 +1199,9 @@ bool run(
                _ops,
                out);
 }
+
+namespace
+{
 
 /**
  * @brief Runs one step of a program: the instruction at the ip, traced and
@@ -1277,13 +1280,15 @@ bool step(
     return !_machine.m_halted;
 }
 
+}  // anonymous namespace
+
 /*
-run (sinks)
-  The driver loop. The machine is the caller's, so its step limit and trace
-sink apply; the family state is local and is detached from the machine again
-before returning. A profile is counted around each dispatch, as the trace is
-written: the step before the operator runs, at the cursor it runs at, and
-the stacks' sizes after.
+run
+  Over sinks: the driver loop. The machine is the caller's, so its step limit
+and trace sink apply; the family state is local and is detached from the
+machine again before returning. A profile is counted around each dispatch, as
+the trace is written: the step before the operator runs, at the cursor it runs
+at, and the stacks' sizes after.
 */
 bool run(
     DMachine&          _machine,
