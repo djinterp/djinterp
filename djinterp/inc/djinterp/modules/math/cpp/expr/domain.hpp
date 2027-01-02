@@ -77,6 +77,9 @@ TABLE OF CONTENTS
          1.  expr_declarations
          2.  declare
          3.  expr_domain_of
+    3.  The domains' words
+         1.  expr_domain_name
+         2.  expr_domain_named
 2.  WHAT A TERM IS KNOWN TO BE
     --------------------------
     1.  Of its leaves and calls
@@ -271,6 +274,61 @@ public:
         return m_entries.empty();
     }
 
+    // at
+    //   declares _name _declaration, in place of any domain it had. Returns
+    // the declarations, for the next.
+    expr_declarations&
+    at(
+        const std::string&      _name,
+        const expr_declaration& _declaration
+    )
+    {
+        return put(_name,
+                   _declaration);
+    }
+
+    // at
+    //   declares each of _more's names in turn, in _more's order, each in
+    // place of any domain it had, so that where both declare a name,
+    // _more's declaration is kept. Returns the declarations, for the next.
+    expr_declarations&
+    at(
+        const expr_declarations& _more
+    )
+    {
+        const std::vector<std::pair<std::string, expr_declaration> > more =
+            _more.m_entries;
+
+        for (std::size_t i = 0; i < more.size(); ++i)
+        {
+            put(more[i].first,
+                more[i].second);
+        }
+
+        return *this;
+    }
+
+    // name
+    //   the name of the declaration at _index, below size(), in the order
+    // the names were first declared.
+    D_NODISCARD const std::string&
+    name(
+        std::size_t _index
+    ) const
+    {
+        return m_entries[_index].first;
+    }
+
+    // declaration
+    //   the declaration at _index, below size(), of name(_index).
+    D_NODISCARD const expr_declaration&
+    declaration(
+        std::size_t _index
+    ) const
+    {
+        return m_entries[_index].second;
+    }
+
 private:
     // put
     //   _name declared _declaration, in place of any it had.
@@ -345,6 +403,76 @@ expr_domain_of(
 
     return ( (declaration != D_NULLPTR) ? *declaration
                                         : expr_declaration() );
+}
+
+// 1.3    The domains' words
+//------------------------------------------------------------------------------
+// The words a declaration in the text names its domain by (parse.hpp):
+// complex, real, positive, integer, quaternion and matrix, each read only
+// after a declaration's colon, so that none of them is kept from naming a
+// variable or a function.
+
+// 1.3.1
+// expr_domain_name
+//   function: the word of _domain, as a declaration in the text writes it.
+D_NODISCARD inline const char*
+expr_domain_name(
+    expr_domain _domain
+) D_NOEXCEPT
+{
+    switch (_domain)
+    {
+        case expr_domain::real:
+            return "real";
+
+        case expr_domain::positive:
+            return "positive";
+
+        case expr_domain::integer:
+            return "integer";
+
+        case expr_domain::quaternion:
+            return "quaternion";
+
+        case expr_domain::matrix:
+            return "matrix";
+
+        default:
+            break;
+    }
+
+    return "complex";
+}
+
+// 1.3.2
+// expr_domain_named
+//   function: whether _word names a domain, with _domain the domain it
+// names; false, and _domain as it was, where it names none.
+D_NODISCARD inline bool
+expr_domain_named(
+    const std::string& _word,
+    expr_domain&       _domain
+)
+{
+    static const expr_domain domains[] = { expr_domain::complex,
+                                           expr_domain::real,
+                                           expr_domain::positive,
+                                           expr_domain::integer,
+                                           expr_domain::quaternion,
+                                           expr_domain::matrix };
+
+    // each domain's word
+    for (std::size_t i = 0; i < 6; ++i)
+    {
+        if (_word == expr_domain_name(domains[i]))
+        {
+            _domain = domains[i];
+
+            return true;
+        }
+    }
+
+    return false;
 }
 
 

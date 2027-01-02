@@ -639,7 +639,10 @@ second part, S661 to S667); the symbolic derivative,
 table's partials of <code>partial.hpp</code>, the functions of the reals
 where their arguments are known real, linear algebra's, the n-th
 derivative, the gradient and <code>diff</code> (chunk 95, step 25's
-third part, S668 to S676); the rest stubs</td>
+third part, S668 to S676); the declarations in the text,
+<code>x: real</code> after a term's semicolon, read by
+<code>expr_parse_declared</code> and the handle (chunk 96, step 25's
+fourth part, S678 to S684); the rest stubs</td>
 </tr>
 </tbody>
 </table>
@@ -1055,7 +1058,9 @@ message or <code>eval</code>'s error; <code>math::try_parse(text)</code>
 gives the parse as an <code>expr_result&lt;expr&gt;</code>, for a caller
 who branches on it. Step 25 filled the derivative in chunk 95:
 <code>diff</code> gives it, simplified, and takes declarations as
-<code>simplify</code> does.</p>
+<code>simplify</code> does. A text declares its variables' domains after
+its term, as <code>parse("sqrt(x ^ 2); x: real")</code>, and the handle
+reads, keeps and writes them (chunk 96).</p>
 <p>Step 18 (chunk 33) filled the rewrites. <code>expr_substitute</code>,
 the handle's <code>subs</code>, puts a term in place of a variable:
 <code>x ^ 2 * sin(x)</code> with <code>x</code> by <code>t + 1</code> is
@@ -2612,6 +2617,26 @@ terms against their difference quotients, complex bindings among them
 (S675). Its zip goes after chunk 94's, over the owner's main of
 2026.12.20, <code>f1c872dbf</code>, which changes the description
 language alone (S676).</p>
+<p><strong>The declarations in the text.</strong> Chunk 96 (S678 to
+S684), step 25's fourth part, which completes 4a, as the owner ruled for
+S661 at 07:06 on 2026.12.20: a variable's domain declared by a mark in
+the text. His rulings of 12:07 took chunk 95's decisions, each as
+recommended. A text declares its variables after its term, each
+declaration after a semicolon in no bracket, names, a colon and a
+domain's word, a matrix's shape where known:
+<code>sqrt(x ^ 2); x, y: real; A: matrix(2, 2)</code>. The colon is a
+symbol, and a domain's word is read only after it, so no word is kept
+from naming a variable (S678). <code>expr_parse_declared</code> gives
+the term and the declarations; <code>expr_parse</code> reads a term
+alone, as before, the semicolon unexpected (S679). Each error is at its
+token, the term's first (S680). The handle reads them:
+<code>parse("sqrt(x ^ 2); x: real").simplify().str()</code> is
+<code>abs(x); x: real</code>; <code>simplify</code> and
+<code>diff</code> read the text's declarations and those given them, a
+chain keeps them, and <code>str()</code> writes them, so that
+<code>parse</code> reads it back (S681). <code>declare</code> stays, for
+terms with no text (S682). The face test gains a section of its own
+(S683). Its zip goes after chunk 95's (S684).</p>
 <p><strong>Decimal text.</strong> <code>decimal.h</code> reads a decimal
 number of any length as the nearest <code>float</code>,
 <code>double</code> or <code>long double</code>, ties to even, whatever
@@ -3396,6 +3421,11 @@ symbolic derivative, step 25's third part</td>
 mark in the text, against the recommendation, and 241 to 246 as
 recommended</td>
 </tr>
+<tr class="even">
+<td>2026.12.20</td>
+<td>rulings (12:07): chunk 95's decisions, 247 to 256, as recommended;
+chunk 96, the declarations in the text, step 25's fourth part</td>
+</tr>
 </tbody>
 </table>
 <hr />
@@ -3486,9 +3516,9 @@ chunk 91's after chunk 90's (S653), and chunk 92's after chunk 91's
 chunk 93's after chunk 92's (S660), and chunk 94's after chunk 93's
 (S667). His main of 2026.12.20, <code>f1c872dbf</code>, changes the
 description language alone, and the three lie over it as delivered;
-chunk 95's goes after chunk 94's (S676). From 2026.11.18 the lane's
-notes and deliveries go out once a day. From 2026.11.26 the module's
-documents are HTML pages in
+chunk 95's goes after chunk 94's (S676), and chunk 96's after chunk 95's
+(S684). From 2026.11.18 the lane's notes and deliveries go out once a
+day. From 2026.11.26 the module's documents are HTML pages in
 <code>docs/djinterp/modules/math/cpp/</code>, as the owner's rule on
 file kinds has them; the lane keeps their Markdown with its records and
 writes each page from it by pandoc and the tree's hyphen pass, as his

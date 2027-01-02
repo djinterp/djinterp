@@ -14,14 +14,16 @@
 * by decimal.h's grammar, from a digit, or from a point before one: digits,
 * a point, an exponent (0.1, .5, 5., 6.02e23), never a sign, which is an
 * operator, nor a fraction, which is a division. A name: a letter or _, then
-* letters, digits and _. A symbol: + - * / ^ ! ' = < > and the two-character
-* != <= >=, the longer first; | too, where gate G5's bars are on. The round
-* and the square brackets; the comma, which separates a call's arguments and
-* a literal's elements; and the semicolon, which separates a matrix
-* literal's rows. The characters are ASCII; no token begins with any other.
+* letters, digits and _. A symbol: + - * / ^ ! ' = < > : and the
+* two-character != <= >=, the longer first; | too, where gate G5's bars are
+* on. The round and the square brackets; the comma, which separates a call's
+* arguments and a literal's elements; and the semicolon, which separates a
+* matrix literal's rows, and a declaration from the term before it, whose
+* colon is the symbol : (parse.hpp). The characters are ASCII; no token
+* begins with any other.
 *   STEPS. Step 14 (2b) filled expr_tokenize: numbers, names, symbols and
 * round brackets; step 15 (2c) the comma; step 19 (3a) the square brackets
-* and the semicolon.
+* and the semicolon; step 25 (4a), its fourth part, the colon.
 *
 * HOW TO USE
 * ----------
@@ -42,7 +44,7 @@
 * path:      /inc/djinterp/modules/math/cpp/expr/token.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -96,7 +98,7 @@ enum class expr_token_kind
 {
     number    = 1,   // 42, 0.1, 1e-3
     name      = 2,   // x, sin, pi
-    symbol    = 3,   // + - * / ^ ! ' = != < <= > >=
+    symbol    = 3,   // + - * / ^ ! ' = != < <= > >= :
     open      = 4,   // ( or [
     close     = 5,   // ) or ]
     comma     = 6,   // ,
@@ -217,7 +219,7 @@ NS_INTERNAL
 
     // expr_symbol_length
     //   function: the length of the symbol at _at in _text, 0 where none
-    // begins there: two for != <= >=, one for + - * / ^ ! ' = < >, and one
+    // begins there: two for != <= >=, one for + - * / ^ ! ' = < > :, and one
     // for | where the bars are on.
     inline std::size_t
     expr_symbol_length(
@@ -250,6 +252,7 @@ NS_INTERNAL
              (first == '=')   ||
              (first == '<')   ||
              (first == '>')   ||
+             (first == ':')   ||
              ( (first == '|') &&
                (_syntax.absolute_bars) ) )
         {

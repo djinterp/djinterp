@@ -165,15 +165,15 @@
   </style>
 </head>
 <body>
-<h1 id="djinterp-math-the-lanes-decisions-s1-to-s677">djinterp math: the
-lane's decisions, S1 to S677</h1>
+<h1 id="djinterp-math-the-lanes-decisions-s1-to-s684">djinterp math: the
+lane's decisions, S1 to S684</h1>
 <p>Every decision the math lane has taken, in the words of the record
 that took it, with the alternative it set aside. The numbers run across
 the lane's records from S1 (slice 3, 2026.10.08); each record's section
 of decisions is here as its README has it, its own first lines among it.
 A decision was the lane's to take within the owner's rulings, and stands
 once his next word on its delivery, his "continue", has accepted it: S1
-to S667 stand, his own rulings of 2026.10.27 on complex numbers and
+to S677 stand, his own rulings of 2026.10.27 on complex numbers and
 quaternions, S265 to S278, the design of steps 22 to 24, and his choice
 of 2026.11.07, S383, among them. His rulings of 2026.11.03 and
 2026.11.04 on the flagged decisions are in the reviews they rule, each
@@ -317,9 +317,11 @@ which holds chunks 88 to 91, which stand by his word of 2026.12.19 at
 chunk 94's, step 25's second part, declared domains: a variable a
 complex number unless declared otherwise, which stand by his rulings of
 2026.12.20 at 07:06, S662 to S667 as recommended and S661 as B, a domain
-declared by a mark in the text, flagged until chunk 96 makes it. S668 to
-S677 are chunk 95's, step 25's third part, the symbolic derivative, and
-the plan for the mark, open. His word of 2026.11.14 on the language's
+declared by a mark in the text, which chunk 96 made. S668 to S677 are
+chunk 95's, step 25's third part, the symbolic derivative, and the plan
+for the mark, which stand by his rulings of 2026.12.20 at 12:07, each as
+recommended. S678 to S684 are chunk 96's, step 25's fourth part, the
+declarations in the text, open. His word of 2026.11.14 on the language's
 names, which kept them flat in <code>djinterp::math</code>, is S397's.
 Where a later decision changes an earlier one, the later one says so;
 the earlier one stays here as it was taken.</p>
@@ -367,7 +369,7 @@ review recommends, judged on accuracy and functionality, the best
 solution rather than the cheapest. A review ends "Taken" where the path
 taken is the one it recommends, or "Ruled" where the owner ruled it; it
 ends in a flag where the path taken is not the one it recommends, or has
-a significant drawback. The 28 flagged decisions, the outstanding ones,
+a significant drawback. The 27 flagged decisions, the outstanding ones,
 come first, in nine groups by what they concern, the most urgent first
 in each (section 1); then every decision, by record (section 2).</p>
 <p>The questions put to the owner before the S numbers began, M0 to M3,
@@ -377,30 +379,23 @@ the notes that followed it; his rulings on them are the roadmap's
 principles and items (<code>roadmap.html</code>). From chunk 34 on, each
 chunk's delivery brings this file, its own decisions added at the end.
 This file is made by
-<code>_handoffs/math98_chunk95_2026.12.20/tools/decisions_c95.py</code>.</p>
+<code>_handoffs/math98_chunk96_2026.12.20/tools/decisions_c96.py</code>.</p>
 <h2 id="1-outstanding-decisions">1. Outstanding decisions</h2>
-<p>The 28 flagged decisions: those whose review recommends what is not
+<p>The 27 flagged decisions: those whose review recommends what is not
 yet done, or names a significant drawback of what was. Each gives when
 it is due, by the roadmap's steps, its flag and its review's
 recommendation; the decision itself and its whole review are in its
 record's part of section 2. The groups and the steps are
-<code>decisions_outstanding_c95.md</code>'s, in chunk 95's record.</p>
+<code>decisions_outstanding_c96.md</code>'s, in chunk 96's record.</p>
 <h3 id="11-the-expression-language">1.1 The expression language</h3>
 <ul>
-<li>S652. When: a plan under way: 4a's three parts done in chunks 92, 94
-and 95; the owner's ruling on S661 in chunk 96; then 4b and 4c. A plan
-under way: 4a's first part done in chunk 92 (S654 to S658), its second,
-declared domains, in chunk 94 (S661 to S667), and its third, the
-symbolic derivative, in chunk 95 (S668 to S676); the owner's ruling on
-S661, a mark in the text, in chunk 96 (S677), then 4b and 4c.
-Recommended: the plan, Phase 4 next. Ruled 2026.12.19 (08:43): A, as
-recommended.</li>
-<li>S661. When: chunk 96, before 4b: the owner's ruling, a domain
-declared by a mark in the text, as <code>x: real</code>. The ruling to
-do, in chunk 96, before 4b. Recommended: as taken. Taken. Ruled
-2026.12.20 (the owner's rulings of 07:06): B, against the
-recommendation: a domain declared by a mark in the text, as
-<code>x: real</code>; planned in S677.</li>
+<li>S652. When: a plan under way: 4a done in chunks 92, 94, 95 and 96;
+4b next, then 4c. A plan under way: 4a done, its first part in chunk 92
+(S654 to S658), its second, declared domains, in chunk 94 (S661 to
+S667), its third, the symbolic derivative, in chunk 95 (S668 to S677),
+and its fourth, the declarations in the text the owner ruled for S661,
+in chunk 96 (S678 to S684); 4b next, then 4c. Recommended: the plan,
+Phase 4 next. Ruled 2026.12.19 (08:43): A, as recommended.</li>
 <li>S203. When: step 36 (6a): <code>gamma</code>, <code>lgamma</code>,
 <code>erf</code> and <code>erfc</code> with their kernels and the
 correctly rounded forms (S379). Functionality gap, now
@@ -434,7 +429,8 @@ evaluator, made in chunk 46 (S385).</li>
 <li>S674. When: at the next step that touches <code>simplify.hpp</code>;
 minor. Minor; a high derivative of a quotient or a root grows until
 simplification collects like factors, x * x as x ^ 2 and (t ^ a) ^ n as
-t ^ (a * n). Recommended: as taken. Taken.</li>
+t ^ (a * n). Ruled 2026.12.20 (12:07): A, as recommended. Recommended:
+as taken. Taken.</li>
 </ul>
 <h3 id="12-precision-and-one-answer">1.2 Precision and one answer</h3>
 <ul>
@@ -19761,11 +19757,11 @@ alternatives: ruling 15's order as it stands, calculus after some 6 to
 10 chunks of the speed plan and Phase 9's seven steps; Phase 4 and the
 speed plan by turns, each at half the pace. Recommended: the plan, Phase
 4 next. Ruled 2026.12.19 (08:43): A, as recommended.
-<strong>Flag:</strong> a plan under way: 4a's first part done in chunk
-92 (S654 to S658), its second, declared domains, in chunk 94 (S661 to
-S667), and its third, the symbolic derivative, in chunk 95 (S668 to
-S676); the owner's ruling on S661, a mark in the text, in chunk 96
-(S677), then 4b and 4c.</p>
+<strong>Flag:</strong> a plan under way: 4a done, its first part in
+chunk 92 (S654 to S658), its second, declared domains, in chunk 94 (S661
+to S667), its third, the symbolic derivative, in chunk 95 (S668 to
+S677), and its fourth, the declarations in the text the owner ruled for
+S661, in chunk 96 (S678 to S684); 4b next, then 4c.</p>
 </blockquote>
 <p><strong>S653. Chunk 91's zip holds the module's pages alone, with
 S652 and S653, over chunk 90's tip, for the first window after the
@@ -20008,8 +20004,10 @@ x's simplification gives. The alternatives: a mark in the text, a
 grammar of its own; domains from the bindings, a simplification for one
 binding. Recommended: as taken. Taken. Ruled 2026.12.20 (the owner's
 rulings of 07:06): B, against the recommendation: a domain declared by a
-mark in the text, as <code>x: real</code>; planned in S677.
-<strong>Flag:</strong> the ruling to do, in chunk 96, before 4b.</p>
+mark in the text, as <code>x: real</code>; planned in S677. Done in
+chunk 96 (S678 to S684): a text declares its variables' domains after
+its term, <code>sqrt(x ^ 2); x: real</code>, and the handle reads, keeps
+and writes them.</p>
 </blockquote>
 <p><strong>S662. A variable not declared is a complex number (S274). Of
 chunk 93's rules, one took a variable for a real number: beside a
@@ -20202,7 +20200,8 @@ simplification's, so a derivative's text changes whenever a rule of
 simplification does; x ^ x's derivative keeps x / x, which
 simplification leaves for its value at 0. The alternatives: the
 derivative unsimplified; derivative factors moved to the front, wrong
-for matrices. Recommended: as taken. Taken.</p>
+for matrices. Recommended: as taken. Taken. Ruled 2026.12.20 (12:07): A,
+as recommended.</p>
 </blockquote>
 <p><strong>S669. Each standard function's partial derivatives fill the
 slot the function table has held empty since step 13,
@@ -20234,7 +20233,8 @@ can have its derivative too; the forms SymPy's, checked against its
 values. Against: one header more; a caller's rule must give its partials
 as terms of the argument terms, a form no evaluator has needed. The
 alternatives: rules by name in the derivative; partials computed
-numerically, no term. Recommended: as taken. Taken.</p>
+numerically, no term. Recommended: as taken. Taken. Ruled 2026.12.20
+(12:07): A, as recommended.</p>
 </blockquote>
 <p><strong>S670. The functions with no complex derivative have their
 real one where each argument that holds the variable is known real
@@ -20263,7 +20263,7 @@ them. Against: a caller who never declares gets not_differentiable of
 abs(x), and the roundings' derivative 0 is wrong at their jumps, where
 the value is no derivative at all. The alternatives: the Wirtinger
 derivative; these functions refused always. Recommended: as taken.
-Taken.</p>
+Taken. Ruled 2026.12.20 (12:07): A, as recommended.</p>
 </blockquote>
 <p><strong>S671. Linear algebra's derivatives: transpose(dA), trace(dA)
 and quat(dw, dx, dy, dz), each linear; det(A) * trace(inv(A) * dA),
@@ -20288,7 +20288,8 @@ algebra that hold in any order of noncommuting factors, each checked at
 bindings, and a refusal where no such rule is written. Against: (A * x)
 ^ 2, a product in disguise, is refused; norm and eig have none. The
 alternatives: integer powers written out; norm's rule of the 2-norm.
-Recommended: as taken. Taken.</p>
+Recommended: as taken. Taken. Ruled 2026.12.20 (12:07): A, as
+recommended.</p>
 </blockquote>
 <p><strong>S672. The errors, in the order the folds give theirs: a term
 made by default is missing_operand; a call of a function the table has
@@ -20311,7 +20312,8 @@ gives them, so that a term that cannot be evaluated cannot be
 differentiated either, and the error names the call. Against: a call
 wrong in a part that does not hold the variable stops a derivative that
 needs no rule of it. The alternative: the parts that hold the variable
-checked alone. Recommended: as taken. Taken.</p>
+checked alone. Recommended: as taken. Taken. Ruled 2026.12.20 (12:07):
+A, as recommended.</p>
 </blockquote>
 <p><strong>S673. A derivative that is 0 altogether has the term's shape:
 a literal's is its zeros in its shape, [1, 2]'s [0, 0]; a term that
@@ -20329,7 +20331,8 @@ shape, so that A's is 0</p>
 <li>A as A - A is, and a literal's zeros its shape. Against: 0 * A is a
 term where a zero matrix of A's shape is the value, as simplification
 keeps it since S665. The alternative: 0 always, a scalar for a matrix.
-Recommended: as taken. Taken.</li>
+Recommended: as taken. Taken. Ruled 2026.12.20 (12:07): A, as
+recommended.</li>
 </ul>
 </blockquote>
 <p><strong>S674. The entries: <code>expr_derivative(term, name)</code>,
@@ -20362,7 +20365,8 @@ until simplification collects like factors. The alternatives: the
 gradient as one literal term; like factors collected now. Recommended:
 as taken. Taken. <strong>Flag:</strong> minor; a high derivative of a
 quotient or a root grows until simplification collects like factors, x *
-x as x ^ 2 and (t ^ a) ^ n as t ^ (a * n).</p>
+x as x ^ 2 and (t ^ a) ^ n as t ^ (a * n). Ruled 2026.12.20 (12:07): A,
+as recommended.</p>
 </blockquote>
 <p><strong>S675. The tests. <code>t_expr_face</code> gains section 15,
 <code>t_expr_face_derivative.hpp</code>: each operator's rule and each
@@ -20398,7 +20402,8 @@ random terms against their difference quotients, complex bindings among
 them. Against: the SymPy table is fixed in the test, made again by hand
 with the record's tool; the quotients' tolerance, 1e-6, finds no error
 smaller. The alternatives: SymPy at every build; the texts compared with
-SymPy's. Recommended: as taken. Taken.</p>
+SymPy's. Recommended: as taken. Taken. Ruled 2026.12.20 (12:07): A, as
+recommended.</p>
 </blockquote>
 <p><strong>S676. Chunk 95's zip,
 <code>math98_chunk95_2026.12.20.zip</code>, lies over main
@@ -20416,7 +20421,8 @@ base the only change.</li>
 <p><strong>Review.</strong> Taken: for, one zip for one change, after
 chunks 92 to 94 in the window they wait for, over main as it now is,
 which none of their files changed. Against: none. The alternative: the
-three zips issued again. Recommended: as taken. Taken.</p>
+three zips issued again. Recommended: as taken. Taken. Ruled 2026.12.20
+(12:07): A, as recommended.</p>
 </blockquote>
 <p><strong>S677. The owner's ruling of 2026.12.20 at 07:06 on S661, B, a
 domain declared by a mark in the text, as <code>x: real</code>, is done
@@ -20440,7 +20446,195 @@ in the text gives the declarations its entries read. Against: the
 declarations by name stand alone in chunk 95's entries and pages until
 chunk 96; how the mark is written is chunk 96's to propose. The
 alternatives: chunk 95 held for the mark; the mark after 4b.
+Recommended: as taken. Taken. Ruled 2026.12.20 (12:07): A, as
+recommended.</p>
+</blockquote>
+<h3 id="s678-to-s684-chunk-96-20261220">S678 to S684: chunk 96,
+2026.12.20</h3>
+<p>The record:
+<code>_handoffs/math98_chunk96_2026.12.20/README.md</code>.</p>
+<p>Chunk 96's decisions, S678 to S684: step 25's fourth part, the
+owner's ruling of 2026.12.20 at 07:06 on S661, B: a variable's domain
+declared by a mark in the text, as <code>x: real</code>, which S677
+planned for this chunk and his rulings of 12:07 took, with chunk 95's
+other decisions, S668 to S676, each as recommended. A text declares its
+variables after its term; the handle reads, keeps and writes them. 4a is
+done; step 26 (4b), the numeric calculus, follows.</p>
+<p><strong>S678. The declarations follow the term, each after a
+semicolon in no bracket: one variable's name, or several parted by
+commas, a colon, and its domain's word, <code>complex</code>,
+<code>real</code>, <code>positive</code>, <code>integer</code>,
+<code>quaternion</code> or <code>matrix</code>, a matrix's shape after
+it where known, <code>matrix(rows, columns)</code>:
+<code>sqrt(x ^ 2) + A[1, 1]; x, y: real; A: matrix(2, 2)</code>. The
+colon is a symbol of the tokenizer's; a domain's word is read only after
+a colon, so that no word is kept from naming a variable or a function:
+<code>real + 1; real: real</code> reads.</strong></p>
+<ul>
+<li>Alternative: a word before them,
+<code>sqrt(x ^ 2) where x: real</code>: a fifth word the language keeps,
+and no variable named where.</li>
+<li>Alternative: the declarations before the term,
+<code>x: real; sqrt(x ^ 2)</code>: a text whose formula is not its first
+part.</li>
+<li>Alternative: a mark at a variable's place in the term,
+<code>sqrt((x: real) ^ 2)</code>: a declaration inside the term's
+grammar, and a variable's domain found at any of its places.</li>
+<li>Alternative: Maple's <code>assuming x::real</code>: a word and a
+symbol of two characters.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, the term first, as a formula is
+written, and its domains after it, as a mathematician writes "where x is
+real"; Pascal's form, several names to one domain; a semicolon at the
+top, which no text read before, and no word kept from naming a variable.
+Against: a text is no longer a formula alone, and a semicolon means a
+row in brackets and the declarations outside them. The alternatives: a
+word, where, before them; the declarations before the term; a mark at a
+variable's place in the term; Maple's assuming. Recommended: as taken.
+Taken.</p>
+</blockquote>
+<p><strong>S679. Two entries. <code>expr_parse_declared(text)</code>
+gives an <code>expr_declared_term</code>, a term and the
+<code>expr_declarations</code> after it, none where none is;
+<code>math::parse</code> and <code>math::try_parse</code> call it.
+<code>expr_parse(text)</code> reads a term alone, as before: a semicolon
+in no bracket is unexpected at it, "unexpected ';'", after any error of
+the term before it.</strong></p>
+<ul>
+<li>Alternative: <code>expr_parse</code> reading the declarations and
+dropping them:
+<code>expr_derivative(expr_parse("abs(x); x: real"), "x")</code> refused
+with "declare its variables real" for an x the text declared.</li>
+<li>Alternative: <code>expr_parse</code>'s result carrying the
+declarations: every caller's type changed, and no fold reads them.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, expr_parse's contract kept, a
+term and nothing it drops, and its errors as they were; a caller who
+wants the declarations asks for them, and the handle does. Against: two
+entries where one was, and expr_parse refusing a text parse reads. The
+alternatives: expr_parse dropping the declarations, a derivative refused
+for a variable the text declared; expr_parse's type changed for every
+caller. Recommended: as taken. Taken.</p>
+</blockquote>
+<p><strong>S680. The errors: the term's first, as it stands first, then
+the declarations', each at its token. A token out of place, a constant's
+or a word's name ("'pi' is a constant, not a variable to declare"), and
+a name declared twice are <code>unexpected_token</code>; the text ending
+in a declaration is <code>missing_operand</code>, naming what is missing
+("a domain is missing at the end"); a domain the language has not is
+<code>unknown_name</code> ("no domain named 'reals'"); a matrix's rows
+or columns 0, a fraction, an exponent or past <code>std::size_t</code>
+are <code>bad_shape</code>. An operand missing at the term's end is
+missing before ';'. A colon in a term is unexpected, where it was a
+character no token began with.</strong></p>
+<ul>
+<li>Alternative: a name declared twice keeps its last, as
+<code>declare</code>'s <code>at</code> does: a text that says two things
+of one name, one of them dropped.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, each error where it is, the
+term's first as it stands first, the messages naming what is missing or
+why a name is no variable. Against: a colon in a term is unexpected
+where it was a character no token began with. The alternative: a name
+declared twice keeps its last. Recommended: as taken. Taken.</p>
+</blockquote>
+<p><strong>S681. The handle holds declarations. <code>parse</code> reads
+them; <code>simplify()</code> and <code>diff(name)</code> read them, and
+<code>simplify(declarations)</code> and
+<code>diff(name, declarations)</code> read them and then those given,
+the given kept where both declare a name; each handle they make holds
+the declarations it read, so that a chain keeps them; <code>subs</code>
+adds the replacement's after the handle's; <code>eval</code> and
+<code>compile</code> read none, as no fold does;
+<code>declarations()</code> gives them. <code>str()</code> writes the
+term, then "; " and the declarations, each in its own, so that
+<code>parse</code> reads <code>str()</code> back as the handle:
+<code>parse("sqrt(x ^ 2); x: real").simplify().str()</code> is
+<code>abs(x); x: real</code>.</strong></p>
+<ul>
+<li>Alternative: a handle of <code>simplify(declarations)</code> or of
+<code>diff(name, declarations)</code> holding the text's declarations
+alone: a chain forgets those given it one step before.</li>
+<li>Alternative: <code>str()</code> the term alone: a handle's text read
+back without its declarations.</li>
+<li>Alternative: <code>str()</code> writing the declarations of the
+names its term holds alone: a shorter text, read back without the
+others.</li>
+<li>Alternative: the text's declarations kept where both declare a name:
+a caller's argument that changes nothing the text says.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, a handle that says what it
+assumes: a chain keeps its declarations, and its text reads back as
+itself. Against: a handle made with declarations given in code writes
+them all, those of names its term no longer holds among them; the term
+alone is term(). The alternatives: a result of the text's declarations
+alone; str() the term alone; str() of the term's names' declarations
+alone; the text's kept where both declare. Recommended: as taken.
+Taken.</p>
+</blockquote>
+<p><strong>S682. <code>declare</code> stays, as S677 asked chunk 96 to
+propose: the declarations by name are what the text's declarations
+become, and what code gives a term that has no text, a reified term (5d)
+or one built in code, as <code>expr_simplify(term, declarations)</code>
+and <code>expr_derivative(term, name, declarations)</code> read them.
+<code>expr_declarations</code> gains <code>at</code> of a declaration
+and of other declarations, the later kept, and <code>name(i)</code> and
+<code>declaration(i)</code>; <code>expr_domain_name</code> and
+<code>expr_domain_named</code> turn a domain and its word into each
+other; and <code>expr_render(declarations)</code> writes them as the
+text does.</strong></p>
+<ul>
+<li>Alternative: <code>declare</code> removed, the text the only way: a
+term with no text declared by rendering and parsing it again.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, the domains of a term with no
+text given in code, as its values are by bindings, and the mark's
+meaning one type. Against: two ways to declare, the owner's ruling the
+one a text uses. The alternative: declare removed, a term rendered and
+parsed again to declare it. Recommended: as taken. Taken.</p>
+</blockquote>
+<p><strong>S683. The tests. <code>t_expr_face</code> gains section 16,
+<code>t_expr_face_declarations.hpp</code>: the colon a symbol; the
+grammar, every domain's word, a matrix's shape, a semicolon in brackets,
+the syntax's options; each error at its token; <code>expr_parse</code>
+reading a term alone; the declarations' new members, words and text; the
+handle reading, keeping and writing them, five texts read back from
+<code>str()</code>; and the new types, asserted. Three earlier checks
+that wrote a handle made with declarations read its term now, section
+15's helper <code>d_tests_derived</code> among them. The driver's own
+section, numbered 15 beside the derivative's 15 since chunk 95, is 17.
+<code>t_expr_face</code> has 576 checks, 552 before.</strong></p>
+<ul>
+<li>Alternative: the earlier checks left writing the handle: each
+failing for the declarations written after the term.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, every part of the mark and its
+errors checked at its token, the handle's members with and without them,
+and its text read back. Against: three earlier checks now read a
+handle's term where they read its text. The alternative: those checks
+left as they were, each failing for the declarations written.
 Recommended: as taken. Taken.</p>
+</blockquote>
+<p><strong>S684. Chunk 96's zip,
+<code>math98_chunk96_2026.12.20.zip</code>, lies over main
+<code>f1c872dbf</code> after chunks 92's to 95's, for the first window
+after 0.9.0. With it 4a is done: the roadmap's 4a ticked, Phase 4 1 of
+4.</strong></p>
+<ul>
+<li>Alternative: chunk 95's zip issued again with chunk 96's files: one
+zip of two changes, chunk 95's delivered one replaced.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, one zip for one change, after
+chunk 95's in the window they wait for. Against: none. The alternative:
+chunk 95's zip issued again with chunk 96's files. Recommended: as
+taken. Taken.</p>
 </blockquote>
 </body>
 </html>

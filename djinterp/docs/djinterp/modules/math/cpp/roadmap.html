@@ -442,7 +442,7 @@ steps 52 to 62, after the rest, no earlier step moving (S488).</p>
 <tr class="odd">
 <td>4: Calculus in expressions (4a to 4d)</td>
 <td>25 to 28</td>
-<td>0 of 4</td>
+<td>1 of 4</td>
 </tr>
 <tr class="even">
 <td>5: The compile-time face and the remaining ports (5a to 5g)</td>
@@ -1002,7 +1002,8 @@ step fills its part:</p>
 <tr class="even">
 <td><code>token.hpp</code></td>
 <td>1, tokens</td>
-<td>2b; 2c (the comma); 3a (<code>[ ] ;</code>)</td>
+<td>2b; 2c (the comma); 3a (<code>[ ] ;</code>); 4a (<code>:</code>,
+chunk 96)</td>
 </tr>
 <tr class="odd">
 <td><code>operator.hpp</code></td>
@@ -1013,7 +1014,8 @@ step fills its part:</p>
 <td><code>parse.hpp</code></td>
 <td>2, the parser layer</td>
 <td>2b; 2c (calls); 2d (chains, piecewise); 3a (literals); 3b (indexing,
-<code>'</code>); 3c (<code>[]</code>, blocks)</td>
+<code>'</code>); 3c (<code>[]</code>, blocks); 4a (the declarations,
+chunk 96)</td>
 </tr>
 <tr class="odd">
 <td><code>term.hpp</code></td>
@@ -1050,7 +1052,7 @@ step fills its part:</p>
 <tr class="odd">
 <td><code>render.hpp</code></td>
 <td>4, to text</td>
-<td>2b; 2c; 2d; 3a; 3b (indexing)</td>
+<td>2b; 2c; 2d; 3a; 3b (indexing); 4a (declarations, chunk 96)</td>
 </tr>
 <tr class="even">
 <td><code>substitute.hpp</code></td>
@@ -1066,12 +1068,12 @@ structure); 4a (declared domains, chunk 94)</td>
 <tr class="even">
 <td><code>domain.hpp</code></td>
 <td>5, the declared domains</td>
-<td>4a (chunk 94)</td>
+<td>4a (chunks 94 and 96)</td>
 </tr>
 <tr class="odd">
 <td><code>expr.hpp</code></td>
 <td>6, the handle, and every header</td>
-<td>2e</td>
+<td>2e; 4a (its declarations, chunk 96)</td>
 </tr>
 <tr class="even">
 <td><code>matrix_kind.hpp</code></td>
@@ -1674,24 +1676,24 @@ declared real, positive, an integer, a quaternion or a matrix
 (<code>domain.hpp</code>), and each declaration's identities apply. The
 third is done in chunk 95 (S668 to S677): the symbolic derivative. The
 owner's rulings of 2026.12.20 took S661 as B: a domain declared by a
-mark in the text, as <code>x: real</code>, which chunk 96 makes, before
-4b (S677).</p>
+mark in the text, as <code>x: real</code>, which chunk 96 made (S678 to
+S684), and with it 4a is done. 4b is next.</p>
 <ul class="task-list">
-<li><label><input type="checkbox" /><strong>4a</strong> (step 25) The
-symbolic derivative: rules for each operator (sum, product, quotient,
-chain) and each registered function, followed by simplification. Partial
-derivatives and the gradient. Simplification's variables of declared
-domains, a variable not declared a complex number, a quaternion or a
-matrix declared kept in order (S274, S251), done in chunk 94 (S661 to
-S667). The derivative is chunk 95's (S668 to S676):
-<code>derivative.hpp</code>'s rules, the function table's partials from
-<code>partial.hpp</code>, the functions of the reals where their
-arguments are known real (S274), linear algebra's,
+<li><label><input type="checkbox" checked="" /><strong>4a</strong> (step
+25) (chunks 92, 94, 95 and 96) The symbolic derivative: rules for each
+operator (sum, product, quotient, chain) and each registered function,
+followed by simplification. Partial derivatives and the gradient.
+Simplification's variables of declared domains, a variable not declared
+a complex number, a quaternion or a matrix declared kept in order (S274,
+S251), done in chunk 94 (S661 to S667). The derivative is chunk 95's
+(S668 to S676): <code>derivative.hpp</code>'s rules, the function
+table's partials from <code>partial.hpp</code>, the functions of the
+reals where their arguments are known real (S274), linear algebra's,
 <code>expr_derivative</code> of any order, <code>expr_gradient</code>
 and <code>diff</code>, checked against SymPy's values and against
 difference quotients on 4,000 random terms. The owner's ruling of
 2026.12.20 on S661, a domain declared by a mark in the text, is chunk
-96's (S677).</label></li>
+96's (S678 to S684): <code>sqrt(x ^ 2); x: real</code>.</label></li>
 <li><label><input type="checkbox" /><strong>4b</strong> (step 26)
 Numeric calculus: definite integrals (the quadrature rules of
 <code>calculus/integration.hpp</code>, on typed evaluation) and the
@@ -2239,7 +2241,9 @@ S660), which stand by his word of 2026.12.19 at 20:13; and chunk 94 gave
 simplification declared domains, step 25's second part (S661 to S667),
 which stand by his rulings of 2026.12.20 at 07:06, S661 as B, a domain
 declared by a mark in the text; and chunk 95 gave the language its
-symbolic derivative, step 25's third part (S668 to S677). The work
+symbolic derivative, step 25's third part (S668 to S677), which stand by
+his rulings of 2026.12.20 at 12:07; and chunk 96 the declarations in the
+text, its fourth part, which completes 4a (S678 to S684). The work
 rulings 12 to 15 make is Phase 9, below, in ruling 15's order. The
 outstanding decisions of <code>decisions.html</code>, its section 1, by
 group and urgency, and the suggestions of <code>comparison.html</code>'s

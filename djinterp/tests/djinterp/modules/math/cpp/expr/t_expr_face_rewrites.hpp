@@ -971,18 +971,21 @@ namespace
                                                      "M ^ 1")),
                         "a matrix declared: in its place, never well "
                         "formed, A ^ 1 = A of a square one alone (S251)");
-        D_TESTS_EXPECT( (m::parse("sqrt(x ^ 2)").simplify(d).str() ==
-                             "abs(x)")             &&
+        D_TESTS_EXPECT( (m::expr_render(m::parse("sqrt(x ^ 2)").simplify(d)
+                                            .term()) == "abs(x)")  &&
+                        (m::parse("sqrt(x ^ 2)").simplify(d)
+                             .declarations().size() == d.size())   &&
                         (m::parse("sqrt(x ^ 2)").simplify().str() ==
-                             "sqrt(x ^ 2)")        &&
+                             "sqrt(x ^ 2)")                        &&
                         (m::parse("sqrt(x ^ 2)").simplify(none).str() ==
-                             "sqrt(x ^ 2)")        &&
+                             "sqrt(x ^ 2)")                        &&
                         (m::parse("(").simplify(d).str() ==
-                             m::parse("(").str())  &&
+                             m::parse("(").str())                  &&
                         (d_tests_same(m::expr_simplify(m::expr_term(), d),
                                       m::expr_term())),
-                        "the handle's simplify with declarations, an error "
-                        "passed on, and a term made by default");
+                        "the handle's simplify with declarations, which its "
+                        "handle holds, an error passed on, and a term made "
+                        "by default");
 
         return;
     }

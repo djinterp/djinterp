@@ -65,14 +65,17 @@
 * arithmetic, step 15 (2c) for calls and the factorial, step 16 (2d) for
 * relations, logic and piecewise, step 19 (3a) for the literals and matrix
 * values, step 20 (3b) for indexing and the transpose, step 23 (3e) for
-* complex numbers, and step 24 (3f) for quaternions.
+* complex numbers, and step 24 (3f) for quaternions; step 25 (4a), its
+* fourth part, wrote declarations as the text gives them after a term, each
+* in its own: x: real; A: matrix(2, 2) (parse.hpp).
 * A term made by default, which is no term, is written as the empty string.
 *
 * HOW TO USE
 * ----------
 *   Reached through expr.hpp: expr::str calls it. expr_render(term) writes a
 * term back as math text, bracketed only where its operands would otherwise
-* regroup.
+* regroup; expr_render(declarations) writes declarations as the text after a
+* term's semicolon gives them.
 *
 * OPTIONS
 * -------
@@ -105,8 +108,9 @@ TABLE OF CONTENTS
          1.  expr_render_signature
          2.  expr_branches
          3.  expr_literals
-    3.  The entry
+    3.  The entries
          1.  expr_render
+         2.  expr_render, of declarations
 */
 
 #ifndef DJINTERP_MATH_EXPR_RENDER_HPP
@@ -133,6 +137,7 @@ TABLE OF CONTENTS
 #include "../math_common.hpp"                             // NS_MATH
 #include "../value.hpp"                                   // value
 #include "./complex_kind.hpp"                             // expr_is_complex
+#include "./domain.hpp"                                   // expr_declarations
 #include "./quaternion_kind.hpp"                          // the quaternions
 #include "./matrix_kind.hpp"                              // expr_is_matrix
 #include "./operator.hpp"                                 // expr_signature
@@ -886,7 +891,7 @@ NS_INTERNAL
 
 NS_END  // internal
 
-// 1.3    The entry
+// 1.3    The entries
 //------------------------------------------------------------------------------
 // 1.3.1
 // expr_render
@@ -916,6 +921,48 @@ expr_render(
                                 signature),
         signature,
         &internal::expr_atom_text);
+}
+
+// 1.3.2
+// expr_render, of declarations
+/**
+ * @brief Declarations as the text after a term's semicolon gives them.
+ *
+ * @param[in] _declared  the declarations.
+ * @return each declaration in the order its name was first declared, its
+ *         name, a colon and its domain's word, a matrix's shape after it
+ *         where declared, each parted from the next by "; ":
+ *         "x: real; A: matrix(2, 2)"; the empty string for none. A matrix
+ *         of one part of its shape declared and not the other is written
+ *         of none.
+ */
+D_NODISCARD inline std::string
+expr_render(
+    const expr_declarations& _declared
+)
+{
+    std::string text;
+
+    // each declaration, in order
+    for (std::size_t i = 0; i < _declared.size(); ++i)
+    {
+        const expr_declaration& declaration = _declared.declaration(i);
+
+        text += ( (i == 0) ? std::string() : std::string("; ") );
+        text += _declared.name(i) + ": " +
+                expr_domain_name(declaration.domain);
+
+        // a matrix's shape, where both its parts are declared
+        if ( (declaration.domain == expr_domain::matrix)  &&
+             (declaration.rows != 0)                      &&
+             (declaration.columns != 0) )
+        {
+            text += "(" + std::to_string(declaration.rows) + ", " +
+                    std::to_string(declaration.columns) + ")";
+        }
+    }
+
+    return text;
 }
 
 NS_END  // math

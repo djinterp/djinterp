@@ -36,14 +36,18 @@ namespace
 
     // d_tests_derived
     //   the derivative of _text by x, with _declared, written: its term's
-    // text, or its error's message.
+    // text, without the declarations its handle holds; or its error's
+    // message.
     std::string
     d_tests_derived(
         const char*                 _text,
         const m::expr_declarations& _declared
     )
     {
-        return m::parse(_text).diff("x", _declared).str();
+        const m::expr derived = m::parse(_text).diff("x", _declared);
+
+        return ( (derived.ok()) ? m::expr_render(derived.term())
+                                : derived.str() );
     }
 
     // d_tests_derived_status
@@ -298,10 +302,12 @@ namespace
         D_TESTS_EXPECT( (m::parse("x ^ 3").diff("x").str() ==
                              "3 * x ^ 2")                                  &&
                         (m::parse("x ^ 3").diff("x", 2).str() == "6 * x")  &&
-                        (m::parse("abs(x)").diff("x", d_tests_real_x())
-                             .str() == "sign(x)")                          &&
-                        (m::parse("abs(x)").diff("x", 2, d_tests_real_x())
-                             .str() == "0")                                &&
+                        (m::expr_render(m::parse("abs(x)")
+                                            .diff("x", d_tests_real_x())
+                                            .term()) == "sign(x)")         &&
+                        (m::expr_render(m::parse("abs(x)")
+                                            .diff("x", 2, d_tests_real_x())
+                                            .term()) == "0")               &&
                         (m::parse("abs(x)").diff("x").ok() == false)       &&
                         (m::parse("abs(x)").diff("x").error().status ==
                              m::expr_status::not_differentiable)           &&
