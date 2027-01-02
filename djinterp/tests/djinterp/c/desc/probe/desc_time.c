@@ -23,7 +23,7 @@
 * path:      /tests/djinterp/c/desc/probe/desc_time.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.06
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 // std
 #include <stddef.h>  // NULL, size_t
@@ -51,8 +51,9 @@
 #define D_PROBE_AGAIN      2
 
 // D_PROBE_SENTENCES
-//   constant: the most sentences the corpus may have.
-#define D_PROBE_SENTENCES  1024
+//   constant: the most sentences the corpus may have; a run with as many is
+// not timed, so that none is left out unsaid.
+#define D_PROBE_SENTENCES  2048
 
 // D_PROBE_OVER
 //   constant: how far over the record a run fails.
@@ -303,6 +304,16 @@ main(
     }
 
     const int n = d_internal_take();
+
+    // as many as there is room for: some may be left out
+    if (n == D_PROBE_SENTENCES)
+    {
+        fprintf(stderr,
+                "desc_time: %d sentences or more: raise D_PROBE_SENTENCES\n",
+                n);
+
+        return 2;
+    }
 
     // each sentence's fastest, not yet timed
     for (int i = 0; i < n; ++i)

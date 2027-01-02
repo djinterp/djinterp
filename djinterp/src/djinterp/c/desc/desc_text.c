@@ -155,6 +155,19 @@ d_desc_internal_char_at(
         return 0u;
     }
 
+    // an ASCII byte is a character by itself, and most of what is read
+    if ( (_text[_at] > 0) &&
+         ((unsigned char)_text[_at] < 0x80u) )
+    {
+        // its code point is the byte
+        if (_code != NULL)
+        {
+            *_code = (uint32_t)(unsigned char)_text[_at];
+        }
+
+        return 1u;
+    }
+
     size_t n = d_source_utf8_decode(_text + _at,
                                     _size - _at,
                                     &c);
@@ -463,6 +476,14 @@ d_desc_internal_fold(
                                                  _size,
                                                  i,
                                                  &code);
+
+        // an ASCII one: its lower case is a byte too
+        if (code < 0x80u)
+        {
+            _out[i++] = (char)d_desc_internal_lower_code(code);
+
+            continue;
+        }
 
         if (d_text_emoji_utf8_encode(d_desc_internal_lower_code(code),
                                      cased) == n)
