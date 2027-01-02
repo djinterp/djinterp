@@ -56,7 +56,7 @@
 * path:      /inc/djinterp/cpp/container/traits/threadsafe_container_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.23
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -99,13 +99,14 @@ TABLE OF CONTENTS
 #include <utility>      // std::declval
 // djinterp
 #include "../../djinterp.hpp"                        // framework root
+#include "../../meta/trait_detect.hpp"               // D_TYPE_TRAIT_DETECTED,
+                                                     // _HAS_STATIC_MEMBER
 #include "../../meta/type_traits.hpp"                // clean_t,
                                                      // through type_utility.hpp
 #include "../../sync/threadsafe.hpp"                 // DThreadSafetyLevel,
                                                      // through lock_policy.hpp
 #include "../../sync/concurrency_strategy_tags.hpp"  // DConcurrencyProgress
-#include "./container_traits.hpp"                    // D_TYPE_TRAIT_DETECTED,
-                                                     // through trait_detect.hpp
+#include "./container_traits.hpp"                    // has_version_method_v
 
 
 NS_DJINTERP
@@ -182,66 +183,24 @@ NS_INTERNAL
     {};
 
     // policy_has_is_threadsafe
-    template<typename Predicate,
-             typename = void>
-    struct policy_has_is_threadsafe : std::false_type
-    {};
-
-    // policy_has_is_threadsafe<Predicate,
-    // void_t<decltype(Predicate::is_threadsafe)>>
-    //   trait: the `void_t<decltype(Predicate::is_threadsafe)>` case; it
-    // reports true.
-    template<typename Predicate>
-    struct policy_has_is_threadsafe<Predicate,
-        void_t<decltype(Predicate::is_threadsafe)>>
-        : std::true_type
-    {};
+    //   trait: whether a policy has the static member `is_threadsafe`.
+    D_TYPE_TRAIT_HAS_STATIC_MEMBER(policy_has_is_threadsafe,
+                                   is_threadsafe)
 
     // policy_has_level
-    template<typename Predicate,
-             typename = void>
-    struct policy_has_level : std::false_type
-    {};
-
-    // policy_has_level<Predicate, void_t<decltype(Predicate::level)>>
-    //   trait: the `void_t<decltype(Predicate::level)>` case; it reports true.
-    template<typename Predicate>
-    struct policy_has_level<Predicate,
-        void_t<decltype(Predicate::level)>>
-        : std::true_type
-    {};
+    //   trait: whether a policy has the static member `level`.
+    D_TYPE_TRAIT_HAS_STATIC_MEMBER(policy_has_level,
+                                   level)
 
     // policy_has_supports_shared
-    template<typename Predicate,
-             typename = void>
-    struct policy_has_supports_shared : std::false_type
-    {};
-
-    // policy_has_supports_shared<Predicate,
-    // void_t<decltype(Predicate::supports_shared)>>
-    //   trait: the `void_t<decltype(Predicate::supports_shared)>` case; it
-    // reports true.
-    template<typename Predicate>
-    struct policy_has_supports_shared<Predicate,
-        void_t<decltype(Predicate::supports_shared)>>
-        : std::true_type
-    {};
+    //   trait: whether a policy has the static member `supports_shared`.
+    D_TYPE_TRAIT_HAS_STATIC_MEMBER(policy_has_supports_shared,
+                                   supports_shared)
 
     // policy_has_supports_timed
-    template<typename Predicate,
-             typename = void>
-    struct policy_has_supports_timed : std::false_type
-    {};
-
-    // policy_has_supports_timed<Predicate,
-    // void_t<decltype(Predicate::supports_timed)>>
-    //   trait: the `void_t<decltype(Predicate::supports_timed)>` case; it
-    // reports true.
-    template<typename Predicate>
-    struct policy_has_supports_timed<Predicate,
-        void_t<decltype(Predicate::supports_timed)>>
-        : std::true_type
-    {};
+    //   trait: whether a policy has the static member `supports_timed`.
+    D_TYPE_TRAIT_HAS_STATIC_MEMBER(policy_has_supports_timed,
+                                   supports_timed)
 
     // is_valid_lock_policy_check
     //   helper: true when a policy type satisfies the minimum structural

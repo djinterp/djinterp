@@ -42,7 +42,7 @@
 * path:      /inc/djinterp/cpp/container/array/array_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.24
-*                                                            revised: 2026.12.28
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -90,11 +90,11 @@ TABLE OF CONTENTS
 #include <utility>      // std::declval
 // djinterp
 #include "../../djinterp.hpp"                         // framework root
+#include "../../meta/trait_detect.hpp"                // D_TYPE_TRAIT_DETECTED,
+                                                      // _HAS_STATIC_MEMBER
 #include "../../meta/type_traits.hpp"                 // is_detected
 #include "../traits/container_traits.hpp"             // is_c_array
 #include "../traits/node_container_traits.hpp"        // has_head_method
-#include "../iterator/iterator_traits.hpp"  // D_TYPE_TRAIT_DETECTED,
-                                            // through trait_detect.hpp
 #include "../iterator/constexpr_iterator_traits.hpp"  // has_constexpr_iteration
 
 
@@ -337,20 +337,8 @@ NS_INTERNAL
 
     // has_inline_capacity_check
     //   helper: detects a static `inline_capacity` member.
-    template<typename Type,
-             typename = void>
-    struct has_inline_capacity_check : std::false_type
-    {};
-
-    // has_inline_capacity_check<Type, void_t<
-    // decltype(Type::inline_capacity) >>
-    //   trait: the `void_t< decltype(Type::inline_capacity) >` case; it
-    // reports true.
-    template<typename Type>
-    struct has_inline_capacity_check<Type, void_t<
-        decltype(Type::inline_capacity)
-    >> : std::true_type
-    {};
+    D_TYPE_TRAIT_HAS_STATIC_MEMBER(has_inline_capacity_check,
+                                   inline_capacity)
 
 NS_END  // internal
 
@@ -509,19 +497,10 @@ public:
 
 NS_INTERNAL
 
-    template<typename Type,
-             typename = void>
-    struct has_chunk_size_field_check : std::false_type
-    {};
-
-    // has_chunk_size_field_check<Type, void_t< decltype(Type::chunk_size) >>
-    //   trait: the `void_t< decltype(Type::chunk_size) >` case; it reports
-    // true.
-    template<typename Type>
-    struct has_chunk_size_field_check<Type, void_t<
-        decltype(Type::chunk_size)
-    >> : std::true_type
-    {};
+    // has_chunk_size_field_check
+    //   helper: detects a static `chunk_size` member.
+    D_TYPE_TRAIT_HAS_STATIC_MEMBER(has_chunk_size_field_check,
+                                   chunk_size)
 
 NS_END  // internal
 
@@ -769,20 +748,10 @@ public:
 
 NS_INTERNAL
 
-    template<typename Type,
-             typename = void>
-    struct has_growth_factor_field_check : std::false_type
-    {};
-
-    // has_growth_factor_field_check<Type, void_t<
-    // decltype(Type::growth_factor) >>
-    //   trait: the `void_t< decltype(Type::growth_factor) >` case; it reports
-    // true.
-    template<typename Type>
-    struct has_growth_factor_field_check<Type, void_t<
-        decltype(Type::growth_factor)
-    >> : std::true_type
-    {};
+    // has_growth_factor_field_check
+    //   helper: detects a static `growth_factor` member.
+    D_TYPE_TRAIT_HAS_STATIC_MEMBER(has_growth_factor_field_check,
+                                   growth_factor)
 
 NS_END  // internal
 
@@ -828,18 +797,10 @@ enum class DArrayLifetime
 
 NS_INTERNAL
 
-    template<typename Type,
-             typename = void>
-    struct has_lifetime_marker : std::false_type
-    {};
-
-    // has_lifetime_marker<Type, void_t< decltype(Type::lifetime) >>
-    //   trait: the `void_t< decltype(Type::lifetime) >` case; it reports true.
-    template<typename Type>
-    struct has_lifetime_marker<Type, void_t<
-        decltype(Type::lifetime)
-    >> : std::true_type
-    {};
+    // has_lifetime_marker
+    //   helper: detects a static `lifetime` member.
+    D_TYPE_TRAIT_HAS_STATIC_MEMBER(has_lifetime_marker,
+                                   lifetime)
 
     // marker_eq
     template<typename       Type,

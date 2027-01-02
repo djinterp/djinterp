@@ -55,7 +55,7 @@
 * path:      /inc/djinterp/cpp/container/node/node_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.30
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -105,11 +105,12 @@ TABLE OF CONTENTS
 #include <cstddef>      // std::size_t
 #include <memory>       // std::allocator, std::allocator_traits
 #include <tuple>        // std::get, std::tuple
-#include <type_traits>  // std::false_type, std::true_type
+#include <type_traits>  // std::enable_if, std::false_type, std::true_type
 #include <utility>      // std::declval
 #include <vector>       // std::vector
 // djinterp
 #include "../../djinterp.hpp"              // framework root
+#include "../../meta/trait_detect.hpp"     // D_TYPE_TRAIT_HAS_STATIC_MEMBER
 #include "../../meta/type_traits.hpp"      // void_t, through type_utility.hpp
 #include "../traits/container_traits.hpp"  // has_data_method
 // re_std
@@ -1321,84 +1322,33 @@ D_STATIC_CONSTEXPR std::size_t dynamic_link_extent =
 
 NS_INTERNAL
 
-    // has_num_links
-    //   helper trait: true iff N exposes a `num_links` static member. Used as
-    // the disambiguation predicate between num_links-priority and
-    // edge_groups-fallback specializations of node_link_count_helper below.
-    //
-    //   PRIOR ART: an earlier revision of this header attempted
-    // to express the negation inline as
-    //     !void_t<decltype(N::num_links)*, int*>() — that is malformed.
-    // `void_t` is a TYPE alias resolving to `void`, not a callable, and `void`
-    // cannot be negated with `!`. Negative-detection in SFINAE has to go
-    // through a boolean trait first; that's what this helper provides.
-    template<typename N,
-             typename = void>
-    struct has_num_links : std::false_type
-    {};
-
-    // has_num_links<N, void_t<decltype(clean_t<N>::num_links)>>
-    //   trait: the case where `decltype(clean_t<N>::num_links)` is well-formed;
-    // it reports true.
-    template<typename N>
-    struct has_num_links<N, void_t<decltype(clean_t<N>::num_links)>>
-        : std::true_type
-    {};
-
-    // node_link_count_helper
-    //   trait: prioritized extraction of compile-time link count. Priority:
-    // num_links > edge_groups > dynamic_link_extent.
-    template<typename N,
-             typename = void,
-             typename = void>
-    struct node_link_count_helper
-        : std::integral_constant<std::size_t, dynamic_link_extent>
-    {};
-
-    // node_link_count_helper — num_links present
-    // node_link_count_helper<N, void_t<decltype(clean_t<N>::num_links)>, Dummy>
-    //   trait: the case where N declares num_links; it reports
-    // `clean_t<N>::num_links`.
-    template<typename N,
-             typename Dummy>
-    struct node_link_count_helper<N,
-        void_t<decltype(clean_t<N>::num_links)>,
-        Dummy>
-        : std::integral_constant<std::size_t, clean_t<N>::num_links>
-    {};
-
-    // node_link_count_helper — only edge_groups present
-    //   (num_links takes priority via partial ordering)
-    // node_link_count_helper (specialization)
-    //   trait: the case where N declares edge_groups but not num_links; it
-    // reports `clean_t<N>::edge_groups`.
-    template<typename N>
-    struct node_link_count_helper<N,
-        typename std::enable_if<
-            !has_num_links<N>::value
-        >::type,
-        void_t<decltype(clean_t<N>::edge_groups)>>
-        : std::integral_constant<std::size_t, clean_t<N>::edge_groups>
-    {};
+    // node_names_num_links / node_names_edge_groups
+    //   traits: whether Type has the static member `num_links`, or
+    // `edge_groups`.
+    D_TYPE_TRAIT_HAS_STATIC_MEMBER(node_names_num_links,
+                                   num_links)
+    D_TYPE_TRAIT_HAS_STATIC_MEMBER(node_names_edge_groups,
+                                   edge_groups)
 
 NS_END  // internal
 
 // node_link_count
-//   trait: extracts the compile-time link count of N. Resolves to
-// dynamic_link_extent for dynamically sized nodes. Prefers `num_links` over
-// `edge_groups` when both are present.
+//   trait: extracts the compile-time link count of N, its `num_links`.
+// Resolves to dynamic_link_extent for a node that declares none; the edge
+// groups of a heterogeneous node are node_edge_group_count's.
 template<typename N,
          typename = void>
 struct node_link_count
     : std::integral_constant<std::size_t, dynamic_link_extent>
 {};
 
-// node_link_count<N, void_t<decltype(clean_t<N>::num_links)>>
+// node_link_count (specialization)
 //   trait: the case where N declares num_links; it reports
 // `clean_t<N>::num_links`.
 template<typename N>
 struct node_link_count<N,
-    void_t<decltype(clean_t<N>::num_links)>>
+    typename std::enable_if<
+        internal::node_names_num_links<clean_t<N>>::value>::type>
     : std::integral_constant<std::size_t, clean_t<N>::num_links>
 {};
 
@@ -1419,12 +1369,13 @@ struct node_edge_group_count
     : std::integral_constant<std::size_t, 0>
 {};
 
-// node_edge_group_count<N, void_t<decltype(clean_t<N>::edge_groups)>>
+// node_edge_group_count (specialization)
 //   trait: the case where N declares edge_groups; it reports
 // `clean_t<N>::edge_groups`.
 template<typename N>
 struct node_edge_group_count<N,
-    void_t<decltype(clean_t<N>::edge_groups)>>
+    typename std::enable_if<
+        internal::node_names_edge_groups<clean_t<N>>::value>::type>
     : std::integral_constant<std::size_t, clean_t<N>::edge_groups>
 {};
 

@@ -38,7 +38,7 @@
 * path:      /inc/djinterp/cpp/container/arena/arena_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.18
-*                                                            revised: 2026.12.31
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -91,11 +91,11 @@ TABLE OF CONTENTS
 
 // std
 #include <cstddef>      // std::size_t
-#include <type_traits>  // std::enable_if, std::false_type, std::true_type
+#include <type_traits>  // std::enable_if, std::integral_constant, ...
 #include <utility>      // std::declval
 // djinterp
 #include "../../djinterp.hpp"           // framework root
-#include "../../meta/trait_detect.hpp"  // D_VOID_T
+#include "../../meta/trait_detect.hpp"  // D_VOID_T, D_TYPE_TRAIT_*
 #include "../../meta/type_utility.hpp"  // clean_t
 #include "./arena.hpp"                  // DTreeLink, DNodeId
 
@@ -157,23 +157,26 @@ struct is_arena_payload : internal::is_arena_payload_helper<Type>
 
 // 2.1    Detection
 //------------------------------------------------------------------------------
+NS_INTERNAL
+
+    // link_policy_names_flags / link_policy_names_num_links
+    //   traits: whether Type has the static member `flags`, or `num_links`.
+    D_TYPE_TRAIT_HAS_STATIC_MEMBER(link_policy_names_flags,
+                                   flags)
+    D_TYPE_TRAIT_HAS_STATIC_MEMBER(link_policy_names_num_links,
+                                   num_links)
+
+NS_END  // internal
+
 // 2.1.1
 // is_link_policy
 //   trait: true when Type, references and cv-qualifiers removed, declares
 // the static members `num_links` and `flags`, as a link policy does.
-template<typename Type,
-         typename Enable = void>
-struct is_link_policy : std::false_type
-{};
-
-// is_link_policy (a policy)
-//   trait: the detected case: both members are there.
 template<typename Type>
-struct is_link_policy<
-    Type,
-    D_VOID_T<decltype(clean_t<Type>::num_links),
-             decltype(clean_t<Type>::flags)>
-> : std::true_type
+struct is_link_policy
+    : std::integral_constant<bool,
+          ( (internal::link_policy_names_num_links<clean_t<Type>>::value) &&
+            (internal::link_policy_names_flags<clean_t<Type>>::value) )>
 {};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
@@ -237,7 +240,8 @@ NS_INTERNAL
     template<typename Policy>
     struct link_policy_flags_helper<
         Policy,
-        D_VOID_T<decltype(clean_t<Policy>::flags)>
+        typename std::enable_if<
+            link_policy_names_flags<clean_t<Policy>>::value>::type
     >
     {
         static D_CONSTEXPR_VAR unsigned value = clean_t<Policy>::flags;
@@ -282,7 +286,8 @@ NS_INTERNAL
     template<typename Policy>
     struct link_policy_num_links_helper<
         Policy,
-        D_VOID_T<decltype(clean_t<Policy>::num_links)>
+        typename std::enable_if<
+            link_policy_names_num_links<clean_t<Policy>>::value>::type
     >
     {
         static D_CONSTEXPR_VAR std::size_t value = clean_t<Policy>::num_links;
@@ -330,7 +335,9 @@ struct is_arena_node<
     Type,
     D_VOID_T<typename clean_t<Type>::payload_type,
              typename clean_t<Type>::link_policy,
-             decltype(clean_t<Type>::num_links),
+             typename std::enable_if<
+                 internal::link_policy_names_num_links<
+                     clean_t<Type>>::value>::type,
              decltype(std::declval<const Type&>().stable_id),
              decltype(std::declval<const Type&>().alive)>
 > : std::true_type

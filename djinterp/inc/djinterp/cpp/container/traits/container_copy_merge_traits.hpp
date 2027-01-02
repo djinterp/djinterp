@@ -64,7 +64,7 @@
 * path:      /inc/djinterp/cpp/container/traits/container_copy_merge_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.03
-*                                                            revised: 2026.12.31
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -224,8 +224,8 @@ NS_INTERNAL
 
     // has_extent_helper
     //   helper: a static `extent` constant - the fixed-capacity convention.
-    D_TYPE_TRAIT_TRUE(has_extent_helper,
-                      decltype(clean_t<Type>::extent))
+    D_TYPE_TRAIT_HAS_STATIC_MEMBER(has_extent_helper,
+                                   extent)
 
     // has_tuple_size_helper
     //   helper: a std::tuple_size specialization - a fixed-size aggregate.
@@ -549,9 +549,9 @@ private:
 public:
     static constexpr bool value =
         ( is_mergeable<Left, Right>::value &&
-          ( internal::has_extent_helper<result_type>::value         ||
-            internal::has_tuple_size_helper<result_type>::value     ||
-            internal::has_static_bounds_helper<result_type>::value  ||
+          ( internal::has_extent_helper<clean_t<result_type>>::value  ||
+            internal::has_tuple_size_helper<result_type>::value       ||
+            internal::has_static_bounds_helper<result_type>::value    ||
             ( internal::has_capacity_helper<result_type>::value &&
               !internal::has_reserve_helper<result_type>::value ) ) );
 };

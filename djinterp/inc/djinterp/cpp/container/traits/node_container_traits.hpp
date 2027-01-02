@@ -37,7 +37,7 @@
 * path:      /inc/djinterp/cpp/container/traits/node_container_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.11
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -98,7 +98,8 @@ D_TYPE_TRAIT_TRUE(has_entry_storage_type,
                   typename clean_t<Type>::entry_storage)
 
 // has_entry_owns_constant
-//   trait: true if Type exposes `entry_owns` as a static bool.
+//   trait: true if Type exposes `entry_owns` as a static const bool, which it
+// names by its address: a field's is a pointer to member.
 template<typename Type,
          typename = void>
 struct has_entry_owns_constant : std::false_type
@@ -109,8 +110,8 @@ struct has_entry_owns_constant : std::false_type
 template<typename Type>
 struct has_entry_owns_constant<Type,
     std::enable_if_t<std::is_same<
-        decltype(clean_t<Type>::entry_owns),
-        const bool>::value>>
+        decltype(&clean_t<Type>::entry_owns),
+        const bool*>::value>>
     : std::true_type
 {};
 

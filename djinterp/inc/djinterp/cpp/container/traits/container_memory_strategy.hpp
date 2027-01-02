@@ -47,7 +47,7 @@
 * path:      /inc/djinterp/cpp/container/traits/container_memory_strategy.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.29
-*                                                            revised: 2026.12.29
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -79,6 +79,7 @@ TABLE OF CONTENTS
 #include <utility>      // std::declval
 // djinterp
 #include "../../djinterp.hpp"                       // framework root
+#include "../../meta/trait_detect.hpp"              // D_TYPE_TRAIT_*
 #include "../../meta/type_traits.hpp"               // detected_or_t
 #include "../../memory/memory_strategy_common.hpp"  // DStorageKind,
                                                     // has_storage_kind,
@@ -96,15 +97,10 @@ NS_DJINTERP
 
 NS_INTERNAL
 
-    template<typename Type,
-             typename = void>
-    struct cms_has_extent : std::false_type
-    {};
-
-    template<typename Type>
-    struct cms_has_extent<Type, void_t<decltype(Type::extent)>>
-        : std::true_type
-    {};
+    // cms_has_extent
+    //   helper: detects a static `extent` member.
+    D_TYPE_TRAIT_HAS_STATIC_MEMBER(cms_has_extent,
+                                   extent)
 
     template<typename Type,
              typename = void>

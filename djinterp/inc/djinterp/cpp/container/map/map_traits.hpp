@@ -63,7 +63,7 @@
 * path:      /inc/djinterp/cpp/container/map/map_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.30
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -97,6 +97,7 @@ TABLE OF CONTENTS
 #include <utility>      // std::declval, std::pair
 // djinterp
 #include "../../djinterp.hpp"              // framework root
+#include "../../meta/trait_detect.hpp"     // D_TYPE_TRAIT_HAS_STATIC_MEMBER
 #include "../../meta/type_traits.hpp"      // clean_t, through type_utility.hpp
 #include "../traits/container_traits.hpp"  // has_hasher_type, has_key_compare
 
@@ -149,10 +150,21 @@ using map_value_compare_expr_t = typename Type::value_compare;
 template<typename Type>
 using map_hasher_expr_t = typename Type::hasher;
 
+NS_INTERNAL
+
+    // map_names_overlay_strategy
+    //   trait: whether Type has a static member `overlay_strategy`.
+    D_TYPE_TRAIT_HAS_STATIC_MEMBER(map_names_overlay_strategy,
+                                   overlay_strategy)
+
+NS_END  // internal
+
 // map_overlay_strategy_expr_t
 //   detector: overlay_strategy static member.
 template<typename Type>
-using map_overlay_strategy_expr_t = decltype(Type::overlay_strategy);
+using map_overlay_strategy_expr_t = typename std::enable_if<
+    internal::map_names_overlay_strategy<Type>::value,
+    decltype(Type::overlay_strategy)>::type;
 
 // map_backing_type_expr_t
 //   detector: backing_container_type nested alias.

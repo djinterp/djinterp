@@ -65,7 +65,7 @@
 * path:      /inc/djinterp/cpp/container/threadsafe_container.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.29
-*                                                            revised: 2026.12.29
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -107,6 +107,7 @@ TABLE OF CONTENTS
 #include <vector>       // std::vector
 // djinterp
 #include "../djinterp.hpp"                           // framework root
+#include "../meta/trait_detect.hpp"                  // D_TYPE_TRAIT_*
 #include "../sync/threadsafe.hpp"                    // lock policies
 #include "../sync/concurrency_strategy_tags.hpp"     // strategy tags
 #include "./traits/threadsafe_container_traits.hpp"  // is_locked_container
@@ -803,6 +804,15 @@ struct is_seqlock_element<Type,
 
 #endif  // D_ENV_CPP_FEATURE_STL_ATOMIC_REF
 
+NS_INTERNAL
+
+    // seqlock_names_extent
+    //   trait: whether Type has a static member `extent`.
+    D_TYPE_TRAIT_HAS_STATIC_MEMBER(seqlock_names_extent,
+                                   extent)
+
+NS_END  // internal
+
 // is_seqlock_container
 //   trait: true when Container keeps `Container::extent` elements of a
 // seqlock element type contiguously at data(), writable through a
@@ -819,7 +829,9 @@ struct is_seqlock_container : std::false_type
 template<typename Container>
 struct is_seqlock_container<Container, std::void_t<
     typename Container::value_type,
-    decltype(Container::extent),
+    typename std::enable_if<
+        internal::seqlock_names_extent<Container>::value
+    >::type,
     typename std::enable_if<
         std::is_same<decltype(std::declval<Container&>().data()),
                      typename Container::value_type*>::value

@@ -51,7 +51,7 @@
 * path:      /inc/djinterp/cpp/container/traits/container_multiplicity_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.30
-*                                                            revised: 2026.12.31
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -78,7 +78,7 @@ TABLE OF CONTENTS
 
 // std
 #include <cstddef>      // std::size_t
-#include <type_traits>  // std::integral_constant, std::false_type
+#include <type_traits>  // std::enable_if, std::integral_constant, ...
 #include <utility>      // std::declval
 // djinterp
 #include "../../djinterp.hpp"           // framework root
@@ -145,6 +145,11 @@ D_TYPE_TRAIT_VALUE_BOOL(has_unique_insert)
 
 NS_INTERNAL
 
+    // names_multiplicity
+    //   trait: whether Type has a static member `multiplicity`.
+    D_TYPE_TRAIT_HAS_STATIC_MEMBER(names_multiplicity,
+                                   multiplicity)
+
     // DMultiplicityMemberHelper
     //   helper: read the opt-in static `DMultiplicity` bound, reporting
     // presence separately so an absent member is distinguishable from a
@@ -162,7 +167,8 @@ NS_INTERNAL
     // static member `DMultiplicity`.
     template<typename Type>
     struct DMultiplicityMemberHelper<Type,
-        D_VOID_T<decltype(clean_t<Type>::multiplicity)>>
+        typename std::enable_if<
+            names_multiplicity<clean_t<Type>>::value>::type>
     {
         static constexpr bool        present = true;
         static constexpr std::size_t value   =

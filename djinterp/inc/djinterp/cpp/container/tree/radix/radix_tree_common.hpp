@@ -110,7 +110,7 @@
 * path:      /inc/djinterp/cpp/container/tree/radix/radix_tree_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.29
-*                                                            revised: 2026.12.31
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -161,9 +161,10 @@ TABLE OF CONTENTS
 #include <type_traits>  // std::enable_if, std::is_pointer, std::false_type
 #include <utility>      // std::declval
 // djinterp
-#include "../../../djinterp.hpp"          // framework root
-#include "../../container_options.hpp"    // the nine axes
-#include "./radix_tree_common_codes.hpp"  // its enum's values
+#include "../../../djinterp.hpp"           // framework root
+#include "../../../meta/trait_detect.hpp"  // D_TYPE_TRAIT_HAS_STATIC_MEMBER
+#include "../../container_options.hpp"     // the nine axes
+#include "./radix_tree_common_codes.hpp"   // its enum's values
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uintptr_t
 #include "../../../../../re_std/cpp/type_traits/bool_constant.hpp"  // re_std::bool_constant
@@ -525,19 +526,10 @@ NS_INTERNAL
         static D_CONSTEXPR bool value = true;
     };
 
-    template<typename Type,
-             typename = void>
-    struct has_option_flags_helper
-    {
-        static D_CONSTEXPR bool value = false;
-    };
-
-    template<typename Type>
-    struct has_option_flags_helper<
-        Type, void_t<decltype(clean_t<Type>::option_flags)>>
-    {
-        static D_CONSTEXPR bool value = true;
-    };
+    // has_option_flags_helper
+    //   helper: detects a static `option_flags` member.
+    D_TYPE_TRAIT_HAS_STATIC_MEMBER(has_option_flags_helper,
+                                   option_flags)
 
 NS_END  // internal
 
@@ -548,7 +540,8 @@ struct has_options_type
 
 template<typename Type>
 struct has_option_flags
-    : re_std::bool_constant<internal::has_option_flags_helper<Type>::value>
+    : re_std::bool_constant<
+          internal::has_option_flags_helper<clean_t<Type>>::value>
 {};
 
 template<typename Type>
