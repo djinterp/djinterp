@@ -35,7 +35,7 @@
 * path:      /inc/djinterp/modules/parsegen/cpp/vparse/peg.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSEGEN_VPARSE_PEG_HPP
@@ -73,7 +73,8 @@ using ::djinterp::parse::DParseStatusMalformed;
 
 // peg
 //   namespace: the PEG operator family.
-namespace peg {
+namespace peg
+{
 
 // opcodes
 //   enum: this family's private opcode space. MEMO is a CALL made through
@@ -195,12 +196,14 @@ struct DSinks
 const std::size_t MEMO_COST = 4u;
 
 DOpSet make_ops();
+
 bool run(
     DParseState<char>&    _state,
     const DProgram&        _prog,
     const DOpSet&         _ops,
     std::vector<DCapture>* _caps = nullptr
 );
+
 std::string fmt(
     const DInstr& _ins
 );

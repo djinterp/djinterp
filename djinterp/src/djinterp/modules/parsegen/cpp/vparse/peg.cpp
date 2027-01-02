@@ -16,9 +16,8 @@
 * path:      /src/djinterp/modules/parsegen/cpp/vparse/peg.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.19
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.30
 *******************************************************************************/
-// djinterp
 #include "djinterp/modules/parsegen/cpp/vparse/peg.hpp"  // corresponding header
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER  // the floor its header has
 
@@ -36,9 +35,11 @@ NS_DJINTERP
 NS_PARSEGEN
 NS_VPARSE
 
-namespace peg {
+namespace peg
+{
 
-namespace {
+namespace
+{
 
 // DCounter
 //   struct: a profile while it is counted: the profile, whose code each

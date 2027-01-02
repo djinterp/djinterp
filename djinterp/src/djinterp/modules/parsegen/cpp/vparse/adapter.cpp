@@ -8,9 +8,8 @@
 * path:      /src/djinterp/modules/parsegen/cpp/vparse/adapter.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
-// djinterp
 #include "djinterp/modules/parsegen/cpp/vparse/adapter.hpp"  // corresponding header
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER  // the floor its header has
 

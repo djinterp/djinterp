@@ -27,7 +27,7 @@
 * path:      /src/djinterp/tools/vparse/cli/commands.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./commands.hpp"  // corresponding header
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER  // the floor the header has
@@ -110,7 +110,6 @@ struct DMatchReport
 //------------------------------------------------------------------------------
 // options
 //------------------------------------------------------------------------------
-
 /**
  * @brief Works out the parts a run prints.
  *
@@ -150,7 +149,6 @@ std::vector<std::string> parts_of(
 //------------------------------------------------------------------------------
 // saving
 //------------------------------------------------------------------------------
-
 /**
  * @brief Finds the id the next run saved in a session folder takes.
  *
@@ -224,7 +222,6 @@ bool save(
 //------------------------------------------------------------------------------
 // what is printed
 //------------------------------------------------------------------------------
-
 /**
  * @brief Says what check found of an accepted grammar, as text; a refused
  *        one's reason is said as an error (common.hpp's refuse()).
@@ -651,7 +648,6 @@ wb::DListing saved_listing(
 //------------------------------------------------------------------------------
 // the steps match and run take
 //------------------------------------------------------------------------------
-
 /**
  * @brief Runs a match's inputs, one run each.
  *

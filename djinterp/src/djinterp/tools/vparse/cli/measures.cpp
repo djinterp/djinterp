@@ -24,7 +24,7 @@
 * path:      /src/djinterp/tools/vparse/cli/measures.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./commands.hpp"  // the records, subcommand::*
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER  // the floor the header has
@@ -150,7 +150,6 @@ struct DCompareReport
 //------------------------------------------------------------------------------
 // the corpus
 //------------------------------------------------------------------------------
-
 /**
  * @brief Reads how a subcommand makes its corpus.
  *
@@ -305,7 +304,6 @@ std::string counted_inputs(
 //------------------------------------------------------------------------------
 // runs
 //------------------------------------------------------------------------------
-
 /**
  * @brief Gives the PEG operators, made once.
  *
@@ -466,7 +464,6 @@ std::vector<std::string> names_of(
 //------------------------------------------------------------------------------
 // what is printed
 //------------------------------------------------------------------------------
-
 /**
  * @brief Writes milliseconds as text: three decimals.
  *
@@ -1256,7 +1253,6 @@ std::string corpus_json(
 //------------------------------------------------------------------------------
 // reading compare's grammars
 //------------------------------------------------------------------------------
-
 /**
  * @brief Works out which frontend reads compare's second grammar.
  *

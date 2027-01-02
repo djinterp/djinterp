@@ -36,7 +36,7 @@
 * path:      /inc/djinterp/modules/parsegen/cpp/grammar.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSEGEN_GRAMMAR_HPP
@@ -135,10 +135,10 @@ public:
         }
 
         DOriginScope(
-            const DOriginScope&
+            const DOriginScope& _other
         ) = delete;
         DOriginScope& operator=(
-            const DOriginScope&
+            const DOriginScope& _other
         ) = delete;
 
         // DOriginScope (move)
@@ -180,10 +180,10 @@ public:
     }
 
     DGrammar(
-        const DGrammar&
+        const DGrammar& _other
     ) = delete;
     DGrammar& operator=(
-        const DGrammar&
+        const DGrammar& _other
     ) = delete;
 
     // DGrammar
@@ -256,6 +256,8 @@ public:
     ) noexcept
     {
         d_parsegen_grammar_notation(this, _notation);
+
+        return;
     }
 
     // empty_expr
@@ -607,20 +609,20 @@ private:
 };
 
 //   The claim this type costs nothing over the C one, checked.
-static_assert(sizeof(DNode) == 32u,
-              "an expression node is thirty-two bytes: kind, flags, two "
-              "links, two operands, a source range, and its source");
-static_assert(std::is_trivial<DNode>::value,
-              "an expression node must remain trivial, or a grammar stops "
-              "being memcpy-able");
-static_assert(std::is_standard_layout<DNode>::value,
-              "an expression node must remain standard-layout");
-static_assert(sizeof(DGrammar) == sizeof(dj_parsegen_grammar),
-              "parsegen::grammar must add no data member");
-static_assert(alignof(DGrammar) == alignof(dj_parsegen_grammar),
-              "parsegen::grammar must add no data member");
-static_assert(std::is_standard_layout<DGrammar>::value,
-              "parsegen::grammar must remain standard-layout");
+D_STATIC_ASSERT(sizeof(DNode) == 32u,
+                "an expression node is thirty-two bytes: kind, flags, two "
+                "links, two operands, a source range, and its source");
+D_STATIC_ASSERT(std::is_trivial<DNode>::value,
+                "an expression node must remain trivial, or a grammar stops "
+                "being memcpy-able");
+D_STATIC_ASSERT(std::is_standard_layout<DNode>::value,
+                "an expression node must remain standard-layout");
+D_STATIC_ASSERT(sizeof(DGrammar) == sizeof(dj_parsegen_grammar),
+                "parsegen::grammar must add no data member");
+D_STATIC_ASSERT(alignof(DGrammar) == alignof(dj_parsegen_grammar),
+                "parsegen::grammar must add no data member");
+D_STATIC_ASSERT(std::is_standard_layout<DGrammar>::value,
+                "parsegen::grammar must remain standard-layout");
 
 NS_END  // parsegen
 NS_END  // djinterp

@@ -16,7 +16,7 @@
 * path:      /src/djinterp/tools/vparse/run.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.22
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/vparse/run.hpp"  // corresponding header
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER  // the floor the header has
@@ -78,7 +78,7 @@ double elapsed_ms(
 std::string now_text()
 {
     const std::time_t now = std::time(nullptr);
-    char              text[32];
+    char              text[32] = {};
 
     std::strftime(text, sizeof(text), "%Y-%m-%d %H:%M:%S",
                   std::localtime(&now));
@@ -92,7 +92,8 @@ std::string ms_text(
     double _ms
 )
 {
-    char text[32];
+    char text[32] = {};
+
     std::snprintf(text, sizeof(text), "%.2f ms", _ms);
 
     return text;
@@ -403,12 +404,30 @@ DTraceStep parse_trace_line(
         const std::string key   = field.substr(0, eq);
         const int         value = std::atoi(field.c_str() + eq + 1);
 
-        if      (key == "ip")    { step.m_ip    = value; }
-        else if (key == "off")   { step.m_off   = value; }
-        else if (key == "calls") { step.m_calls = value; }
-        else if (key == "back")  { step.m_back  = value; }
-        else if (key == "marks") { step.m_marks = value; }
-        else if (key == "caps")  { step.m_caps  = value; }
+        if      (key == "ip")
+        {
+            step.m_ip    = value;
+        }
+        else if (key == "off")
+        {
+            step.m_off   = value;
+        }
+        else if (key == "calls")
+        {
+            step.m_calls = value;
+        }
+        else if (key == "back")
+        {
+            step.m_back  = value;
+        }
+        else if (key == "marks")
+        {
+            step.m_marks = value;
+        }
+        else if (key == "caps")
+        {
+            step.m_caps  = value;
+        }
     }
 
     return step;
@@ -1109,8 +1128,8 @@ void build_notation(
     return;
 }
 
-// read_and_build_ebnf
-//   the EBNF front end: parse, check references, compile.
+// read_ebnf
+//   function: the EBNF front end: parse, check references, compile.
 void read_ebnf(
     DRunRecord& _run
 )
@@ -1274,6 +1293,8 @@ std::string stacks_text(
     return "at most " + calls + ", " + back + ", " + marks + ", " + caps;
 }
 
+// summary_listing
+//   function: the run's figures, a figure a row.
 DListing summary_listing(
     const DRunRecord& _run
 )
@@ -1351,6 +1372,8 @@ DListing summary_listing(
     return out;
 }
 
+// text_listing
+//   function: a text by its lines, or _empty for a text of none.
 DListing text_listing(
     const std::string& _text,
     const std::string& _empty
@@ -1442,6 +1465,8 @@ std::pair<int, int> line_col_at(
              (offset - _starts[static_cast<std::size_t>(line - 1)]) + 1 };
 }
 
+// reading_listing
+//   function: what reading the grammar captured, a capture a row.
 DListing reading_listing(
     const DRunRecord& _run
 )
@@ -1498,6 +1523,8 @@ DListing reading_listing(
     return out;
 }
 
+// rules_listing
+//   function: the grammar's rules, an alternative a row.
 DListing rules_listing(
     const DRunRecord& _run
 )
@@ -1550,6 +1577,8 @@ DListing rules_listing(
     return out;
 }
 
+// plan_listing
+//   function: the generator's plan, a directive a row.
 DListing plan_listing(
     const DRunRecord& _run
 )
@@ -1592,8 +1621,11 @@ DListing plan_listing(
     return out;
 }
 
+// program_listing
+//   function: a program, an instruction a row, under the rules' names of
+// _entry; _empty for a program of none.
 DListing program_listing(
-    const vp::peg::DProgram&         _program,
+    const vp::peg::DProgram&        _program,
     const std::vector<std::string>& _entry,
     const std::string&              _empty
 )
@@ -1669,6 +1701,8 @@ DListing program_listing(
     return out;
 }
 
+// matches_listing
+//   function: where each rule matched in the input, a match a row.
 DListing matches_listing(
     const DRunRecord& _run
 )
@@ -2385,7 +2419,8 @@ std::string escape(
                 if ( (u < 0x20) ||
                      (u == 0x7F) )
                 {
-                    char hex[8];
+                    char hex[8] = {};
+
                     std::snprintf(hex, sizeof(hex), "\\x%02X", u);
                     out += hex;
                 }

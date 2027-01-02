@@ -28,7 +28,7 @@
 * path:      /inc/djinterp/modules/parsegen/cpp/vparse/gen.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSEGEN_VPARSE_GEN_HPP
@@ -55,7 +55,8 @@ NS_VPARSE
 
 // gen
 //   namespace: the generator operator family.
-namespace gen {
+namespace gen
+{
 
 // directives
 //   enum: this family's private opcode space - the generation directives.
@@ -81,13 +82,16 @@ struct DGenInstr
 using DGenProgram = std::vector<DGenInstr>;
 
 DOpSet make_ops();
+
 DGenProgram plan(
     const DRuleset& _grammar
 );
+
 peg::DProgram generate(
     const DGenProgram& _plan,
     const DOpSet&      _ops
 );
+
 peg::DProgram compile(
     const DRuleset& _grammar
 );

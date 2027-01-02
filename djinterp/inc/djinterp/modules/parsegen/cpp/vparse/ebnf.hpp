@@ -35,7 +35,7 @@
 * path:      /inc/djinterp/modules/parsegen/cpp/vparse/ebnf.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSEGEN_VPARSE_EBNF_HPP
@@ -105,6 +105,7 @@ std::pair<DRules, std::string> parse(
     bool*              _ok = nullptr,
     std::string*       _error = nullptr
 );
+
 peg::DProgram compile(
     const DRules&       _rules,
     const std::string& _start,

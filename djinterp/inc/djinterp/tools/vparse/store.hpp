@@ -37,7 +37,7 @@
 * path:      /inc/djinterp/tools/vparse/store.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.22
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -167,6 +167,7 @@ std::string listing_text(
 std::filesystem::path path_from_utf8(
     const std::string& _name
 );
+
 std::string utf8_from_path(
     const std::filesystem::path& _path
 );

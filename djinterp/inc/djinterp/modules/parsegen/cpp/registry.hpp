@@ -30,7 +30,7 @@
 * path:      /inc/djinterp/modules/parsegen/cpp/registry.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSEGEN_REGISTRY_HPP
@@ -264,10 +264,10 @@ public:
     }
 
     DRegistry(
-        const DRegistry&
+        const DRegistry& _other
     ) = delete;
     DRegistry& operator=(
-        const DRegistry&
+        const DRegistry& _other
     ) = delete;
 
     // DRegistry
@@ -417,16 +417,16 @@ private:
 };
 
 //   The claim these types cost nothing over the C ones, checked.
-static_assert(sizeof(DFeatureSet) == sizeof(dj_parsegen_features),
-              "parsegen::feature_set must be exactly the mask it wraps");
-static_assert(std::is_trivially_copyable<DFeatureSet>::value,
-              "parsegen::feature_set must remain trivially copyable");
-static_assert(sizeof(DRegistry) == sizeof(dj_parsegen_registry),
-              "parsegen::registry must add no data member");
-static_assert(alignof(DRegistry) == alignof(dj_parsegen_registry),
-              "parsegen::registry must add no data member");
-static_assert(std::is_standard_layout<DRegistry>::value,
-              "parsegen::registry must remain standard-layout");
+D_STATIC_ASSERT(sizeof(DFeatureSet) == sizeof(dj_parsegen_features),
+                "parsegen::feature_set must be exactly the mask it wraps");
+D_STATIC_ASSERT(std::is_trivially_copyable<DFeatureSet>::value,
+                "parsegen::feature_set must remain trivially copyable");
+D_STATIC_ASSERT(sizeof(DRegistry) == sizeof(dj_parsegen_registry),
+                "parsegen::registry must add no data member");
+D_STATIC_ASSERT(alignof(DRegistry) == alignof(dj_parsegen_registry),
+                "parsegen::registry must add no data member");
+D_STATIC_ASSERT(std::is_standard_layout<DRegistry>::value,
+                "parsegen::registry must remain standard-layout");
 
 NS_END  // parsegen
 NS_END  // djinterp

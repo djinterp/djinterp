@@ -8,9 +8,8 @@
 * path:      /src/djinterp/modules/parsegen/cpp/vparse/notation.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.19
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.30
 *******************************************************************************/
-// djinterp
 #include "djinterp/modules/parsegen/cpp/vparse/notation.hpp"  // corresponding header
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER  // the floor its header has
 #include "djinterp/modules/parsegen/cpp/vparse/gen.hpp"      // gen::compile
@@ -26,9 +25,11 @@ NS_DJINTERP
 NS_PARSEGEN
 NS_VPARSE
 
-namespace notation {
+namespace notation
+{
 
-namespace {
+namespace
+{
 
 const std::string WS      = " \t\n\r";
 const std::string IDSTART = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"

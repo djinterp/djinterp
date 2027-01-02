@@ -31,7 +31,7 @@
 * path:      /inc/djinterp/modules/parsegen/cpp/vparse/lr.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSEGEN_VPARSE_LR_HPP
@@ -113,6 +113,7 @@ struct DResult
 };
 
 DOpSet make_ops();
+
 DResult run(
     DMachine&      _machine,
     const DTable&  _table,

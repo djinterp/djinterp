@@ -15,7 +15,7 @@
 * path:      /src/djinterp/tools/vparse/store.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.22
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/vparse/store.hpp"  // corresponding header
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER  // the floor the header has
@@ -115,7 +115,8 @@ std::string run_folder_name(
     int _id
 )
 {
-    char name[32];
+    char name[32] = {};
+
     std::snprintf(name, sizeof(name), "run-%03d", _id);
 
     return name;
@@ -258,7 +259,7 @@ session_name
 std::string session_name()
 {
     const std::time_t now = std::time(nullptr);
-    char              name[40];
+    char              name[40] = {};
 
     std::strftime(name, sizeof(name), "session-%Y%m%d-%H%M%S",
                   std::localtime(&now));

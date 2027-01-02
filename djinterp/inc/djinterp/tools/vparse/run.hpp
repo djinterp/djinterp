@@ -334,6 +334,7 @@ std::string headline(
 // part_names / part_title
 //   functions: the parts of a run in display order, and each one's title.
 const std::vector<std::string>& part_names();
+
 std::string part_title(
     const std::string& _part
 );
@@ -369,6 +370,7 @@ std::size_t trace_rows(
 std::string escape(
     const std::string& _text
 );
+
 std::pair<int, int> line_col(
     const std::string& _text,
     int                _offset

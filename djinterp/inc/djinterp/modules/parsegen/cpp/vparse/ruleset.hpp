@@ -25,7 +25,7 @@
 * path:      /inc/djinterp/modules/parsegen/cpp/vparse/ruleset.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSEGEN_VPARSE_RULESET_HPP
@@ -50,7 +50,13 @@ NS_VPARSE
 
 // term_kinds
 //   enum: which recognizer a term denotes.
-enum { T_CHAR = 0, T_SET, T_REF, T_ANY };
+enum
+{
+    T_CHAR = 0,
+    T_SET,
+    T_REF,
+    T_ANY
+};
 
 // DTerm
 //   struct: one grammar term, with optional star and capture tag (0 = none).

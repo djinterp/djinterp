@@ -31,7 +31,7 @@
 * path:      /inc/djinterp/modules/parsegen/cpp/analysis.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSEGEN_ANALYSIS_HPP
@@ -82,10 +82,10 @@ public:
     }
 
     DFacts(
-        const DFacts&
+        const DFacts& _other
     ) = delete;
     DFacts& operator=(
-        const DFacts&
+        const DFacts& _other
     ) = delete;
 
     // DFacts
@@ -307,14 +307,14 @@ private:
 };
 
 //   The claim this type costs nothing over the C one, checked.
-static_assert(sizeof(DFacts) == sizeof(dj_parsegen_facts),
-              "parsegen::facts must add no data member");
-static_assert(alignof(DFacts) == alignof(dj_parsegen_facts),
-              "parsegen::facts must add no data member");
-static_assert(std::is_standard_layout<DFacts>::value,
-              "parsegen::facts must remain standard-layout");
-static_assert(std::is_trivial<DNodeFacts>::value,
-              "per-node facts must remain trivial");
+D_STATIC_ASSERT(sizeof(DFacts) == sizeof(dj_parsegen_facts),
+                "parsegen::facts must add no data member");
+D_STATIC_ASSERT(alignof(DFacts) == alignof(dj_parsegen_facts),
+                "parsegen::facts must add no data member");
+D_STATIC_ASSERT(std::is_standard_layout<DFacts>::value,
+                "parsegen::facts must remain standard-layout");
+D_STATIC_ASSERT(std::is_trivial<DNodeFacts>::value,
+                "per-node facts must remain trivial");
 
 NS_END  // parsegen
 NS_END  // djinterp
