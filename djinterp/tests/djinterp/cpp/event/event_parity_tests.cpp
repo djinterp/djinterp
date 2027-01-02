@@ -11,13 +11,11 @@
 * it does besides: bind, unbind, enable, disable, fire or queue, while either
 * side is calling it. Both sides' handlers decide alike as long as they are
 * called alike, so the first difference is the one that is reported.
-*   In four things the two are not alike, and each side says so of itself. Three
-* are while a queue is being processed: what clearing the queue leaves, what is
-* still pending, and what a process() inside the first does. The fourth is an
-* event whose last handler was unbound: C no longer counts it among the events
-* with a handler, and C++ does until it is cleared. tests_event_parity_apart and
-* tests_event_parity_keys hold each side to what it does, and the scripts keep
-* clear of the four.
+*   In three things the two are not alike, and each side says so of itself, all
+* while a queue is being processed: what clearing the queue leaves, what is
+* still pending, and what a process() inside the first does.
+* tests_event_parity_apart holds each side to what it does, and the scripts keep
+* clear of the three.
 *   A handler's state may edit the table as it is let go: C's in its free hook,
 * C++'s in its destructor. Outside a dispatch the two are to leave the table
 * alike. When a state goes during one they do not: C lets go of what was unbound
@@ -31,7 +29,7 @@
 * path:      /tests/djinterp/cpp/event/event_parity_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.29
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 // std
@@ -1416,6 +1414,10 @@ namespace
         {
             what = "the counts of handlers, enabled ones and queued events";
         }
+        else if (_c.key_count() != _cpp.key_count())
+        {
+            what = "the number of events with a handler";
+        }
         else if (_c.longest() != _cpp.longest())
         {
             what = "the most handlers an event has";
@@ -1916,8 +1918,7 @@ tests_event_parity_keys
   The events with a handler, counted.
   Tests the following:
   - binding and clearing count alike
-  - unbinding an event's last handler: C counts the event no more, C++ until
-    it is cleared
+  - unbinding an event's last handler: neither counts the event any more
 */
 static
 bool
@@ -1936,7 +1937,7 @@ tests_event_parity_keys()
     c.unbind(1u);
     cpp.unbind(1u);
     D_TEST_REQUIRE(c.key_count() == 3u);
-    D_TEST_REQUIRE(cpp.key_count() == 4u);
+    D_TEST_REQUIRE(cpp.key_count() == 3u);
 
     c.clear_for(1);
     cpp.clear_for(1);

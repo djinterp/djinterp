@@ -56,7 +56,7 @@
 * path:      /inc/djinterp/cpp/event/event_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.11
-*                                                            revised: 2026.12.28
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -695,7 +695,8 @@ public:
     }
 
     /**
-     * @brief Returns the number of distinct event type keys in the table.
+     * @brief Returns the number of distinct event type keys in the table, one
+     *        whose last entry was removed among them, as its list stays.
      *
      * @return the count.
      */

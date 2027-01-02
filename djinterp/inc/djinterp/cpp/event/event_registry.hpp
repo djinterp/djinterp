@@ -580,13 +580,33 @@ public:
     }
 
     /**
-     * @brief Returns the number of distinct event types with handlers.
+     * @brief Returns the number of distinct event types with handlers, an
+     *        event type whose last handler was unbound not among them.
      *
      * @return the count.
      */
     std::size_t type_count() const
     {
-        return m_table.type_key_count();
+        std::size_t types = 0;
+        std::size_t last  = 0;
+
+        // the entries come event type by event type, so each change of key is
+        // a type more; the table keeps the empty list of a type whose handlers
+        // are gone, and shows no entry of it
+        m_table.for_each_entry(
+            [&types, &last](std::size_t _key,
+                            const internal::DHandlerEntry&)
+            {
+                if ( (types == 0) ||
+                     (_key != last) )
+                {
+                    ++types;
+                }
+
+                last = _key;
+            });
+
+        return types;
     }
 
     /**
