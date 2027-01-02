@@ -9,6 +9,8 @@
 * UTF-8 literal unless D_BOX_ASCII asks for the stand-in. The UTF-8 literals
 * are escaped bytes, so the source stays ASCII, and plain strings, so they
 * compile in C89 and C99 as in C++.
+*   The names the comments give the characters are Unicode's. Its licence is in
+* docs/unicode_license.txt, and has to go with this file.
 *
 * HOW TO USE
 * ----------
@@ -32,7 +34,7 @@
 * path:      /inc/djinterp/c/text/symbol/box_drawing.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.10.07
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*

@@ -9,7 +9,8 @@
 * indexed by the next ten bits of the stream, as they arrive least
 * significant first, and a longer one bit by bit. The whole output is kept,
 * so a distance reaches back into it directly; a stream whose length is
-* known is held to it.
+* known is held to it. Reading a code bit by bit is as Mark Adler's puff does
+* it, whose notice is in docs/zlib_puff_license.txt.
 *
 *
 * requires:  C99 <--> C23

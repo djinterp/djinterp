@@ -5,14 +5,15 @@
 *   The ten tabulated faces' advances were extracted from pdf_metrics.hpp by a
 * script that asserts 256 values per face; the four Courier faces are computed.
 * Strings are summed in integer per-mille-em units and scaled once, as
-* pdf_metrics.h specifies.
+* pdf_metrics.h specifies. The advances are Adobe's: its notice is in
+* docs/adobe_afm_license.txt, and has to go with this file.
 *
 *
 * requires:  C99 <--> C23
 * path:      /src/djinterp/c/util/pdf/pdf_metrics.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.30
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/pdf/pdf_metrics.h"  // corresponding header
 // std

@@ -82,6 +82,14 @@ if (EXISTS "${DJINTERP_PROJECT_ROOT}/../LICENSE")
         COMPONENT   djinterp_headers)
 endif()
 
+# the notices of the work that parts of the tree follow, which go with them
+file(GLOB _djinterp_notices "${DJINTERP_PROJECT_ROOT}/docs/*_license.txt")
+if (_djinterp_notices)
+    install(FILES ${_djinterp_notices}
+        DESTINATION "${CMAKE_INSTALL_DATADIR}/licenses/djinterp"
+        COMPONENT   djinterp_headers)
+endif()
+
 add_library(djinterp_header_only INTERFACE)
 target_include_directories(djinterp_header_only INTERFACE
     "$<BUILD_INTERFACE:${DJINTERP_INC_ROOT}>"
