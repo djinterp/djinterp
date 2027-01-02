@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/parse/c/expr/expr_tests_fixtures.c
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.12.29
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "./expr_tests.h"  // corresponding header
 
@@ -570,11 +570,11 @@ d_tests_expr_parse(
 )
 {
     struct dj_parse_expr_source       source = {0};
-    struct dj_parse_expr_array_source state = {0};
-    const int                         count = d_tests_expr_lex(_text,
-                                                               _lexer,
-                                                               _run->tokens,
-                                                               4096);
+    struct dj_parse_expr_array_source state  = {0};
+    const int                         count  = d_tests_expr_lex(_text,
+                                                                _lexer,
+                                                                _run->tokens,
+                                                                4096);
 
     d_parse_diag_sink_init(&_run->sink,
                            _run->items,
@@ -1547,10 +1547,10 @@ d_internal_dawk_pipe(
     uint32_t*                         _out
 )
 {
-    struct dj_parse_expr_term* term = d_parse_expr_parser_term(_parser);
-    struct dj_parse_expr_token next = {0};
+    struct dj_parse_expr_term* term    = d_parse_expr_parser_term(_parser);
+    struct dj_parse_expr_token next    = {0};
     uint32_t                   kids[2] = {0};
-    uint32_t                   count = 0u;
+    uint32_t                   count   = 0u;
 
     (void)_ctx;
     (void)_token;
@@ -2060,7 +2060,7 @@ d_tests_expr_cases(
     for (size_t i = 0u; i < _count; ++i)
     {
         static struct dj_tests_expr_run run = {0};
-        struct dj_tests_expr_text       b = {0};
+        struct dj_tests_expr_text       b   = {0};
 
         memset(&run,
                0,
@@ -2253,7 +2253,7 @@ d_internal_gen_list(
     uint32_t                   _kind
 )
 {
-    uint32_t       c[4] = {0};
+    uint32_t       c[4]  = {0};
     const uint32_t lead  = (_kind <= 1u) ? 1u : 0u;
     const uint32_t items = (_kind == 1u) ? 1u + d_tests_expr_random(_rng,
                                                                     2u)
@@ -2281,8 +2281,8 @@ d_internal_gen_list(
         for (uint32_t r = 0u; r < rows; ++r)
         {
             uint32_t       e[3] = {0};
-            const uint32_t n = 1u + d_tests_expr_random(_rng,
-                                                        3u);
+            const uint32_t n    = 1u + d_tests_expr_random(_rng,
+                                                           3u);
 
             // each item of the row
             for (uint32_t i = 0u; i < n; ++i)

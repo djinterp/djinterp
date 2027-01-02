@@ -35,7 +35,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/diagnostic.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -330,7 +330,7 @@ public:
     //   constructor: positions the iterator at one index of a sink.
     constexpr DDiagnosticIterator(
         const dj_parse_diag_sink* _sink,
-        re_std::uint32_t            _index
+        re_std::uint32_t          _index
     ) noexcept
         : m_sink(_sink),
           m_index(_index)
@@ -390,7 +390,7 @@ public:
 
 private:
     const dj_parse_diag_sink* m_sink;
-    re_std::uint32_t            m_index;
+    re_std::uint32_t          m_index;
 };
 
 // 2.2    The sink
@@ -497,10 +497,10 @@ public:
     //   function: accepts a diagnostic.  Returns false only when the sink
     // rejected it outright - a stored-or-not distinction is truncated().
     bool emit(
-        DSeverity         _severity,
+        DSeverity        _severity,
         re_std::uint16_t _domain,
         re_std::uint16_t _code,
-        const DSpan&      _span,
+        const DSpan&     _span,
         const char*      _message
     ) noexcept
     {
@@ -517,7 +517,7 @@ public:
     bool note(
         re_std::uint16_t _domain,
         re_std::uint16_t _code,
-        const DSpan&      _span,
+        const DSpan&     _span,
         const char*      _message
     ) noexcept
     {
@@ -535,7 +535,7 @@ public:
     bool warning(
         re_std::uint16_t _domain,
         re_std::uint16_t _code,
-        const DSpan&      _span,
+        const DSpan&     _span,
         const char*      _message
     ) noexcept
     {
@@ -547,7 +547,7 @@ public:
     bool error(
         re_std::uint16_t _domain,
         re_std::uint16_t _code,
-        const DSpan&      _span,
+        const DSpan&     _span,
         const char*      _message
     ) noexcept
     {
@@ -559,7 +559,7 @@ public:
     bool fatal(
         re_std::uint16_t _domain,
         re_std::uint16_t _code,
-        const DSpan&      _span,
+        const DSpan&     _span,
         const char*      _message
     ) noexcept
     {
@@ -571,10 +571,10 @@ public:
     //   function: accepts a diagnostic whose message is formatted printf-style.
     template<typename... Args>
     bool emitf(
-        DSeverity         _severity,
+        DSeverity        _severity,
         re_std::uint16_t _domain,
         re_std::uint16_t _code,
-        const DSpan&      _span,
+        const DSpan&     _span,
         const char*      _format,
         Args...          _args
     ) noexcept
@@ -733,7 +733,7 @@ public:
 
 private:
     dj_parse_diagnostic m_items[Items];
-    char               m_text[Text];
+    char                m_text[Text];
 };
 
 // 2.4    Layout guarantees

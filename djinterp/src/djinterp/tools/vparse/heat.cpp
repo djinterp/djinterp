@@ -14,7 +14,7 @@
 * path:      /src/djinterp/tools/vparse/heat.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.23
-*                                                            revised: 2026.12.22
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/vparse/heat.hpp"  // corresponding header
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER  // the floor the header has
@@ -49,9 +49,9 @@ ui::DRgba rgba_of(
 )
 {
     return ui::DRgba(static_cast<float>((_hex >> 16) & 0xFF) / 255.0f,
-                    static_cast<float>((_hex >> 8) & 0xFF) / 255.0f,
-                    static_cast<float>(_hex & 0xFF) / 255.0f,
-                    _alpha);
+                     static_cast<float>((_hex >> 8) & 0xFF) / 255.0f,
+                     static_cast<float>(_hex & 0xFF) / 255.0f,
+                     _alpha);
 }
 
 // owner_rows
@@ -651,7 +651,7 @@ DListing heat_listing(
         const std::string text = text_at(_space, _run, c.m_col);
 
         out.m_rows.push_back({ rule, at, text, std::to_string(c.m_entries),
-                             std::to_string(c.m_steps) });
+                               std::to_string(c.m_steps) });
         out.m_keys.push_back(rule + " " + at + " " +
                              std::to_string(c.m_entries) + "/" +
                              std::to_string(c.m_steps));

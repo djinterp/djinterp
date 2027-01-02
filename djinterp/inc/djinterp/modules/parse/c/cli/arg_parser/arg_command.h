@@ -47,7 +47,7 @@
 * path:      /inc/djinterp/modules/parse/c/cli/arg_parser/arg_command.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -338,8 +338,8 @@ enum dj_arg_name_match
 // true; for d_arg_command_add_flag_function, the summed count. Returns a
 // status, as the other callbacks do.
 typedef int (*dj_arg_flag_fn)(struct dj_arg_option* _option,
-                             long                 _count,
-                             void*                _context);
+                              long                  _count,
+                              void*                 _context);
 
 #if defined(INTMAX_MAX)
 
@@ -349,8 +349,8 @@ typedef int (*dj_arg_flag_fn)(struct dj_arg_option* _option,
 // d_arg_command_add_flag_function_intmax, where a `long` may be narrower.
 // Declared where dstdint.h declares intmax_t, as d_arg_parse_intmax is.
 typedef int (*dj_arg_flag_intmax_fn)(struct dj_arg_option* _option,
-                                    intmax_t             _count,
-                                    void*                _context);
+                                     intmax_t              _count,
+                                     void*                 _context);
 
 #endif  // INTMAX_MAX
 
@@ -359,7 +359,7 @@ typedef int (*dj_arg_flag_intmax_fn)(struct dj_arg_option* _option,
 //   type: called for each option a traversal finds; a status other than
 // D_ARG_OK stops the traversal, which returns it.
 typedef int (*dj_arg_option_visit_fn)(struct dj_arg_option* _option,
-                                     void*                _context);
+                                      void*                 _context);
 
 // 1.3.4
 // dj_arg_extra_visit_fn
@@ -367,14 +367,14 @@ typedef int (*dj_arg_option_visit_fn)(struct dj_arg_option* _option,
 // what it was taken to be; a status other than D_ARG_OK stops the
 // traversal, which returns it.
 typedef int (*dj_arg_extra_visit_fn)(const struct dj_arg_extra* _extra,
-                                    void*                     _context);
+                                     void*                      _context);
 
 // 1.3.5
 // dj_arg_group_visit_fn
 //   type: called with each option group name a traversal finds; a status
 // other than D_ARG_OK stops the traversal, which returns it.
 typedef int (*dj_arg_group_visit_fn)(struct dj_pack_text _group,
-                                    void*              _context);
+                                     void*               _context);
 
 
 //==============================================================================

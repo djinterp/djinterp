@@ -31,7 +31,7 @@
 * path:      /src/djinterp/modules/parsegen/c/lr_ielr.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parsegen/c/lr.h"  // corresponding header
 // std
@@ -171,8 +171,8 @@ d_internal_edges_csr(
     }
 
     uint32_t* const fill = (uint32_t*)d_parsegen_lr_internal_alloc(_build,
-                                                                    _gotos,
-                                                                    4u);
+                                                                   _gotos,
+                                                                   4u);
 
     if (!fill)
     {

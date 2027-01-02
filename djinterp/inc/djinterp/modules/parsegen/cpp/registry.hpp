@@ -30,7 +30,7 @@
 * path:      /inc/djinterp/modules/parsegen/cpp/registry.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSEGEN_REGISTRY_HPP
@@ -256,7 +256,7 @@ public:
     // DRegistry
     //   constructor: a registry over a caller-supplied table.
     DRegistry(
-        DStage*           _stages,
+        DStage*          _stages,
         re_std::uint32_t _capacity
     ) noexcept
     {

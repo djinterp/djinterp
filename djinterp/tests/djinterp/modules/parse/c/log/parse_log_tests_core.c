@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/modules/parse/c/log/parse_log_tests_core.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.29
-*                                                            revised: 2026.12.29
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "./parse_log_tests.h"  // corresponding header
 // djinterp
@@ -96,8 +96,8 @@ d_internal_core_said(
     const char*                            _text
 )
 {
-    const struct dj_parse_diagnostic* const d = d_parse_diag_at(&_s->sink,
-                                                                _index);
+    const struct dj_parse_diagnostic* const d    = d_parse_diag_at(&_s->sink,
+                                                                   _index);
     const char* const                       text =
         d_parse_diag_message(&_s->sink,
                              d);

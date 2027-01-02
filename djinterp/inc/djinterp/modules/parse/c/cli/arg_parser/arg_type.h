@@ -41,7 +41,7 @@
 * path:      /inc/djinterp/modules/parse/c/cli/arg_parser/arg_type.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -133,10 +133,10 @@ struct dj_arg_convert_context
 // value does not convert into keeps its value, where CLI11's conversions
 // leave a partial result.
 typedef int (*dj_arg_convert_fn)(const struct dj_arg_type*            _type,
-                                const struct dj_pack_text*           _values,
-                                size_t                              _count,
-                                void*                               _target,
-                                const struct dj_arg_convert_context* _context);
+                                 const struct dj_pack_text*           _values,
+                                 size_t                               _count,
+                                 void*                                _target,
+                                 const struct dj_arg_convert_context* _context);
 
 // 1.1.3
 // dj_arg_format_fn
@@ -145,8 +145,8 @@ typedef int (*dj_arg_convert_fn)(const struct dj_arg_type*            _type,
 // and to write configuration files. Returns D_ARG_OK, or the status of a
 // sink that refused the text.
 typedef int (*dj_arg_format_fn)(const struct dj_arg_type* _type,
-                               const void*              _value,
-                               struct dj_pack_sink       _sink);
+                                const void*               _value,
+                                struct dj_pack_sink       _sink);
 
 // 1.1.4
 // Type flags

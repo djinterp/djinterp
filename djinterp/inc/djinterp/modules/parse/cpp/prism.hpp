@@ -53,7 +53,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/prism.hpp
 * link(s):   ch-parsing.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -139,7 +139,7 @@ NS_PARSE
 //   Element    the surface stream element type (char by default).
 template<typename Carrier,
          typename Element = char,
-         typename Enable   = void>
+         typename Enable  = void>
 struct compose_traits;
 
 NS_INTERNAL
@@ -429,8 +429,8 @@ template<typename Carrier,
 D_NODISCARD
 DPrism<Other, Element> dimap(
     const DPrism<Carrier, Element>& _p,
-    Forward                        _f,
-    Backward                       _g
+    Forward                         _f,
+    Backward                        _g
 )
 {
     // profunctor_traits expects (pre, post); we receive (post, pre)
@@ -459,7 +459,7 @@ template<typename Carrier,
 D_NODISCARD
 bool check_compose_parse(
     const DPrism<Carrier, Element>& _p,
-    const Carrier&                 _t
+    const Carrier&                  _t
 )
 {
     std::basic_string<Element> surface = _p.compose(_t);
@@ -487,7 +487,7 @@ template<typename Carrier,
          typename Element>
 D_NODISCARD
 bool check_parse_compose(
-    const DPrism<Carrier, Element>&    _p,
+    const DPrism<Carrier, Element>&   _p,
     const std::basic_string<Element>& _s
 )
 {
@@ -530,8 +530,8 @@ struct profunctor_traits<parse::DPrism<Carrier, Element>, void>
     static
     auto dimap(
         const parse::DPrism<Carrier, Element>& _p,
-        Pre                                   _pre,
-        Post                                  _post
+        Pre                                    _pre,
+        Post                                   _post
     ) -> parse::DPrism<
            typename std::decay<
                decltype(_post(std::declval<Carrier>()))>::type,

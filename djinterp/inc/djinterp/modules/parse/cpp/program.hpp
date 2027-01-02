@@ -38,7 +38,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/program.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -441,7 +441,7 @@ public:
 // that must not allocate - a program whose size is known, or one built on a
 // target with no allocator at all.
 template<re_std::uint32_t Capacity,
-         re_std::uint32_t PoolBytes    = 256u,
+         re_std::uint32_t PoolBytes   = 256u,
          re_std::uint32_t PoolEntries = 16u>
 class DFixedProgram : public DProgram
 {
@@ -462,7 +462,7 @@ public:
 
 private:
     DInstr              m_code[Capacity];
-    char               m_bytes[PoolBytes];
+    char                m_bytes[PoolBytes];
     dj_parse_pool_entry m_entries[PoolEntries];
 };
 

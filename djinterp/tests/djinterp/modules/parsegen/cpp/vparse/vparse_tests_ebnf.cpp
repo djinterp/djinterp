@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/modules/parsegen/cpp/vparse/vparse_tests_ebnf.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "./vparse_tests.hpp"  // helpers, and the section declarations
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER  // the floor its header has
@@ -53,7 +53,7 @@ vp::peg::DProgram build(
 //   function: whether a program accepts every input of one list and none of
 // another.
 bool agrees(
-    const vp::peg::DProgram&            _program,
+    const vp::peg::DProgram&           _program,
     std::initializer_list<const char*> _accepted,
     std::initializer_list<const char*> _refused
 )
@@ -138,7 +138,7 @@ bool tests_ebnf_arithmetic()
         "Factor = \"(\" Expr \")\" | Digit ;\n"
         "Digit  = \"0\"|\"1\"|\"2\"|\"3\"|\"4\""
                 "|\"5\"|\"6\"|\"7\"|\"8\"|\"9\" ;\n";
-    const std::string klass =
+    const std::string klass    =
         "Expr   = Term (\"+\" Term)* ;\n"
         "Term   = Factor (\"*\" Factor)* ;\n"
         "Factor = \"(\" Expr \")\" | Digit ;\n"

@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/modules/parse/c/stress/stress_tests_bytes.c
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.18
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "./stress_tests.h"  // corresponding header
 
@@ -485,7 +485,7 @@ d_tests_stress_fuzz_one(
 
     static struct dj_parse_expr_signature   s      = {0};
     static struct dj_parse_expr_scan_config config = {0};
-    static bool                             built = false;
+    static bool                             built  = false;
     int                                     status = 0;
 
     // the dawk signature is built once

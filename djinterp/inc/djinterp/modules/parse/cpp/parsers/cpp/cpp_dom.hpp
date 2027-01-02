@@ -57,7 +57,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/parsers/cpp/cpp_dom.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.16
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -120,7 +120,7 @@ NS_DJINTERP
 
 template<typename DomNode,
          typename LinkPolicy = DFullNaryLinkPolicy,
-         typename Allocator   = std::allocator<
+         typename Allocator  = std::allocator<
              DArenaNode<DomNode, LinkPolicy>>>
 class DDomTreeBase : public DArenaTree<DomNode,
                                          LinkPolicy,
@@ -661,7 +661,7 @@ public:
     )
     {
         DCppDomNode nd(symbol_kind::translation_unit,
-                        intern(_filename));
+                       intern(_filename));
         nd.m_file          = nd.m_name;
         nd.m_is_definition = true;
 
@@ -681,7 +681,7 @@ public:
     )
     {
         DCppDomNode nd(symbol_kind::namespace_decl,
-                        intern(_name));
+                       intern(_name));
         nd.m_is_definition = true;
 
         return base_type::add_child(_parent, nd);
@@ -692,12 +692,12 @@ public:
     DNodeId add_class(
         DNodeId            _parent,
         const std::string& _name,
-        re_std::uint64_t   _quals = qualifier::none,
+        re_std::uint64_t   _quals  = qualifier::none,
         re_std::uint8_t    _access = access_specifier::unspecified
     )
     {
         DCppDomNode nd(symbol_kind::class_decl,
-                        intern(_name));
+                       intern(_name));
         nd.m_qualifiers = _quals;
         nd.m_access     = _access;
 
@@ -712,12 +712,12 @@ public:
     DNodeId add_struct(
         DNodeId            _parent,
         const std::string& _name,
-        re_std::uint64_t   _quals = qualifier::none,
+        re_std::uint64_t   _quals  = qualifier::none,
         re_std::uint8_t    _access = access_specifier::unspecified
     )
     {
         DCppDomNode nd(symbol_kind::struct_decl,
-                        intern(_name));
+                       intern(_name));
         nd.m_qualifiers = _quals;
         nd.m_access     = _access;
 
@@ -736,7 +736,7 @@ public:
     )
     {
         DCppDomNode nd(symbol_kind::enum_decl,
-                        intern(_name));
+                       intern(_name));
         nd.m_access = _access;
 
         DNodeId id = base_type::add_child(_parent, nd);
@@ -759,7 +759,7 @@ public:
     )
     {
         DCppDomNode nd(symbol_kind::function_decl,
-                        intern(_name));
+                       intern(_name));
         nd.m_return_type = intern(_return_type);
         nd.m_qualifiers  = _quals;
 
@@ -772,12 +772,12 @@ public:
         DNodeId            _parent,
         const std::string& _name,
         const std::string& _return_type,
-        re_std::uint64_t   _quals = qualifier::none,
+        re_std::uint64_t   _quals  = qualifier::none,
         re_std::uint8_t    _access = access_specifier::public_
     )
     {
         DCppDomNode nd(symbol_kind::method_decl,
-                        intern(_name));
+                       intern(_name));
         nd.m_return_type = intern(_return_type);
         nd.m_qualifiers  = _quals;
         nd.m_access      = _access;
@@ -792,7 +792,7 @@ public:
     //   method: adds a constructor declaration.
     DNodeId add_constructor(
         DNodeId          _parent,
-        re_std::uint64_t _quals = qualifier::none,
+        re_std::uint64_t _quals  = qualifier::none,
         re_std::uint8_t  _access = access_specifier::public_
     )
     {
@@ -800,7 +800,7 @@ public:
         DDomStringId ctor_name = payload(_parent).m_name;
 
         DCppDomNode nd(symbol_kind::constructor_decl,
-                        ctor_name);
+                       ctor_name);
         nd.m_qualifiers = _quals;
         nd.m_access     = _access;
 
@@ -814,7 +814,7 @@ public:
     //   method: adds a destructor declaration.
     DNodeId add_destructor(
         DNodeId          _parent,
-        re_std::uint64_t _quals = qualifier::none,
+        re_std::uint64_t _quals  = qualifier::none,
         re_std::uint8_t  _access = access_specifier::public_
     )
     {
@@ -823,7 +823,7 @@ public:
             "~" + resolve(payload(_parent).m_name);
 
         DCppDomNode nd(symbol_kind::destructor_decl,
-                        intern(dtor_name));
+                       intern(dtor_name));
         nd.m_qualifiers = _quals;
         nd.m_access     = _access;
 
@@ -843,12 +843,12 @@ public:
         DNodeId            _parent,
         const std::string& _name,
         const std::string& _type,
-        re_std::uint64_t   _quals = qualifier::none,
+        re_std::uint64_t   _quals  = qualifier::none,
         re_std::uint8_t    _access = access_specifier::private_
     )
     {
         DCppDomNode nd(symbol_kind::field_decl,
-                        intern(_name));
+                       intern(_name));
         nd.m_type_spelling = intern(_type);
         nd.m_qualifiers    = _quals;
         nd.m_access        = _access;
@@ -870,7 +870,7 @@ public:
     )
     {
         DCppDomNode nd(symbol_kind::variable_decl,
-                        intern(_name));
+                       intern(_name));
         nd.m_type_spelling = intern(_type);
         nd.m_qualifiers    = _quals;
 
@@ -885,7 +885,7 @@ public:
     )
     {
         DCppDomNode nd(symbol_kind::enum_constant,
-                        intern(_name));
+                       intern(_name));
 
         return base_type::add_child(_parent, nd);
     }
@@ -904,7 +904,7 @@ public:
     )
     {
         DCppDomNode nd(symbol_kind::parameter_decl,
-                        intern(_name));
+                       intern(_name));
         nd.m_type_spelling = intern(_type);
 
         DNodeId id = base_type::add_child(_parent, nd);
@@ -923,7 +923,7 @@ public:
     )
     {
         DCppDomNode nd(symbol_kind::template_param,
-                        intern(_name));
+                       intern(_name));
         nd.m_type_spelling = intern(_type);
 
         DNodeId id = base_type::add_child(_parent, nd);
@@ -944,7 +944,7 @@ public:
     )
     {
         DCppDomNode nd(symbol_kind::base_specifier,
-                        intern(_base_name));
+                       intern(_base_name));
         nd.m_access = _access;
 
         if (_is_virtual)
@@ -972,7 +972,7 @@ public:
     )
     {
         DCppDomNode nd(symbol_kind::typedef_decl,
-                        intern(_name));
+                       intern(_name));
         nd.m_underlying_type = intern(_underlying);
         nd.m_access          = _access;
 
@@ -992,7 +992,7 @@ public:
     )
     {
         DCppDomNode nd(symbol_kind::type_alias_decl,
-                        intern(_name));
+                       intern(_name));
         nd.m_underlying_type = intern(_underlying);
         nd.m_access          = _access;
 
@@ -1010,7 +1010,7 @@ public:
     )
     {
         DCppDomNode nd(symbol_kind::friend_decl,
-                        intern(_name));
+                       intern(_name));
 
         return base_type::add_child(_parent, nd);
     }

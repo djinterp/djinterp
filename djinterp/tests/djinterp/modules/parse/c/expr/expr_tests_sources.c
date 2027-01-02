@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/modules/parse/c/expr/expr_tests_sources.c
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.10
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "./expr_tests.h"  // corresponding header
 
@@ -196,11 +196,11 @@ d_internal_scan_holds(
     for (size_t i = 0u; ( (ok) &&
                           (i < _count) ); ++i)
     {
-        struct dj_parse_expr_token k = {0};
-        const int                  got = _source->next(_source->ctx,
-                                                       D_PARSE_EXPR_OPERAND,
-                                                       1u,
-                                                       &k);
+        struct dj_parse_expr_token k    = {0};
+        const int                  got  = _source->next(_source->ctx,
+                                                        D_PARSE_EXPR_OPERAND,
+                                                        1u,
+                                                        &k);
         const int                  want =
             (_want[i].cls == D_PARSE_EXPR_CLASS_END) ? 0 : 1;
 
@@ -463,10 +463,10 @@ d_internal_waits(
 )
 {
     static struct dj_tests_expr_run  run     = {0};
-    struct dj_parse_expr_scan_config config = {0};
+    struct dj_parse_expr_scan_config config  = {0};
     struct dj_parse_expr_scanner     scanner = {0};
-    struct dj_parse_expr_source      source = {0};
-    int                              status = D_PARSE_EXPR_FATAL;
+    struct dj_parse_expr_source      source  = {0};
+    int                              status  = D_PARSE_EXPR_FATAL;
 
     memset(&config,
            0,
@@ -738,14 +738,14 @@ d_tests_expr_scratch(void)
         run.options.scratch      = (pass > 0) ? (void*)room : NULL;
         run.options.scratch_size = (pass == 1) ? need : 64u;
 
-        const bool read =
+        const bool  read =
             (d_tests_expr_parse(&run,
                                 &s,
                                 text,
                                 0u) == D_PARSE_EXPR_OK);
-        const char* got = d_tests_expr_sexpr(&run.term,
-                                             run.result.root,
-                                             &b);
+        const char* got  = d_tests_expr_sexpr(&run.term,
+                                              run.result.root,
+                                              &b);
 
         // the first pass's reading is the one the others must match
         if (pass == 0)

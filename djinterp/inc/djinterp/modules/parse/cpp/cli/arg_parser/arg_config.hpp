@@ -43,7 +43,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/cli/arg_parser/arg_config.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -339,22 +339,22 @@ public:
     // that stopped it. The defaults are the C library's (arg_config.h).
     virtual
     cli::DStatus from_config(
-        const DText&   _input,
+        const DText&  _input,
         DConfigItems& _out,
-        DBuffer&       _error
+        DBuffer&      _error
     ) const;
     virtual
     cli::DStatus to_config(
-        const cli::DCommand&       _command,
+        const cli::DCommand&     _command,
         DConfigOutputMode::value _mode,
-        bool                      _write_description,
-        const DText&               _prefix,
-        DBuffer&                   _out
+        bool                     _write_description,
+        const DText&             _prefix,
+        DBuffer&                 _out
     ) const;
     virtual
     cli::DStatus to_flag(
         const DConfigEntry& _item,
-        DBuffer&             _out
+        DBuffer&            _out
     ) const;
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
@@ -362,7 +362,7 @@ public:
     // from_file(name), through this format's operations, the items
     // appended to `_out` and a failure's description to `_error`
     cli::DStatus from_text(
-        const DText&      _input,
+        const DText&     _input,
         DConfigItemList& _out,
         std::string&     _error
     ) const;
@@ -417,18 +417,18 @@ NS_INTERNAL
 
         DFromConfigCall(
             const DConfigFormat& _self,
-            const DText&          _input,
+            const DText&         _input,
             DConfigItems&        _out,
-            DBuffer&              _error
+            DBuffer&             _error
         ) D_NOEXCEPT;
 
         int operator()() const;
 
     private:
         const DConfigFormat& m_self;
-        const DText&          m_input;
+        const DText&         m_input;
         DConfigItems&        m_out;
-        DBuffer&              m_error;
+        DBuffer&             m_error;
     };
 
     class DToConfigCall
@@ -437,23 +437,23 @@ NS_INTERNAL
         typedef int result_type;
 
         DToConfigCall(
-            const DConfigFormat&      _self,
-            const cli::DCommand&       _command,
+            const DConfigFormat&     _self,
+            const cli::DCommand&     _command,
             DConfigOutputMode::value _mode,
-            bool                      _write_description,
-            const DText&               _prefix,
-            DBuffer&                   _out
+            bool                     _write_description,
+            const DText&             _prefix,
+            DBuffer&                 _out
         ) D_NOEXCEPT;
 
         int operator()() const;
 
     private:
-        const DConfigFormat&      m_self;
-        const cli::DCommand&       m_command;
+        const DConfigFormat&     m_self;
+        const cli::DCommand&     m_command;
         DConfigOutputMode::value m_mode;
-        bool                      m_write_description;
-        const DText&               m_prefix;
-        DBuffer&                   m_out;
+        bool                     m_write_description;
+        const DText&             m_prefix;
+        DBuffer&                 m_out;
     };
 
     class DToFlagCall
@@ -464,7 +464,7 @@ NS_INTERNAL
         DToFlagCall(
             const DConfigFormat& _self,
             const DConfigEntry&  _item,
-            DBuffer&              _out
+            DBuffer&             _out
         ) D_NOEXCEPT;
 
         int operator()() const;
@@ -472,7 +472,7 @@ NS_INTERNAL
     private:
         const DConfigFormat& m_self;
         const DConfigEntry&  m_item;
-        DBuffer&              m_out;
+        DBuffer&             m_out;
     };
 
     // 3.1.2
@@ -579,8 +579,8 @@ inline
 std::string DConfigEntry::fullname() const
 {
     internal::DScratch written;
-    const int         result = d_arg_config_item_fullname(m_item,
-                                                          written.get());
+    const int          result = d_arg_config_item_fullname(m_item,
+                                                           written.get());
 
     internal::raise_out_of_memory(result);
 
@@ -611,7 +611,7 @@ DStatus DConfigItem::set_name(
 ) D_NOEXCEPT
 {
     return DStatus(d_arg_config_item_set_name(this,
-                                             _name));
+                                              _name));
 }
 
 inline
@@ -620,7 +620,7 @@ DStatus DConfigItem::add_parent(
 ) D_NOEXCEPT
 {
     return DStatus(d_arg_config_item_add_parent(this,
-                                               _section));
+                                                _section));
 }
 
 inline
@@ -629,7 +629,7 @@ DStatus DConfigItem::add_input(
 ) D_NOEXCEPT
 {
     return DStatus(d_arg_config_item_add_input(this,
-                                              _value));
+                                               _value));
 }
 
 inline
@@ -685,7 +685,7 @@ DStatus DConfigItems::adopt(
 ) D_NOEXCEPT
 {
     return DStatus(d_arg_config_item_list_adopt(m_list,
-                                               &_item));
+                                                &_item));
 }
 
 inline
@@ -1043,32 +1043,32 @@ bool DConfigFormat::get_allow_duplicate_fields() const D_NOEXCEPT
 
 inline
 cli::DStatus DConfigFormat::from_config(
-    const DText&   _input,
+    const DText&  _input,
     DConfigItems& _out,
-    DBuffer&       _error
+    DBuffer&      _error
 ) const
 {
     return cli::DStatus(d_arg_config_from_text_default(this,
-                                                      _input,
-                                                      &_out.get(),
-                                                      &_error.get()));
+                                                       _input,
+                                                       &_out.get(),
+                                                       &_error.get()));
 }
 
 inline
 cli::DStatus DConfigFormat::to_config(
-    const cli::DCommand&       _command,
+    const cli::DCommand&     _command,
     DConfigOutputMode::value _mode,
-    bool                      _write_description,
-    const DText&               _prefix,
-    DBuffer&                   _out
+    bool                     _write_description,
+    const DText&             _prefix,
+    DBuffer&                 _out
 ) const
 {
     return cli::DStatus(d_arg_config_to_text_default(this,
-                                                    _command.get(),
-                                                    static_cast<int>(_mode),
-                                                    _write_description,
-                                                    _prefix,
-                                                    &_out.get()));
+                                                     _command.get(),
+                                                     static_cast<int>(_mode),
+                                                     _write_description,
+                                                     _prefix,
+                                                     &_out.get()));
 }
 
 #else
@@ -1112,12 +1112,12 @@ cli::DStatus DConfigFormat::to_config(
 inline
 cli::DStatus DConfigFormat::to_flag(
     const DConfigEntry& _item,
-    DBuffer&             _out
+    DBuffer&            _out
 ) const
 {
     return cli::DStatus(d_arg_config_to_flag_default(this,
-                                                    _item.get(),
-                                                    &_out.get()));
+                                                     _item.get(),
+                                                     &_out.get()));
 }
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
@@ -1127,16 +1127,16 @@ cli::DStatus DConfigFormat::to_flag(
 // in a scratch buffer and appended.
 inline
 cli::DStatus DConfigFormat::from_text(
-    const DText&      _input,
+    const DText&     _input,
     DConfigItemList& _out,
     std::string&     _error
 ) const
 {
     internal::DScratch described;
     const cli::DStatus result(d_arg_config_from_text(this,
-                                                    _input,
-                                                    &_out,
-                                                    described.get()));
+                                                     _input,
+                                                     &_out,
+                                                     described.get()));
 
     _error.append(described.str());
 
@@ -1152,9 +1152,9 @@ cli::DStatus DConfigFormat::from_file(
 {
     internal::DScratch described;
     const cli::DStatus result(d_arg_config_from_file(this,
-                                                    _path.get(),
-                                                    &_out,
-                                                    described.get()));
+                                                     _path.get(),
+                                                     &_out,
+                                                     described.get()));
 
     _error.append(described.str());
 
@@ -1184,9 +1184,9 @@ DConfigIni::DConfigIni() D_NOEXCEPT
 inline
 internal::DFromConfigCall::DFromConfigCall(
     const DConfigFormat& _self,
-    const DText&          _input,
+    const DText&         _input,
     DConfigItems&        _out,
-    DBuffer&              _error
+    DBuffer&             _error
 ) D_NOEXCEPT
     : m_self(_self),
       m_input(_input),
@@ -1204,12 +1204,12 @@ int internal::DFromConfigCall::operator()() const
 
 inline
 internal::DToConfigCall::DToConfigCall(
-    const DConfigFormat&      _self,
-    const cli::DCommand&       _command,
+    const DConfigFormat&     _self,
+    const cli::DCommand&     _command,
     DConfigOutputMode::value _mode,
-    bool                      _write_description,
-    const DText&               _prefix,
-    DBuffer&                   _out
+    bool                     _write_description,
+    const DText&             _prefix,
+    DBuffer&                 _out
 ) D_NOEXCEPT
     : m_self(_self),
       m_command(_command),
@@ -1233,7 +1233,7 @@ inline
 internal::DToFlagCall::DToFlagCall(
     const DConfigFormat& _self,
     const DConfigEntry&  _item,
-    DBuffer&              _out
+    DBuffer&             _out
 ) D_NOEXCEPT
     : m_self(_self),
       m_item(_item),
@@ -1280,9 +1280,9 @@ int internal::operation_from_config(
     DBuffer               error(*_error);
 
     return internal::guard(internal::DFromConfigCall(self,
-                                                      input,
-                                                      out,
-                                                      error),
+                                                     input,
+                                                     out,
+                                                     error),
                            internal::DConversionFailure(D_NULLPTR));
 }
 
@@ -1325,8 +1325,8 @@ int internal::operation_to_flag(
     DBuffer               out(*_out);
 
     return internal::guard(internal::DToFlagCall(self,
-                                                  item,
-                                                  out),
+                                                 item,
+                                                 out),
                            internal::DConversionFailure(D_NULLPTR));
 }
 

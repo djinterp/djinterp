@@ -17,7 +17,7 @@
 * path:      /tests/djinterp/modules/parsegen/cpp/vparse/vparse_tests_memo.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "./vparse_tests.hpp"  // helpers, and the section declarations
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER  // the floor its header has
@@ -78,12 +78,12 @@ const int GATE = 6;
 // for.
 struct outcome
 {
-    bool                          ok       = false;
-    std::size_t                   consumed = 0u;
+    bool                           ok       = false;
+    std::size_t                    consumed = 0u;
     std::vector<vp::peg::DCapture> caps;
-    long                          steps    = 0;
+    long                           steps    = 0;
     vp::peg::DProfile              counts;
-    std::vector<std::string>      trace;
+    std::vector<std::string>       trace;
 };
 
 // line
@@ -109,9 +109,9 @@ vp::peg::DProgram program_of(
     const char* _text
 )
 {
-    bool                read    = false;
-    const vp::DRuleset   grammar = vp::notation::parse_grammar(_text,
-                                                              &read);
+    bool               read    = false;
+    const vp::DRuleset grammar = vp::notation::parse_grammar(_text,
+                                                             &read);
 
     return read ? vp::gen::compile(grammar)
                 : vp::peg::DProgram();
@@ -128,8 +128,8 @@ vp::peg::DProgram program_of(
  */
 outcome counted(
     const vp::peg::DProgram& _program,
-    const std::string&      _input,
-    bool                    _traced = false
+    const std::string&       _input,
+    bool                     _traced = false
 )
 {
     outcome               out;
@@ -298,13 +298,13 @@ bool alike(
  *         counts them, are the profile's.
  */
 bool agrees_with_trace(
-    const outcome&          _run,
+    const outcome&           _run,
     const vp::peg::DProgram& _program
 )
 {
     const vp::peg::DLayout   where = vp::peg::layout_of(_program);
     const vp::peg::DProfile& p     = _run.counts;
-    const std::size_t       rules = where.m_starts.size();
+    const std::size_t        rules = where.m_starts.size();
 
     const std::vector<std::size_t>  none(rules,
                                          0u);
@@ -494,9 +494,9 @@ bool tests_memo_layout()
     // after a gate of two, a rule from 2 to its RETURN: a call to 2 lands on
     // its start, and a call to 3 inside it
     const DProgram fits   = { ins(CALL, 2), ins(MATCH), ins(CHAR, -1, 'a'),
-                             ins(CHAR, -1, 'b'), ins(RETURN) };
+                              ins(CHAR, -1, 'b'), ins(RETURN) };
     const DProgram inside = { ins(CALL, 2), ins(MATCH), ins(CALL, 3),
-                             ins(CHAR, -1, 'b'), ins(RETURN) };
+                              ins(CHAR, -1, 'b'), ins(RETURN) };
     const DLayout  split  = layout_of(inside);
 
     // read by its RETURNs, and by where its calls land
@@ -510,7 +510,7 @@ bool tests_memo_layout()
     }
 
     const std::vector<int> chosen = { where.m_starts[1], where.m_starts[2] };
-    const DProgram          memo   = memoized(nested,
+    const DProgram         memo   = memoized(nested,
                                              chosen);
 
     // the same size: nothing moved
@@ -530,7 +530,7 @@ bool tests_memo_layout()
 
         // a MEMO where a chosen call was, and the instruction elsewhere
         if ( (memo[at].m_op != (to_chosen ? static_cast<int>(MEMO)
-                                        : nested[at].m_op)) ||
+                                          : nested[at].m_op)) ||
              (memo[at].m_arg != nested[at].m_arg) )
         {
             return false;
@@ -559,7 +559,7 @@ bool tests_memo_profile()
     const vp::peg::DProgram nested  = program_of(NESTED);
     const vp::peg::DLayout  where   = vp::peg::layout_of(nested);
     const vp::peg::DProgram memo    = vp::peg::memoized(nested,
-                                                       where.m_starts);
+                                                        where.m_starts);
     const vp::peg::DProgram grammar = vp::gen::compile(
                                          vp::notation::meta_grammar());
 
@@ -665,7 +665,7 @@ bool tests_memo_replay()
     }
 
     const vp::peg::DProgram memo = vp::peg::memoized(plain,
-                                                    { where.m_starts[1] });
+                                                     { where.m_starts[1] });
 
     const outcome third  = counted(plain,
                                    "aaad");
@@ -716,10 +716,10 @@ bool tests_memo_language()
     const vp::peg::DProgram nested  = program_of(NESTED);
     const vp::peg::DLayout  where   = vp::peg::layout_of(nested);
     const vp::peg::DProgram all     = vp::peg::memoized(nested,
-                                                       where.m_starts);
+                                                        where.m_starts);
     const vp::peg::DProgram two     = vp::peg::memoized(nested,
-                                                       { where.m_starts[1],
-                                                         where.m_starts[2] });
+                                                        { where.m_starts[1],
+                                                          where.m_starts[2] });
     const vp::peg::DProgram grammar = vp::gen::compile(
                                          vp::notation::meta_grammar());
     const vp::peg::DProgram reader  = vp::peg::memoized(
@@ -786,8 +786,8 @@ bool tests_memo_nesting()
     const vp::peg::DProgram nested = program_of(NESTED);
     const vp::peg::DLayout  where  = vp::peg::layout_of(nested);
     const vp::peg::DProgram memo   = vp::peg::memoized(nested,
-                                                      { where.m_starts[1],
-                                                        where.m_starts[2] });
+                                                       { where.m_starts[1],
+                                                         where.m_starts[2] });
 
     // without the memo, nine times a level
     for (std::size_t depth = 1u; depth <= 4u; depth++)
@@ -858,15 +858,15 @@ bool tests_memo_choice()
 {
     const vp::peg::DProgram nested   = program_of(NESTED);
     const vp::peg::DLayout  where    = vp::peg::layout_of(nested);
-    const outcome          deep     = counted(nested,
-                                              nest(3u));
-    const std::vector<int> chosen   = vp::peg::worth_memoizing(deep.counts);
-    const std::vector<int> expected = { where.m_starts[1],
-                                        where.m_starts[2],
-                                        where.m_starts[3] };
+    const outcome           deep     = counted(nested,
+                                               nest(3u));
+    const std::vector<int>  chosen   = vp::peg::worth_memoizing(deep.counts);
+    const std::vector<int>  expected = { where.m_starts[1],
+                                         where.m_starts[2],
+                                         where.m_starts[3] };
     const vp::peg::DProgram factored = program_of(FACTORED);
-    const outcome          flat     = counted(factored,
-                                              "((1+2)*3)/4-5");
+    const outcome           flat     = counted(factored,
+                                               "((1+2)*3)/4-5");
 
     // Sum, Prod and Atom, and nothing in the factored grammar
     if ( (chosen != expected) ||
@@ -876,15 +876,15 @@ bool tests_memo_choice()
     }
 
     const vp::peg::DProgram memo  = vp::peg::memoized(nested,
-                                                     chosen);
-    const outcome          four  = counted(memo,
-                                           nest(4u));
-    const outcome          five  = counted(memo,
-                                           nest(5u));
-    const outcome          eight = counted(memo,
-                                           nest(8u));
-    const outcome          nine  = counted(memo,
-                                           nest(9u));
+                                                      chosen);
+    const outcome           four  = counted(memo,
+                                            nest(4u));
+    const outcome           five  = counted(memo,
+                                            nest(5u));
+    const outcome           eight = counted(memo,
+                                            nest(8u));
+    const outcome           nine  = counted(memo,
+                                            nest(9u));
 
     // linear, as with Sum and Prod
     if ( (five.steps - four.steps) != (nine.steps - eight.steps) )
@@ -892,10 +892,10 @@ bool tests_memo_choice()
         return false;
     }
 
-    const outcome    one   = counted(nested,
-                                     nest(1u));
-    const outcome    two   = counted(nested,
-                                     "1+2*3");
+    const outcome     one = counted(nested,
+                                    nest(1u));
+    const outcome     two = counted(nested,
+                                    "1+2*3");
     vp::peg::DProfile total;
 
     vp::peg::accumulate(total,
@@ -926,7 +926,7 @@ bool tests_memo_choice()
              (total.m_revisits == (one.counts.m_revisits +
                                  two.counts.m_revisits))                   &&
              (total.m_peak_calls == std::max(one.counts.m_peak_calls,
-                                           two.counts.m_peak_calls))       &&
+                                             two.counts.m_peak_calls))     &&
              (total.m_revisits_at.size() == 6u)                            &&
              (total.m_revisits_at[0] == (one.counts.m_revisits_at[0] +
                                        two.counts.m_revisits_at[0]))       &&

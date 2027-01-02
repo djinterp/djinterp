@@ -13,7 +13,7 @@
 * path:      /src/djinterp/modules/parsegen/c/lower.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parsegen/c/lower.h"  // corresponding header
 // std
@@ -1099,7 +1099,7 @@ d_internal_helper(
             digest,
             (strcmp(_tag,
                     "cap") == 0) ? (uint16_t)D_PARSEGEN_RULE_CAPTURE
-                                       : (uint16_t)0u,
+                                 : (uint16_t)0u,
             &rule);
     const uint32_t mark = _lower->prod_count;
 

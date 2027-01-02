@@ -65,7 +65,7 @@
 * path:      /inc/djinterp/modules/parse/c/diagnostic.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -519,9 +519,9 @@ struct dj_parse_diag_sink;
 //   type: called once per accepted diagnostic, after storage is attempted, so
 // a caller that wants diagnostics streamed rather than collected sees every
 // one even after the sink fills. Must not emit into the same sink.
-typedef void (*dj_parse_diag_hook)(void*                            _ctx,
-                                  const struct dj_parse_diag_sink*  _sink,
-                                  const struct dj_parse_diagnostic* _diag);
+typedef void (*dj_parse_diag_hook)(void*                             _ctx,
+                                   const struct dj_parse_diag_sink*  _sink,
+                                   const struct dj_parse_diagnostic* _diag);
 
 // 2.5.2
 // dj_parse_diag_stream_fn

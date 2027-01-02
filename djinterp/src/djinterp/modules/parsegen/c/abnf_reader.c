@@ -32,7 +32,7 @@
 * path:      /src/djinterp/modules/parsegen/c/abnf_reader.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parsegen/c/abnf.h"  // corresponding header
 // std
@@ -861,7 +861,7 @@ d_internal_search_run(
     // until no node is due
     while (_search->count > 0u)
     {
-        const struct dj_parsegen_internal_abnf_due due =
+        const struct dj_parsegen_internal_abnf_due    due   =
             d_internal_due_pop(_search);
         struct dj_parsegen_internal_abnf_least* const least =
             &_search->least[due.node];

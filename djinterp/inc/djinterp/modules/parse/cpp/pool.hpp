@@ -30,7 +30,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/pool.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSE_POOL_HPP
@@ -135,7 +135,7 @@ public:
     //   function: replaces this pool's storage with storage it allocates and
     // owns, which then grows on demand.  Returns false if refused.
     D_NODISCARD bool reserve(
-        re_std::uint32_t _byte_capacity = 0u,
+        re_std::uint32_t _byte_capacity  = 0u,
         re_std::uint32_t _entry_capacity = 0u
     ) noexcept
     {
@@ -270,7 +270,7 @@ public:
     }
 
 private:
-    char               m_bytes[Bytes];
+    char                m_bytes[Bytes];
     dj_parse_pool_entry m_entries[Entries];
 };
 

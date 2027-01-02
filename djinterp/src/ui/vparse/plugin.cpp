@@ -31,7 +31,7 @@
 * path:      /src/ui/vparse/plugin.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.22
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "../../../inc/ui/vparse/view.hpp"  // model, make_model, view,
                                             // update, find_run
@@ -226,7 +226,7 @@ add_start
 spelled as the commands spell those they share with it.
 */
 void add_start(
-    kit::DCommand    _root,
+    kit::DCommand   _root,
     window_request& _request
 )
 {
@@ -272,7 +272,7 @@ add_look
 how long it stays and what it leaves, for building and testing.
 */
 void add_look(
-    kit::DCommand    _root,
+    kit::DCommand   _root,
     window_request& _request
 )
 {

@@ -31,7 +31,7 @@
 * path:      /inc/ui/vparse/view.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.22
-*                                                            revised: 2026.12.28
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -94,11 +94,11 @@ struct model
 
     // the runs
     std::vector<DRunRecord> runs;
-    int                     next_id      = 1;
-    int                     selected     = -1;
-    int                     compare      = -1;
-    long                    step         = 0;
-    long                    reading_step = 0;
+    int                     next_id       = 1;
+    int                     selected      = -1;
+    int                     compare       = -1;
+    long                    step          = 0;
+    long                    reading_step  = 0;
     bool                    heat_arrivals = true;
     std::string             force_tab;
 

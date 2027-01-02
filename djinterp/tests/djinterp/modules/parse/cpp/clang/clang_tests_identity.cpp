@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/parse/cpp/clang/clang_tests_identity.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.28
-*                                                            revised: 2026.12.28
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 // djinterp
@@ -80,14 +80,14 @@ tests_clang_identity_stable
 bool
 tests_clang_identity_stable()
 {
-    const std::string text =
+    const std::string    text =
         "int f(int); int f(int a) { return a; } int f(char);\n"
         "struct S; struct S { int m; void g(); }; void S::g() {}\n"
         "extern int v; int v = 1;\n"
         "static int own();\n";
-    DClReading        first;
-    DClReading        again;
-    DClReading        other;
+    DClReading           first;
+    DClReading           again;
+    DClReading           other;
     parse::DClangOptions elsewhere;
 
     D_CL_NEEDS_LIBCLANG();

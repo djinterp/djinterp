@@ -15,7 +15,7 @@
 * path:      /src/djinterp/tools/vparse/store.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.22
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/vparse/store.hpp"  // corresponding header
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER  // the floor the header has
@@ -441,12 +441,12 @@ bool load_request(
     };
 
     request.m_frontend   = (get("frontend", "notation") == "ebnf") ? "ebnf"
-                                                                  : "notation";
+                                                                   : "notation";
     request.m_trace      = (get("trace", "on") != "off");
     request.m_step_limit = std::max(1L, std::atol(get("step_limit",
-                                                    "100000").c_str()));
+                                                      "100000").c_str()));
     request.m_memoize    = get("memoize",
-                             "none");
+                               "none");
     request.m_origin     = utf8_from_path(_folder);
 
     _request = request;
@@ -466,7 +466,7 @@ std::string listing_text(
     if (_listing.m_rows.empty())
     {
         return _listing.m_note.empty() ? std::string("(empty)\n")
-                                     : _listing.m_note + "\n";
+                                       : _listing.m_note + "\n";
     }
 
     const std::size_t        columns = _listing.m_columns.size();

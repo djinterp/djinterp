@@ -20,7 +20,7 @@
 * path:      /src/djinterp/modules/parse/c/expr/render.c
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/parse/c/expr/render.h"  // corresponding header
 
@@ -541,7 +541,7 @@ d_internal_render_closes_right(
 )
 {
     struct dj_internal_render_side parent = {0};
-    struct dj_internal_render_side side = {0};
+    struct dj_internal_render_side side   = {0};
 
     d_internal_render_right_side(_r,
                                  _parent,

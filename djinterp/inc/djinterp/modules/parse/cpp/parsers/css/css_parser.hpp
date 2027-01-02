@@ -65,7 +65,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/parsers/css/css_parser.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.25
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSE_PARSERS_CSS_PARSER_HPP
@@ -897,9 +897,9 @@ NS_INTERNAL
     inline
     DParseResult<ast::DCssValueList> parse_value_list_until(
         DTextParseState& _s,
-        char              _stop_a,
-        char              _stop_b,
-        int               _depth
+        char             _stop_a,
+        char             _stop_b,
+        int              _depth
     )
     {
         ast::DCssValueList out;
@@ -2014,9 +2014,9 @@ NS_INTERNAL
         ast::DCssComplexSelector& _cx
     )
     {
-        unsigned a = 0u;
-        unsigned b = 0u;
-        unsigned c = 0u;
+        unsigned    a = 0u;
+        unsigned    b = 0u;
+        unsigned    c = 0u;
         std::size_t i;
 
         accumulate_compound_specificity(_cx.m_head, a, b, c);

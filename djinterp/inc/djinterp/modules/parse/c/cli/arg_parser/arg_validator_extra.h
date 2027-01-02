@@ -41,7 +41,7 @@
 * path:      /inc/djinterp/modules/parse/c/cli/arg_parser/arg_validator_extra.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -262,8 +262,8 @@ D_EXTERN_C_END
 // CLI11's filter throwing does; a set or mapping never reads it as a value
 // that does not convert to its type.
 typedef int (*dj_arg_filter_fn)(struct dj_pack_text   _value,
-                               struct dj_arg_buffer* _out,
-                               void*                _context);
+                                struct dj_arg_buffer* _out,
+                                void*                 _context);
 
 // 2.1.2
 // Filter flags

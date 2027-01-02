@@ -36,7 +36,7 @@
 * path:      /src/djinterp/tools/vparse/cli/cli.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -117,7 +117,7 @@ struct DExitStatus
 // context its commands are handed, and a caller's is not read.
 struct DContext
 {
-    std::FILE*                  m_in      = nullptr;
+    std::FILE*                   m_in      = nullptr;
     struct dj_pack_sink          m_out     = { nullptr, nullptr };
     struct dj_pack_sink          m_err     = { nullptr, nullptr };
     const struct dj_cli_program* m_program = nullptr;
@@ -155,7 +155,7 @@ struct DContext
 int run(
     int                _argc,
     const char* const* _argv,
-    const DContext&     _context
+    const DContext&    _context
 );
 
 // 2.2    version

@@ -51,7 +51,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/parser/parser.hpp
 * link(s):   ch-parsing.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -554,7 +554,7 @@ struct monad_traits<parse::DParser<Result, Element>>
     static
     auto bind(
         const parse::DParser<Result, Element>& _p,
-        Function                              _f
+        Function                               _f
     ) -> typename std::decay<decltype( _f(std::declval<const Result&>()))>::type
     {
         using next_parser_t =

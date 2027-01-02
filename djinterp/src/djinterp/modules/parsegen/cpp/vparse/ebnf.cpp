@@ -15,7 +15,7 @@
 * path:      /src/djinterp/modules/parsegen/cpp/vparse/ebnf.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "djinterp/modules/parsegen/cpp/vparse/ebnf.hpp"  // corresponding header
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER  // the floor its header has
@@ -250,8 +250,8 @@ void emit_label(
 // p, then a COMMIT into an unconditional FAIL.
 void emit(
     const DNodePtr&                   _n,
-    std::vector<DItem>&                _out,
-    DLabels&                           _lab,
+    std::vector<DItem>&               _out,
+    DLabels&                          _lab,
     const std::map<std::string, int>& _rule
 );
 
@@ -260,8 +260,8 @@ void emit(
 // the last tried under a CHOICE, committed to the end on a match.
 void emit_choice(
     const DNodePtr&                   _n,
-    std::vector<DItem>&                _out,
-    DLabels&                           _lab,
+    std::vector<DItem>&               _out,
+    DLabels&                          _lab,
     const std::map<std::string, int>& _rule
 )
 {
@@ -303,8 +303,8 @@ void emit_choice(
 // it on a match.
 void emit_option(
     const DNodePtr&                   _kid,
-    std::vector<DItem>&                _out,
-    DLabels&                           _lab,
+    std::vector<DItem>&               _out,
+    DLabels&                          _lab,
     const std::map<std::string, int>& _rule
 )
 {
@@ -333,8 +333,8 @@ void emit_option(
 // COMMIT back to the top after each match.
 void emit_loop(
     const DNodePtr&                   _kid,
-    std::vector<DItem>&                _out,
-    DLabels&                           _lab,
+    std::vector<DItem>&               _out,
+    DLabels&                          _lab,
     const std::map<std::string, int>& _rule
 )
 {
@@ -366,8 +366,8 @@ void emit_loop(
 // COMMIT into an unconditional FAIL when it matches.
 void emit_not(
     const DNodePtr&                   _kid,
-    std::vector<DItem>&                _out,
-    DLabels&                           _lab,
+    std::vector<DItem>&               _out,
+    DLabels&                          _lab,
     const std::map<std::string, int>& _rule
 )
 {
@@ -582,7 +582,7 @@ enum class DTk
 //   struct: one lexical token.
 struct DToken
 {
-    DTk          m_kind;
+    DTk         m_kind;
     std::string m_text;
 };
 
@@ -741,8 +741,8 @@ std::vector<DToken> tokenize(
 )
 {
     std::vector<DToken> out;
-    std::size_t        i = 0;
-    const std::size_t  n = _src.size();
+    std::size_t         i = 0;
+    const std::size_t   n = _src.size();
 
     auto id_start = [](char _c)
     {
@@ -826,7 +826,7 @@ std::vector<DToken> tokenize(
 struct DParser
 {
     std::vector<DToken> m_t;
-    std::size_t        m_i;
+    std::size_t         m_i;
 
     // DParser
     //   constructor: a parser at the start of _tokens.
@@ -1115,7 +1115,7 @@ Return:
   The program, or an empty one on failure. Never throws.
 */
 peg::DProgram compile(
-    const DRules&       _rules,
+    const DRules&      _rules,
     const std::string& _start,
     bool*              _ok,
     std::string*       _error
@@ -1128,7 +1128,7 @@ peg::DProgram compile(
 
     try
     {
-        DLabels                     lab;
+        DLabels                    lab;
         std::map<std::string, int> rule;
 
         // a repeated name would make every reference to it ambiguous

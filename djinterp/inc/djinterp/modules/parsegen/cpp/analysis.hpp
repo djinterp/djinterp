@@ -31,7 +31,7 @@
 * path:      /inc/djinterp/modules/parsegen/cpp/analysis.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSEGEN_ANALYSIS_HPP
@@ -299,8 +299,8 @@ public:
     }
 
 private:
-    DNodeFacts    m_nodes[Nodes];
-    DRuleFacts    m_rules[Rules];
+    DNodeFacts       m_nodes[Nodes];
+    DRuleFacts       m_rules[Rules];
     re_std::uint32_t m_work[Rules * 2u];
     re_std::uint8_t  m_mark[Rules];
     re_std::int32_t  m_stack[Nodes];

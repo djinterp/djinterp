@@ -45,7 +45,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/expression/expression_ops.hpp
 * link(s):   ch-recursion.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -114,8 +114,8 @@ Result
 evaluate
 (
     const DExpression<OpId, Atom>& _expression,
-    OnLeaf                          _on_leaf,
-    OnApply                         _on_apply
+    OnLeaf                         _on_leaf,
+    OnApply                        _on_apply
 )
 {
     return cata<Result>(
@@ -410,7 +410,7 @@ DExpression<OpId, typename std::decay<decltype(
 map_atoms
 (
     const DExpression<OpId, Atom>& _expression,
-    Function                        _function
+    Function                       _function
 )
 {
     using new_atom = typename std::decay<decltype(
@@ -422,8 +422,8 @@ map_atoms
         {
             return expr_leaf<OpId, new_atom>(_function(_atom));
         },
-        [](const OpId&                                       _op,
-           const std::vector<DExpression<OpId, new_atom> >&    _children)
+        [](const OpId&                                      _op,
+           const std::vector<DExpression<OpId, new_atom> >& _children)
             -> DExpression<OpId, new_atom>
         {
             return expr_apply<OpId, new_atom>(_op, _children);
@@ -443,7 +443,7 @@ DExpression<typename std::decay<decltype(
 map_operators
 (
     const DExpression<OpId, Atom>& _expression,
-    Function                        _function
+    Function                       _function
 )
 {
     using new_op = typename std::decay<decltype(
@@ -455,7 +455,7 @@ map_operators
         {
             return expr_leaf<new_op, Atom>(_atom);
         },
-        [_function](const OpId&                              _op,
+        [_function](const OpId&                                    _op,
                     const std::vector<DExpression<new_op, Atom> >& _children)
             -> DExpression<new_op, Atom>
         {
@@ -480,7 +480,7 @@ DExpression<OpId, Atom>
 transform_bottom_up
 (
     const DExpression<OpId, Atom>& _expression,
-    Rule                            _rule
+    Rule                           _rule
 )
 {
     return evaluate<DExpression<OpId, Atom>, OpId, Atom>(
@@ -489,8 +489,8 @@ transform_bottom_up
         {
             return _rule(expr_leaf<OpId, Atom>(_atom));
         },
-        [_rule](const OpId&                                   _op,
-                const std::vector<DExpression<OpId, Atom> >&    _children)
+        [_rule](const OpId&                                  _op,
+                const std::vector<DExpression<OpId, Atom> >& _children)
             -> DExpression<OpId, Atom>
         {
             return _rule(expr_apply<OpId, Atom>(_op, _children));
@@ -515,8 +515,8 @@ DExpression<OpId, Atom>
 rewrite_to_fixpoint
 (
     const DExpression<OpId, Atom>& _expression,
-    Rule                            _rule,
-    std::size_t                     _max_passes = 1024
+    Rule                           _rule,
+    std::size_t                    _max_passes = 1024
 )
 {
     DExpression<OpId, Atom> _current = _expression;
@@ -556,7 +556,7 @@ DExpression<OpId, Atom>
 substitute
 (
     const DExpression<OpId, Atom>& _expression,
-    Binding                         _binding
+    Binding                        _binding
 )
 {
     return evaluate<DExpression<OpId, Atom>, OpId, Atom>(
@@ -565,8 +565,8 @@ substitute
         {
             return _binding(_atom);
         },
-        [](const OpId&                                   _op,
-           const std::vector<DExpression<OpId, Atom> >&    _children)
+        [](const OpId&                                  _op,
+           const std::vector<DExpression<OpId, Atom> >& _children)
             -> DExpression<OpId, Atom>
         {
             return expr_apply<OpId, Atom>(_op, _children);

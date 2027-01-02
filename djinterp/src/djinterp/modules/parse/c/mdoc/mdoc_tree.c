@@ -16,7 +16,7 @@
 * path:      /src/djinterp/modules/parse/c/mdoc/mdoc_tree.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/parse/c/mdoc/mdoc_tree.h"  // corresponding header
 // std
@@ -47,8 +47,8 @@ bool
 d_internal_md_tree_full(
     struct dj_parse_mdoc_tree*   _tree,
     struct dj_parse_mdoc_reader* _reader,
-    const char*                        _what,
-    struct dj_parse_span               _span
+    const char*                  _what,
+    struct dj_parse_span         _span
 )
 {
     struct dj_parse_diag_fact fact = {0};
@@ -128,9 +128,9 @@ static
 bool
 d_internal_md_tree_text(
     struct dj_parse_mdoc_tree* _tree,
-    const char*                      _data,
-    uint32_t                         _size,
-    uint32_t*                        _at
+    const char*                _data,
+    uint32_t                   _size,
+    uint32_t*                  _at
 )
 {
     *_at = 0u;
@@ -186,9 +186,9 @@ void
 d_parse_mdoc_tree_init(
     struct dj_parse_mdoc_tree*      _tree,
     struct dj_parse_mdoc_tree_node* _nodes,
-    uint32_t                              _node_capacity,
-    char*                                 _text,
-    uint32_t                              _text_capacity
+    uint32_t                        _node_capacity,
+    char*                           _text,
+    uint32_t                        _text_capacity
 )
 {
     memset(_tree,
@@ -541,7 +541,7 @@ d_parse_mdoc_tree_node
 const struct dj_parse_mdoc_tree_node*
 d_parse_mdoc_tree_node(
     const struct dj_parse_mdoc_tree* _tree,
-    uint32_t                               _index
+    uint32_t                         _index
 )
 {
     return (_index < _tree->count) ? &_tree->nodes[_index] : NULL;
@@ -554,8 +554,8 @@ d_parse_mdoc_tree_text
 const char*
 d_parse_mdoc_tree_text(
     const struct dj_parse_mdoc_tree* _tree,
-    uint32_t                               _index,
-    uint32_t*                              _size
+    uint32_t                         _index,
+    uint32_t*                        _size
 )
 {
     const struct dj_parse_mdoc_tree_node* node = d_parse_mdoc_tree_node(_tree,

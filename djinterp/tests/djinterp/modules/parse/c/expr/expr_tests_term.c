@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/parse/c/expr/expr_tests_term.c
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "./expr_tests.h"  // corresponding header
 
@@ -30,30 +30,30 @@ d_tests_expr_term
 bool
 d_tests_expr_term(void)
 {
-    struct dj_parse_expr_term t = {0};
-    struct dj_parse_expr_term u = {0};
+    struct dj_parse_expr_term t  = {0};
+    struct dj_parse_expr_term u  = {0};
     bool                      ok = true;
 
     d_parse_expr_term_init_heap(&t);
     d_parse_expr_term_init_heap(&u);
 
-    const uint32_t a     = d_parse_expr_term_leaf(&t,
-                                                  C_NAME,
-                                                  0u,
-                                                  0u,
-                                                  1u);
-    const uint32_t b     = d_parse_expr_term_leaf(&t,
-                                                  C_NAME,
-                                                  1u,
-                                                  4u,
-                                                  1u);
-    const uint32_t pair[2] = { a, b };
-    const uint32_t lt    = d_parse_expr_term_apply(&t,
-                                                   O_LT,
-                                                   pair,
-                                                   2u,
-                                                   0u,
-                                                   5u);
+    const uint32_t a        = d_parse_expr_term_leaf(&t,
+                                                     C_NAME,
+                                                     0u,
+                                                     0u,
+                                                     1u);
+    const uint32_t b        = d_parse_expr_term_leaf(&t,
+                                                     C_NAME,
+                                                     1u,
+                                                     4u,
+                                                     1u);
+    const uint32_t pair[2]  = { a, b };
+    const uint32_t lt       = d_parse_expr_term_apply(&t,
+                                                      O_LT,
+                                                      pair,
+                                                      2u,
+                                                      0u,
+                                                      5u);
     const uint32_t ahead[2] = { lt, 99u };
 
     ok = d_tests_expr_expect(( (ok)       &&
@@ -163,7 +163,7 @@ d_tests_expr_term(void)
                              __LINE__);
 
     struct dj_parse_expr_node nodes[2] = {0};
-    struct dj_parse_expr_term fixed = {0};
+    struct dj_parse_expr_term fixed    = {0};
 
     d_parse_expr_term_init(&fixed,
                            nodes,

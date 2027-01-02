@@ -25,7 +25,7 @@
 * path:      /src/djinterp/modules/parsegen/c/lr_example.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parsegen/c/lr.h"  // corresponding header
 // std
@@ -1956,7 +1956,7 @@ d_internal_cell(
     entry->tree   = _tree;
     entry->depth  = (below != NULL) ? below->depth + 1u : 0u;
     entry->hash   = d_hash_fnv1a64_fold((below != NULL) ? below->hash
-                                                    : D_HASH_FNV1A64_BASIS,
+                                                        : D_HASH_FNV1A64_BASIS,
                                         _state);
 
     return _ex->entries.count - 1u;

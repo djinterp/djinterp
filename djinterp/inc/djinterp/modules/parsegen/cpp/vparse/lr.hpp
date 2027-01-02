@@ -31,7 +31,7 @@
 * path:      /inc/djinterp/modules/parsegen/cpp/vparse/lr.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSEGEN_VPARSE_LR_HPP
@@ -89,9 +89,9 @@ struct DAction
 // for traces, and both are optional.
 struct DTable
 {
-    std::map<std::pair<int, int>, DAction>              m_actions;
-    std::map<std::pair<int, int>, int>                 m_gotos;
-    std::vector<std::pair<int, int>>                   m_productions;
+    std::map<std::pair<int, int>, DAction> m_actions;
+    std::map<std::pair<int, int>, int>     m_gotos;
+    std::vector<std::pair<int, int>>       m_productions;
     std::function<long(int, const std::vector<long>&)> m_semantic;
     std::function<std::string(int)>                    m_token_name;
     std::function<std::string(int)>                    m_production_name;
@@ -118,7 +118,7 @@ DResult run(
     DMachine&      _machine,
     const DTable&  _table,
     const DTokens& _tokens,
-    const DOpSet& _ops
+    const DOpSet&  _ops
 );
 
 }  // namespace lr

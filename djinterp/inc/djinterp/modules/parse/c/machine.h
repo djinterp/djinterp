@@ -50,7 +50,7 @@
 * path:      /inc/djinterp/modules/parse/c/machine.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.29
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -111,10 +111,10 @@ struct dj_parse_machine;
 //   type: called once per dispatched operator when tracing is compiled in,
 // with the opcode about to run and the name the registry holds for it. Present
 // only when D_INTERNAL_PARSE_MACHINE_TRACE is 1.
-typedef void (*dj_parse_trace_hook)(void*                         _ctx,
-                                   const struct dj_parse_machine* _machine,
-                                   int                           _code,
-                                   const char*                   _name);
+typedef void (*dj_parse_trace_hook)(void*                          _ctx,
+                                    const struct dj_parse_machine* _machine,
+                                    int                            _code,
+                                    const char*                    _name);
 
 // 1.2    Run-state
 //------------------------------------------------------------------------------
@@ -313,7 +313,7 @@ D_EXTERN_C_END
 // indirection is one call through a known signature, the registry is a POD,
 // and a handler written in either language is callable from the other.
 typedef void (*dj_parse_voperator)(struct dj_parse_machine* _machine,
-                                  void*                   _ctx);
+                                   void*                    _ctx);
 
 // 2.1.2
 // dj_parse_op

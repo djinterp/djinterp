@@ -24,7 +24,7 @@
 * path:      /src/djinterp/modules/parse/c/man/man_write.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.20
-*                                                            revised: 2026.12.28
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/parse/c/man/man.h"  // corresponding header
 // std
@@ -2234,10 +2234,10 @@ d_internal_man_man_code(
     uint32_t                       _node
 )
 {
-    const struct dj_parse_man_page* page   = _w->page;
-    const struct dj_parse_man_page_node* node = &page->nodes[_node];
-    const char*                     text   = page->text + node->text;
-    const uint32_t                  equals =
+    const struct dj_parse_man_page*      page   = _w->page;
+    const struct dj_parse_man_page_node* node   = &page->nodes[_node];
+    const char*                          text   = page->text + node->text;
+    const uint32_t                       equals =
         (node->kind == (uint8_t)D_PARSE_MAN_KIND_OPT)
         ? d_internal_man_option_name(text,
                                      node->size)
@@ -3938,10 +3938,11 @@ d_internal_man_md(
     struct dj_internal_man_writer* _w
 )
 {
-    const struct dj_parse_man_page* page    = _w->page;
-    const struct dj_parse_man_page_node* root = &page->nodes[page->root];
-    const char                      section = (char)('0' + (root->start % 10u));
-    uint32_t                        at      = root->first;
+    const struct dj_parse_man_page*      page    = _w->page;
+    const struct dj_parse_man_page_node* root    = &page->nodes[page->root];
+    const char                           section =
+        (char)('0' + (root->start % 10u));
+    uint32_t                             at      = root->first;
 
     d_internal_man_puts(_w,
                         "# ");

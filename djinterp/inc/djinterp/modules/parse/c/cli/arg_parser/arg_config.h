@@ -43,7 +43,7 @@
 * path:      /inc/djinterp/modules/parse/c/cli/arg_parser/arg_config.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -198,8 +198,8 @@ struct dj_arg_config_format_vtable
                        struct dj_arg_buffer*              _error);
     int (*to_config)(const struct dj_arg_config_format* _format,
                      const struct dj_arg_command*       _command,
-                     int                               _mode,
-                     bool                              _describe,
+                     int                                _mode,
+                     bool                               _describe,
                      struct dj_pack_text                _prefix,
                      struct dj_arg_buffer*              _out);
     int (*to_flag)(const struct dj_arg_config_format* _format,

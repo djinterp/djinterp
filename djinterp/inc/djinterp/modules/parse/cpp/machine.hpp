@@ -45,7 +45,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/machine.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -160,7 +160,7 @@ struct DMachine : dj_parse_machine
     void fail(
         re_std::uint16_t _domain,
         re_std::uint16_t _code,
-        const DSpan&      _span,
+        const DSpan&     _span,
         const char*      _message
     ) noexcept
     {
@@ -585,7 +585,7 @@ public:
     // unregistered opcode halts the run and reports it.
     bool dispatch(
         DMachine& _machine,
-        int      _code
+        int       _code
     ) const noexcept
     {
         return (d_parse_op_set_dispatch(&_machine, this, _code) != 0);

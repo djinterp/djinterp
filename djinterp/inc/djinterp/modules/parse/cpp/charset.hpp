@@ -30,7 +30,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/charset.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSE_CHARSET_HPP
@@ -212,7 +212,7 @@ struct DCharset : dj_parse_charset
     //   accessor: whether the set is exactly one non-empty run, and which.
     // A set that passes compiles to two compares instead of a table load.
     bool contiguous(
-        unsigned char* _low = nullptr,
+        unsigned char* _low  = nullptr,
         unsigned char* _high = nullptr
     ) const noexcept
     {

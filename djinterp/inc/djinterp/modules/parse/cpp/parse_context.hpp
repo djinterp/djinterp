@@ -73,7 +73,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/parse_context.hpp
 * link(s):   ch-parsing.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -229,7 +229,7 @@ public:
     }
 
 private:
-    std::vector<std::string>                       m_strings;
+    std::vector<std::string>                          m_strings;
     std::unordered_map<std::string, re_std::uint32_t> m_index;
 };
 

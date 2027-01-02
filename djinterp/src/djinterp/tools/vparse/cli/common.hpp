@@ -16,7 +16,7 @@
 * path:      /src/djinterp/tools/vparse/cli/common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -293,7 +293,7 @@ bool quiet(
 int usage_error(
     const struct dj_arg_command* _command,
     const std::string&           _message,
-    const DContext&               _context
+    const DContext&              _context
 );
 
 // 3.3    fail
@@ -308,7 +308,7 @@ int usage_error(
  * @return exit_status::REFUSED, the kit's trouble.
  */
 int fail(
-    const DContext&     _context,
+    const DContext&    _context,
     const std::string& _message
 );
 
@@ -326,7 +326,7 @@ int fail(
  *         the kit says it: `cannot write standard output: REASON`.
  */
 int emit(
-    const DContext&     _context,
+    const DContext&    _context,
     const std::string& _text,
     int                _status
 );
@@ -349,7 +349,7 @@ int emit(
  * @return exit_status::REFUSED.
  */
 int refuse(
-    const DContext&               _context,
+    const DContext&              _context,
     const std::string&           _name,
     const workbench::DRunRecord& _run
 );
@@ -379,8 +379,8 @@ int refuse(
 bool read_source(
     const std::string& _name,
     bool               _as_text,
-    const DContext&     _context,
-    DSource&            _read,
+    const DContext&    _context,
+    DSource&           _read,
     std::string&       _error
 );
 
@@ -413,8 +413,8 @@ std::size_t standard_inputs(
  */
 std::string read_grammar(
     const DSourceOptions& _source,
-    const DContext&        _context,
-    DSource&               _grammar
+    const DContext&       _context,
+    DSource&              _grammar
 );
 
 // 4.2.2
@@ -432,8 +432,8 @@ std::string read_grammar(
 std::string read_inputs(
     const std::vector<std::string>& _names,
     bool                            _as_text,
-    const DContext&                  _context,
-    std::vector<DSource>&            _inputs
+    const DContext&                 _context,
+    std::vector<DSource>&           _inputs
 );
 
 // 4.2.3
@@ -458,7 +458,7 @@ std::string read_inputs(
  */
 template<typename Command>
 int read_all(
-    const Command& _command,
+    const Command&  _command,
     const DContext& _context,
     DSources&       _read
 )
@@ -524,8 +524,8 @@ int read_all(
  */
 workbench::DRunRequest request_for(
     const std::string& _frontend,
-    const DSource&      _grammar,
-    const DSource&      _input,
+    const DSource&     _grammar,
+    const DSource&     _input,
     bool               _trace,
     long               _limit
 );

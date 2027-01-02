@@ -13,7 +13,7 @@
 * path:      /src/ui/vparse/view.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.22
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "../../../inc/ui/vparse/view.hpp"  // corresponding header
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER  // the floor the header has
@@ -194,8 +194,8 @@ element_template runs_list(
     // newest first
     for (std::size_t n = _wb.runs.size(); n-- > 0; )
     {
-        const DRunRecord& run = _wb.runs[n];
-        const long        at  = static_cast<long>(n);
+        const DRunRecord& run  = _wb.runs[n];
+        const long        at   = static_cast<long>(n);
         const std::string line =
             "#" + std::to_string(run.m_id) + "  " +
             ((run.m_request.m_frontend == "ebnf") ? "EBNF    " : "notation") +
@@ -350,12 +350,13 @@ element_template detail(
                   with("tone", "muted")("wrap", true)) });
     }
 
-    const DRunRecord& run   = _wb.runs[static_cast<std::size_t>(_wb.selected)];
+    const DRunRecord& run      =
+        _wb.runs[static_cast<std::size_t>(_wb.selected)];
     const bool        other_ok =
         ( (_wb.compare >= 0)                                         &&
           (static_cast<std::size_t>(_wb.compare) < _wb.runs.size())  &&
           (_wb.compare != _wb.selected) );
-    const int         other = other_ok
+    const int         other    = other_ok
         ? _wb.runs[static_cast<std::size_t>(_wb.compare)].m_id : -1;
 
     // the tape shows the grammar when the grammar is what went wrong
@@ -469,7 +470,7 @@ long telling_step(
     }
 
     return _pass.m_trace.empty() ? 0
-                               : static_cast<long>(_pass.m_trace.size()) - 1;
+                                 : static_cast<long>(_pass.m_trace.size()) - 1;
 }
 
 void select(

@@ -54,7 +54,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/expression/expression_static.hpp
 * link(s):   ch-recursion.tex, ch-synthesis.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -394,8 +394,8 @@ NS_INTERNAL
     Result
     static_evaluate_apply(
         const DStaticApply<OpTag, Operands...>& _apply,
-        OnLeaf                                    _on_leaf,
-        OnApply                                   _on_apply,
+        OnLeaf                                  _on_leaf,
+        OnApply                                 _on_apply,
         re_std::index_sequence<Indices...>
     )
     {
@@ -427,7 +427,7 @@ Result
 static_evaluate
 (
     const DStaticLeaf<Atom>& _leaf,
-    OnLeaf                     _on_leaf,
+    OnLeaf                   _on_leaf,
     OnApply                    /*_on_apply*/
 )
 {
@@ -445,8 +445,8 @@ Result
 static_evaluate
 (
     const DStaticApply<OpTag, Operands...>& _apply,
-    OnLeaf                                    _on_leaf,
-    OnApply                                   _on_apply
+    OnLeaf                                  _on_leaf,
+    OnApply                                 _on_apply
 )
 {
     return internal::static_evaluate_apply<Result>(

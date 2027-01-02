@@ -33,7 +33,7 @@
 * path:      /inc/djinterp/modules/parsegen/cpp/vparse/notation.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.19
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSEGEN_VPARSE_NOTATION_HPP
@@ -80,7 +80,7 @@ DRuleset meta_grammar();
 
 DRuleset read_ruleset(
     const std::vector<peg::DCapture>& _caps,
-    const std::string&               _text
+    const std::string&                _text
 );
 
 /**

@@ -31,7 +31,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/cli/arg_parser/arg_completion.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -141,7 +141,7 @@ const char* shell_name(
 DStatus completion_script(
     const DCommand& _command,
     DShell::value   _shell,
-    ::dj_pack_sink _sink,
+    ::dj_pack_sink  _sink,
     const DText&    _program = DText()
 );
 
@@ -197,14 +197,14 @@ inline
 DStatus completion_script(
     const DCommand& _command,
     DShell::value   _shell,
-    ::dj_pack_sink _sink,
+    ::dj_pack_sink  _sink,
     const DText&    _program
 )
 {
     return DStatus(d_arg_completion_script(_command.get(),
-                                          static_cast<int>(_shell),
-                                          _program,
-                                          _sink));
+                                           static_cast<int>(_shell),
+                                           _program,
+                                           _sink));
 }
 
 inline
@@ -214,11 +214,11 @@ std::string completion_script(
     const DText&    _program
 )
 {
-    std::string  written;
+    std::string   written;
     const DStatus result = completion_script(_command,
-                                            _shell,
-                                            string_sink(written),
-                                            _program);
+                                             _shell,
+                                             string_sink(written),
+                                             _program);
 
     internal::raise_out_of_memory(result.code());
 

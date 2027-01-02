@@ -43,7 +43,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/parsers/cpp/dom_node.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.16
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -186,8 +186,8 @@ public:
     }
 
 private:
-    std::vector<std::string>                         m_strings;
-    std::unordered_map<std::string, DDomStringId>   m_index;
+    std::vector<std::string>                      m_strings;
+    std::unordered_map<std::string, DDomStringId> m_index;
 };
 
 

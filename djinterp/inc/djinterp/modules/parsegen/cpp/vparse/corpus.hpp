@@ -37,7 +37,7 @@
 * path:      /inc/djinterp/modules/parsegen/cpp/vparse/corpus.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSEGEN_VPARSE_CORPUS_HPP
@@ -111,8 +111,8 @@ struct DVerdict
 struct DDifference
 {
     std::size_t m_index = 0u;
-    DVerdict     m_first;
-    DVerdict     m_second;
+    DVerdict    m_first;
+    DVerdict    m_second;
 };
 
 // DComparison
@@ -121,11 +121,11 @@ struct DDifference
 // each program's steps over the whole corpus.
 struct DComparison
 {
-    std::size_t             m_inputs       = 0u;
-    std::size_t             m_matched      = 0u;
+    std::size_t              m_inputs       = 0u;
+    std::size_t              m_matched      = 0u;
     std::vector<DDifference> m_differences;
-    long                    m_first_steps  = 0;
-    long                    m_second_steps = 0;
+    long                     m_first_steps  = 0;
+    long                     m_second_steps = 0;
 };
 
 /**
@@ -169,8 +169,8 @@ std::vector<DSample> generate(
  * @return each difference, and each program's steps.
  */
 DComparison compare(
-    const peg::DProgram&             _first,
-    const peg::DProgram&             _second,
+    const peg::DProgram&            _first,
+    const peg::DProgram&            _second,
     const std::vector<std::string>& _inputs,
     long                            _step_limit
 );
@@ -185,8 +185,8 @@ DComparison compare(
  */
 DVerdict judge(
     const peg::DProgram& _program,
-    const std::string&  _input,
-    long                _step_limit
+    const std::string&   _input,
+    long                 _step_limit
 );
 
 }  // namespace corpus

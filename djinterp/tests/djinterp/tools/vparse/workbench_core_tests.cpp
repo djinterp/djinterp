@@ -24,7 +24,7 @@
 * path:      /tests/djinterp/tools/vparse/workbench_core_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "./tool_tests.hpp"  // the suite's harness and grammars
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER  // the floor its header has
@@ -136,12 +136,12 @@ bool tests_workbench_refusals()
         return false;
     }
 
-    const wb::DRunRecord      unread =
+    const wb::DRunRecord      unread  =
         wb::execute(1, request("notation", "S = 'a' ;\nT = [0-9]+", "1"));
     const wb::DRunRecord      misread =
         wb::execute(1, request("ebnf", "S = ", "1"));
-    const wb::DRefusal         placed  = wb::refusal_of(unread);
-    const wb::DRefusal         plain   = wb::refusal_of(misread);
+    const wb::DRefusal        placed  = wb::refusal_of(unread);
+    const wb::DRefusal        plain   = wb::refusal_of(misread);
     const int                 far     = unread.m_reading.m_far.m_offset;
     const std::pair<int, int> at      = wb::line_col(unread.m_request.m_grammar,
                                                      far);
@@ -198,7 +198,7 @@ bool tests_workbench_parity()
     for (const wb::DRunRequest& each : runs)
     {
         const wb::DRunRecord run = wb::execute(1, each);
-        vp::DSession          judge;
+        vp::DSession         judge;
 
         const bool loaded =
             judge.load(each.m_grammar,
@@ -244,9 +244,9 @@ tests_workbench_failure
 */
 bool tests_workbench_failure()
 {
-    const wb::DRunRecord failed =
+    const wb::DRunRecord  failed =
         wb::execute(1, request("notation", SUMS, "12+3-*45"));
-    const wb::DParsePass& pass = failed.m_recognition;
+    const wb::DParsePass& pass   = failed.m_recognition;
 
     if ( (pass.m_matched)                       ||
          (pass.m_far.m_offset != 5)             ||
@@ -315,7 +315,7 @@ bool tests_workbench_reading()
                                                outrun);
     const wb::DRunRecord stopped = wb::execute(2,
                                                deep);
-    vp::DSession          judge;
+    vp::DSession         judge;
 
     const bool loaded = judge.load(outrun.m_grammar,
                                    vp::DFrontend::metacircular).m_ok;
@@ -328,8 +328,8 @@ bool tests_workbench_reading()
                                              SUMS,
                                              "1")),
                          "reading");
-    bool              more     = false;
-    bool              term     = false;
+    bool               more     = false;
+    bool               term     = false;
 
     // each capture, as the listing places it
     for (const std::vector<std::string>& row : captures.m_rows)
@@ -419,9 +419,9 @@ bool tests_workbench_heat()
 
     const std::string picture = wb::heat_svg(heat, run);
 
-    const wb::DRunRecord failed =
+    const wb::DRunRecord failed   =
         wb::execute(1, request("notation", NESTED, "((1+2)*(3-4)/5"));
-    const std::string frontier = wb::heat_svg(*failed.m_heat, failed);
+    const std::string    frontier = wb::heat_svg(*failed.m_heat, failed);
 
     // the frontier is outlined in the ribbon's red, and only a failed run
     // has one
@@ -530,7 +530,7 @@ bool tests_workbench_store()
  */
 std::size_t count_of(
     const vp::peg::DProgram& _program,
-    int                     _op
+    int                      _op
 )
 {
     std::size_t out = 0u;
@@ -634,9 +634,9 @@ bool tests_workbench_memo()
                                                   "none");
     const wb::DRunRecord failed_memo = nested_run("((1+2)*(3-4)/5",
                                                   "all");
-    const wb::DListing    matches     = wb::part_listing(memo,
+    const wb::DListing   matches     = wb::part_listing(memo,
                                                         "matches");
-    const wb::DListing    plain_ones  = wb::part_listing(plain,
+    const wb::DListing   plain_ones  = wb::part_listing(plain,
                                                         "matches");
     const std::size_t    memos       = count_of(memo.m_program,
                                                 vp::peg::MEMO);
@@ -716,8 +716,8 @@ bool tests_workbench_profile()
     // each run, held to its own heat map
     for (const char* setting : { "none", "all" })
     {
-        const wb::DRunRecord    run    = nested_run(NESTED_INPUT,
-                                                    setting);
+        const wb::DRunRecord     run    = nested_run(NESTED_INPUT,
+                                                     setting);
         const vp::peg::DProfile& counts = run.m_recognition.m_counts;
 
         // a heat map to hold it to
@@ -782,7 +782,7 @@ bool tests_workbench_profile()
                                             "none");
     const wb::DRunRecord memo  = nested_run(NESTED_INPUT,
                                             "all");
-    const wb::DListing    part  = wb::part_listing(plain,
+    const wb::DListing   part  = wb::part_listing(plain,
                                                   "profile");
 
     // a summary row's text, by its label
@@ -790,7 +790,7 @@ bool tests_workbench_profile()
                            const std::string&    _label)
     {
         const wb::DListing summary = wb::part_listing(_run,
-                                                     "summary");
+                                                      "summary");
 
         // each row, for the one labelled so
         for (const std::vector<std::string>& row : summary.m_rows)

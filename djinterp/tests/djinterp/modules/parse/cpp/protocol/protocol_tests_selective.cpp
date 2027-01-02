@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/modules/parse/cpp/protocol/protocol_tests_selective.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.30
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "./protocol_tests.hpp"  // corresponding header
 
@@ -188,9 +188,9 @@ bool d_tests_protocol_select_types()
     using mixed_t  = ::djinterp::DEither<std::string, std::size_t>;
     using number_t = std::function<int(int)>;
 
-    const ::djinterp::DMaybe<mixed_t> text  =
+    const ::djinterp::DMaybe<mixed_t> text   =
         ::djinterp::just(mixed_t::left(std::string("seven")));
-    const ::djinterp::DMaybe<mixed_t> count =
+    const ::djinterp::DMaybe<mixed_t> count  =
         ::djinterp::just(mixed_t::right(9u));
     const ::djinterp::DMaybe<DLength> length = ::djinterp::just(DLength());
     const ::djinterp::DMaybe<DArms>   left   = ::djinterp::just(DArms::left(6));

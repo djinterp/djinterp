@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/parsegen/cpp/vparse/vparse_tests_captures.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.08
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "./vparse_tests.hpp"  // helpers, and the section declarations
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER  // the floor its header has
@@ -30,9 +30,9 @@ bool tests_captures_backtrack()
 
     // MARK ; [0-9]+ ; CAP #7 ; MATCH   (no end-of-input gate)
     DProgram p = { ins(MARK), ins(SET, -1, 0, D),
-                  ins(CHOICE, 5), ins(SET, -1, 0, D),
-                  ins(COMMIT, 2), ins(CAP, 7),
-                  ins(MATCH) };
+                   ins(CHOICE, 5), ins(SET, -1, 0, D),
+                   ins(COMMIT, 2), ins(CAP, 7),
+                   ins(MATCH) };
 
     struct expect { std::string in; std::string want; };
     const expect cases[] = { { "12a", "12" }, { "98765x", "98765" } };
@@ -124,12 +124,12 @@ bool tests_captures_trace()
         { { vp::cls(L), vp::cls(L, true) } } });
 
     const vp::peg::DProgram prog = vp::gen::compile(g);
-    const std::string      in   = "abc";
+    const std::string       in   = "abc";
 
     // a traced run: same answer as the default run, one line per dispatch
     pr::DParseState<char>         st(in.data(), in.size(), 0);
     std::vector<vp::peg::DCapture> caps;
-    std::vector<std::string>      trace;
+    std::vector<std::string>       trace;
     vp::DMachine                   m;
     m.m_trace = &trace;
 

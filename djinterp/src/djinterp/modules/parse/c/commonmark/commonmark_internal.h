@@ -21,7 +21,7 @@
 * path:      /src/djinterp/modules/parse/c/commonmark/commonmark_internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.14
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -335,10 +335,10 @@ d_internal_cm_report(
 struct dj_parse_span
 d_internal_cm_span(
     struct dj_parse_commonmark_reader* _reader,
-    uint32_t                                 _offset,
-    uint32_t                                 _length,
-    uint32_t                                 _start,
-    uint32_t                                 _line
+    uint32_t                           _offset,
+    uint32_t                           _length,
+    uint32_t                           _start,
+    uint32_t                           _line
 );
 
 // 3.2    Characters (commonmark.c)

@@ -28,7 +28,7 @@
 * path:      /inc/djinterp/modules/parsegen/cpp/vparse/machine.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.19
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSEGEN_VPARSE_MACHINE_HPP
@@ -101,7 +101,7 @@ using DVoperator = std::function<void(DMachine&)>;
 // makes the machine operator-agnostic; opcode spaces are family-private.
 struct DOpSet
 {
-    std::unordered_map<int, DVoperator>   m_handlers;
+    std::unordered_map<int, DVoperator>  m_handlers;
     std::unordered_map<int, std::string> m_names;
 
     // def

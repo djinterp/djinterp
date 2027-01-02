@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/modules/parse/cpp/expr/expr_face_tests_parity.cpp
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 #include "./expr_face_tests.hpp"  // corresponding header
@@ -772,10 +772,10 @@ bool
 d_tests_face_parity_options(void)
 {
 #if (D_TESTS_FACE_FULL == 1)
-    DTestsFaceSides       sides;
+    DTestsFaceSides         sides;
     ::dj_parse_expr_options c_options[3];
-    DOptions              f_options[3];
-    std::size_t           ok = 0u;
+    DOptions                f_options[3];
+    std::size_t             ok = 0u;
 
     D_TEST_REQUIRE(sides.built());
 
@@ -827,7 +827,7 @@ d_tests_face_parity_render(void)
 
     for (std::size_t i = 0u; i < d_tests_face_text_count; ++i)
     {
-        const char* const text = d_tests_face_texts[i];
+        const char* const text  = d_tests_face_texts[i];
         DTestsFaceCParse  c;
         const bool        bound = d_tests_face_c_parse(sides.c(), text, NULL,
                                                        c);
@@ -917,7 +917,7 @@ d_tests_face_parity_fold(void)
 
     for (std::size_t i = 0u; i < d_tests_face_text_count; ++i)
     {
-        const char* const text = d_tests_face_texts[i];
+        const char* const text  = d_tests_face_texts[i];
         DTestsFaceCParse  c;
         const bool        bound = d_tests_face_c_parse(sides.c(), text, NULL,
                                                        c);
@@ -989,13 +989,13 @@ d_tests_face_parity_walk(void)
     };
     static const re_std::uint32_t STOP[5] = { 0u, 0u, 0u, 2u, 4u };
     DTestsFaceSides               sides;
-    std::size_t                   walks = 0u;
+    std::size_t                   walks   = 0u;
 
     D_TEST_REQUIRE(sides.built());
 
     for (std::size_t i = 0u; i < d_tests_face_text_count; ++i)
     {
-        const char* const text = d_tests_face_texts[i];
+        const char* const text  = d_tests_face_texts[i];
         DTestsFaceCParse  c;
         const bool        bound = d_tests_face_c_parse(sides.c(), text, NULL,
                                                        c);

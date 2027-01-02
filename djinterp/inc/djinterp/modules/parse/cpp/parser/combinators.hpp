@@ -41,7 +41,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/parser/combinators.hpp
 * link(s):   ch-parsing.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -1190,7 +1190,7 @@ public:
     }
 
 private:
-    P    m_p;
+    P   m_p;
     Sep m_sep;
 };
 
@@ -1405,8 +1405,8 @@ public:
     }
 
 private:
-    Open   m_open;
-    P      m_p;
+    Open  m_open;
+    P     m_p;
     Close m_close;
 };
 

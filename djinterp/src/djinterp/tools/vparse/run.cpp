@@ -16,7 +16,7 @@
 * path:      /src/djinterp/tools/vparse/run.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.22
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/vparse/run.hpp"  // corresponding header
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER  // the floor the header has
@@ -226,7 +226,7 @@ std::string render_ebnf(
     const auto first = [&_node]()
     {
         return _node->m_kids.empty() ? std::string("?")
-                                   : render_ebnf(_node->m_kids[0], true);
+                                     : render_ebnf(_node->m_kids[0], true);
     };
 
     switch (_node->m_kind)
@@ -245,7 +245,7 @@ std::string render_ebnf(
 
             return ( (_nested) &&
                      (_node->m_kids.size() > 1) ) ? "(" + body + ")"
-                                                : body;
+                                                  : body;
         }
         case vp::ebnf::N_CHOICE:
         {
@@ -253,7 +253,7 @@ std::string render_ebnf(
 
             return ( (_nested) &&
                      (_node->m_kids.size() > 1) ) ? "(" + body + ")"
-                                                : body;
+                                                  : body;
         }
         default:
             return "?";
@@ -324,7 +324,7 @@ std::size_t preamble_end(
 // lands on a rule's start and there is a start for every name, and calls'
 // targets are named by address otherwise.
 std::vector<std::string> label_entries(
-    const vp::peg::DProgram&         _program,
+    const vp::peg::DProgram&        _program,
     const std::vector<std::string>& _names
 )
 {
@@ -453,7 +453,7 @@ std::string expectation(
 
             // the one set every grammar has reads better as a word
             return (members == "\\t\\n\\r ") ? std::string("whitespace")
-                                               : "[" + members + "]";
+                                             : "[" + members + "]";
         }
         case vp::peg::ANY:  return "any character";
         default:            break;
@@ -481,8 +481,8 @@ struct DReplay
 {
     std::vector<DReplayFrame>                         m_frames;
     std::vector<std::size_t>                          m_checkpoints;
-    std::vector<DSpan>                                 m_closed;
-    std::map<std::pair<int, int>, std::vector<DSpan>>  m_remembered;
+    std::vector<DSpan>                                m_closed;
+    std::map<std::pair<int, int>, std::vector<DSpan>> m_remembered;
 };
 
 // DReplayStep
@@ -870,7 +870,7 @@ void emit_matches(
 // replayed at this depth, since the rule did not run again to close them.
 void analyse(
     DParsePass&                     _pass,
-    const vp::peg::DProgram&         _program,
+    const vp::peg::DProgram&        _program,
     const std::vector<std::string>& _entry
 )
 {
@@ -919,7 +919,7 @@ void analyse(
 // run_pass
 //   one traced PEG run of _program over _text.
 DParsePass run_pass(
-    const vp::peg::DProgram&         _program,
+    const vp::peg::DProgram&        _program,
     const std::vector<std::string>& _entry,
     const std::string&              _text,
     const DRunRequest&              _request
@@ -939,7 +939,7 @@ DParsePass run_pass(
 
     pr::DParseState<char>    state(_text.data(), _text.size(), 0);
     std::vector<std::string> lines;
-    vp::DMachine              machine;
+    vp::DMachine             machine;
 
     machine.m_step_limit = _request.m_step_limit;
 
@@ -956,10 +956,10 @@ DParsePass run_pass(
     sinks.m_counts   = &pass.m_counts;
 
     pass.m_matched  = vp::peg::run(machine,
-                                 state,
-                                 _program,
-                                 ops,
-                                 sinks);
+                                   state,
+                                   _program,
+                                   ops,
+                                   sinks);
     pass.m_ms       = elapsed_ms(start);
     pass.m_ran      = true;
     pass.m_steps    = machine.m_steps;
@@ -981,7 +981,7 @@ DParsePass run_pass(
 // frontier_place
 //   "line 2, column 7 (character 18)": where a parse got furthest.
 std::string frontier_place(
-    const DFrontier&    _far,
+    const DFrontier&   _far,
     const std::string& _text
 )
 {
@@ -1032,7 +1032,7 @@ std::string frontier_rest(
 // frontier_text
 //   "line 2, column 7 (character 18), inside Rule > Alt, expecting ';' or '|'"
 std::string frontier_text(
-    const DFrontier&    _far,
+    const DFrontier&   _far,
     const std::string& _text
 )
 {
@@ -1077,7 +1077,7 @@ void read_notation(
     _run.m_reader       = reader;
     _run.m_reader_entry = label_entries(reader, meta_names);
     _run.m_reading      = run_pass(reader, _run.m_reader_entry,
-                                 _run.m_request.m_grammar, reading);
+                                   _run.m_request.m_grammar, reading);
 
     // a reading that stopped untraced is read again, traced, to say where
     if ( (!_run.m_reading.m_matched) &&
@@ -1085,7 +1085,7 @@ void read_notation(
     {
         reading.m_trace = true;
         _run.m_reading  = run_pass(reader, _run.m_reader_entry,
-                                 _run.m_request.m_grammar, reading);
+                                   _run.m_request.m_grammar, reading);
     }
 
     if (!_run.m_reading.m_matched)
@@ -1101,7 +1101,7 @@ void read_notation(
     }
 
     _run.m_rules = vp::notation::read_ruleset(_run.m_reading.m_captures,
-                                            _run.m_request.m_grammar);
+                                              _run.m_request.m_grammar);
 
     for (const vp::DRule& r : _run.m_rules.m_rules)
     {
@@ -1209,9 +1209,9 @@ std::string memo_text(
     const DRunRecord& _run
 )
 {
-    const std::string&      setting = _run.m_request.m_memoize;
+    const std::string&       setting = _run.m_request.m_memoize;
     const vp::peg::DProfile& counts  = _run.m_recognition.m_counts;
-    const bool              chosen  = (setting == "auto");
+    const bool               chosen  = (setting == "auto");
 
     // no memo was asked for
     if ( (setting.empty()) ||
@@ -1339,7 +1339,7 @@ DListing summary_listing(
                                   : plural(_run.m_plan.size(), "directive") });
     rows.push_back({ "program",
                      _run.m_built ? plural(_run.m_program.size(), "instruction")
-                                : "not built: " + _run.m_build_error });
+                                  : "not built: " + _run.m_build_error });
     rows.push_back({ "input", plural(lines(req.m_input), "line") + ", " +
                               plural(req.m_input.size(), "character") });
 
@@ -1350,7 +1350,7 @@ DListing summary_listing(
                      std::to_string(rec.m_matches.size()) });
     rows.push_back({ "captures", std::to_string(rec.m_captures.size()) });
     rows.push_back({ "revisits", _run.m_heat ? heat_summary(*_run.m_heat)
-                                           : std::string("-") });
+                                             : std::string("-") });
     rows.push_back({ "memo", memo_text(_run) });
     rows.push_back({ "stacks", stacks_text(rec) });
     rows.push_back({ "trace", req.m_trace ? "recorded" : "not recorded" });
@@ -1493,8 +1493,9 @@ DListing reading_listing(
                                         "PLUS", "LITCH", "BAR" };
 
     out.m_columns = { "#", "tag", "at", "text" };
-    out.m_note    = _run.m_read_ok ? "The grammar is empty."
-                               : "Nothing was read: " + _run.m_read_error + ".";
+    out.m_note    =
+        _run.m_read_ok ? "The grammar is empty."
+                       : "Nothing was read: " + _run.m_read_error + ".";
 
     const std::string&     text   = _run.m_request.m_grammar;
     const std::vector<int> starts = line_starts(text);
@@ -1513,9 +1514,9 @@ DListing reading_listing(
             static_cast<std::size_t>(c.m_end - c.m_start)));
 
         out.m_rows.push_back({ std::to_string(i), tag,
-                             std::to_string(at.first) + ":" +
-                                 std::to_string(at.second),
-                             body });
+                               std::to_string(at.first) + ":" +
+                                   std::to_string(at.second),
+                               body });
         out.m_keys.push_back(tag + " " + body);
         out.m_marks.push_back((c.m_tag == 1) ? 3 : 0);
     }
@@ -1532,7 +1533,7 @@ DListing rules_listing(
     DListing out;
     out.m_columns = { "rule", "definition" };
     out.m_note    = _run.m_read_ok ? "The grammar has no rules."
-                               : "No rules: the grammar was not read.";
+                                   : "No rules: the grammar was not read.";
 
     if (_run.m_request.m_frontend == "ebnf")
     {
@@ -1669,8 +1670,8 @@ DListing program_listing(
     for (std::size_t i = 0; i < _program.size(); ++i)
     {
         const vp::peg::DInstr& ins   = _program[i];
-        const std::string     text  = disassemble(ins);
-        const std::string     label = (i < _entry.size()) ? _entry[i] : "";
+        const std::string      text  = disassemble(ins);
+        const std::string      label = (i < _entry.size()) ? _entry[i] : "";
 
         // a comparison should see a new alternative, not every address after
         // it: calls are keyed by rule, branches by rule and offset
@@ -1732,7 +1733,7 @@ DListing matches_listing(
         if (!rec.m_matches.empty())
         {
             out.m_columns = { "matched before the parser stopped", "at",
-                            "text" };
+                              "text" };
         }
     }
 
@@ -1746,9 +1747,9 @@ DListing matches_listing(
             static_cast<std::size_t>(s.m_end - s.m_start)));
 
         out.m_rows.push_back({ rule,
-                             std::to_string(s.m_start) + "-" +
-                                 std::to_string(s.m_end),
-                             body });
+                               std::to_string(s.m_start) + "-" +
+                                   std::to_string(s.m_end),
+                               body });
         out.m_keys.push_back(rule + " " + body);
         out.m_marks.push_back(0);
     }
@@ -1756,14 +1757,14 @@ DListing matches_listing(
     for (std::size_t i = 0; i < rec.m_captures.size(); ++i)
     {
         const vp::peg::DCapture& c    = rec.m_captures[i];
-        const std::string       body = escape(text.substr(
+        const std::string        body = escape(text.substr(
             static_cast<std::size_t>(c.m_start),
             static_cast<std::size_t>(c.m_end - c.m_start)));
 
         out.m_rows.push_back({ "capture #" + std::to_string(c.m_tag),
-                             std::to_string(c.m_start) + "-" +
-                                 std::to_string(c.m_end),
-                             body });
+                               std::to_string(c.m_start) + "-" +
+                                   std::to_string(c.m_end),
+                               body });
         out.m_keys.push_back("capture " + std::to_string(c.m_tag) + " " + body);
         out.m_marks.push_back(1);
     }
@@ -1808,11 +1809,11 @@ DListing profile_listing(
 )
 {
     DListing                 out;
-    const DParsePass&       rec    = _run.m_recognition;
+    const DParsePass&        rec    = _run.m_recognition;
     const vp::peg::DProfile& counts = rec.m_counts;
 
     out.m_columns = { "rule", "calls", "repeats", "repeat steps", "memo hits",
-                    "steps", "arrivals", "revisits" };
+                      "steps", "arrivals", "revisits" };
     out.m_note    = "The program did not run, so it counted nothing.";
 
     // nothing ran to count
@@ -1943,13 +1944,13 @@ void memoize(
     }
 
     _run.m_program = vp::peg::memoized(_run.m_program,
-                                     starts);
+                                       starts);
 
     // the rules, by name
     for (const int start : starts)
     {
         _run.m_memoized.push_back(entry_name(_run.m_entry,
-                                           start));
+                                             start));
     }
 
     return;
@@ -2004,7 +2005,7 @@ DRunRecord execute(
     run.m_when    = now_text();
     run.m_request = _request;
 
-    const bool               ebnf       = (_request.m_frontend == "ebnf");
+    const bool                ebnf       = (_request.m_frontend == "ebnf");
     const DSteady::time_point read_start = DSteady::now();
 
     if (ebnf)
@@ -2022,8 +2023,8 @@ DRunRecord execute(
     // refuses what any client of the library is refused, in the same words
     const vp::DCompileResult verdict =
         run.m_read_ok ? vp::DSession().load(_request.m_grammar,
-                                         ebnf ? vp::DFrontend::ebnf
-                                              : vp::DFrontend::metacircular)
+                                            ebnf ? vp::DFrontend::ebnf
+                                                 : vp::DFrontend::metacircular)
                     : vp::DCompileResult();
 
     if ( (run.m_read_ok) &&
@@ -2065,7 +2066,7 @@ DRunRecord execute(
     if (run.m_built)
     {
         run.m_entry = label_entries(run.m_program,
-                                  run.m_rule_names);
+                                    run.m_rule_names);
         memoize(run);
     }
 
@@ -2103,7 +2104,7 @@ std::vector<int> memo_rules(
 )
 {
     const vp::peg::DLayout where = vp::peg::layout_of(_run.m_program);
-    std::vector<int>      out;
+    std::vector<int>       out;
 
     // nothing named, or "auto", which names nothing
     if ( (_setting.empty())    ||
@@ -2360,7 +2361,7 @@ DListing part_listing(
     {
         DListing out;
         out.m_columns = { "step", "ip", "instruction", "at", "next", "calls",
-                        "back", "caps" };
+                          "back", "caps" };
 
         const std::size_t count = trace_rows(_run, _part);
 
@@ -2463,9 +2464,9 @@ std::pair<int, int> line_col(
     int                _offset
 )
 {
-    int line   = 1;
-    int column = 1;
-    const int end = std::min(_offset, static_cast<int>(_text.size()));
+    int       line   = 1;
+    int       column = 1;
+    const int end    = std::min(_offset, static_cast<int>(_text.size()));
 
     for (int i = 0; i < end; ++i)
     {

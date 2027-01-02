@@ -15,7 +15,7 @@
 * path:      /src/djinterp/modules/parse/c/expr/scan.c
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.10
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/parse/c/expr/scan.h"  // corresponding header
 
@@ -224,7 +224,7 @@ d_internal_scan_spelling(
     uint32_t*                           _class
 )
 {
-    const struct dj_parse_expr_signature* sig = _s->signature;
+    const struct dj_parse_expr_signature* sig  = _s->signature;
     struct dj_internal_scan_best          best = {0};
 
     best.text   = _s->text + _at;

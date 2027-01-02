@@ -8,7 +8,7 @@
 * path:      /src/djinterp/modules/parse/c/diagnostic.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.29
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parse/c/diagnostic.h"  // corresponding header
 // std
@@ -246,7 +246,7 @@ d_internal_parse_diag_tag_at(
 )
 {
     struct dj_internal_parse_diag_tag tag = {0};
-    const char* const                 p = _pattern + _at;
+    const char* const                 p   = _pattern + _at;
 
     tag.kind   = 0;
     tag.name   = NULL;

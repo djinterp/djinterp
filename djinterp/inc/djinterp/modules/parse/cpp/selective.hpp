@@ -65,7 +65,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/selective.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -389,7 +389,7 @@ auto selective_select(
     const DiscEffect&     _disc,
     const FunctionEffect& _handler
 ) -> decltype(selective_traits<DiscEffect>::select(_disc,
-                                                    _handler))
+                                                   _handler))
 {
     D_STATIC_ASSERT(is_selective<DiscEffect>::value,
                     "selective_select: DiscEffect must be a "

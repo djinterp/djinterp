@@ -12,7 +12,7 @@
 * path:      /src/djinterp/modules/parse/c/expr/describe.c
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.29
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/parse/c/expr/describe.h"  // corresponding header
 
@@ -386,18 +386,18 @@ d_internal_describe_op_plan(
     uint32_t    _ring
 )
 {
-    const struct dj_parse_expr_op* const op     =
+    const struct dj_parse_expr_op* const op      =
         (const struct dj_parse_expr_op*)_object;
-    const bool                           mixfix =
+    const bool                           mixfix  =
         (op->form == D_PARSE_EXPR_FORM_MIXFIX);
-    const char* const                    text   =
+    const char* const                    text    =
         d_internal_describe_op_spelling(op);
     const bool                           spelled =
         ( (text) &&
           (text[0] != '\0') );
-    const uint8_t                        assoc  =
+    const uint8_t                        assoc   =
         d_internal_describe_op_association(op);
-    uint32_t                             bits   = 0u;
+    uint32_t                             bits    = 0u;
 
     bits |= d_internal_describe_bit(( (spelled) &&
                                       (!mixfix) ),

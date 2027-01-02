@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/modules/parse/cpp/parse_tests_parseable.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.25
-*                                                            revised: 2026.12.22
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 // std
 #include <vector>  // std::vector
@@ -319,8 +319,8 @@ bool tests_parse_traits_primary_declared()
     // naming a pointer to an unmapped specialisation is legal precisely
     // because the primary template is declared; it would not compile if the
     // template did not exist, and it does not require a definition
-    dp::parse_traits<int>*         unmapped_int    = nullptr;
-    dp::parse_traits<std::wstring>* unmapped_wide  = nullptr;
+    dp::parse_traits<int>*          unmapped_int  = nullptr;
+    dp::parse_traits<std::wstring>* unmapped_wide = nullptr;
 
     D_PA_CHECK(unmapped_int == nullptr);
     D_PA_CHECK(unmapped_wide == nullptr);

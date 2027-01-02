@@ -20,7 +20,7 @@
 * path:      /tests/ui/vparse/workbench_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.06
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "../../../inc/ui/vparse/view.hpp"  // the unit under test
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER  // the floor its header has
@@ -354,7 +354,7 @@ shows what the model holds.
 */
 bool tests_workbench_face()
 {
-    wb::model empty = wb::make_model();
+    wb::model empty   = wb::make_model();
     wb::model matched = wb::make_model();
     wb::model failed  = wb::make_model();
     wb::model unread  = wb::make_model();
@@ -391,9 +391,9 @@ bool tests_workbench_face()
 
     const std::vector<std::string> none =
         ::uxoxo::realize<inventory>(wb::view(empty));
-    const std::vector<std::string> one =
+    const std::vector<std::string> one  =
         ::uxoxo::realize<inventory>(wb::view(matched));
-    const std::vector<std::string> two =
+    const std::vector<std::string> two  =
         ::uxoxo::realize<inventory>(wb::view(compared));
 
     if ( (count(none, wb::listing_type()->name) != 0u)  ||

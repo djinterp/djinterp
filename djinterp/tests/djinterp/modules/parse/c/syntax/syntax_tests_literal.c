@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/modules/parse/c/syntax/syntax_tests_literal.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "./syntax_tests.h"  // corresponding header
 
@@ -612,7 +612,7 @@ a long long of a target filled by hand.
 bool
 d_tests_syntax_literal_targets(void)
 {
-    static const struct dj_lex_target narrow = { 8u, 32u, 32u };
+    static const struct dj_lex_target narrow  = { 8u, 32u, 32u };
     const struct dj_lex_target* const windows =
         d_lex_target_preset(D_LEX_TARGET_WINDOWS);
     const struct dj_lex_target* const posix   =

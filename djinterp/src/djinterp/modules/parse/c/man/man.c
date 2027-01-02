@@ -18,7 +18,7 @@
 * path:      /src/djinterp/modules/parse/c/man/man.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.20
-*                                                            revised: 2026.12.28
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/parse/c/man/man.h"  // corresponding header
 // std
@@ -1357,7 +1357,7 @@ d_parse_man_page_text(
 )
 {
     const struct dj_parse_man_page_node* node = d_parse_man_page_node(_page,
-                                                                 _index);
+                                                                      _index);
 
     // no such node
     if (node == NULL)
@@ -1386,7 +1386,7 @@ d_parse_man_page_info(
 )
 {
     const struct dj_parse_man_page_node* node = d_parse_man_page_node(_page,
-                                                                 _index);
+                                                                      _index);
 
     // no such node
     if (node == NULL)

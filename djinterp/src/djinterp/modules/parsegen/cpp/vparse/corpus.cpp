@@ -18,7 +18,7 @@
 * path:      /src/djinterp/modules/parsegen/cpp/vparse/corpus.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "djinterp/modules/parsegen/cpp/vparse/corpus.hpp"  // corresponding header
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER  // the floor its header has
@@ -61,11 +61,11 @@ const char* const LETTERS = "abcdefghijklmnopqrstuvwxyz0123456789";
 // generator's state.
 struct DWalker
 {
-    const ebnf::DRules*                 m_rules = nullptr;
+    const ebnf::DRules*                m_rules = nullptr;
     std::map<std::string, std::size_t> m_index;
     std::vector<std::size_t>           m_heights;
     std::string                        m_alphabet;
-    const DSettings*                    m_how   = nullptr;
+    const DSettings*                   m_how   = nullptr;
     re_std::uint64_t                   m_state = 0u;
 };
 
@@ -96,7 +96,7 @@ re_std::uint64_t next(
  * @return a number from 0 to `_bound - 1`.
  */
 std::size_t below(
-    DWalker&     _walker,
+    DWalker&    _walker,
     std::size_t _bound
 )
 {
@@ -136,7 +136,7 @@ std::size_t height_of(
         // a class with no member matches nothing
         case ebnf::N_SET:
             out = _node.m_text.empty() ? NONE
-                                     : 0u;
+                                       : 0u;
             break;
 
         // a rule, one higher; a rule nothing defines has no way out
@@ -156,8 +156,8 @@ std::size_t height_of(
             for (const ebnf::DNodePtr& kid : _node.m_kids)
             {
                 out = (std::max)(out,
-                               height_of(*kid,
-                                         _walker));
+                                 height_of(*kid,
+                                           _walker));
             }
             break;
 
@@ -169,16 +169,16 @@ std::size_t height_of(
             for (const ebnf::DNodePtr& kid : _node.m_kids)
             {
                 out = (std::min)(out,
-                               height_of(*kid,
-                                         _walker));
+                                 height_of(*kid,
+                                           _walker));
             }
             break;
 
         // at least once
         case ebnf::N_PLUS:
             out = _node.m_kids.empty() ? 0u
-                                     : height_of(*_node.m_kids[0],
-                                                 _walker);
+                                       : height_of(*_node.m_kids[0],
+                                                   _walker);
             break;
 
         default:
@@ -192,8 +192,8 @@ std::size_t height_of(
 void walk(
     DWalker&           _walker,
     const ebnf::DNode& _node,
-    std::size_t       _depth,
-    std::string&      _out
+    std::size_t        _depth,
+    std::string&       _out
 );
 
 /**
@@ -225,7 +225,7 @@ std::size_t choose(
         {
             ways.push_back(at);
             lowest = (std::min)(lowest,
-                              height);
+                                height);
         }
     }
 
@@ -263,17 +263,17 @@ std::size_t choose(
 void repeat(
     DWalker&           _walker,
     const ebnf::DNode& _node,
-    std::size_t       _depth,
+    std::size_t        _depth,
     bool               _cheap,
-    std::string&      _out
+    std::string&       _out
 )
 {
     const bool        ends  = (height_of(*_node.m_kids[0],
                                          _walker) != NONE);
     const std::size_t least = (_node.m_kind == ebnf::N_PLUS) ? 1u
-                                                           : 0u;
+                                                             : 0u;
     const std::size_t most  = (std::max)(least,
-                                       _walker.m_how->m_repeats);
+                                         _walker.m_how->m_repeats);
     const std::size_t times = (!ends)  ? 0u
                             : _cheap   ? least
                                        : least +
@@ -310,8 +310,8 @@ void repeat(
 void walk(
     DWalker&           _walker,
     const ebnf::DNode& _node,
-    std::size_t       _depth,
-    std::string&      _out
+    std::size_t        _depth,
+    std::string&       _out
 )
 {
     const bool cheap = ( (_depth >= _walker.m_how->m_depth) ||
@@ -325,12 +325,12 @@ void walk(
 
         case ebnf::N_ANY:
             _out += _walker.m_alphabet[below(_walker,
-                                           _walker.m_alphabet.size())];
+                                             _walker.m_alphabet.size())];
             break;
 
         case ebnf::N_SET:
             _out += _node.m_text[below(_walker,
-                                     _node.m_text.size())];
+                                       _node.m_text.size())];
             break;
 
         // into the rule, one deeper
@@ -415,7 +415,7 @@ void walk(
  * @return the copy; an empty text can only gain a character.
  */
 std::string near_miss(
-    DWalker&            _walker,
+    DWalker&           _walker,
     const std::string& _text
 )
 {
@@ -423,8 +423,9 @@ std::string near_miss(
     const std::size_t kind = _text.empty() ? 1u
                                            : below(_walker,
                                                    3u);
-    const char        with = _walker.m_alphabet[below(_walker,
-                                                    _walker.m_alphabet.size())];
+    const char        with =
+        _walker.m_alphabet[below(_walker,
+                                 _walker.m_alphabet.size())];
 
     // delete, insert, or replace
     if (kind == 0u)
@@ -471,7 +472,7 @@ std::string near_miss(
  */
 void gather(
     const ebnf::DNode& _node,
-    std::set<char>&   _seen
+    std::set<char>&    _seen
 )
 {
     // a literal's characters, or a class's members
@@ -565,8 +566,8 @@ std::vector<DSample> generate(
     const DSettings&    _settings
 )
 {
-    std::vector<DSample>   out;
-    DWalker                w;
+    std::vector<DSample>  out;
+    DWalker               w;
     std::set<char>        seen;
     std::set<std::string> kept;
 
@@ -574,14 +575,14 @@ std::vector<DSample> generate(
     w.m_how   = &_settings;
     w.m_state = _settings.m_seed;
     w.m_heights.assign(_rules.size(),
-                     NONE);
+                       NONE);
 
     // each rule by name, the first of a name where two share it, and every
     // character the grammar names
     for (std::size_t at = 0u; at < _rules.size(); at++)
     {
         (void)w.m_index.insert(std::make_pair(_rules[at].first,
-                                            at));
+                                              at));
 
         // a rule with a body
         if (_rules[at].second)
@@ -592,8 +593,8 @@ std::vector<DSample> generate(
     }
 
     w.m_alphabet = seen.empty() ? std::string(LETTERS)
-                              : std::string(seen.begin(),
-                                            seen.end());
+                                : std::string(seen.begin(),
+                                              seen.end());
 
     settle_heights(w,
                    _rules);
@@ -729,12 +730,12 @@ go back to - rather than one the step limit stopped.
 */
 DVerdict judge(
     const peg::DProgram& _program,
-    const std::string&  _input,
-    long                _step_limit
+    const std::string&   _input,
+    long                 _step_limit
 )
 {
     static const DOpSet ops = peg::make_ops();
-    DVerdict             out;
+    DVerdict            out;
     DParseState<char>   state(_input.data(),
                               _input.size(),
                               0);
@@ -743,11 +744,11 @@ DVerdict judge(
     m.m_step_limit = _step_limit;
 
     out.m_ok       = peg::run(m,
-                            state,
-                            _program,
-                            ops);
+                              state,
+                              _program,
+                              ops);
     out.m_consumed = out.m_ok ? state.m_offset
-                          : 0u;
+                              : 0u;
     out.m_steps    = m.m_steps;
     out.m_finished = m.m_halted;
 
@@ -760,8 +761,8 @@ compare
 when either the verdict, the length read, or having finished differs.
 */
 DComparison compare(
-    const peg::DProgram&             _first,
-    const peg::DProgram&             _second,
+    const peg::DProgram&            _first,
+    const peg::DProgram&            _second,
     const std::vector<std::string>& _inputs,
     long                            _step_limit
 )
@@ -777,11 +778,11 @@ DComparison compare(
 
         one.m_index  = at;
         one.m_first  = judge(_first,
-                           _inputs[at],
-                           _step_limit);
+                             _inputs[at],
+                             _step_limit);
         one.m_second = judge(_second,
-                           _inputs[at],
-                           _step_limit);
+                             _inputs[at],
+                             _step_limit);
 
         out.m_first_steps  += one.m_first.m_steps;
         out.m_second_steps += one.m_second.m_steps;

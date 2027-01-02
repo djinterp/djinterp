@@ -15,7 +15,7 @@
 * path:      /src/djinterp/modules/parsegen/cpp/vparse/lr.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.12.23
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "djinterp/modules/parsegen/cpp/vparse/lr.hpp"  // corresponding header
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER  // the floor its header has
@@ -42,8 +42,8 @@ namespace
 // stack, since the initial state has no value beneath it.
 struct DState
 {
-    const DTable*      m_tab      = nullptr;
-    const DTokens*     m_toks     = nullptr;
+    const DTable*     m_tab      = nullptr;
+    const DTokens*    m_toks     = nullptr;
     std::vector<int>  m_states;
     std::vector<long> m_values;
     std::size_t       m_pos      = 0;
@@ -64,7 +64,7 @@ DState& self(
 // halt_error
 //   function: stops the run as failed, recording why.
 void halt_error(
-    DMachine&    _machine,
+    DMachine&   _machine,
     std::string _why
 )
 {
@@ -190,9 +190,9 @@ void op_reject(
 //   function: one trace line for an action about to run.
 std::string describe(
     const DTable&  _table,
-    const DOpSet& _ops,
-    int           _state,
-    int           _look,
+    const DOpSet&  _ops,
+    int            _state,
+    int            _look,
     const DAction& _action
 )
 {
@@ -264,7 +264,7 @@ DResult run(
     DMachine&      _machine,
     const DTable&  _table,
     const DTokens& _tokens,
-    const DOpSet& _ops
+    const DOpSet&  _ops
 )
 {
     DState s;
@@ -308,10 +308,10 @@ DResult run(
         if (_machine.m_trace)
         {
             _machine.m_trace->push_back(describe(_table,
-                                               _ops,
-                                               current,
-                                               look,
-                                               act));
+                                                 _ops,
+                                                 current,
+                                                 look,
+                                                 act));
         }
 
         s.m_act_kind = act.m_kind;

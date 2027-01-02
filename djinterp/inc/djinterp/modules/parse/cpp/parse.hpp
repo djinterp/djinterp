@@ -58,7 +58,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/parse.hpp
 * link(s):   ch-parsing.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.01.11
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -478,8 +478,8 @@ struct DParseState
     using element_type = ElementType;
 
     const ElementType* m_data;
-    std::size_t         m_length;
-    std::size_t         m_offset;
+    std::size_t        m_length;
+    std::size_t        m_offset;
 
     DParseState()
         : m_data   (nullptr),
@@ -489,8 +489,8 @@ struct DParseState
 
     DParseState(
         const ElementType* _data,
-        std::size_t         _length,
-        std::size_t         _offset = 0
+        std::size_t        _length,
+        std::size_t        _offset = 0
     )
         : m_data   (_data),
           m_length (_length),

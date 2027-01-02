@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/parse/c/json/json_tests_tree.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.01
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "./json_tests.h"  // corresponding header
 
@@ -156,7 +156,7 @@ d_tests_json_tree_lookup(void)
 {
     static struct dj_tests_json_built b;
     struct dj_parse_json_integer      value = {0};
-    uint32_t                          size = 0u;
+    uint32_t                          size  = 0u;
 
     d_internal_build(&b,
                      "{\"n\":null,\"tab\\t\":\"x\\u00e9\","
@@ -247,7 +247,7 @@ d_tests_json_tree_spans(void)
     d_internal_build(&b,
                      "{\n  \"k\": [1,\n    2]\n}",
                      0u);
-    const struct dj_parse_json_node* root =
+    const struct dj_parse_json_node* root  =
         d_parse_json_tree_node(&b.tree,
                                d_parse_json_tree_root(&b.tree));
     const struct dj_parse_json_node* inner =

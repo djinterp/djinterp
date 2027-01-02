@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/modules/parse/c/stress/stress_tests_roundtrip.c
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.18
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "./stress_tests.h"  // corresponding header
 
@@ -31,8 +31,8 @@
 // the signature a round trip reads by, and the generator it draws from
 typedef bool     (*dj_tests_stress_make_fn)(struct dj_parse_expr_signature*);
 typedef uint32_t (*dj_tests_stress_gen_fn)(struct dj_parse_expr_term*,
-                                            uint32_t*,
-                                            uint32_t);
+                                           uint32_t*,
+                                           uint32_t);
 
 /**
  * @brief Math's signature, its implied product included, as math reads.

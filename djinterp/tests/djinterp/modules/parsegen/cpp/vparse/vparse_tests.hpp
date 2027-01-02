@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/parsegen/cpp/vparse/vparse_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.08
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSEGEN_VPARSE_VPARSE_TESTS_HPP
@@ -64,7 +64,7 @@ inline
 vp::peg::DInstr ins(
     int                _op,
     int                _arg = -1,
-    char               _ch = 0,
+    char               _ch  = 0,
     const std::string& _set = std::string()
 )
 {
@@ -138,7 +138,7 @@ bool same(
 inline
 bool accept(
     const vp::peg::DProgram& _prog,
-    const std::string&      _s
+    const std::string&       _s
 )
 {
     pr::DParseState<char> st(_s.data(), _s.size(), 0);

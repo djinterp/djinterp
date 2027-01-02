@@ -112,7 +112,7 @@
 * path:      /inc/djinterp/modules/parsegen/c/glr.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.28
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -408,14 +408,23 @@ struct dj_parsegen_semiring
     uint32_t    size;
     const void* zero;
     const void* one;
-    void      (*sum)(void* _ctx, const void* _a, const void* _b, void* _out);
-    void      (*product)(void* _ctx, const void* _a, const void* _b,
-                         void* _out);
-    void      (*leaf)(void* _ctx, const struct dj_parsegen_forest* _forest,
-                      uint32_t _node, void* _out);
-    void      (*family)(void* _ctx, const struct dj_parsegen_forest* _forest,
-                        uint32_t _family, void* _out);
-    void* ctx;
+    void      (*sum)(void*       _ctx,
+                     const void* _a,
+                     const void* _b,
+                     void*       _out);
+    void      (*product)(void*       _ctx,
+                         const void* _a,
+                         const void* _b,
+                         void*       _out);
+    void      (*leaf)(void*                            _ctx,
+                      const struct dj_parsegen_forest* _forest,
+                      uint32_t                         _node,
+                      void*                            _out);
+    void      (*family)(void*                            _ctx,
+                        const struct dj_parsegen_forest* _forest,
+                        uint32_t                         _family,
+                        void*                            _out);
+    void*       ctx;
 };
 
 // 3.2    dj_parsegen_kbest

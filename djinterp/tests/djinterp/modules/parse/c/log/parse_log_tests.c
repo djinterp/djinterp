@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/parse/c/log/parse_log_tests.c
 * link(s):   /docs/djinterp/c/log/log_design.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "./parse_log_tests.h"  // corresponding header
 
@@ -256,7 +256,7 @@ d_tests_parse_log_tables
 bool
 d_tests_parse_log_tables(void)
 {
-    const struct dj_msg_code*        bad = NULL;
+    const struct dj_msg_code*        bad   = NULL;
     struct dj_ostream_template_error error = {0};
 
     memset(&error,
@@ -423,7 +423,7 @@ bool
 d_tests_parse_log_notes(void)
 {
 #if (D_TESTS_PARSE_LOG_LINES == 1)
-    struct dj_parse_diag_sink       sink = {0};
+    struct dj_parse_diag_sink       sink    = {0};
     const struct dj_parse_diag_fact open[1] =
     {
         d_parse_diag_fact_text("open",
@@ -969,8 +969,9 @@ d_tests_parse_log_agree(void)
     for (size_t i = 0u; i < n; ++i)
     {
         struct dj_parse_diag_report     report = {0};
-        const struct dj_msg_code* const code = d_parse_log_code(cases[i].domain,
-                                                                cases[i].code);
+        const struct dj_msg_code* const code   =
+            d_parse_log_code(cases[i].domain,
+                             cases[i].code);
 
         D_TEST_REQUIRE(d_internal_log_reset());
         d_parse_diag_sink_init(&sink,
@@ -1333,9 +1334,9 @@ d_internal_log_json_named_twice(void)
         return false;
     }
 
-    struct dj_parse_diag_sink   sink       = {0};
-    struct dj_parse_diag_report reports[2] = {0};
-    const struct dj_parse_diag_fact name[1] =
+    struct dj_parse_diag_sink       sink       = {0};
+    struct dj_parse_diag_report     reports[2] = {0};
+    const struct dj_parse_diag_fact name[1]    =
     {
         d_parse_diag_fact_text("name",
                                "a",
@@ -1408,7 +1409,7 @@ d_tests_parse_log_json
 bool
 d_tests_parse_log_json(void)
 {
-    const struct dj_msg_code*        bad = NULL;
+    const struct dj_msg_code*        bad   = NULL;
     struct dj_ostream_template_error error = {0};
 
     memset(&error,

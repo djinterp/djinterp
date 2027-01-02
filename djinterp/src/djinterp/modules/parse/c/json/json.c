@@ -30,7 +30,7 @@
 * path:      /src/djinterp/modules/parse/c/json/json.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.01
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/parse/c/json/json.h"  // corresponding header
 // std
@@ -544,7 +544,7 @@ d_internal_json_unexpected(
     char                               found[16] = {0};
     uint32_t                           code_point = 0u;
     const unsigned char                c = d_internal_json_byte(_reader,
-                                                               0u);
+                                                                0u);
 
     const uint32_t length =
         (uint32_t)d_source_utf8_decode(_reader->source->text + _reader->offset,
@@ -1067,7 +1067,7 @@ d_internal_json_number(
     struct dj_parse_json_event*  _event
 )
 {
-    const struct dj_internal_json_mark  at = d_internal_json_mark_at(_reader);
+    const struct dj_internal_json_mark  at   = d_internal_json_mark_at(_reader);
     const char* const                   text =
         _reader->source->text + _reader->offset;
     struct dj_internal_json_number_scan scan = {0};
@@ -1898,8 +1898,8 @@ d_internal_json_value(
     struct dj_parse_json_event*  _event
 )
 {
-    const unsigned char c = d_internal_json_byte(_reader,
-                                                 0u);
+    const unsigned char c    = d_internal_json_byte(_reader,
+                                                    0u);
     int                 kind = 0;
 
     // an object or an array opens a level
@@ -2103,7 +2103,7 @@ d_internal_json_step(
 
         default:
         {
-            const struct dj_internal_json_mark at =
+            const struct dj_internal_json_mark at   =
                 d_internal_json_mark_at(_reader);
             const struct dj_parse_diag_fact    fact =
                 d_parse_diag_fact_text("found",
@@ -2138,7 +2138,7 @@ d_internal_json_step_name(
 )
 {
     const bool first = (_reader->state == D_INTERNAL_JSON_OBJECT_FIRST);
-    int        kind = 0;
+    int        kind  = 0;
 
     // a name begins with its quote
     if (_c == '"')

@@ -41,7 +41,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/expr/bridge.hpp
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.22
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -141,12 +141,12 @@ template<typename OpId,
          typename AtomOf>
 int
 to_expression(
-    const DTerm&                      _term,
-    re_std::uint32_t                  _root,
-    OpOf                              _op_of,
-    AtomOf                            _atom_of,
+    const DTerm&                         _term,
+    re_std::uint32_t                     _root,
+    OpOf                                 _op_of,
+    AtomOf                               _atom_of,
     ::djinterp::DExpression<OpId, Atom>& _out,
-    re_std::uint32_t                  _flags = 0u
+    re_std::uint32_t                     _flags = 0u
 )
 {
     DBridgeAlgebra<OpId, Atom, OpOf, AtomOf> algebra(_op_of, _atom_of);
@@ -183,8 +183,8 @@ from_operator_signature(
 
     for (const auto& row : _table.entries())
     {
-        const ::djinterp::DOperatorDescriptor& d  = row.value;
-        const re_std::uint32_t                 id = _id_of(row.key);
+        const ::djinterp::DOperatorDescriptor& d     = row.value;
+        const re_std::uint32_t                 id    = _id_of(row.key);
         const unsigned char                    first =
             (d.m_spelling) ? (unsigned char)d.m_spelling[0] : 0u;
         const bool                             word  =
@@ -194,16 +194,16 @@ from_operator_signature(
               (first >= 0x80u) );
         const re_std::uint16_t                 flags =
             (re_std::uint16_t)( ((d.m_commutative) ? D_PARSE_EXPR_OP_COMMUTATIVE
-                                                 : 0u) |
+                                                   : 0u) |
                                 ((d.m_associative) ? D_PARSE_EXPR_OP_ASSOCIATIVE
-                                                 : 0u) |
+                                                   : 0u) |
                                 ((d.m_idempotent) ? D_PARSE_EXPR_OP_IDEMPOTENT
-                                                : 0u) |
+                                                  : 0u) |
                                 ((word) ? D_PARSE_EXPR_OP_WORD : 0u) );
         const re_std::uint8_t                  assoc =
             (d.m_assoc == ::djinterp::DAssocLeft)  ? D_PARSE_EXPR_ASSOC_LEFT :
             (d.m_assoc == ::djinterp::DAssocRight) ? D_PARSE_EXPR_ASSOC_RIGHT
-                                                 : D_PARSE_EXPR_ASSOC_NONE;
+                                                   : D_PARSE_EXPR_ASSOC_NONE;
 
         if (d.m_fix == ::djinterp::DFixPrefix)
         {

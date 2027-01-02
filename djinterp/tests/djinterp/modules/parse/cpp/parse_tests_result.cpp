@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/modules/parse/cpp/parse_tests_result.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.25
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 // std
 #include <stdexcept>  // std::runtime_error
@@ -321,7 +321,7 @@ bool tests_parse_result_factories()
     // the const char* overload is selected by a literal, and guards null
     result_type from_literal =
         result_type::make_error(dp::DParseStatusEndOfInput, 1u, "eoi");
-    result_type from_null =
+    result_type from_null    =
         result_type::make_error(dp::DParseStatusEndOfInput,
                                 1u,
                                 static_cast<const char*>(nullptr));

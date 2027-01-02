@@ -15,7 +15,7 @@
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_process_config.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.11
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "./arg_internal.h"  // corresponding header
 // std
@@ -468,7 +468,7 @@ d_internal_process_configurable(
     // the nameless subcommands, and those grouped with `+`
     for (size_t index = 0u; index < _command->subcommands.count; ++index)
     {
-        const struct dj_arg_command* const sub =
+        const struct dj_arg_command* const sub   =
             _command->subcommands.items[index];
         struct dj_arg_option* const        found =
             ( (d_arg_command_name(sub)[0] == '\0') ||

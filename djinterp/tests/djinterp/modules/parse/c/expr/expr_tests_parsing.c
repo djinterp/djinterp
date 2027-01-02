@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/modules/parse/c/expr/expr_tests_parsing.c
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.12.29
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "./expr_tests.h"  // corresponding header
 
@@ -209,7 +209,7 @@ d_tests_expr_stop(void)
         { "a + b",      "add(a, b)",     D_PARSE_EXPR_OK,
           D_PARSE_EXPR_CLASS_END, 5u }
     };
-    struct dj_parse_expr_signature s = {0};
+    struct dj_parse_expr_signature s  = {0};
     bool                           ok = d_tests_expr_dawk(&s);
 
     // each case that stops early, with where it stopped
@@ -309,7 +309,7 @@ d_internal_subparse_one(
 )
 {
     static struct dj_tests_expr_run run = {0};
-    struct dj_tests_expr_text       b = {0};
+    struct dj_tests_expr_text       b   = {0};
 
     memset(&run,
            0,
@@ -444,7 +444,7 @@ d_tests_expr_subparse(void)
         { "a > b", 1u, D_PARSE_EXPR_OPTION_STOP, "gt(a, b)", D_PARSE_EXPR_OK,
           D_PARSE_EXPR_CLASS_END, 5u }
     };
-    struct dj_parse_expr_signature s = {0};
+    struct dj_parse_expr_signature s  = {0};
     bool                           ok = d_tests_expr_dawk(&s);
 
     // each case, every one run
@@ -459,7 +459,7 @@ d_tests_expr_subparse(void)
 
     // a hole mode of two modes is refused
     {
-        struct dj_parse_expr_signature bad = {0};
+        struct dj_parse_expr_signature bad   = {0};
         struct dj_parse_expr_mixfix    group = d_tests_expr_mixfix_of(0u,
                                                                       C_LP,
                                                                       "(",
@@ -591,7 +591,7 @@ d_internal_raw(
 )
 {
     struct dj_parse_expr_term* term = d_parse_expr_parser_term(_parser);
-    struct dj_parse_expr_token raw = {0};
+    struct dj_parse_expr_token raw  = {0};
 
     (void)_token;
     (void)_left;
@@ -637,7 +637,7 @@ d_tests_expr_hooks
 bool
 d_tests_expr_hooks(void)
 {
-    struct dj_parse_expr_signature  s = {0};
+    struct dj_parse_expr_signature  s  = {0};
     static struct dj_tests_expr_run run;
     bool                            ok = true;
 
@@ -1159,11 +1159,11 @@ d_tests_expr_diagnostics(void)
         { "a < b == c",  D_PARSE_EXPR_DIAG_NON_ASSOCIATIVE, 6u, 2u, 1u }
     };
     struct dj_parse_expr_signature  math = {0};
-    struct dj_parse_expr_signature  cli = {0};
+    struct dj_parse_expr_signature  cli  = {0};
     static struct dj_tests_expr_run run;
-    bool                            ok = ( (d_tests_expr_math(&math,
-                                                              true)) &&
-                                           (d_tests_expr_cli(&cli)) );
+    bool                            ok   = ( (d_tests_expr_math(&math,
+                                                                true)) &&
+                                             (d_tests_expr_cli(&cli)) );
 
     ok = d_tests_expr_expect(( (ok) &&
                                (d_tests_expr_errors(
@@ -1199,7 +1199,7 @@ d_tests_expr_diagnostics(void)
                              "(1 + 2",
                              0u);
 
-    const struct dj_parse_diagnostic* note = &run.items[1];
+    const struct dj_parse_diagnostic* note  = &run.items[1];
     const bool                        noted =
         ( (run.sink.count == 2u)                                  &&
           (note->severity == D_PARSE_SEVERITY_NOTE)               &&
@@ -1300,7 +1300,7 @@ d_tests_expr_limits
 bool
 d_tests_expr_limits(void)
 {
-    struct dj_parse_expr_signature  s = {0};
+    struct dj_parse_expr_signature  s  = {0};
     static struct dj_tests_expr_run run;
     bool                            ok = d_tests_expr_math(&s,
                                                            true);

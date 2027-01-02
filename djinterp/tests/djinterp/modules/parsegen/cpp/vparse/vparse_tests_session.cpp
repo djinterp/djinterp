@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/modules/parsegen/cpp/vparse/vparse_tests_session.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "./vparse_tests.hpp"  // helpers, and the section declarations
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER  // the floor its header has
@@ -43,7 +43,7 @@ const char* const DIGITS = "Digits = [0-9]+ ;";
 //   function: whether grammar text loads with a frontend.
 bool loaded(
     vp::DSession& _session,
-    const char*  _text,
+    const char*   _text,
     DFrontend     _frontend
 )
 {
@@ -54,7 +54,7 @@ bool loaded(
 //   function: whether a session matches every input of one list and none of
 // another.
 bool matches(
-    const vp::DSession&                 _session,
+    const vp::DSession&                _session,
     std::initializer_list<const char*> _accepted,
     std::initializer_list<const char*> _refused
 )
@@ -83,11 +83,11 @@ bool matches(
 // contains what it should name.
 bool refuses(
     const char*        _text,
-    DFrontend           _frontend,
+    DFrontend          _frontend,
     const std::string& _naming
 )
 {
-    vp::DSession              scratch;
+    vp::DSession             scratch;
     const vp::DCompileResult outcome = scratch.load(_text, _frontend);
 
     return ( (!outcome.m_ok)                                       &&
@@ -133,7 +133,7 @@ tests_session_ebnf
 */
 bool tests_session_ebnf()
 {
-    vp::DSession              subject;
+    vp::DSession             subject;
     const vp::DCompileResult outcome = subject.load(DIGITS, DFrontend::ebnf);
 
     if ( (!outcome.m_ok)                             ||

@@ -75,7 +75,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/parser/free.hpp
 * link(s):   ch-parsing.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -414,7 +414,7 @@ private:
             R>(fail_p);
     }
 
-    program_type   m_program;
+    program_type  m_program;
     DParser<R, E> m_parser;
 };
 

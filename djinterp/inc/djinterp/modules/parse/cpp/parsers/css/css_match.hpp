@@ -46,7 +46,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/parsers/css/css_match.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.25
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSE_PARSERS_CSS_MATCH_HPP
@@ -142,7 +142,7 @@ struct DStyleTargetView
     std::size_t                         m_classes_count;
 
     const DStyleTargetAttribute*       m_attributes;
-    std::size_t                         m_attributes_count;
+    std::size_t                        m_attributes_count;
 
     const DStyleTargetView*            m_parent;
     const DStyleTargetView*            m_prev_sibling;
@@ -243,7 +243,7 @@ NS_INTERNAL
     inline
     const DStyleTargetAttribute* find_attribute(
         const DStyleTargetView& _t,
-        const char*              _name
+        const char*             _name
     )
     {
         std::size_t i;
@@ -566,7 +566,7 @@ NS_INTERNAL
     inline
     bool has_class(
         const DStyleTargetView& _t,
-        const char*              _name
+        const char*             _name
     )
     {
         std::size_t i;
@@ -809,8 +809,8 @@ NS_INTERNAL
     )
     {
         const DStyleTargetView* next = nullptr;
-        bool                     up   = true;
-        bool                     many = false;
+        bool                    up   = true;
+        bool                    many = false;
 
         if (_i == 0u)
         {
@@ -910,9 +910,9 @@ bool match_selector_list(
     re_std::uint32_t*            _matched_specificity
 )
 {
-    bool          any  = false;
+    bool             any  = false;
     re_std::uint32_t best = 0u;
-    std::size_t   i;
+    std::size_t      i;
 
     for (i = 0u; i < _list.m_selectors.size(); ++i)
     {

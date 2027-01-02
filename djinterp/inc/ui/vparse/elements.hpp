@@ -44,7 +44,7 @@
 * path:      /inc/ui/vparse/elements.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.22
-*                                                            revised: 2026.12.28
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -104,8 +104,8 @@ const uxoxo::element_type* listing_type();
 uxoxo::element_template listing_view(
     const std::string& _part,
     int                _run,
-    int                _other = -1,
-    long               _row = -1,
+    int                _other  = -1,
+    long               _row    = -1,
     const std::string& _action = ""
 );
 

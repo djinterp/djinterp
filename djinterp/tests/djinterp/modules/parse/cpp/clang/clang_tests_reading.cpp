@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/parse/cpp/clang/clang_tests_reading.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.28
-*                                                            revised: 2026.12.28
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 // djinterp
@@ -162,7 +162,7 @@ tests_clang_reading_middle
 bool
 tests_clang_reading_middle()
 {
-    const std::string text =
+    const std::string text  =
         "}{ \"not C++\r\n"
         "#include \"gone.hpp\"\n"
         "\xEF\xBB\xBF??  int kept = 1;\n"
@@ -367,7 +367,7 @@ tests_clang_reading_level
 bool
 tests_clang_reading_level()
 {
-    const std::string    level =
+    const std::string    level   =
         "#if defined(__cplusplus)\n"
         "enum { level = __cplusplus / 100 };\n"
         "#else\n"

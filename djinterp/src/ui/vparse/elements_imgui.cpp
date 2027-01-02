@@ -19,7 +19,7 @@
 * path:      /src/ui/vparse/elements_imgui.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.08
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "../../../inc/ui/vparse/elements.hpp"  // corresponding header
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER  // the floor the header has
@@ -255,12 +255,12 @@ void draw_table(
     ImVec2                   _size
 )
 {
-    const bool     trace = is_trace(_part);
-    const auto     hit   = _run.m_parts.find(_part);
+    const bool      trace = is_trace(_part);
+    const auto      hit   = _run.m_parts.find(_part);
     const DListing  none;
     const DListing& shown = ( (trace) ||
                               (hit == _run.m_parts.end()) ) ? none
-                                                         : hit->second;
+                                                            : hit->second;
 
     static const std::vector<std::string> trace_columns = {
         "step", "ip", "instruction", "at", "next", "calls", "back", "caps" };
@@ -607,14 +607,14 @@ void glyph(
 //   step controls over a trace: back, a slider, forward, and what the step
 // is. Returns the step drawn (clamped), or -1 when there is no trace.
 long scrubber(
-    const DRunRecord&       _run,
-    const DParsePass&       _pass,
+    const DRunRecord&        _run,
+    const DParsePass&        _pass,
     const vp::peg::DProgram& _program,
-    const std::string&      _text,
-    long                    _step,
-    const std::string&      _action,
-    bool                    _grammar,
-    imgui_frame&            _frame
+    const std::string&       _text,
+    long                     _step,
+    const std::string&       _action,
+    bool                     _grammar,
+    imgui_frame&             _frame
 )
 {
     const long count = static_cast<long>(_pass.m_trace.size());
@@ -705,10 +705,10 @@ void draw_tape(
     static const char* const tags[] = { "", "NAME", "SETBODY", "REF", "STAR",
                                         "PLUS", "LITCH", "BAR" };
 
-    const std::string&      text    = _grammar ? _run.m_request.m_grammar
-                                               : _run.m_request.m_input;
-    const DParsePass&       pass    = _grammar ? _run.m_reading
-                                               : _run.m_recognition;
+    const std::string&       text    = _grammar ? _run.m_request.m_grammar
+                                                : _run.m_request.m_input;
+    const DParsePass&        pass    = _grammar ? _run.m_reading
+                                                : _run.m_recognition;
     const vp::peg::DProgram& program = _grammar ? _run.m_reader
                                                 : _run.m_program;
 
@@ -720,7 +720,7 @@ void draw_tape(
     // the grammar shows what each piece was read as, coloured by kind; the
     // input shows the rules, coloured by depth
     std::vector<DSpan> spans;
-    std::vector<int>  hues;
+    std::vector<int>   hues;
 
     if (_grammar)
     {
@@ -728,7 +728,7 @@ void draw_tape(
         {
             spans.push_back(DSpan{ ( (c.m_tag >= 1) && (c.m_tag <= 7) )
                                       ? tags[c.m_tag] : "#",
-                                  c.m_start, c.m_end, 0 });
+                                   c.m_start, c.m_end, 0 });
             hues.push_back(c.m_tag);
         }
     }
@@ -745,7 +745,7 @@ void draw_tape(
         for (const vp::peg::DCapture& c : pass.m_captures)
         {
             spans.push_back(DSpan{ "#" + std::to_string(c.m_tag),
-                                  c.m_start, c.m_end, deepest + 1 });
+                                   c.m_start, c.m_end, deepest + 1 });
         }
     }
 
@@ -1162,9 +1162,9 @@ imgui_blueprint render_heat(
 
     const auto draw = [attrs](imgui_frame& _frame)
     {
-        const DRunRecord* run   = finder()(
+        const DRunRecord* run      = finder()(
             static_cast<int>(attrs.as_long("run", -1)));
-        const DRunRecord* other = finder()(
+        const DRunRecord* other    = finder()(
             static_cast<int>(attrs.as_long("other", -1)));
         const bool        arrivals = attrs.as_bool("arrivals", true);
         const long        step     = attrs.as_long("step", 0);

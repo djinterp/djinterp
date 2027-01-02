@@ -22,7 +22,7 @@
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -2311,7 +2311,7 @@ d_arg_internal_parser_of(
 //   dj_arg_internal_filter_fn is the filter's type, CLI11's get_options
 // filter: whether an option is to be collected.
 typedef bool (*dj_arg_internal_filter_fn)(const struct dj_arg_option* _option,
-                                         const void*                _context);
+                                          const void*                 _context);
 /**
  * @brief Collects the options a command lists; CLI11's get_options.
  *

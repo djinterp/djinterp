@@ -25,7 +25,7 @@
 * path:      /inc/djinterp/modules/parsegen/cpp/vparse/ruleset.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.19
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSEGEN_VPARSE_RULESET_HPP
@@ -75,7 +75,7 @@ struct DTerm
 // sequence of terms.
 struct DRule
 {
-    std::string                    m_name;
+    std::string                     m_name;
     std::vector<std::vector<DTerm>> m_alts;
 };
 
@@ -109,7 +109,7 @@ inline
 DTerm cls(
     const std::string& _set,
     bool               _star = false,
-    int                _cap = 0
+    int                _cap  = 0
 )
 {
     DTerm t;
@@ -128,7 +128,7 @@ inline
 DTerm ref(
     const std::string& _name,
     bool               _star = false,
-    int                _cap = 0
+    int                _cap  = 0
 )
 {
     DTerm t;

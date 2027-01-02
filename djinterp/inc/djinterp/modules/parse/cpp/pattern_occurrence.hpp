@@ -52,7 +52,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/pattern_occurrence.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.29
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSE_PATTERN_OCCURRENCE_HPP
@@ -89,7 +89,7 @@ NS_DJINTERP
 template<typename MatchResult>
 struct DPositionedMatch
 {
-    std::size_t  m_offset;
+    std::size_t m_offset;
     MatchResult m_captures;
 
     DPositionedMatch()
@@ -140,7 +140,7 @@ public:
         DProducerStep<value_type>;
 
     DOccurrenceProducer(
-        const Pattern&    _pattern,
+        const Pattern&     _pattern,
         const std::string& _buffer
     )
         : m_pattern (_pattern),

@@ -25,7 +25,7 @@
 * path:      /tests/djinterp/tools/vparse/cli_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "../../../../src/djinterp/tools/vparse/cli/cli.hpp"  // the unit under test
 #include "../../../../src/djinterp/tools/vparse/cli/report.hpp"  // json_quote
@@ -269,7 +269,7 @@ std::size_t full_disk(
 captured run_vparse(
     const std::vector<std::string>& _arguments,
     const std::string&              _input = std::string(),
-    bool                            _full = false
+    bool                            _full  = false
 )
 {
     std::vector<const char*> argv = { "vparse",
@@ -286,15 +286,15 @@ captured run_vparse(
     (void)write("stdin.txt",
                 _input);
 
-    std::FILE* const    in  = std::fopen(at("stdin.txt").c_str(),
-                                         "rb");
+    std::FILE* const     in  = std::fopen(at("stdin.txt").c_str(),
+                                          "rb");
     struct dj_arg_buffer out = D_ARG_BUFFER_INIT;
     struct dj_arg_buffer err = D_ARG_BUFFER_INIT;
     cli::DContext        io;
 
     io.m_in  = in;
     io.m_out = _full ? dj_pack_sink{ &full_disk,
-                                  nullptr }
+                                     nullptr }
                    : d_arg_buffer_sink(&out);
     io.m_err = d_arg_buffer_sink(&err);
 
@@ -1434,11 +1434,11 @@ bool tests_cli_bench()
          index < one.m_recognition.m_counts.m_rules.size();
          index++)
     {
-        const vp::peg::DProfile::DRuleCounts& a =
+        const vp::peg::DProfile::DRuleCounts& a    =
             one.m_recognition.m_counts.m_rules[index];
-        const vp::peg::DProfile::DRuleCounts& b =
+        const vp::peg::DProfile::DRuleCounts& b    =
             two.m_recognition.m_counts.m_rules[index];
-        const std::string                    line =
+        const std::string                     line =
             "{\"rule\": \"" + one.m_entry[static_cast<std::size_t>(a.m_start)] +
             "\", \"calls\": " + std::to_string(a.m_calls + b.m_calls) +
             ", \"repeats\": " + std::to_string(a.m_repeats + b.m_repeats) +
@@ -1457,44 +1457,44 @@ bool tests_cli_bench()
         }
     }
 
-    const captured made   = run_vparse({ "corpus",
-                                         at("nested.txt"),
-                                         "--walks",
-                                         "6",
-                                         "--format",
-                                         "json" });
-    const captured corpus = run_vparse({ "bench",
-                                         at("nested.txt"),
-                                         "--walks",
-                                         "6",
-                                         "--times",
-                                         "1" });
-    const captured plain  = run_vparse({ "bench",
-                                         at("nested.txt"),
-                                         "--walks",
-                                         "10",
-                                         "--times",
-                                         "1",
-                                         "--format",
-                                         "json" });
-    const captured memo   = run_vparse({ "bench",
-                                         at("nested.txt"),
-                                         "--walks",
-                                         "10",
-                                         "--times",
-                                         "1",
-                                         "--memoize",
-                                         "auto",
-                                         "--format",
-                                         "json" });
-    const captured nope   = run_vparse({ "bench",
-                                         at("nested.txt"),
-                                         at("a.txt"),
-                                         "--memoize",
-                                         "Nope" });
-    const captured bad    = run_vparse({ "bench",
-                                         at("undefined.txt"),
-                                         at("a.txt") });
+    const captured    made   = run_vparse({ "corpus",
+                                            at("nested.txt"),
+                                            "--walks",
+                                            "6",
+                                            "--format",
+                                            "json" });
+    const captured    corpus = run_vparse({ "bench",
+                                            at("nested.txt"),
+                                            "--walks",
+                                            "6",
+                                            "--times",
+                                            "1" });
+    const captured    plain  = run_vparse({ "bench",
+                                            at("nested.txt"),
+                                            "--walks",
+                                            "10",
+                                            "--times",
+                                            "1",
+                                            "--format",
+                                            "json" });
+    const captured    memo   = run_vparse({ "bench",
+                                            at("nested.txt"),
+                                            "--walks",
+                                            "10",
+                                            "--times",
+                                            "1",
+                                            "--memoize",
+                                            "auto",
+                                            "--format",
+                                            "json" });
+    const captured    nope   = run_vparse({ "bench",
+                                            at("nested.txt"),
+                                            at("a.txt"),
+                                            "--memoize",
+                                            "Nope" });
+    const captured    bad    = run_vparse({ "bench",
+                                            at("undefined.txt"),
+                                            at("a.txt") });
     const std::size_t inputs = times_in(made.out,
                                         "\"kind\": ");
 
@@ -1599,7 +1599,7 @@ bool tests_cli_corpus()
         if (!has(json.out,
                  "{\"text\": \"" + held + "\", \"kind\": \"" +
                      ((name.find("-walk") != std::string::npos) ? "walk"
-                                                               : "miss") +
+                                                                : "miss") +
                      "\""))
         {
             return false;
@@ -1723,10 +1723,10 @@ bool tests_cli_compare()
     // each input named, held to match's verdicts
     for (const std::string& input : named)
     {
-        const captured full  = run_vparse({ "match",
-                                            at("nested.txt"),
-                                            "--text",
-                                            input });
+        const captured full     = run_vparse({ "match",
+                                               at("nested.txt"),
+                                               "--text",
+                                               input });
         const captured short_of = run_vparse({ "match",
                                                at("dropped.txt"),
                                                "--text",
@@ -2199,7 +2199,7 @@ const json_node* node_at(
             next = ( (next == nullptr) &&
                      ( (step == "PART") ||
                        (node->keys[at] == step) ) ) ? &node->values[at]
-                                                     : next;
+                                                    : next;
         }
 
         node  = ( (first) &&

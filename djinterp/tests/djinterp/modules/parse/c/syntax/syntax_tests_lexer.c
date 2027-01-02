@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/parse/c/syntax/syntax_tests_lexer.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "./syntax_tests.h"  // corresponding header
 
@@ -101,7 +101,7 @@ d_internal_lexer_kinds(
     // each row, lexed and held to its kinds
     for (size_t at = 0u; at < _count; ++at)
     {
-        const struct dj_internal_kinds* const row = &_rows[at];
+        const struct dj_internal_kinds* const row   = &_rows[at];
         struct dj_token                       tokens[D_INTERNAL_LEXER_TOKENS];
         const size_t                          count =
             d_internal_lexer_tokens(row->text,

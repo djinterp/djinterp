@@ -8,7 +8,7 @@
 * path:      /src/djinterp/modules/parsegen/cpp/vparse/gen.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.19
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "djinterp/modules/parsegen/cpp/vparse/gen.hpp"  // corresponding header
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER  // the floor its header has
@@ -42,15 +42,15 @@ struct DState
         std::string m_name;
     };
 
-    peg::DProgram                          m_out;
-    std::unordered_map<std::string, int>  m_labels;
-    std::vector<DFixup>                    m_fixups;
-    std::vector<int>                      m_open;
-    std::vector<int>                      m_alt_choice;
-    std::vector<int>                      m_alt_exits;
-    std::string                           m_start;
-    int                                   m_start_call = -1;
-    const DGenInstr*                      m_cur = nullptr;
+    peg::DProgram                        m_out;
+    std::unordered_map<std::string, int> m_labels;
+    std::vector<DFixup>                  m_fixups;
+    std::vector<int>                     m_open;
+    std::vector<int>                     m_alt_choice;
+    std::vector<int>                     m_alt_exits;
+    std::string                          m_start;
+    int                                  m_start_call = -1;
+    const DGenInstr*                     m_cur = nullptr;
 };
 
 // self
@@ -84,7 +84,7 @@ inline
 peg::DInstr make_instr(
     int                _op,
     int                _arg = -1,
-    char               _ch = 0,
+    char               _ch  = 0,
     const std::string& _set = std::string()
 )
 {
@@ -135,8 +135,8 @@ void op_rule_end(
     DMachine& _m
 )
 {
-    DState& s = self(_m);
-    int end = static_cast<int>(s.m_out.size());
+    DState& s   = self(_m);
+    int     end = static_cast<int>(s.m_out.size());
     for (int a : s.m_alt_exits)
     {
         s.m_out[a].m_arg = end;
@@ -167,8 +167,8 @@ void op_alt_commit(
     DMachine& _m
 )
 {
-    DState& s = self(_m);
-    int commit = emit(s, make_instr(peg::COMMIT, -1));
+    DState& s      = self(_m);
+    int     commit = emit(s, make_instr(peg::COMMIT, -1));
     s.m_alt_exits.push_back(commit);
     int choice = s.m_alt_choice.back(); s.m_alt_choice.pop_back();
     s.m_out[choice].m_arg = static_cast<int>(s.m_out.size());
@@ -352,7 +352,7 @@ DOpSet make_ops()
 static
 void emit_term(
     DGenProgram& _p,
-    const DTerm&  _t
+    const DTerm& _t
 )
 {
     // a capture opens outside the star

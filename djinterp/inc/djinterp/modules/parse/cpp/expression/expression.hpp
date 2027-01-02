@@ -65,7 +65,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/expression/expression.hpp
 * link(s):   ch-recursion.tex, ch-synthesis.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -182,14 +182,14 @@ constexpr DFixity DFixMatchfix = 4;   // open x close (|x|, (x), [x])
 // hold a constexpr table of these and the dynamic face a runtime one.
 struct DOperatorDescriptor
 {
-    unsigned      m_arity;
-    int           m_precedence;
+    unsigned       m_arity;
+    int            m_precedence;
     DAssociativity m_assoc;
     DFixity        m_fix;
-    bool          m_commutative;
-    bool          m_associative;
-    bool          m_idempotent;
-    const char*   m_spelling;
+    bool           m_commutative;
+    bool           m_associative;
+    bool           m_idempotent;
+    const char*    m_spelling;
 
     // operator_descriptor (default)
     D_CONSTEXPR_CPP14
@@ -209,14 +209,14 @@ struct DOperatorDescriptor
     // must; flags default off.
     D_CONSTEXPR_CPP14
     DOperatorDescriptor(
-        unsigned      _arity,
-        int           _precedence  = 0,
+        unsigned       _arity,
+        int            _precedence  = 0,
         DAssociativity _assoc       = DAssocLeft,
         DFixity        _fix         = DFixInfix,
-        const char*   _spelling    = "",
-        bool          _commutative = false,
-        bool          _associative = false,
-        bool          _idempotent  = false
+        const char*    _spelling    = "",
+        bool           _commutative = false,
+        bool           _associative = false,
+        bool           _idempotent  = false
     )
         : m_arity       (_arity)
         , m_precedence  (_precedence)
@@ -243,7 +243,7 @@ struct DOperatorDescriptor
 // Lookup is a first-match-wins walk - the intuition of the lookup family -
 // and a miss yields a null value or the lookup_npos index.
 template<typename OpId,
-         typename Value      = DOperatorDescriptor,
+         typename Value     = DOperatorDescriptor,
          typename Container = std::vector<DKvPair<OpId, Value> > >
 class DOperatorSignature
 {
@@ -588,7 +588,7 @@ template<typename OpId,
          typename Atom>
 D_NODISCARD
 DExpression<OpId, Atom> expr_apply(
-    const OpId&                                 _op,
+    const OpId&                                  _op,
     const std::vector<DExpression<OpId, Atom> >& _children
 )
 {
@@ -615,7 +615,7 @@ template<typename OpId,
          typename Atom>
 D_NODISCARD
 DExpression<OpId, Atom> expr_apply(
-    const OpId&                   _op,
+    const OpId&                    _op,
     const DExpression<OpId, Atom>& _child
 )
 {
@@ -631,7 +631,7 @@ template<typename OpId,
          typename Atom>
 D_NODISCARD
 DExpression<OpId, Atom> expr_apply(
-    const OpId&                   _op,
+    const OpId&                    _op,
     const DExpression<OpId, Atom>& _left,
     const DExpression<OpId, Atom>& _right
 )

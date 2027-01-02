@@ -38,7 +38,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/cli/arg_parser/arg_argv.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -157,11 +157,11 @@ struct DSplitFlags
  *         hold the words, the vector then as it was.
  */
 DStatus split_line(
-    const DText&               _line,
+    const DText&              _line,
     std::vector<std::string>& _out,
-    DQuoting::value            _quoting = DQuoting::cli11,
-    re_std::uint32_t          _flags = 0u,
-    std::string*              _error = D_NULLPTR
+    DQuoting::value           _quoting = DQuoting::cli11,
+    re_std::uint32_t          _flags   = 0u,
+    std::string*              _error   = D_NULLPTR
 );
 
 // 2.1.2
@@ -210,8 +210,8 @@ std::pair<std::string, std::string> split_program_name(
 DStatus read_response_file(
     DCString                  _path,
     std::vector<std::string>& _out,
-    DQuoting::value            _quoting = DQuoting::native_response,
-    std::string*              _error = D_NULLPTR
+    DQuoting::value           _quoting = DQuoting::native_response,
+    std::string*              _error   = D_NULLPTR
 );
 
 #endif  // D_INTERNAL_ARG_PARSER_RESPONSE_FILES
@@ -281,7 +281,7 @@ std::wstring widen(
  *         throws it, when the text cannot be held.
  */
 DStatus widen(
-    const DText&   _text,
+    const DText&  _text,
     std::wstring& _out
 );
 
@@ -328,7 +328,7 @@ NS_INTERNAL
     DStatus append_strings(
         int                       _status,
         const DOwnedStrings&      _words,
-        const DScratch&            _described,
+        const DScratch&           _described,
         std::vector<std::string>& _out,
         std::string*              _error
     );
@@ -346,15 +346,15 @@ NS_END  // internal
 //   The C calls into an owned list, then the words appended.
 inline
 DStatus split_line(
-    const DText&               _line,
+    const DText&              _line,
     std::vector<std::string>& _out,
-    DQuoting::value            _quoting,
+    DQuoting::value           _quoting,
     re_std::uint32_t          _flags,
     std::string*              _error
 )
 {
     internal::DOwnedStrings words;
-    internal::DScratch       described;
+    internal::DScratch      described;
     const int               result =
         d_arg_split_line(_line,
                          static_cast<int>(_quoting),
@@ -375,12 +375,12 @@ inline
 DStatus read_response_file(
     DCString                  _path,
     std::vector<std::string>& _out,
-    DQuoting::value            _quoting,
+    DQuoting::value           _quoting,
     std::string*              _error
 )
 {
     internal::DOwnedStrings words;
-    internal::DScratch       described;
+    internal::DScratch      described;
     const int               result =
         d_arg_read_response_file(_path.get(),
                                  static_cast<int>(_quoting),
@@ -406,9 +406,9 @@ std::string quote_word(
 )
 {
     internal::DScratch written;
-    const int         result = d_arg_quote_word(_word,
-                                                static_cast<int>(_quoting),
-                                                written.get());
+    const int          result = d_arg_quote_word(_word,
+                                                 static_cast<int>(_quoting),
+                                                 written.get());
 
     internal::raise_out_of_memory(result);
 
@@ -420,11 +420,11 @@ std::pair<std::string, std::string> split_program_name(
     const DText& _line
 )
 {
-    internal::DScratch   name;
-    ::dj_pack_text       rest   = DText();
-    const int           result = d_arg_split_program_name(_line,
-                                                          name.get(),
-                                                          &rest);
+    internal::DScratch name;
+    ::dj_pack_text     rest   = DText();
+    const int          result = d_arg_split_program_name(_line,
+                                                         name.get(),
+                                                         &rest);
 
     internal::raise_out_of_memory(result);
 
@@ -448,9 +448,9 @@ std::string narrow(
 )
 {
     internal::DScratch written;
-    const int         result = d_arg_utf8_from_wide(_text,
-                                                    _length,
-                                                    written.get());
+    const int          result = d_arg_utf8_from_wide(_text,
+                                                     _length,
+                                                     written.get());
 
     internal::raise_out_of_memory(result);
 
@@ -500,17 +500,17 @@ std::wstring widen(
 )
 {
     return widen(DText(_text,
-                      _length));
+                       _length));
 }
 
 inline
 DStatus widen(
-    const DText&   _text,
+    const DText&  _text,
     std::wstring& _out
 )
 {
     return DStatus(internal::widen_text(_text,
-                                       _out));
+                                        _out));
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_WIDE_ARGV
@@ -561,7 +561,7 @@ inline
 DStatus internal::append_strings(
     int                       _status,
     const DOwnedStrings&      _words,
-    const DScratch&            _described,
+    const DScratch&           _described,
     std::vector<std::string>& _out,
     std::string*              _error
 )

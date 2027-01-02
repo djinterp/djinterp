@@ -27,7 +27,7 @@
 * path:      /src/djinterp/modules/parse/c/expr/parse.c
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/parse/c/expr/parse.h"  // corresponding header
 // std
@@ -806,7 +806,7 @@ d_internal_expr_no_room(
     bool                         _term
 )
 {
-    const uint32_t at = (_p->has_current) ? _p->current.offset : 0u;
+    const uint32_t at    = (_p->has_current) ? _p->current.offset : 0u;
     const uint32_t owned = ( D_PARSE_EXPR_TERM_OWNS_NODES |
                              D_PARSE_EXPR_TERM_OWNS_ARGS );
     const bool     fixed = ( (D_INTERNAL_PARSE_EXPR_HEAP == 0) ||
@@ -2235,11 +2235,11 @@ d_internal_expr_run_custom(
     d_internal_expr_advance(_p);
     _p->sub_ran = false;
 
-    const int built = _role->custom(_role->custom_ctx,
-                                    _p,
-                                    &token,
-                                    _left,
-                                    &out);
+    const int  built = _role->custom(_role->custom_ctx,
+                                     _p,
+                                     &token,
+                                     _left,
+                                     &out);
     const bool subparsed = _p->sub_ran;
 
     _p->sub_ran = ran;
@@ -2990,7 +2990,7 @@ d_internal_expr_juxtapose(
         return false;
     }
 
-    uint32_t count = 0u;
+    uint32_t count  = 0u;
     bool     begins = false;
 
     const struct dj_parse_expr_role* roles =

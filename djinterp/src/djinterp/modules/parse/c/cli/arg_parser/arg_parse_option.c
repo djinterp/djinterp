@@ -20,7 +20,7 @@
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_parse_option.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.11
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "./arg_internal.h"  // corresponding header
 // std
@@ -768,7 +768,7 @@ d_internal_parse_unknown(
 // with its context; `false` stops the walk.
 typedef bool (*dj_arg_internal_parse_reach_fn)(
                   struct dj_arg_option* _option,
-                  void*                _context);
+                  void*                 _context);
 
 /**
  * @brief Walks the options the search for an option argument reaches from a

@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/modules/parse/c/expr/expr_tests_reporting.c
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "./expr_tests.h"  // corresponding header
 
@@ -182,11 +182,11 @@ d_internal_writes(
 )
 {
     char         out[128] = {0};
-    const size_t length = d_parse_diag_write(_pattern,
-                                             _facts,
-                                             _count,
-                                             out,
-                                             _size);
+    const size_t length   = d_parse_diag_write(_pattern,
+                                               _facts,
+                                               _count,
+                                               out,
+                                               _size);
 
     // a wrong result says what was written and what was wanted
     if ( (length != _length) ||
@@ -492,7 +492,7 @@ d_internal_report_one(
 )
 {
     struct dj_parse_diag_fact   facts[4] = {0};
-    struct dj_parse_diag_report report = {0};
+    struct dj_parse_diag_report report   = {0};
 
     facts[0] = d_parse_diag_fact_text("token",
                                       "+=",
@@ -829,7 +829,7 @@ d_internal_report_noted(
 )
 {
     struct dj_parse_diag_report     reports[12] = {0};
-    const struct dj_parse_diag_fact facts[1] =
+    const struct dj_parse_diag_fact facts[1]    =
     {
         d_parse_diag_fact_text("open",
                                "(",
@@ -1345,12 +1345,12 @@ d_tests_expr_one_source(void)
         "a == b == c", "a < b == c"
     };
     struct dj_parse_expr_signature  math = {0};
-    struct dj_parse_expr_signature  cli = {0};
+    struct dj_parse_expr_signature  cli  = {0};
     static struct dj_tests_expr_run run;
     struct dj_parse_diag_fact       fact = {0};
-    bool                            ok = ( (d_tests_expr_math(&math,
-                                                              true)) &&
-                                           (d_tests_expr_cli(&cli)) );
+    bool                            ok   = ( (d_tests_expr_math(&math,
+                                                                true)) &&
+                                             (d_tests_expr_cli(&cli)) );
 
     // each mathematics case
     for (size_t i = 0u; ( (ok) &&

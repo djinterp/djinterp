@@ -20,7 +20,7 @@
 * path:      /src/djinterp/tools/vparse/cli/report.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -188,8 +188,8 @@ private:
 // out for a member `_indent` columns in.
 std::string json_listing(
     const workbench::DListing& _listing,
-    const std::string&        _title,
-    std::size_t               _indent
+    const std::string&         _title,
+    std::size_t                _indent
 );
 
 

@@ -48,7 +48,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/primitives.hpp
 * link(s):   ch-parsing.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -191,7 +191,7 @@ template<typename Result,
 D_NODISCARD
 DFailParser<Result, Element> fail(
     const std::string& _message = std::string("fail"),
-    DParseStatus       _status = DParseStatusFailure
+    DParseStatus       _status  = DParseStatusFailure
 )
 {
     return DFailParser<Result, Element>(_message, _status);

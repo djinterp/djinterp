@@ -38,7 +38,7 @@
 * path:      /inc/djinterp/modules/parsegen/cpp/vparse/session.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSEGEN_VPARSE_SESSION_HPP
@@ -115,7 +115,7 @@ public:
      */
     D_NODISCARD DCompileResult load(
         const std::string& _text,
-        DFrontend           _frontend = DFrontend::ebnf
+        DFrontend          _frontend = DFrontend::ebnf
     );
 
     /**
@@ -141,8 +141,8 @@ public:
 
 private:
     peg::DProgram m_program;
-    std::string  m_source;
-    bool         m_ready = false;
+    std::string   m_source;
+    bool          m_ready = false;
 };
 
 NS_END  // vparse

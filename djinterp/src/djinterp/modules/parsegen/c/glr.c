@@ -58,7 +58,7 @@
 * path:      /src/djinterp/modules/parsegen/c/glr.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parsegen/c/glr.h"  // corresponding header
 // std
@@ -4386,8 +4386,8 @@ d_internal_stack_order(
 {
     const uint32_t  states   = _glr->t->state_count;
     uint32_t* const by_state = (uint32_t*)d_internal_alloc(_glr,
-                                                            states,
-                                                            4u);
+                                                           states,
+                                                           4u);
 
     // the arena refused the by-state table
     if (!by_state)
@@ -4474,11 +4474,11 @@ d_internal_stacks(
 {
     const uint32_t  all   = _glr->gnodes.count;
     uint32_t* const order = (uint32_t*)d_internal_alloc(_glr,
-                                                         all,
-                                                         4u);
+                                                        all,
+                                                        4u);
     uint32_t* const index = (uint32_t*)d_internal_alloc(_glr,
-                                                         all,
-                                                         4u);
+                                                        all,
+                                                        4u);
     uint32_t        tops  = 0u;
     uint32_t        edges = 0u;
     uint32_t        count = D_INTERNAL_GLR_NONE;

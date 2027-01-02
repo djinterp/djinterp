@@ -12,7 +12,7 @@
 * path:      /src/djinterp/tools/vparse/cli/report.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "./report.hpp"  // corresponding header
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER  // the floor the header has
@@ -264,7 +264,7 @@ std::string json_quote(
         }
 
         const std::size_t length = utf8_sequence(_text,
-                                                  at);
+                                                 at);
 
         // a character beyond ASCII, copied as its bytes
         if (length != 0u)
@@ -471,8 +471,8 @@ wants its cells.
 */
 std::string json_listing(
     const workbench::DListing& _listing,
-    const std::string&        _title,
-    std::size_t               _indent
+    const std::string&         _title,
+    std::size_t                _indent
 )
 {
     DJsonArray rows;
