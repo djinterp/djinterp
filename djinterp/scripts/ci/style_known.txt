@@ -1,7 +1,6 @@
 # djinterp style punch list: file<TAB>code<TAB>count, written by scripts/ci/check_style.py --write-known
 build/cmake/config/testing/djinterp/cpp/filesys/file_tests_runner.cpp	B	1
 build/cmake/config/testing/djinterp/cpp/sync/atomic/atomic_tests_runner.cpp	B	1
-build/cmake/config/testing/djinterp/modules/parse/cpp/parse/parse_tests_runner.cpp	B	1
 build/cmake/config/testing/djinterp/modules/test/cpp/output/test_report/test_report_tests_runner.cpp	B	1
 build/cmake/config/testing/djinterp/modules/test/cpp/output/test_report_runner/test_report_runner_tests_runner.cpp	B	1
 build/cmake/config/testing/djinterp/modules/test/cpp/sync/sync_tests/sync_tests_runner.cpp	B	1
@@ -57,8 +56,6 @@ inc/djinterp/c/util/macro/for_each_pair64.h	B	1
 inc/djinterp/c/util/macro/for_each_pair64.h	H	1
 inc/djinterp/c/util/macro/for_each_pair_msvc.h	B	1
 inc/djinterp/c/util/macro/for_each_pair_msvc.h	H	1
-inc/djinterp/c/util/nest.h	H	1
-inc/djinterp/c/util/swap.h	H	1
 inc/djinterp/config/c/util/cfg_dmacro.h	H	1
 inc/djinterp/config/cpp/container/iterator/cfg_container_iterator.h	H	1
 inc/djinterp/config/cpp/container/iterator/container_iterator_config.h	H	1
@@ -81,7 +78,6 @@ inc/djinterp/config/env/ui/cfg_env_qt.h	H	1
 inc/djinterp/config/env/util/archive/cfg_env_archive.h	H	1
 inc/djinterp/config/env/util/compress/cfg_env_compress.h	H	1
 inc/djinterp/config/env/util/compress/cfg_env_compress_link.h	H	1
-inc/djinterp/cpp/util/table_index.hpp	H	1
 inc/djinterp/modules/math/cpp/expression.hpp	B	1
 inc/djinterp/modules/math/cpp/numeric_compare.hpp	B	1
 scripts/concepts.hpp	B	1
@@ -99,7 +95,6 @@ scripts/gen/for_each_pair64.h	B	1
 scripts/gen/for_each_pair_msvc.h	B	1
 scripts/prompt/prompt.cpp	B	1
 scripts/prompt/prompt.cpp	S	11
-src/djinterp/c/util/swap.c	B	1
 src/djinterp/modules/math/cpp/geometry/edge.cpp	B	1
 src/djinterp/modules/math/cpp/interval.cpp	B	1
 src/djinterp/modules/math/cpp/math.cpp	B	1
