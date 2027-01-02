@@ -2,14 +2,14 @@
 * djinterp [tools]                                                     fonts.hpp
 *
 * The two fonts bitwisedom draws with, as ImGui's compressed TTF data. Their
-* licences are in /docs/djinterp/tools/bitwisedom/fonts_license.txt.
+* licence is in /docs/djinterp/tools/bitwisedom/fonts_license.txt.
 *
 *
 * requires:  C++98 <--> C++26
 * path:      /src/ui/bitwisedom/fonts/fonts.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.31
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 #ifndef UI_BITWISEDOM_FONTS_FONTS_HPP
