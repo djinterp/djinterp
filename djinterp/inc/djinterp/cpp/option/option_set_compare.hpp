@@ -16,9 +16,8 @@
 * retired with the actual<> option carrier, so Extract is a required
 * template parameter, with no default.
 *
-*   Every trait goes through DOptionSet's normalized, flat tuple, so
-* opposing_unary_pair and any other multi-expander take part as they
-* should.
+*   Every trait goes through DOptionSet's normalized, flat tuple, so an entry
+* that expands to several options takes part by each of them.
 *
 * HOW TO USE
 * ----------

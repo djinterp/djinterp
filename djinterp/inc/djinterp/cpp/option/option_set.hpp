@@ -48,7 +48,7 @@
 * path:      /inc/djinterp/cpp/option/option_set.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.25
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -419,9 +419,7 @@ NS_INTERNAL
     // option_field
     //   trait: the runtime field type bound to an option - its first arg read
     // as field<T> (-> T); DUnit otherwise (a val_t<> schema option, a unary
-    // DOption<K>, or any non-field arg).  THE defaults / value seam: re-point
-    // at extract_default_t (option_set_compare.hpp) to source explicit
-    // defaults.
+    // DOption<K>, or any non-field arg).
     template<typename Opt,
              typename = void>
     struct option_field
@@ -598,8 +596,7 @@ public:
     /**
      * @brief Assign the field bound to Key.  Rejected for a unit slot.
      *
-     * @param[in] _value  the value; an integer is stored as long, a floating
-     *                    value as double, a string literal as a string.
+     * @param[in] _value  the value, assigned to the slot's own type.
      */
     template<auto     Key,
              typename Value>

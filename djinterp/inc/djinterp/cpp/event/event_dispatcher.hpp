@@ -41,7 +41,7 @@
 * path:      /inc/djinterp/cpp/event/event_dispatcher.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.11
-*                                                            revised: 2026.12.28
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -402,7 +402,7 @@ private:
 //------------------------------------------------------------------------------
 // 3.1.1
 // DEventDispatcher
-//   class: the unified event front end, composing an DEventRegistry and an
+//   class: the unified event front end, composing a DEventRegistry and an
 // DEventQueue. Binding, masking, and queries delegate to the registry;
 // deferred delivery delegates to the queue; the queue is always processed
 // against this dispatcher's own registry.

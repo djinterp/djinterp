@@ -21,9 +21,9 @@
 *   It keeps its dependencies few: option_set.hpp, for find and contains and,
 * through option_compose.hpp, normalization; and the dataflow trio's
 * detection surface (producer.hpp, transducer.hpp). It does not depend on
-* any vocabulary of tags, nor on the extractors (option_set_compare.hpp):
-* reading values out of the environment is the adapter's job, so the bridge
-* holds no opinion of how an option carries its value.
+* any vocabulary of tags, nor on option_set_compare.hpp's carriers: reading
+* values out of the environment is the adapter's job, so the bridge holds no
+* opinion of how an option carries its value.
 *
 * HOW TO USE
 * ----------
@@ -52,7 +52,7 @@
 * path:      /inc/djinterp/cpp/option/optionator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.18
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -164,10 +164,10 @@ NS_DJINTERP
 //       static D_CONSTEXPR auto apply(Args&&... _args);
 //
 // reading whatever it needs from the carried DOptionSet Options at COMPILE
-// TIME (e.g. via option_set_find_t + the extractors in
-// option_set_compare.hpp) and returning either a DProducer<> (a SOURCE
-// stage) or a transducer (a TRANSFORM stage).  _args are the runtime
-// values captured at the pipe call site.
+// TIME (option_set_find_t finds an option, whose args are the adapter's to
+// read) and returning either a DProducer<> (a SOURCE stage) or a transducer
+// (a TRANSFORM stage).  _args are the runtime values captured at the pipe
+// call site.
 //
 //   The specialization may live in a dedicated adapter header so the
 // functor module the stage wraps is never touched.
@@ -373,7 +373,7 @@ NS_INTERNAL
     //   class: an UNCONFIGURED, OPTION-CONFIGURED terminal descriptor - the
     // sink counterpart of DPendingStage.  Carries a terminal tag and the
     // call-site arguments by value; it acquires its consumer only when piped
-    // onto an DOptionChain, at which point operator| reads the carried
+    // onto a DOptionChain, at which point operator| reads the carried
     // DOptionSet and calls DConfigures<Tag>::apply.  For a terminal that
     // adapter returns a CONSUMER (a callable of shape void(const A&)), not a
     // producer or a transducer, and the assembled pipeline is then driven into
@@ -404,7 +404,7 @@ NS_INTERNAL
          * @brief Configure this terminal against the DOptionSet Options and
          *        materialize its consumer.
          *
-         * @return the materialized stage: a DProducer<> or a transducer.
+         * @return the materialized terminal's consumer.
          */
         template<typename Options>
         D_CONSTEXPR
