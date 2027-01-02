@@ -286,7 +286,7 @@ adj same ungraded gloss="not different; one and not two"
 # "other" is an adjective, before any other (DS152 A): "the other stack",
 # "other stacks", (adj other)
 adj other ungraded gloss="not this one but another; the rest"
-adj own ungraded gloss="no one else's"
+adj own ungraded gloss="not another's"
 adj long gloss="of much length or time"
 adj short gloss="not long; of small length or time"
 adj far comparative=farther superlative=farthest gloss="at a great distance"
