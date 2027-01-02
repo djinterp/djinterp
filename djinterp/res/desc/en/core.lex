@@ -562,7 +562,7 @@ verb send past=sent frame="obj as? across>across along>along down>down from>from
 verb serve frame="obj? as? from>from to>to" gloss="work for; give what is asked"
 verb set past=set frame="obj to? into>into onto>onto to>to in>into on>onto" frame="obj as? into>into onto>onto to>to in>into on>onto" refuses="until since for" gloss="put; give a value to"
 verb show participle=shown frame="obj? that? to>to+" frame="obj as? to>to+" refuses="until since for" gloss="allow to be seen; display"
-verb speak past=spoke participle=spoken frame="obj? to>to" gloss="say words"
+verb speak past=spoke participle=spoken frame="obj? about>about to>to" gloss="say words"
 verb spend past=spent frame="obj? from>from" gloss="use up"
 verb stand past=stood frame="obj? against>against" frame="as? against>against" refuses="within by" gloss="be up, with the top above the base; stay"
 verb start frame="obj? from>from" frame="to? from>from" frame=ing refuses="until since for" gloss=begin

@@ -961,11 +961,77 @@ d_internal_desc_frames_given(
 }
 
 /**
+ * @brief The parts an ARG or a PP slot put in a made clause, each a phrase;
+ *        but one said with as is a complement, however it is said, as
+ *        English's as is: "sauvegardez-le comme un fichier" (DS222 A).
+ *
+ * @param[in,out] _session  the session: the lookups it keeps.
+ * @param[in]     _made     the made clause.
+ * @param[in]     _at       where the slot's parts begin in it.
+ * @param[in]     _count    how many it put.
+ * @param[in]     _dative   1 for one said first, as an object: a dative (DS97
+ *                          A).
+ * @param[out]    _c        what the clause says.
+ * @return 0, or -1 for more phrases than a clause may have.
+ */
+static int
+d_internal_desc_frames_filled(
+    struct dj_desc*                 _session,
+    const struct dj_desc_term*      _made,
+    size_t                          _at,
+    size_t                          _count,
+    int                             _dative,
+    struct dj_internal_desc_clause* _c
+)
+{
+    // each part the slot was filled with
+    for (size_t k = _at;
+         ( (k < _at + _count) &&
+           (k < _made->count) );
+         ++k)
+    {
+        const unsigned before = _c->count;
+
+        // what a thing is taken as: a complement
+        if (d_desc_term_is(_session,
+                           _made->items[k],
+                           "as"))
+        {
+            d_internal_desc_frames_part(_session,
+                                        _made->items[k],
+                                        k,
+                                        _c);
+
+            continue;
+        }
+
+        // more phrases than a clause may have
+        if (d_internal_desc_frames_phrase(_session,
+                                          _made->items[k],
+                                          k,
+                                          _c) != 0)
+        {
+            return -1;
+        }
+
+        // said first, as an object: a dative
+        if ( (_dative) &&
+             (_c->count > before) )
+        {
+            _c->phrases[before].dative = 1u;
+        }
+    }
+
+    return 0;
+}
+
+/**
  * @brief What a clause says that frames govern, its meaning's items walked
  *        beside the made clause's: a complement where the meaning writes one,
  *        or a phrase where that is one given to (d_internal_desc_frames_given),
  *        or a .to slot put one (DS196 A), and a phrase where a slot that
- *        reads ARG or PP put one, spliced or not.
+ *        reads ARG or PP put one, spliced or not; one said with
+ *        as is a complement there too.
  *
  * @param[in,out] _session  the session: the lookups it keeps.
  * @param[in]     _x        the construction.
@@ -1053,28 +1119,15 @@ d_internal_desc_frames_parts(
         }
 
         // each part the slot was filled with, as a phrase
-        for (size_t k = 0;
-             ( (phrase)  &&
-               (k < n)   &&
-               (at + k < _made->count) );
-             ++k)
+        if ( (phrase) &&
+             (d_internal_desc_frames_filled(_session,
+                                            _made,
+                                            at,
+                                            n,
+                                            dative,
+                                            _c) != 0) )
         {
-            const unsigned before = _c->count;
-
-            if (d_internal_desc_frames_phrase(_session,
-                                              _made->items[at + k],
-                                              at + k,
-                                              _c) != 0)
-            {
-                return -1;
-            }
-
-            // said first, as an object: a dative (DS97 A)
-            if ( (dative) &&
-                 (_c->count > before) )
-            {
-                _c->phrases[before].dative = 1u;
-            }
+            return -1;
         }
 
         at += n;

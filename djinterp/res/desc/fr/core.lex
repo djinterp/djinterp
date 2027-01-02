@@ -386,7 +386,7 @@ verb permettre je=permets tu=permets il=permet nous=permettons vous=permettez il
 verb autoriser sense=allow frame="obj to?" to=à
 verb répondre sense=answer frame=obj? frame=that? refuses="until since for"
 verb apparaître unaccusative je=apparais tu=apparais il=apparaît nous=apparaissons vous=apparaissez ils=apparaissent fje=apparaîtrai participle=apparu sense=appear frame="from>from to>to" frame="as? from>from to>to" refuses="until since for"
-verb arranger sense=arrange frame="obj along>along into>into" frame="that along>along into>into" frame="along>along into>into" refuses="until since for"
+verb arranger sense=arrange frame="obj along>along by>by into>into" frame="that along>along into>into" frame="along>along into>into" refuses="until since for"
 verb appliquer sense=apply frame="obj? onto>onto to>to on>onto" refuses="until since for"
 verb demander sense=ask frame="that? about>about" frame="obj? to? about>about" refuses="until since for" to=de obj=to
 verb supposer sense=assume frame=obj frame=that
@@ -482,8 +482,10 @@ verb protéger sense=protect frame="obj against>against from>from"
 verb fournir sense=provide frame="obj as? to>to" refuses="until since for"
 verb tirer sense=pull frame="obj? across>across along>along down>down from>from into>into off>off onto>onto out>out over>over past>past through>through to>to toward>toward up>up in>into on>onto"
 verb mettre je=mets tu=mets il=met nous=mettons vous=mettez ils=mettent participle=mis participles=mis sense=put frame="obj across>across against>against along>along down>down into>into onto>onto over>over through>through to>to in>into on>onto" refuses="until since for"
+verb poser sense=put frame="obj across>across against>against along>along down>down into>into onto>onto over>over through>through to>to in>into on>onto" refuses="until since for"
 verb atteindre je=atteins tu=atteins il=atteint nous=atteignons vous=atteignez ils=atteignent participle=atteint sense=reach frame=obj? refuses="until since for"
 verb lire je=lis tu=lis il=lit nous=lisons vous=lisez ils=lisent participle=lu sense=read frame="that? from>from into>into to>to" frame="obj as? from>from into>into to>to"
+verb obtenir je=obtiens tu=obtiens il=obtient nous=obtenons vous=obtenez ils=obtiennent fje=obtiendrai participle=obtenu sje=obtienne snous=obtenions svous=obteniez sils=obtiennent sense=get frame="obj for>for from>from" refuses="until since"
 verb recevoir je=reçois tu=reçois il=reçoit nous=recevons vous=recevez ils=reçoivent fje=recevrai participle=reçu sense=receive frame="obj from>from" refuses="until since for"
 verb enregistrer sense=record frame="that? from>from into>into onto>onto to>to in>into on>onto" frame="obj as? from>from into>into onto>onto to>to in>into on>onto"
 verb réduire je=réduis tu=réduis il=réduit nous=réduisons vous=réduisez ils=réduisent participle=réduit sense=reduce frame="obj? from>from to>to" refuses="until since for"
@@ -503,7 +505,7 @@ verb envoyer fje=enverrai sense=send frame="obj as? across>across along>along do
 verb servir je=sers tu=sers il=sert nous=servons vous=servez ils=servent participle=servi sense=serve frame="obj? as? from>from to>to"
 verb régler sense=set frame="obj into>into onto>onto to>to in>into on>onto" frame="obj as? into>into onto>onto to>to in>into on>onto" refuses="until since for"
 verb montrer sense=show frame="obj? that? to>to" frame="obj as? to>to" refuses="until since for"
-verb parler sense=speak frame="obj? to>to"
+verb parler sense=speak frame="obj? to>to from>about"
 verb dépenser sense=spend frame="obj? from>from"
 verb figurer sense=stand frame="obj? against>against" frame="as? against>against"
 verb démarrer sense=start frame="obj? from>from" frame=from>from refuses="until since for"

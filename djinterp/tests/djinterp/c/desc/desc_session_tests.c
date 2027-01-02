@@ -3970,6 +3970,99 @@ static const char* const dj_internal_tests_desc_fr_something_read[] =
     NULL
 };
 
+// dj_internal_tests_desc_fr_under_written
+//   constant: a question said under a verb, in each of its words (DS222 A).
+static const char* const dj_internal_tests_desc_fr_under_written[] =
+{
+    "tell me whether the stack is empty", "Dites-moi si la pile est vide.",
+    "tell me what is on top",         "Dites-moi ce qui est au sommet.",
+    "tell me what you pushed",        "Dites-moi ce que vous avez empilé.",
+    "tell me which number you pushed",
+    "Dites-moi quel nombre vous avez empilé.",
+    "tell me how many numbers are on the stack",
+    "Dites-moi combien de nombres sont sur la pile.",
+    "tell me who opened the file",    "Dites-moi qui a ouvert le fichier.",
+    "tell me where it is",            "Dites-moi où il est.",
+    "tell me why it failed",          "Dites-moi pourquoi il a échoué.",
+    "tell me how it works",           "Dites-moi comment il travaille.",
+    "tell me how big the stack is",
+    "Dites-moi à quel point la pile est grande.",
+    "do you know what the stack holds?",
+    "Est-ce que vous savez ce que la pile tient ?",
+    "I want to know whether the stack is empty",
+    "Je veux savoir si la pile est vide.",
+    "we wondered what the stack holds",
+    "Nous nous sommes demandé ce que la pile tient.",
+    "I was told that the stack is empty", "On m'a dit que la pile est vide.",
+    "you are told to stop",           "On vous dit d'arrêter.",
+    "I want you to show me the stack",
+    "Je veux que vous me montriez la pile.",
+    NULL
+};
+
+// dj_internal_tests_desc_fr_under_read
+//   constant: the same read.
+static const char* const dj_internal_tests_desc_fr_under_read[] =
+{
+    "savez-vous ce que contient la pile ?",
+    "do you know what the stack contains?",
+    "dites-moi où est le fichier",    "tell me where the file is",
+    "je me demande ce qui est au sommet", "I wonder what is on top",
+    NULL
+};
+
+// dj_internal_tests_desc_fr_joined_written
+//   constant: clauses and complements joined, what is called and taken as,
+// two pronouns, and a reflexive verb in each tense (DS222 A).
+static const char* const dj_internal_tests_desc_fr_joined_written[] =
+{
+    "the file is open or saved",      "Le fichier est ouvert ou sauvegardé.",
+    "the box is full but not saved",
+    "La boîte est pleine mais pas sauvegardée.",
+    "the file is neither open nor saved",
+    "Le fichier n'est ni ouvert ni sauvegardé.",
+    "it can push and pop",            "Il peut empiler et dépiler.",
+    "the box must be open or hold 9 numbers",
+    "La boîte doit être ouverte ou tenir neuf nombres.",
+    "when the stack is empty or it holds 5, pop",
+    "Quand la pile est vide ou elle tient 5, dépilez.",
+    "stop unless it is full or it holds 9 numbers",
+    "Arrêtez-vous à moins qu'il soit plein ou qu'il tienne neuf nombres.",
+    "push 6 and what is on top?", "Empilez 6 ; qu'est-ce qui est au sommet ?",
+    "is the file saved as text?",
+    "Est-ce que le fichier est sauvegardé comme texte ?",
+    "save it as a file",              "Sauvegardez-le comme un fichier.",
+    "arrange the files by name",      "Arrangez les fichiers par nom.",
+    "it was called the top",          "Il a été nommé le sommet.",
+    "the file has to be saved",       "Le fichier doit être sauvegardé.",
+    "stop being empty",               "Arrêtez d'être vide.",
+    "want the program to stop",       "Veuillez que le programme s'arrête.",
+    "get me a number",                "Obtenez un nombre pour moi.",
+    "take the top off",               "Enlevez le sommet.",
+    "put the box down",               "Posez la boîte.",
+    "I give it to you",               "Je vous le donne.",
+    "you can give it to me",          "Vous pouvez me le donner.",
+    "he shows me to them",            "Il me montre à eux.",
+    "I remembered to push 5",         "Je me suis rappelé d'empiler 5.",
+    "we prepared to push 5",          "Nous nous sommes préparés à empiler 5.",
+    "I must remember to push 5",      "Je dois me rappeler d'empiler 5.",
+    NULL
+};
+
+// dj_internal_tests_desc_fr_joined_read
+//   constant: the same read.
+static const char* const dj_internal_tests_desc_fr_joined_read[] =
+{
+    "je veux m'arrêter",              "I want to stop",
+    "vous empilez 5 depuis hier",     "you push 5 since yesterday",
+    "parlez de nombres",              "speak about numbers",
+    "s'il vous plaît, empilez 5",     "push 5",
+    "et la pile est-elle vide ?",     "is the stack empty?",
+    "vous nous les montrez",          "you show them to us",
+    "il s'appelle le sommet",         "it is called the top",
+    NULL
+};
+
 // dj_internal_tests_desc_french_cards
 //   constant: the cards, in the order they were built.
 static const struct dj_tests_desc_french_card
@@ -4057,6 +4150,15 @@ static const struct dj_tests_desc_french_card
     { "a pronoun after its verb as a noun is, something, everyone (DS222 A)",
       dj_internal_tests_desc_fr_something_written,
       dj_internal_tests_desc_fr_something_read,
+      NULL },
+    { "a question said under a verb, in each of its words (DS222 A)",
+      dj_internal_tests_desc_fr_under_written,
+      dj_internal_tests_desc_fr_under_read,
+      NULL },
+    { "clauses and complements joined, what is called and taken as, two "
+      "pronouns, and a reflexive verb in each tense (DS222 A)",
+      dj_internal_tests_desc_fr_joined_written,
+      dj_internal_tests_desc_fr_joined_read,
       NULL }
 };
 

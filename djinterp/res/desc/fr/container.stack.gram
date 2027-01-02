@@ -4,6 +4,8 @@
 # thing ("la taille de todo", "empilez 5 sur todo").
 
 S     cmd.call    : {=appeler.imp.2.pl} {OBJ} {NAMED}       => (command (clause call (obj $1) (as $2)))
+S     cmd.call.it : {=appeler.imp.2.pl} - {pronoun.acc} {NAMED} => (command (clause call (obj (pronoun $1)) (as $2)))
+S     cmd.call.it.tu read : {=appeler.imp.2.sg} - {pronoun.acc} {NAMED} => (command (clause call (obj (pronoun $1)) (as $2)))
 S     cmd.call.tu read : {=appeler.imp.2.sg} {OBJ} {NAMED}  => (command (clause call (obj $1) (as $2)))
 S     cmd.call.inf read : {=appeler.inf} {OBJ} {NAMED}     => (command (clause call (obj $1) (as $2)))
 S     cmd.name read : {=nommer.imp.2.pl} {OBJ} {NAMED}      => (command (clause call (obj $1) (as $2)))
@@ -31,3 +33,8 @@ fold holds.contains : (clause contain (subj $1) (obj (np number $2...))) => (cla
 # "todo est toujours 5", a name where what a thing is may stand: always, or
 # still, as the core's own (DS222 A)
 expect freq.always shift on {name} # always so, or still so
+# and where a question's or a verb's clause may end, its phrases out: "où la
+# pile tient todo"
+expect wcl.past.intr shift on {name} # the same
+expect wcl.pres.intr shift on {name} # the same
+expect {many ARG} shift on {name} # the same

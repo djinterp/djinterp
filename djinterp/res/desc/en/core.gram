@@ -1224,6 +1224,8 @@ ARG  arg            : {prep} {COORD}       => ($1 $2)
 ARG  arg.as.well read : as well            => (adv too)
 ARG  arg.pronoun    : {prep} {pronoun.acc} => ($1 (pronoun $2))
 ARG  arg.adv        : {WHEN}                => (adv $1)
+# and since one, as French's "depuis hier" is read (DS222 A)
+ARG  arg.since      : since {WHEN}          => (since (adv $1))
 # how many times, written so wherever it is said (DS118 A); read in a command
 # (imp.times)
 ARG  arg.times say  : {number} {=time@1}  => (times (num $1))

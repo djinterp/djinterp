@@ -892,3 +892,57 @@ je vois tout le monde
 j'ai empilé ceci
 je n'ai vu personne
 la pile contient-elle quelque chose ? => est-ce que la pile contient quelque chose ?
+
+## a question said under a verb (DS222 A)
+dites-moi si la pile est vide
+dites-moi ce qui est au sommet
+dites-moi ce que vous avez empilé
+dites-moi quel nombre vous avez empilé
+dites-moi combien de nombres sont sur la pile
+dites-moi qui a ouvert le fichier
+dites-moi où il est
+dites-moi pourquoi il a échoué
+dites-moi comment il travaille
+dites-moi à quel point la pile est grande
+est-ce que vous savez ce que la pile contient ? => est-ce que vous savez ce que la pile contient ?
+je veux savoir si la pile est vide
+nous nous sommes demandé ce que la pile contient
+on m'a dit que la pile est vide
+on vous dit d'arrêter
+savez-vous ce que contient la pile ? => est-ce que vous savez ce que la pile contient ?
+dites-moi où est le fichier
+je me demande ce qui est au sommet
+
+## what is joined, called, taken as, and given (DS222 A)
+le fichier est ouvert ou sauvegardé
+la boîte est pleine mais pas sauvegardée
+le fichier n'est ni ouvert ni sauvegardé
+il peut empiler et dépiler
+la boîte doit être ouverte ou contenir neuf nombres
+quand la pile est vide ou elle contient 5, dépilez
+arrêtez-vous à moins qu'il soit plein ou qu'il contienne neuf nombres
+empilez 6 ; qu'est-ce qui est au sommet ?
+est-ce que le fichier est sauvegardé comme texte ?
+sauvegardez-le comme un fichier
+arrangez les fichiers par nom
+il a été nommé le sommet
+le fichier doit être sauvegardé
+arrêtez d'être vide
+veuillez que le programme s'arrête
+obtenez un nombre pour moi
+enlevez le sommet
+posez la boîte
+je vous le donne
+vous pouvez me le donner
+il me montre à eux
+je me suis rappelé d'empiler 5
+nous nous sommes préparés à empiler 5
+je dois me rappeler d'empiler 5
+je veux m'arrêter => je veux arrêter
+la pile est vide depuis hier
+parlez de nombres
+s'il vous plaît, empilez 5 => empilez 5
+et la pile est-elle vide ? => est-ce que la pile est vide ?
+vous nous les montrez
+il s'appelle le sommet => il est nommé le sommet
+je veux que vous me montriez la pile

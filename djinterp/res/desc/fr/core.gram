@@ -34,6 +34,15 @@ S st.si.mais read   : mais si , {CL}             => (statement $1 (yes not))
 # ne sont pas tous les fichiers qui sont ouverts"; and English's not every
 S st.not-all        : ce {ne|n'} sont pas {=tout@2} {=le@2} {many PRE@2} {noun.new.pl} {many POSTP@2} qui {VP.3.pl} => (statement (fill $4 (np $2 (det all) (not) (plural) $1... $3...)))
 S st.not-every say  : ce {ne|n'} sont pas {=tout@2} {=le@2} {many PRE@2} {noun.new.pl} {many POSTP@2} qui {VP.3.pl} => (statement (fill $4 (np $2 (det every) (not) $1... $3...)))
+# one thing able, or bound, to do two (DS222 A), the second said with no
+# subject of its own, (same CLAUSE), as English's: "il peut empiler et
+# dépiler", "la boîte doit être ouverte ou tenir 9 nombres"
+S st.and.same        : {SUBJ} {MOD@1} {verb.inf} {many ARG} et {INF} => (statement (and (clause $3 (subj $1) $2 $4...) (same $5)))
+S st.and.same.obj    : {SUBJ} {MOD@1} {verb.inf} {OBJ} {many ARG} et {INF} => (statement (and (clause $3 (subj $1) (obj $4) $2 $5...) (same $6)))
+S st.and.same.be     : {SUBJ} {MOD@1} être {COMP@1} et {INF} => (statement (and (clause be (subj $1) (comp $3) $2) (same $4)))
+S st.or.same        : {SUBJ} {MOD@1} {verb.inf} {many ARG} ou {INF} => (statement (or (clause $3 (subj $1) $2 $4...) (same $5)))
+S st.or.same.obj    : {SUBJ} {MOD@1} {verb.inf} {OBJ} {many ARG} ou {INF} => (statement (or (clause $3 (subj $1) (obj $4) $2 $5...) (same $6)))
+S st.or.same.be     : {SUBJ} {MOD@1} être {COMP@1} ou {INF} => (statement (or (clause be (subj $1) (comp $3) $2) (same $4)))
 S st.join           : {join CL ;}                => (statement (and $1...))
 S st.and read       : {CL} , et {CL}             => (statement (and $1 $2))
 S st.but            : {CL} , mais {CL}           => (statement (but $1 $2))
@@ -44,13 +53,19 @@ S st.or.bare read   : {CL} ou {CL}               => (statement (or $1 $2))
 # that follows said first is read too. A conjunction that takes the
 # subjunctive (avant que, jusqu'à ce que, à moins que, bien que) is not here
 # (DS124)
-S st.if             : si {CL} , {CL}             => (statement (if $1 $2))
+S st.if             : si {CLJ} , {CL}             => (statement (if $1 $2))
 S st.if.late read   : {CL} si {CL}               => (statement (if $2 $1))
-S st.when           : quand {CL} , {CL}          => (statement (when $1 $2))
+S st.when           : quand {CLJ} , {CL}          => (statement (when $1 $2))
 S st.when.late read : {CL} quand {CL}            => (statement (when $2 $1))
-S st.lorsque read   : {lorsque|lorsqu'} {CL} , {CL} => (statement (when $1 $2))
+# one condition or two (DS222 A): "si le fichier est ouvert et la boîte est
+# pleine, arrêtez"
+CLJ clj             : {CL}                       => $1
+CLJ clj.and         : {CL} et {CL}               => (and $1 $2)
+CLJ clj.or          : {CL} ou {CL}               => (or $1 $2)
+CLJ clj.and.que read : {CL} et {que|qu'} {CL}    => (and $1 $2)
+S st.lorsque read   : {lorsque|lorsqu'} {CLJ} , {CL} => (statement (when $1 $2))
 # each time, not one, English's whenever
-S st.whenever       : chaque fois {que|qu'} {CL} , {CL} => (statement (whenever $1 $2))
+S st.whenever       : chaque fois {que|qu'} {CLJ} , {CL} => (statement (whenever $1 $2))
 S st.because        : {CL} parce {que|qu'} {CL}  => (statement (because $2 $1))
 S st.because.early read : parce {que|qu'} {CL} , {CL} => (statement (because $1 $2))
 S st.after          : {CL} après {que|qu'} {CL}  => (statement (after $2 $1))
@@ -72,21 +87,34 @@ S st.although.late read : {CL} bien {que|qu'} {CLS}          => (statement (alth
 # command not to, (command (not CLAUSE)), as English's do
 S cmd               : {IMPS}                     => (command $1)
 S cmd.not           : {IMPN}                     => (command (not $1))
-S cmd.if            : si {CL} , {IMPS}           => (command (if $1 $2))
-S cmd.if.not        : si {CL} , {IMPN}           => (command (if $1 (not $2)))
+S cmd.if            : si {CLJ} , {IMPS}           => (command (if $1 $2))
+S cmd.if.not        : si {CLJ} , {IMPN}           => (command (if $1 (not $2)))
 S cmd.if.late read  : {IMPS} si {CL}             => (command (if $2 $1))
-S cmd.when          : quand {CL} , {IMPS}        => (command (when $1 $2))
+S cmd.when          : quand {CLJ} , {IMPS}        => (command (when $1 $2))
 S cmd.when.late read : {IMPS} quand {CL}         => (command (when $2 $1))
-S cmd.whenever      : chaque fois {que|qu'} {CL} , {IMPS} => (command (whenever $1 $2))
+S cmd.whenever      : chaque fois {que|qu'} {CLJ} , {IMPS} => (command (whenever $1 $2))
 S cmd.because       : {IMPS} parce {que|qu'} {CL} => (command (because $2 $1))
 S cmd.after         : {IMPS} après {que|qu'} {CL} => (command (after $2 $1))
 S cmd.while         : {IMPS} pendant {que|qu'} {CL} => (command (while $2 $1))
 S cmd.before        : {IMPS} avant {que|qu'} {CLS}           => (command (before $2 $1))
 S cmd.until         : {IMPS} {jusque|jusqu'} à ce {que|qu'} {CLS} => (command (until $2 $1))
 S cmd.unless        : {IMPS} à moins {que|qu'} {CLS}         => (command (unless $2 $1))
+S cmd.unless.or     : {IMPS} à moins {que|qu'} {CLS} ou {que|qu'} {CLS} => (command (unless (or $2 $3) $1))
+S cmd.unless.and    : {IMPS} à moins {que|qu'} {CLS} et {que|qu'} {CLS} => (command (unless (and $2 $3) $1))
 S cmd.before.early read : avant {que|qu'} {CLS} , {IMPS}     => (command (before $1 $2))
 S cmd.until.early read : {jusque|jusqu'} à ce {que|qu'} {CLS} , {IMPS} => (command (until $1 $2))
 S cmd.unless.early read : à moins {que|qu'} {CLS} , {IMPS}   => (command (unless $1 $2))
+# a command and then a question, and what is said before one (DS222 A):
+# "empilez 6 ; qu'est-ce qui est au sommet ?"
+S cmd.then.ask      : {IMPS} ; {Q}               => (and (command $1) $2)
+S cmd.then.ask.and read : {IMPS} et {Q}          => (and (command $1) $2)
+Q q.and read        : et {Q}                     => $1
+Q q.yes read        : oui , {Q}                  => $1
+Q q.no read         : non , {Q}                  => $1
+Q q.and.inv read    : ¿ et {CL.inverted}         => (question $1)
+Q q.yes.inv read    : ¿ oui , {CL.inverted}      => (question $1)
+Q q.no.inv read     : ¿ non , {CL.inverted}      => (question $1)
+S cmd.please.early read : si il {vous|te} plaît , {IMPS} => (command $1)
 # "s'il vous plaît" (si il, as it is read) before or after a command, or
 # after a comma: what is asked is the command
 S cmd.please read   : {IMPS} si il {vous|te} plaît       => (command $1)
@@ -182,10 +210,10 @@ IMP imp.clitic.give.to read : {IMPV} - {pronoun.acc} - {PP} {many ARG} => (claus
 IMP imp.clitic.give.inf.3 say address=infinitive : {pronoun.acc} {pronoun.dat.3} {verb.inf} {many ARG} => (clause $3 (obj (pronoun $1)) (to (pronoun $2)) $4...)
 IMP imp.clitic.give.inf say address=infinitive : {pronoun.dat} {pronoun.acc} {verb.inf} {many ARG} => (clause $3 (obj (pronoun $2)) (to (pronoun $1)) $4...)
 # me and te after the hyphen are moi and toi, their stressed forms
-# ("aidez-moi", "aide-toi"), written before the others (DS172 A); read as
-# the line below reads them
-IMP imp.clitic.me say : {IMPV} - {pronoun.stressed.1.sg} {many ARG} => (clause $1 (obj (pronoun $2)) $3...)
-IMP imp.clitic.te say : {IMPV} - {pronoun.stressed.2.sg} {many ARG} => (clause $1 (obj (pronoun $2)) $3...)
+# ("aidez-moi", "aide-toi"), written and read before the others (DS172 A,
+# DS222 A)
+IMP imp.clitic.me : {IMPV} - {pronoun.stressed.1.sg} {many ARG} => (clause $1 (obj (pronoun $2)) $3...)
+IMP imp.clitic.te : {IMPV} - {pronoun.stressed.2.sg} {many ARG} => (clause $1 (obj (pronoun $2)) $3...)
 IMP imp.clitic      : {IMPV} - {pronoun.acc} {many ARG}         => (clause $1 (obj (pronoun $2)) $3...)
 IMP imp.clitic.inf say address=infinitive : {pronoun.acc} {verb.inf} {many ARG} => (clause $2 (obj (pronoun $1)) $3...)
 IMP imp.be          : {=être.imp.2.pl} {COMP}    => (clause be (comp $1))
@@ -200,8 +228,8 @@ IMP imp.to         : {IMPV} {TO.to@1} => (clause $1 $2)
 # d'arrêter", "dites-lui que la pile est vide"
 IMP imp.obj.to     : {IMPD} {OBJ} {OTO.to@1} => (clause $1 (obj $2) $3)
 IMP imp.given.to   : {IMPT} à {OBJ} {OTO.to@1} => (clause $1 (obj $2) $3)
-IMP imp.clitic.to.me say : {IMPV} - {pronoun.stressed.1.sg} {OTO.to@1} => (clause $1 (obj (pronoun $2)) $3)
-IMP imp.clitic.to.te say : {IMPV} - {pronoun.stressed.2.sg} {OTO.to@1} => (clause $1 (obj (pronoun $2)) $3)
+IMP imp.clitic.to.me : {IMPV} - {pronoun.stressed.1.sg} {OTO.to@1} => (clause $1 (obj (pronoun $2)) $3)
+IMP imp.clitic.to.te : {IMPV} - {pronoun.stressed.2.sg} {OTO.to@1} => (clause $1 (obj (pronoun $2)) $3)
 IMP imp.clitic.to  : {IMPD} - {pronoun.acc} {OTO.to@1} => (clause $1 (obj (pronoun $2)) $3)
 IMP imp.dat.to     : {IMPT} - {pronoun.dat} {OTO.to@1} => (clause $1 (obj (pronoun $2)) $3)
 IMP imp.clitic.to.inf say address=infinitive : {pronoun.acc} {verb.inf.obj=} {OTO.to@2} => (clause $2 (obj (pronoun $1)) $3)
@@ -218,8 +246,8 @@ IMP imp.dat.make.inf say address=infinitive : {pronoun.dat} {=faire.inf} {verb.i
 # and what its object is made, left or kept: "laissez la pile vide",
 # "rendez-la vide" (DS207 A)
 IMP imp.obj.comp rank=-1 : {IMPV} {OBJ} {OCOMP@2} => (clause $1 (obj $2) (comp $3))
-IMP imp.clitic.comp.me say : {IMPV} - {pronoun.stressed.1.sg} {OCOMP@2} => (clause $1 (obj (pronoun $2)) (comp $3))
-IMP imp.clitic.comp.te say : {IMPV} - {pronoun.stressed.2.sg} {OCOMP@2} => (clause $1 (obj (pronoun $2)) (comp $3))
+IMP imp.clitic.comp.me : {IMPV} - {pronoun.stressed.1.sg} {OCOMP@2} => (clause $1 (obj (pronoun $2)) (comp $3))
+IMP imp.clitic.comp.te : {IMPV} - {pronoun.stressed.2.sg} {OCOMP@2} => (clause $1 (obj (pronoun $2)) (comp $3))
 IMP imp.clitic.comp : {IMPV} - {pronoun.acc} {OCOMP@2} => (clause $1 (obj (pronoun $2)) (comp $3))
 IMP imp.clitic.comp.inf say address=infinitive : {pronoun.acc} {verb.inf} {OCOMP@1} => (clause $2 (obj (pronoun $1)) (comp $3))
 # a verb said with its subject's own pronoun (DS170 A): "rappelez-vous
@@ -248,6 +276,15 @@ IMPN impn.obj.inf say address=infinitive : {ne|n'} pas {verb.inf} {NOBJ} {many A
 IMPN impn.inf say address=infinitive : {ne|n'} pas {verb.inf} {many ARG} => (clause $1 $2...)
 IMPN impn.clitic.inf say address=infinitive : {ne|n'} pas {pronoun.acc} {verb.inf} {many ARG} => (clause $2 (obj (pronoun $1)) $3...)
 IMPN impn.never read : {ne|n'} {IMPV} jamais {NOBJ} {many ARG}   => (clause $1 (obj $2) $3...)
+# English's put down, poser (DS222 A): "posez la boîte", "posez-la"
+IMP imp.put.down rank=-1 : {=poser.imp.2.pl} {OBJ} {many ARG} => (clause put (obj $1) (down) $2...)
+IMP imp.put.down.it rank=-1 : {=poser.imp.2.pl} - {pronoun.acc} {many ARG} => (clause put (obj (pronoun $1)) (down) $2...)
+IMP imp.put.down.inf say rank=-1 address=infinitive : {=poser.inf} {OBJ} {many ARG} => (clause put (obj $1) (down) $2...)
+# to want another to do, asked (DS222 A): "veuillez que le programme
+# s'arrête"
+IMP imp.want.que    : veuillez {que|qu'} {SUBJ} {verb.pres.subj@1} {OBJ} {many ARG} => (clause want (obj $1) (to (clause $2 (obj $3) $4...)))
+IMP imp.want.que.intr : veuillez {que|qu'} {SUBJ} {verb.pres.subj@1} {many ARG} => (clause want (obj $1) (to (clause $2 $3...)))
+IMP imp.want.que.se rank=-1 : veuillez {que|qu'} {SUBJ} {pronoun.reflexive.self@1} {verb.pres.subj.se@1} {many ARG} => (clause want (obj $1) (to (clause $3 $4...)))
 # a command not to do a thing with what its verb takes (DS169 A): "n'essayez
 # pas d'empiler 5", "ne dites pas que la pile est vide"; with the other it
 # has do it, or tells (DS196 A): "n'aidez pas le programme à empiler 5", "ne
@@ -398,6 +435,17 @@ fold left.remain : (clause leave (obj $1) (voice passive) $2...) => (clause rema
 # French's cela and ça, which it reads as "that", say "it" as well, so that
 # is one meaning (DS137 C): "cela est vide" reads back as it was written
 fold that.it : (pronoun that) => (pronoun it)
+# English's off beside a verb, which one verb says alone in French (DS222 A):
+# "enlevez le sommet" for take off, "dépilez-le" for pop off; put down is
+# poser's (imp.put.down)
+fold take.off : (clause take (obj $1) (off)) => (clause remove (obj $1))
+fold take.off.from : (clause take (obj $1) (off $2) $3...) => (clause remove (obj $1) (from $2) $3...)
+fold take.off.by : (clause take (subj $1) (obj $2) (off)) => (clause remove (subj $1) (obj $2))
+fold take.off.by.past : (clause take (subj $1) (obj $2) (tense past) (off)) => (clause remove (subj $1) (obj $2) (tense past))
+fold take.off.by.from : (clause take (subj $1) (obj $2) (off $3) $4...) => (clause remove (subj $1) (obj $2) (from $3) $4...)
+fold pop.off : (clause pop (obj $1) (off)) => (clause pop (obj $1))
+fold pop.off.by : (clause pop (subj $1) (obj $2) (off)) => (clause pop (subj $1) (obj $2))
+fold pop.off.by.past : (clause pop (subj $1) (obj $2) (tense past) (off)) => (clause pop (subj $1) (obj $2) (tense past))
 CL cl.be.it say unbound : cela {=être.pres.ind.3.sg} {COMP}               => (clause be (subj (pronoun it)) (comp $1))
 CL cl.be.it.not say unbound : cela {ne|n'} {=être.pres.ind.3.sg} pas {COMP} => (clause be (subj (pronoun it)) (comp $1) (not))
 CL cl.be.it.where say unbound : cela {=être.pres.ind.3.sg} {ARG}          => (clause be (subj (pronoun it)) $1)
@@ -405,6 +453,23 @@ CL cl.be.it.where say unbound : cela {=être.pres.ind.3.sg} {ARG}          => (c
 # "pas" (DS163 A), read, and written, as these come first
 CL cl.be            : {SUBJ} {=être.pres.ind@1} {COMP@1}                    => (clause be (subj $1) (comp $2))
 CL cl.be.not        : {SUBJ} {ne|n'} {=être.pres.ind@1} pas {COMP@1}        => (clause be (subj $1) (comp $2) (not))
+# one and not the other (DS222 A), a clause's own line and not a complement's,
+# where "mais" would begin another clause: "la boîte est pleine mais pas
+# sauvegardée"
+CL cl.be.but-not rank=-1 : {SUBJ} {=être.pres.ind@1} {CITEM@1} mais pas {CITEM@1} => (clause be (subj $1) (comp (but $2 (not $3))))
+CL cl.be.but rank=-1 : {SUBJ} {=être.pres.ind@1} {CITEM@1} mais {CITEM@1} => (clause be (subj $1) (comp (but $2 $3)))
+CL cl.be.but-not.done rank=-1 : {SUBJ} {=être.pres.ind@1} {CITEM@1} mais pas {DONE@1} => (clause be (subj $1) (comp (but $2 (not $3))))
+CL cl.be.but.done rank=-1 : {SUBJ} {=être.pres.ind@1} {CITEM@1} mais {DONE@1} => (clause be (subj $1) (comp (but $2 $3)))
+CL cl.be.but-not.past rank=-1 : {SUBJ} {=être.past.ind@1} {CITEM@1} mais pas {CITEM@1} => (clause be (subj $1) (comp (but $2 (not $3))) (tense past))
+CL cl.be.but.past rank=-1 : {SUBJ} {=être.past.ind@1} {CITEM@1} mais {CITEM@1} => (clause be (subj $1) (comp (but $2 $3)) (tense past))
+CL cl.be.but-not.past.done rank=-1 : {SUBJ} {=être.past.ind@1} {CITEM@1} mais pas {DONE@1} => (clause be (subj $1) (comp (but $2 (not $3))) (tense past))
+CL cl.be.but.past.done rank=-1 : {SUBJ} {=être.past.ind@1} {CITEM@1} mais {DONE@1} => (clause be (subj $1) (comp (but $2 $3)) (tense past))
+# neither one nor the other (DS222 A): "le fichier n'est ni ouvert ni
+# sauvegardé"
+CL cl.be.neither rank=-1 : {SUBJ} {ne|n'} {=être.pres.ind@1} ni {CITEM@1} ni {CITEM@1} => (clause be (subj $1) (comp (or $2 $3)) (not))
+CL cl.be.neither.done rank=-1 : {SUBJ} {ne|n'} {=être.pres.ind@1} ni {CITEM@1} ni {DONE@1} => (clause be (subj $1) (comp (or $2 $3)) (not))
+CL cl.be.neither.past rank=-1 : {SUBJ} {ne|n'} {=être.past.ind@1} ni {CITEM@1} ni {CITEM@1} => (clause be (subj $1) (comp (or $2 $3)) (tense past) (not))
+CL cl.be.neither.past.done rank=-1 : {SUBJ} {ne|n'} {=être.past.ind@1} ni {CITEM@1} ni {DONE@1} => (clause be (subj $1) (comp (or $2 $3)) (tense past) (not))
 CL cl.be.past       : {SUBJ} {=être.past.ind@1} {COMP@1}                    => (clause be (subj $1) (comp $2) (tense past))
 CL cl.be.past.not   : {SUBJ} {ne|n'} {=être.past.ind@1} pas {COMP@1}        => (clause be (subj $1) (comp $2) (tense past) (not))
 CL cl.be.fut        : {SUBJ} {=être.fut.ind@1} {COMP@1}                     => (clause be (subj $1) (comp $2) (tense future))
@@ -474,6 +539,8 @@ CL cl.want.que.not.se : {SUBJ} {ne|n'} {=vouloir.pres.ind@1} pas {que|qu'} {SUBJ
 CL cl.want.que : {SUBJ} {=vouloir.pres.ind@1} {que|qu'} {SUBJ} {verb.pres.subj@2} {OBJ} {many ARG} => (clause want (subj $1) (obj $2) (to (clause $3 (obj $4) $5...)))
 CL cl.want.que.be : {SUBJ} {=vouloir.pres.ind@1} {que|qu'} {SUBJ} {=être.pres.subj@2} {COMP@2} => (clause want (subj $1) (obj $2) (to (clause be (comp $3))))
 CL cl.want.que.clitic : {SUBJ} {=vouloir.pres.ind@1} {que|qu'} {SUBJ} {pronoun.acc} {verb.pres.subj@2} {many ARG} => (clause want (subj $1) (obj $2) (to (clause $4 (obj (pronoun $3)) $5...)))
+CL cl.want.que.dat : {SUBJ} {=vouloir.pres.ind@1} {que|qu'} {SUBJ} {pronoun.dat} {verb.pres.subj@2} {OBJ} {many ARG} => (clause want (subj $1) (obj $2) (to (clause $4 (obj $5) (to (pronoun $3)) $6...)))
+CL cl.want.que.dat.to : {SUBJ} {=vouloir.pres.ind@1} {que|qu'} {SUBJ} {pronoun.dat} {verb.pres.subj.obj=to@2} {OTO.to@4} => (clause want (subj $1) (obj $2) (to (clause $4 (obj (pronoun $3)) $5)))
 CL cl.want.que.intr : {SUBJ} {=vouloir.pres.ind@1} {que|qu'} {SUBJ} {verb.pres.subj@2} {many ARG} => (clause want (subj $1) (obj $2) (to (clause $3 $4...)))
 CL cl.want.que.not : {SUBJ} {ne|n'} {=vouloir.pres.ind@1} pas {que|qu'} {SUBJ} {verb.pres.subj@2} {NOBJ} {many ARG} => (clause want (subj $1) (obj $2) (to (clause $3 (obj $4) $5...)) (not))
 CL cl.want.que.not.be : {SUBJ} {ne|n'} {=vouloir.pres.ind@1} pas {que|qu'} {SUBJ} {=être.pres.subj@2} {COMP@2} => (clause want (subj $1) (obj $2) (to (clause be (comp $3))) (not))
@@ -513,6 +580,31 @@ CL cl.se.not.intr rank=-1 : {SUBJ} {ne|n'} {pronoun.reflexive.self@1} {verb.pres
 # s'est arrêté", "il s'arrêtera"
 CL cl.se.past.intr rank=-1 : {SUBJ} {pronoun.reflexive.self@1} {=être.pres.ind@1} {verb.part.se@1} {many ARG} => (clause $3 (subj $1) (tense past) $4...)
 CL cl.se.past.not.intr rank=-1 : {SUBJ} {ne|n'} {pronoun.reflexive.self@1} {=être.pres.ind@1} pas {verb.part.se@1} {many ARG} => (clause $3 (subj $1) (tense past) $4... (not))
+# and with what its verb takes, or an object, in the past and the future
+# (DS222 A): "je me suis rappelé d'empiler 5", "nous nous sommes demandé si la
+# pile est vide", "nous nous sommes préparés à empiler"; the participle
+# agrees only where the pronoun is what it is done to
+CL cl.se.past.to rank=-2 : {SUBJ} {pronoun.reflexive.self@1} {=être.pres.ind@1} {verb.part.se=yes} {TO.to@3} => (clause $3 (subj $1) (tense past) $4)
+CL cl.se.past.not.to rank=-2 : {SUBJ} {ne|n'} {pronoun.reflexive.self@1} {=être.pres.ind@1} pas {verb.part.se=yes} {TO.to@3} => (clause $3 (subj $1) (tense past) $4 (not))
+CL cl.se.past.to.agree rank=-1 : {SUBJ} {pronoun.reflexive.self@1} {=être.pres.ind@1} {verb.part.se@1} {TO.to@3} => (clause $3 (subj $1) (tense past) $4)
+CL cl.se.past.not.to.agree rank=-1 : {SUBJ} {ne|n'} {pronoun.reflexive.self@1} {=être.pres.ind@1} pas {verb.part.se@1} {TO.to@3} => (clause $3 (subj $1) (tense past) $4 (not))
+CL cl.se.past.obj rank=-1 : {SUBJ} {pronoun.reflexive.self@1} {=être.pres.ind@1} {verb.part.se=yes} {OBJ} {many ARG} => (clause $3 (subj $1) (obj $4) (tense past) $5...)
+CL cl.se.past.not.obj rank=-1 : {SUBJ} {ne|n'} {pronoun.reflexive.self@1} {=être.pres.ind@1} pas {verb.part.se=yes} {NOBJ} {many ARG} => (clause $3 (subj $1) (obj $4) (tense past) $5... (not))
+CL cl.se.past.clitic rank=-1 : {SUBJ} {pronoun.reflexive.self@1} {pronoun.acc} {=être.pres.ind@1} {verb.part.se=yes} {many ARG} => (clause $4 (subj $1) (obj (pronoun $3)) (tense past) $5...)
+CL cl.se.past.perf.to say rank=-2 : {SUBJ} {pronoun.reflexive.self@1} {=être.pres.ind@1} {verb.part.se=yes} {TO.to@3} => (clause $3 (subj $1) (aspect perfect) $4)
+CL cl.se.past.perf.not.to say rank=-2 : {SUBJ} {ne|n'} {pronoun.reflexive.self@1} {=être.pres.ind@1} pas {verb.part.se=yes} {TO.to@3} => (clause $3 (subj $1) (aspect perfect) $4 (not))
+CL cl.se.past.perf.to.agree say rank=-1 : {SUBJ} {pronoun.reflexive.self@1} {=être.pres.ind@1} {verb.part.se@1} {TO.to@3} => (clause $3 (subj $1) (aspect perfect) $4)
+CL cl.se.past.perf.not.to.agree say rank=-1 : {SUBJ} {ne|n'} {pronoun.reflexive.self@1} {=être.pres.ind@1} pas {verb.part.se@1} {TO.to@3} => (clause $3 (subj $1) (aspect perfect) $4 (not))
+CL cl.se.past.perf.obj say rank=-1 : {SUBJ} {pronoun.reflexive.self@1} {=être.pres.ind@1} {verb.part.se=yes} {OBJ} {many ARG} => (clause $3 (subj $1) (obj $4) (aspect perfect) $5...)
+CL cl.se.past.perf.not.obj say rank=-1 : {SUBJ} {ne|n'} {pronoun.reflexive.self@1} {=être.pres.ind@1} pas {verb.part.se=yes} {NOBJ} {many ARG} => (clause $3 (subj $1) (obj $4) (aspect perfect) $5... (not))
+CL cl.se.past.perf.clitic say rank=-1 : {SUBJ} {pronoun.reflexive.self@1} {pronoun.acc} {=être.pres.ind@1} {verb.part.se=yes} {many ARG} => (clause $4 (subj $1) (obj (pronoun $3)) (aspect perfect) $5...)
+CL cl.se.clitic rank=-1 : {SUBJ} {pronoun.reflexive.self@1} {pronoun.acc} {verb.pres.ind.se=yes@1} {many ARG} => (clause $4 (subj $1) (obj (pronoun $3)) $5...)
+CL cl.se.fut.to rank=-1 : {SUBJ} {pronoun.reflexive.self@1} {verb.fut.ind.se@1} {TO.to@3} => (clause $3 (subj $1) (tense future) $4)
+CL cl.se.fut.not.to rank=-1 : {SUBJ} {ne|n'} {pronoun.reflexive.self@1} {verb.fut.ind.se@1} pas {TO.to@3} => (clause $3 (subj $1) (tense future) $4 (not))
+CL cl.se.fut.obj rank=-1 : {SUBJ} {pronoun.reflexive.self@1} {verb.fut.ind.se=yes@1} {OBJ} {many ARG} => (clause $3 (subj $1) (obj $4) (tense future) $5...)
+CL cl.se.modal.to rank=-1 : {SUBJ} {MOD@1} {pronoun.reflexive.self@1} {verb.inf.se} {TO.to@4} => (clause $4 (subj $1) $2 $5)
+CL cl.se.modal.obj rank=-1 : {SUBJ} {MOD@1} {pronoun.reflexive.self@1} {verb.inf.se=yes} {OBJ} {many ARG} => (clause $4 (subj $1) (obj $5) $2 $6...)
+CL cl.se.modal.intr rank=-1 : {SUBJ} {MOD@1} {pronoun.reflexive.self@1} {verb.inf.se} {many ARG} => (clause $4 (subj $1) $2 $5...)
 CL cl.se.fut.intr rank=-1 : {SUBJ} {pronoun.reflexive.self@1} {verb.fut.ind.se@1} {many ARG} => (clause $3 (subj $1) (tense future) $4...)
 CL cl.se.fut.not.intr rank=-1 : {SUBJ} {ne|n'} {pronoun.reflexive.self@1} {verb.fut.ind.se@1} pas {many ARG} => (clause $3 (subj $1) (tense future) $4... (not))
 # none of a thing, the subject or the object: "aucune pile ne contient 5",
@@ -787,6 +879,36 @@ CL cl.make.a.cond.not rank=-1 : {SUBJ} {ne|n'} {=faire.cond@1} pas {verb.inf} {N
 CL cl.make.a.modal rank=-1 : {SUBJ} {MOD@1} {=faire.inf} {verb.inf} {OBJ} à {OBJ} => (clause make (subj $1) (obj $5) $2 (to (clause $3 (obj $4))))
 CL cl.make.a.modal.not rank=-1 : {SUBJ} {ne|n'} {MOD@1} pas {=faire.inf} {verb.inf} {NOBJ} à {OBJ} => (clause make (subj $1) (obj $5) $2 (to (clause $3 (obj $4))) (not))
 CL cl.make.a.imparfait read rank=-1 : {SUBJ} {=faire.past.ind@1} {verb.inf} {OBJ} à {OBJ} => (clause make (subj $1) (obj $4) (tense past) (to (clause $2 (obj $3))))
+# two pronouns before the verb (DS222 A): me, te, nous and vous before le, la
+# and les, and those before lui and leur: "vous me le montrez", "je le lui ai
+# donné"
+CL cl.two.third rank=-2 : {SUBJ} {pronoun.acc.3} {pronoun.dat.3} {verb.pres.ind@1} {many ARG} => (clause $4 (subj $1) (obj (pronoun $2)) (to (pronoun $3)) $5...)
+CL cl.two rank=-1 : {SUBJ} {pronoun.dat} {pronoun.acc.3} {verb.pres.ind@1} {many ARG} => (clause $4 (subj $1) (obj (pronoun $3)) (to (pronoun $2)) $5...)
+CL cl.two.third.not rank=-2 : {SUBJ} {ne|n'} {pronoun.acc.3} {pronoun.dat.3} {verb.pres.ind@1} pas {many ARG} => (clause $4 (subj $1) (obj (pronoun $2)) (to (pronoun $3)) $5... (not))
+CL cl.two.not rank=-1 : {SUBJ} {ne|n'} {pronoun.dat} {pronoun.acc.3} {verb.pres.ind@1} pas {many ARG} => (clause $4 (subj $1) (obj (pronoun $3)) (to (pronoun $2)) $5... (not))
+CL cl.two.third.past rank=-2 : {SUBJ} {pronoun.acc.3} {pronoun.dat.3} {=avoir.pres.ind@1} {verb.part@2} {many ARG} => (clause $4 (subj $1) (obj (pronoun $2)) (tense past) (to (pronoun $3)) $5...)
+CL cl.two.past rank=-1 : {SUBJ} {pronoun.dat} {pronoun.acc.3} {=avoir.pres.ind@1} {verb.part@3} {many ARG} => (clause $4 (subj $1) (obj (pronoun $3)) (tense past) (to (pronoun $2)) $5...)
+CL cl.two.third.past.not rank=-2 : {SUBJ} {ne|n'} {pronoun.acc.3} {pronoun.dat.3} {=avoir.pres.ind@1} pas {verb.part@2} {many ARG} => (clause $4 (subj $1) (obj (pronoun $2)) (tense past) (to (pronoun $3)) $5... (not))
+CL cl.two.past.not rank=-1 : {SUBJ} {ne|n'} {pronoun.dat} {pronoun.acc.3} {=avoir.pres.ind@1} pas {verb.part@3} {many ARG} => (clause $4 (subj $1) (obj (pronoun $3)) (tense past) (to (pronoun $2)) $5... (not))
+CL cl.two.third.imparfait read rank=-2 : {SUBJ} {pronoun.acc.3} {pronoun.dat.3} {verb.past.ind@1} {many ARG} => (clause $4 (subj $1) (obj (pronoun $2)) (tense past) (to (pronoun $3)) $5...)
+CL cl.two.imparfait read rank=-1 : {SUBJ} {pronoun.dat} {pronoun.acc.3} {verb.past.ind@1} {many ARG} => (clause $4 (subj $1) (obj (pronoun $3)) (tense past) (to (pronoun $2)) $5...)
+CL cl.two.third.fut rank=-2 : {SUBJ} {pronoun.acc.3} {pronoun.dat.3} {verb.fut.ind@1} {many ARG} => (clause $4 (subj $1) (obj (pronoun $2)) (tense future) (to (pronoun $3)) $5...)
+CL cl.two.fut rank=-1 : {SUBJ} {pronoun.dat} {pronoun.acc.3} {verb.fut.ind@1} {many ARG} => (clause $4 (subj $1) (obj (pronoun $3)) (tense future) (to (pronoun $2)) $5...)
+CL cl.two.third.fut.not rank=-2 : {SUBJ} {ne|n'} {pronoun.acc.3} {pronoun.dat.3} {verb.fut.ind@1} pas {many ARG} => (clause $4 (subj $1) (obj (pronoun $2)) (tense future) (to (pronoun $3)) $5... (not))
+CL cl.two.fut.not rank=-1 : {SUBJ} {ne|n'} {pronoun.dat} {pronoun.acc.3} {verb.fut.ind@1} pas {many ARG} => (clause $4 (subj $1) (obj (pronoun $3)) (tense future) (to (pronoun $2)) $5... (not))
+CL cl.two.third.cond rank=-2 : {SUBJ} {pronoun.acc.3} {pronoun.dat.3} {verb.cond@1} {many ARG} => (clause $4 (subj $1) (obj (pronoun $2)) (modal would) (to (pronoun $3)) $5...)
+CL cl.two.cond rank=-1 : {SUBJ} {pronoun.dat} {pronoun.acc.3} {verb.cond@1} {many ARG} => (clause $4 (subj $1) (obj (pronoun $3)) (modal would) (to (pronoun $2)) $5...)
+CL cl.two.third.cond.not rank=-2 : {SUBJ} {ne|n'} {pronoun.acc.3} {pronoun.dat.3} {verb.cond@1} pas {many ARG} => (clause $4 (subj $1) (obj (pronoun $2)) (modal would) (to (pronoun $3)) $5... (not))
+CL cl.two.cond.not rank=-1 : {SUBJ} {ne|n'} {pronoun.dat} {pronoun.acc.3} {verb.cond@1} pas {many ARG} => (clause $4 (subj $1) (obj (pronoun $3)) (modal would) (to (pronoun $2)) $5... (not))
+CL cl.two.third.modal rank=-2 : {SUBJ} {MOD@1} {pronoun.acc.3} {pronoun.dat.3} {verb.inf} {many ARG} => (clause $5 (subj $1) (obj (pronoun $3)) $2 (to (pronoun $4)) $6...)
+CL cl.two.modal rank=-1 : {SUBJ} {MOD@1} {pronoun.dat} {pronoun.acc.3} {verb.inf} {many ARG} => (clause $5 (subj $1) (obj (pronoun $4)) $2 (to (pronoun $3)) $6...)
+CL cl.two.third.modal.not rank=-2 : {SUBJ} {ne|n'} {MOD@1} pas {pronoun.acc.3} {pronoun.dat.3} {verb.inf} {many ARG} => (clause $5 (subj $1) (obj (pronoun $3)) $2 (to (pronoun $4)) $6... (not))
+CL cl.two.modal.not rank=-1 : {SUBJ} {ne|n'} {MOD@1} pas {pronoun.dat} {pronoun.acc.3} {verb.inf} {many ARG} => (clause $5 (subj $1) (obj (pronoun $4)) $2 (to (pronoun $3)) $6... (not))
+CL cl.two.third.past.perf say rank=-2 : {SUBJ} {pronoun.acc.3} {pronoun.dat.3} {=avoir.pres.ind@1} {verb.part@2} {many ARG} => (clause $4 (subj $1) (obj (pronoun $2)) (aspect perfect) (to (pronoun $3)) $5...)
+CL cl.two.past.perf say rank=-1 : {SUBJ} {pronoun.dat} {pronoun.acc.3} {=avoir.pres.ind@1} {verb.part@3} {many ARG} => (clause $4 (subj $1) (obj (pronoun $3)) (aspect perfect) (to (pronoun $2)) $5...)
+CL cl.two.third.past.not.perf say rank=-2 : {SUBJ} {ne|n'} {pronoun.acc.3} {pronoun.dat.3} {=avoir.pres.ind@1} pas {verb.part@2} {many ARG} => (clause $4 (subj $1) (obj (pronoun $2)) (aspect perfect) (to (pronoun $3)) $5... (not))
+CL cl.two.past.not.perf say rank=-1 : {SUBJ} {ne|n'} {pronoun.dat} {pronoun.acc.3} {=avoir.pres.ind@1} pas {verb.part@3} {many ARG} => (clause $4 (subj $1) (obj (pronoun $3)) (aspect perfect) (to (pronoun $2)) $5... (not))
+
 CL cl.dat.make : {SUBJ} {pronoun.dat} {=faire.pres.ind@1} {verb.inf} {OBJ} {many ARG} => (clause make (subj $1) (obj (pronoun $2)) (to (clause $3 (obj $4) $5...)))
 CL cl.dat.make.not : {SUBJ} {ne|n'} {pronoun.dat} {=faire.pres.ind@1} pas {verb.inf} {NOBJ} {many ARG} => (clause make (subj $1) (obj (pronoun $2)) (to (clause $3 (obj $4) $5...)) (not))
 CL cl.dat.make.past : {SUBJ} {pronoun.dat} {=avoir.pres.ind@1} {=faire.part} {verb.inf} {OBJ} {many ARG} => (clause make (subj $1) (obj (pronoun $2)) (tense past) (to (clause $3 (obj $4) $5...)))
@@ -825,6 +947,24 @@ CL cl.clitic.comp.cond.not : {SUBJ} {ne|n'} {pronoun.acc} {verb.cond@1} pas {OCO
 CL cl.clitic.comp.modal : {SUBJ} {MOD@1} {pronoun.acc} {verb.inf} {OCOMP@3} => (clause $4 (subj $1) (obj (pronoun $3)) (comp $5) $2)
 CL cl.clitic.comp.modal.not : {SUBJ} {ne|n'} {MOD@1} pas {pronoun.acc} {verb.inf} {OCOMP@3} => (clause $4 (subj $1) (obj (pronoun $3)) (comp $5) $2 (not))
 CL cl.clitic.comp.imparfait read : {SUBJ} {pronoun.acc} {verb.past.ind@1} {OCOMP@2} => (clause $3 (subj $1) (obj (pronoun $2)) (comp $4) (tense past))
+# one told, asked or shown, which French says of no one in particular, with
+# on (DS222 A): "on m'a dit que la pile est vide", "on vous dit d'arrêter",
+# and so read, before on as we; a verb's own passive has for its subject what
+# is told
+CL cl.told.pres rank=-1 : on {pronoun.dat} {verb.pres.ind.3.sg.obj=to} {OTO.to@2} => (clause $2 (obj (pronoun $1)) (voice passive) $3)
+CL cl.told.past rank=-1 : on {pronoun.dat} {=avoir.pres.ind.3.sg} {verb.part.obj=to} {OTO.to@2} => (clause $2 (obj (pronoun $1)) (tense past) (voice passive) $3)
+CL cl.told.np.pres rank=-1 : on {verb.pres.ind.3.sg.obj=to} à {OBJ} {OTO.to@1} => (clause $1 (obj $2) (voice passive) $3)
+CL cl.told.np.past rank=-1 : on {=avoir.pres.ind.3.sg} {verb.part.obj=to} à {OBJ} {OTO.to@1} => (clause $1 (obj $2) (tense past) (voice passive) $3)
+# what it is called, with no "comme" (DS222 A): "il est nommé « todo »", "il a
+# été nommé le sommet", and "il s'appelle « todo »", read
+CL cl.pass.called   : {SUBJ} {=être.pres.ind@1} {=nommer.part@1} {COORD} => (clause call (obj $1) (voice passive) (as $2))
+CL cl.pass.past.called : {SUBJ} {=avoir.pres.ind@1} été {=nommer.part@1} {COORD} => (clause call (obj $1) (tense past) (voice passive) (as $2))
+CL cl.pass.modal.called : {SUBJ} {MOD@1} être {=nommer.part@1} {COORD} => (clause call (obj $1) $2 (voice passive) (as $3))
+CL cl.called.se read : {SUBJ} {se|s'} {appelle|appellent} {COORD} => (clause call (obj $1) (voice passive) (as $2))
+# what has to be done to a thing, English's has to (DS222 A): "le fichier
+# doit être sauvegardé"
+CL cl.have-to.pass say : {SUBJ} {=devoir.pres.ind@1} être {verb.passive.part@1} {many ARG} => (clause have (subj $1) (to (clause $2 (voice passive) $3...)))
+CL cl.have-to.past.pass say : {SUBJ} {=devoir.past.ind@1} être {verb.passive.part@1} {many ARG} => (clause have (subj $1) (tense past) (to (clause $2 (voice passive) $3...)))
 # what a thing is taken as, "comme" and the thing, English's "as" (DS160
 # A): "vous le prenez comme le sommet", "vous servez comme le sommet",
 # read; written as a phrase "comme" says
@@ -1383,7 +1523,13 @@ PP   pp.to.me       : {pronoun.stressed}             => (to (pronoun $1))
 # it ("empiler 5", "dépiler", "l'empiler")
 INF  inf.obj        : {verb.inf} {OBJ} {many ARG}         => (clause $1 (obj $2) $3...)
 INF  inf            : {verb.inf} {many ARG}               => (clause $1 $2...)
+# to be a thing, or somewhere (DS222 A): "arrêtez d'être vide"
+INF  inf.be         : être {COMP}                         => (clause be (comp $1))
 INF  inf.clitic     : {pronoun.acc} {verb.inf} {many ARG} => (clause $2 (obj (pronoun $1)) $3...)
+# one said with its subject's own pronoun, whoever that is (DS222 A): "je veux
+# m'arrêter", "laissez-le s'arrêter"
+INF  inf.se read rank=-1 : {se|s'|me|m'|te|t'|nous|vous} {verb.inf.se} {many ARG} => (clause $1 $2...)
+INF  inf.se.to read rank=-1 : {se|s'|me|m'|te|t'|nous|vous} {verb.inf.se} {TO.to@1} => (clause $1 $2)
 # an infinitive with what its verb takes (DS182 A), and the other it has do it
 # or tells (DS196 A), or gives a thing (DS197 A), or makes do or be something
 # (DS207 A): "je veux essayer d'empiler 5", "vous voulez aider le programme à
@@ -1419,10 +1565,39 @@ TO   to.ing.bare say to= : {INF}                => (ing $1)
 TO   to.ing.de say to=de : {de|d'} {INF}        => (ing $1)
 TO   to.ing.a say to=à : à {INF}                => (ing $1)
 TO   to.that        : {que|qu'} {CL}            => (that $1)
+TO   to.q rank=-1   : {QCL}                     => (that $1)
 OTO  oto.de to=de   : {de|d'} {INF}             => (to $1)
 OTO  oto.a to=à     : à {INF}                   => (to $1)
 OTO  oto.bare to=bare : {INF}                   => (to $1)
 OTO  oto.that       : {que|qu'} {CL}            => (that $1)
+OTO  oto.q rank=-1  : {QCL}                     => (that $1)
+# a question said under a verb, as English's is (DS222 A): si for whether,
+# qui, ce qui and ce que, quel, combien, où, quand, pourquoi, comment and à
+# quel point, each before its clause in a statement's order: "dites-moi si la
+# pile est vide", "je sais ce que la pile contient", "dites-moi où est le
+# fichier". "Dites-moi si" is read as whether before the condition it may be
+# too
+QCL  qc.if          : si {CL}                   => (question $1)
+QCL  qc.who         : qui {VP.3.sg}             => (question (fill $1 (wh who)))
+QCL  qc.who.obj     : qui {GCL}                 => (question (fill $1 (wh who)))
+QCL  qc.what        : ce qui {VP.3.sg}          => (question (fill $1 (wh what)))
+QCL  qc.what.obj    : ce {que|qu'} {GCL}        => (question (fill $1 (wh what)))
+QCL  qc.what.hold read : ce {que|qu'} {verb.pres.ind@2} {COORD} => (question (clause $1 (subj $2) (obj (wh what))))
+QCL  qc.which       : {WHNP} {VP@1}             => (question (fill $2 $1))
+QCL  qc.which.obj.sg say : {=quel@1} {noun.new.sg} {GCL@1} => (question (fill $2 (np $1 (det which))))
+QCL  qc.which.obj.pl say : {=quel@1} {noun.new.pl} {GCL@1} => (question (fill $2 (np $1 (det which) (plural))))
+QCL  qc.what.obj.sg say : {=quel@1} {noun.new.sg} {GCL@1} => (question (fill $2 (np $1 (det what))))
+QCL  qc.what.obj.pl say : {=quel@1} {noun.new.pl} {GCL@1} => (question (fill $2 (np $1 (det what) (plural))))
+QCL  qc.which.obj read : {WHNP} {GCL}           => (question (fill $2 $1))
+QCL  qc.how-many    : combien {de|d'} {noun.new.pl} {VP.3.pl} => (question (fill $2 (np $1 (det how-many) (plural))))
+QCL  qc.how-many.obj : combien {de|d'} {noun.new.pl} {GCL@1} => (question (fill $2 (np $1 (det how-many) (plural))))
+QCL  qc.what.is     : {=quel@1} {=être.pres.ind@1} {SUBJ} => (question (clause be (subj $1) (comp (wh what))))
+QCL  qc.what.was    : {=quel@1} {=être.past.ind@1} {SUBJ} => (question (clause be (subj $1) (comp (wh what)) (tense past)))
+QCL  qc.wha.be rank=-1 : {WHA} {=être.pres.ind@2} {COORD} => (question (clause be (subj $2) (wh $1)))
+QCL  qc.wha         : {WHA} {CL}                => (question (add $2 (wh $1)))
+QCL  qc.wha.late    : {WHA} {SUBJ} {=être.pres.ind@2} => (question (clause be (subj $2) (wh $1)))
+QCL  qc.wha.late.was : {WHA} {SUBJ} {=être.past.ind@2} => (question (clause be (subj $2) (wh $1) (tense past)))
+QCL  qc.how.adj     : à quel point {HOWCL}      => (question $1)
 
 # a modal: pouvoir (can; could, its conditional), devoir (must; should)
 MOD  mod.can        : {=pouvoir.pres.ind}        => (modal can)
@@ -1481,6 +1656,12 @@ OCOMP oc.adj.non    : non {adj}           => (adj $1 non)
 # a phrase after the verb: where, at what, with what ("à la pile", "sur la
 # pile", "du sommet"); "au sommet" is on top (en haut, read), as the stack
 # says it (DS97 A), ranked first, as its words read another way too
+# a phrase whose noun has no article (DS222 A): "sauvegardez-le comme texte",
+# "rangez les fichiers par nom"; and since a day, "depuis hier"
+ARG  arg.as.bare say rank=-1 : comme {noun.new.sg} => (as (np $1))
+ARG  arg.by.bare say rank=-1 : par {noun.new.sg} => (by (np $1))
+ARG  arg.bare read cost=1 : {prep} {noun.new.sg} => ($1 (np $2))
+ARG  arg.since.adv  : depuis {adv}           => (since (adv $1))
 # how many times (DS222 A): "dépilez 3 fois", "empilez 5 trois fois"
 ARG  arg.times cost=1 : {number} {=fois@1}    => (times (num $1))
 ARG  arg.times.one say rank=-1 : une fois    => (times (num 1))
@@ -1493,7 +1674,7 @@ ARG  arg.top.en read rank=-1 : en haut    => (on (np top))
 # du sommet", and "jusque" with "à", "jusqu'à la fin": read, and written
 # before one said alone (DS160 A)
 ARG  arg.de         : {PDE} {OF}           => ($1 $2)
-ARG  arg.from.bare say rank=-1 : {OFBARE}  => (from $1)
+ARG  arg.from.bare rank=-1 : {OFBARE}      => (from $1)
 ARG  arg.until      : {jusque|jusqu'} à {COORD} => (until $1)
 ARG  arg            : {prep} {COORD}       => ($1 $2)
 ARG  arg.pronoun    : {prep} {pronoun.stressed} => ($1 (pronoun $2))
@@ -1537,6 +1718,15 @@ COORD c.colon       : {NPC}              => $1
 CCOORD cc           : {CITEM}            => $1
 CCOORD cc.and       : {list CITEM et}    => (and $1...)
 CCOORD cc.or        : {list CITEM ou}    => (or $1...)
+# what is so and what is done to it, (part save) the participle alone (DS222
+# A): "ouvert ou sauvegardé"
+CCOORD cc.and.done rank=-1 : {CITEM} et {DONE}        => (and $1 $2)
+CCOORD cc.or.done rank=-1 : {CITEM} ou {DONE}        => (or $1 $2)
+CCOORD cc.done.and rank=-1 : {DONE} et {CITEM}        => (and $1 $2)
+CCOORD cc.done.or rank=-1 : {DONE} ou {CITEM}        => (or $1 $2)
+CCOORD cc.done.and.done : {DONE} et {DONE}     => (and $1 $2)
+CCOORD cc.done.or.done : {DONE} ou {DONE}      => (or $1 $2)
+DONE done           : {verb.passive.part}      => (part $1)
 ITEM i.np           : {NP}               => $1
 ITEM i.number       : {number}           => $1
 # a range, and what comes of a thing and a number (DS222 A): "empilez de 1 à
@@ -1811,6 +2001,7 @@ POST post.top.of rank=-1 cost=1 : à le sommet {OF} => (on (np top (of $1)))
 # where it is, as a clause's is said (DS221 A): "le fichier à la fin", "le
 # fichier chez moi"; "à" after a noun is read as to, "la réponse à 5"
 POST post.at say cost=1 : à {COORD}         => (at $1)
+POST post.by.bare say rank=-1 cost=1 : par {noun.new.sg} => (by (np $1))
 POST post.at.one say rank=-1 cost=1 : chez {WHOM} => (at $1)
 POSTS posts         : {POST}                => $1
 # and what it is not (DS152 A): "une pile qui n'est pas vide"
@@ -2523,3 +2714,247 @@ expect d.le {many PRE} on {noun.new.pl} # the noun goes on, or ends there
 expect {many PRE} shift on {noun.new.pl} # the same
 
 # a pronoun as an object
+
+# a question said under a verb
+expect b.ge i.number on
+    {=seul} # the verb takes the question, or its clause ends
+expect b.le i.number on {=seul} # the same
+expect ds.bound obj.bound on {=seul} # the same
+expect howcl shift on jusqu' jusque à # the same
+expect howcl.was shift on jusqu' jusque à # the same
+expect i.number {many PRE} on {=seul} # the same
+expect np.everything shift on le # the same
+expect wcl.past.intr shift on
+    beaucoup chaque entre exactement la le les moins peu plus plusieurs tout {=aucun} {=ce} {=chacun} {=its} {=leur} {=mon} {=notre} {=quelque} {=ton} {=tout} {=un} {=votre}
+    {text} # the same
+expect wcl.pres.intr shift on
+    beaucoup chaque entre exactement la le les moins peu plus plusieurs tout {=aucun} {=ce} {=chacun} {=its} {=leur} {=mon} {=notre} {=quelque} {=ton} {=tout} {=un} {=votre}
+    {text} # the same
+expect whnp.which shift on {=le} à # the same
+expect whnp.which.pl shift on {=le} à # the same
+expect {many ARG} shift on
+    beaucoup chaque entre exactement la le les moins peu plus plusieurs quand si tout {=aucun} {=ce} {=chacun} {=its} {=leur} {=mon} {=notre} {=quelque} {=ton} {=tout} {=un} {=votre}
+    {text} # the same
+
+# what is joined, called, told, and a phrase with no article
+expect done {many ARG} on et ou # what is said goes on, or ends there
+expect freq.always shift on depuis {verb.passive.part} # the same
+expect gcl.cond shift on depuis # the same
+expect gcl.cond.not shift on depuis # the same
+expect gcl.fut shift on depuis # the same
+expect gcl.fut.not shift on depuis # the same
+expect gcl.imparfait shift on depuis # the same
+expect gcl.imparfait.not shift on depuis # the same
+expect gcl.mean shift on depuis # the same
+expect gcl.modal shift on depuis # the same
+expect gcl.modal.not shift on depuis # the same
+expect gcl.past shift on depuis # the same
+expect gcl.past.not shift on depuis # the same
+expect gcl.perf shift on depuis # the same
+expect gcl.perf.not shift on depuis # the same
+expect gcl.pres shift on depuis # the same
+expect gcl.pres.not shift on depuis # the same
+expect gcl.prog shift on depuis # the same
+expect gcl.prog.t shift on depuis # the same
+expect vp.clitic shift on depuis # the same
+expect vp.clitic.fut shift on depuis # the same
+expect vp.clitic.past shift on depuis # the same
+expect vp.cond shift on depuis # the same
+expect vp.cond.intr shift on depuis # the same
+expect vp.cond.not shift on depuis # the same
+expect vp.cond.not.intr shift on depuis # the same
+expect vp.fut shift on depuis # the same
+expect vp.fut.intr shift on depuis # the same
+expect vp.fut.not shift on depuis # the same
+expect vp.fut.not.intr shift on depuis # the same
+expect vp.imparfait shift on depuis # the same
+expect vp.imparfait.intr shift on depuis # the same
+expect vp.imparfait.not shift on depuis # the same
+expect vp.imparfait.not.intr shift on depuis # the same
+expect vp.mid shift on depuis # the same
+expect vp.mid.past shift on depuis # the same
+expect vp.modal shift on depuis # the same
+expect vp.modal.intr shift on depuis # the same
+expect vp.modal.not shift on depuis # the same
+expect vp.modal.not.intr shift on depuis # the same
+expect vp.never.past shift on depuis # the same
+expect vp.pass.cond shift on depuis # the same
+expect vp.pass.cond.not shift on depuis # the same
+expect vp.pass.fut shift on depuis # the same
+expect vp.pass.fut.not shift on depuis # the same
+expect vp.pass.modal shift on depuis # the same
+expect vp.pass.modal.not shift on depuis # the same
+expect vp.pass.pc shift on depuis # the same
+expect vp.pass.pc.not shift on depuis # the same
+expect vp.pass.perf shift on depuis # the same
+expect vp.pass.perf.not shift on depuis # the same
+expect vp.pass.pres shift on depuis # the same
+expect vp.pass.pres.not shift on depuis # the same
+expect vp.pass.prog shift on depuis # the same
+expect vp.pass.was shift on depuis # the same
+expect vp.pass.was.not shift on depuis # the same
+expect vp.past shift on depuis # the same
+expect vp.past.intr shift on depuis # the same
+expect vp.past.not shift on depuis # the same
+expect vp.past.not.intr shift on depuis # the same
+expect vp.past.nothing shift on depuis # the same
+expect vp.past.obj.no shift on depuis # the same
+expect vp.perf shift on depuis # the same
+expect vp.perf.intr shift on depuis # the same
+expect vp.perf.not shift on depuis # the same
+expect vp.perf.not.intr shift on depuis # the same
+expect vp.pres shift on depuis # the same
+expect vp.pres.intr shift on depuis # the same
+expect vp.pres.not shift on depuis # the same
+expect vp.pres.not.intr shift on depuis # the same
+expect vp.pres.obj.no shift on depuis # the same
+expect vp.prog shift on depuis # the same
+expect vp.prog.intr shift on depuis # the same
+expect vp.prog.not shift on depuis # the same
+expect vp.prog.t shift on depuis # the same
+expect vp.prog.t.intr shift on depuis # the same
+expect vp.prog.t.pass shift on depuis # the same
+expect vp.se.intr shift on depuis # the same
+expect vp.se.past.intr shift on depuis # the same
+expect vp.unacc shift on depuis # the same
+expect vp.unacc.not shift on depuis # the same
+expect imps shift on ; et # the same
+expect imps.join shift on ; # the same
+expect qc.wha.late shift on jusqu' jusque à # the same
+expect qc.wha.late.was shift on jusqu' jusque à # the same
+
+# a command, and two clauses under one word
+expect cl.be.modal shift on ou # the list or the clause goes on
+expect cl.modal shift on ou # the same
+expect cl.modal.intr shift on ou # the same
+expect imp.put.down shift on jusqu' jusque à # the same
+expect imp.put.down.it shift on jusqu' jusque à # the same
+
+# a reflexive verb with what it takes
+expect cl.se.clitic shift on jusqu' jusque à # its phrase goes on, or ends there
+expect cl.se.fut.obj shift on jusqu' jusque à # the same
+expect cl.se.modal.intr shift on jusqu' jusque à # the same
+expect cl.se.modal.obj shift on jusqu' jusque à # the same
+expect cl.se.past.clitic shift on jusqu' jusque à # the same
+expect cl.se.past.not.obj shift on jusqu' jusque à # the same
+expect cl.se.past.obj shift on jusqu' jusque à # the same
+expect imp.want.que shift on jusqu' jusque à # the same
+expect imp.want.que.intr shift on jusqu' jusque à # the same
+expect imp.want.que.se shift on jusqu' jusque à # the same
+expect inf.se shift on jusqu' jusque à # the same
+
+# two pronouns, and a plural after de
+expect cl.two shift on jusqu' jusque à # its phrase goes on, or ends there
+expect cl.two.cond shift on jusqu' jusque à # the same
+expect cl.two.cond.not shift on jusqu' jusque à # the same
+expect cl.two.fut shift on jusqu' jusque à # the same
+expect cl.two.fut.not shift on jusqu' jusque à # the same
+expect cl.two.imparfait shift on jusqu' jusque à # the same
+expect cl.two.modal shift on jusqu' jusque à # the same
+expect cl.two.modal.not shift on jusqu' jusque à # the same
+expect cl.two.not shift on jusqu' jusque à # the same
+expect cl.two.past shift on jusqu' jusque à # the same
+expect cl.two.past.not shift on jusqu' jusque à # the same
+expect cl.two.third shift on jusqu' jusque à # the same
+expect cl.two.third.cond shift on jusqu' jusque à # the same
+expect cl.two.third.cond.not shift on jusqu' jusque à # the same
+expect cl.two.third.fut shift on jusqu' jusque à # the same
+expect cl.two.third.fut.not shift on jusqu' jusque à # the same
+expect cl.two.third.imparfait shift on jusqu' jusque à # the same
+expect cl.two.third.modal shift on jusqu' jusque à # the same
+expect cl.two.third.modal.not shift on jusqu' jusque à # the same
+expect cl.two.third.not shift on jusqu' jusque à # the same
+expect cl.two.third.past shift on jusqu' jusque à # the same
+expect cl.two.third.past.not shift on jusqu' jusque à # the same
+expect freq.always shift on d' # the same
+expect gcl.cond shift on d' de # the same
+expect gcl.cond.not shift on d' de # the same
+expect gcl.fut shift on d' de # the same
+expect gcl.fut.not shift on d' de # the same
+expect gcl.imparfait shift on d' de # the same
+expect gcl.imparfait.not shift on d' de # the same
+expect gcl.mean shift on d' de # the same
+expect gcl.modal shift on d' de # the same
+expect gcl.modal.not shift on d' de # the same
+expect gcl.past shift on d' de # the same
+expect gcl.past.not shift on d' de # the same
+expect gcl.perf shift on d' de # the same
+expect gcl.perf.not shift on d' de # the same
+expect gcl.pres shift on d' de # the same
+expect gcl.pres.not shift on d' de # the same
+expect gcl.prog shift on d' de # the same
+expect gcl.prog.t shift on d' de # the same
+expect vp.clitic shift on d' de # the same
+expect vp.clitic.fut shift on d' de # the same
+expect vp.clitic.past shift on d' de # the same
+expect vp.cond shift on d' de # the same
+expect vp.cond.intr shift on d' de # the same
+expect vp.cond.not shift on d' de # the same
+expect vp.cond.not.intr shift on d' de # the same
+expect vp.fut shift on d' de # the same
+expect vp.fut.intr shift on d' de # the same
+expect vp.fut.not shift on d' de # the same
+expect vp.fut.not.intr shift on d' de # the same
+expect vp.imparfait shift on d' de # the same
+expect vp.imparfait.intr shift on d' de # the same
+expect vp.imparfait.not shift on d' de # the same
+expect vp.imparfait.not.intr shift on d' de # the same
+expect vp.mid shift on d' de # the same
+expect vp.mid.past shift on d' de # the same
+expect vp.modal shift on d' de # the same
+expect vp.modal.intr shift on d' de # the same
+expect vp.modal.not shift on d' de # the same
+expect vp.modal.not.intr shift on d' de # the same
+expect vp.never.past shift on d' de # the same
+expect vp.pass.cond shift on d' de # the same
+expect vp.pass.cond.not shift on d' de # the same
+expect vp.pass.fut shift on d' de # the same
+expect vp.pass.fut.not shift on d' de # the same
+expect vp.pass.modal shift on d' de # the same
+expect vp.pass.modal.not shift on d' de # the same
+expect vp.pass.pc shift on d' de # the same
+expect vp.pass.pc.not shift on d' de # the same
+expect vp.pass.perf shift on d' de # the same
+expect vp.pass.perf.not shift on d' de # the same
+expect vp.pass.pres shift on d' de # the same
+expect vp.pass.pres.not shift on d' de # the same
+expect vp.pass.prog shift on d' de # the same
+expect vp.pass.was shift on d' de # the same
+expect vp.pass.was.not shift on d' de # the same
+expect vp.past shift on d' de # the same
+expect vp.past.intr shift on d' de # the same
+expect vp.past.not shift on d' de # the same
+expect vp.past.not.intr shift on d' de # the same
+expect vp.past.nothing shift on d' de # the same
+expect vp.past.obj.no shift on d' de # the same
+expect vp.perf shift on d' de # the same
+expect vp.perf.intr shift on d' de # the same
+expect vp.perf.not shift on d' de # the same
+expect vp.perf.not.intr shift on d' de # the same
+expect vp.pres shift on d' de # the same
+expect vp.pres.intr shift on d' de # the same
+expect vp.pres.not shift on d' de # the same
+expect vp.pres.not.intr shift on d' de # the same
+expect vp.pres.obj.no shift on d' de # the same
+expect vp.prog shift on d' de # the same
+expect vp.prog.intr shift on d' de # the same
+expect vp.prog.not shift on d' de # the same
+expect vp.prog.t shift on d' de # the same
+expect vp.prog.t.intr shift on d' de # the same
+expect vp.prog.t.pass shift on d' de # the same
+expect vp.se.intr shift on d' de # the same
+expect vp.se.past.intr shift on d' de # the same
+expect vp.unacc shift on d' de # the same
+expect vp.unacc.not shift on d' de # the same
+
+# x
+
+# on, and what is told
+
+# on, and what is told
+
+# what one wants another to give
+expect cl.want.que.dat shift on jusqu' jusque
+    à # its phrase goes on, or ends there
+expect imp.clitic.me shift on jusqu' jusque à # the same
+expect imp.clitic.te shift on jusqu' jusque à # the same

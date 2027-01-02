@@ -1811,6 +1811,8 @@ namespace en {
     static const DConstruction<lang::english> arg_pronoun = { "arg.pronoun", "ARG" };
     // ARG arg.adv : {WHEN} => (adv $1)
     static const DConstruction<lang::english> arg_adv = { "arg.adv", "ARG" };
+    // ARG arg.since : since {WHEN} => (since (adv $1))
+    static const DConstruction<lang::english> arg_since = { "arg.since", "ARG" };
     // ARG arg.times say : {number} {=time@1} => (times (num $1))
     static const DConstruction<lang::english> arg_times = { "arg.times", "ARG" };
     // ARG arg.p.across cost=1 : across => (across)
