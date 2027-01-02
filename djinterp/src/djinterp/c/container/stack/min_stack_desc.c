@@ -16,7 +16,7 @@
 * path:      /src/djinterp/c/container/stack/min_stack_desc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/stack/min_stack_desc.h"  // corresponding header
 // std
@@ -2738,7 +2738,7 @@ d_internal_min_stack_sequence(
 
 /**
  * @brief The answer yes or no, then the fact as it is: its one sentence
- *        (d_desc_logic_answer), or what the stack says of it.
+ *        (d_desc_logic_answer), or what the stack says of it (d_desc_answer).
  *
  * @param[in,out] _s      the stack in words.
  * @param[in]     _fact   the fact asked.
@@ -2763,14 +2763,9 @@ d_internal_min_stack_yes(
                                   _s->receiver.logic,
                                   _fact,
                                   _holds)
-            : d_internal_min_stack_make(_s->session,
-                                        "statement",
-                                        d_desc_term_item(_said,
-                                                         1),
-                                        d_internal_min_stack_read(
-                                            _s->session,
-                                            _holds ? "(yes)" : "(no)"),
-                                        NULL));
+            : d_desc_answer(_s->session,
+                            _said,
+                            _holds));
 
     return;
 }

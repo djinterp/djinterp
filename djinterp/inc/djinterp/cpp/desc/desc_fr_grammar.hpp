@@ -47,6 +47,10 @@ namespace fr {
     static const DConstruction<lang::french> st_yes = { "st.yes", "S" };
     // S st.no : non , {CL} => (statement $1 (no))
     static const DConstruction<lang::french> st_no = { "st.no", "S" };
+    // S st.si : si , {CL} => (statement $1 (yes not))
+    static const DConstruction<lang::french> st_si = { "st.si", "S" };
+    // S st.si.mais read : mais si , {CL} => (statement $1 (yes not))
+    static const DConstruction<lang::french> st_si_mais = { "st.si.mais", "S" };
     // S st.join : {join CL ;} => (statement (and $1...))
     static const DConstruction<lang::french> st_join = { "st.join", "S" };
     // S st.and read : {CL} , et {CL} => (statement (and $1 $2))
@@ -173,6 +177,10 @@ namespace fr {
     static const DConstruction<lang::french> answer_never = { "answer.never", "S" };
     // S answer.yes : oui => (answer (yes))
     static const DConstruction<lang::french> answer_yes = { "answer.yes", "S" };
+    // S answer.si read : si => (answer (yes))
+    static const DConstruction<lang::french> answer_si = { "answer.si", "S" };
+    // S answer.si.mais read : mais si => (answer (yes))
+    static const DConstruction<lang::french> answer_si_mais = { "answer.si.mais", "S" };
     // S answer.no : non => (answer (no))
     static const DConstruction<lang::french> answer_no = { "answer.no", "S" };
     // IMPS imps : {IMP} => $1

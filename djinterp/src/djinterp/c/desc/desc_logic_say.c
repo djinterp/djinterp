@@ -18,7 +18,7 @@
 * path:      /src/djinterp/c/desc/desc_logic_say.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.27
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/desc/desc_logic.h"  // the API
 // std
@@ -2824,8 +2824,8 @@ d_desc_logic_say(
 
 /*
 d_desc_logic_answer
-  The fact where it is so, else that it is not, (statement P), with (yes) or
-(no) after its clause.
+  The fact where it is so, else that it is not, (statement P), with its yes or
+its no (d_desc_answer).
 */
 const struct dj_desc_term*
 d_desc_logic_answer(
@@ -2867,18 +2867,9 @@ d_desc_logic_answer(
                                                             NULL,
                                                             NULL));
 
-    return (meaning != NULL)
-               ? d_internal_desc_say_list(_session,
-                                          "statement",
-                                          meaning->items[1],
-                                          d_internal_desc_say_list(
-                                              _session,
-                                              _holds ? "yes" : "no",
-                                              NULL,
-                                              NULL,
-                                              NULL),
-                                          NULL)
-               : NULL;
+    return d_desc_answer(_session,
+                         meaning,
+                         _holds);
 }
 
 /**

@@ -2937,6 +2937,9 @@ struct dj_desc
     // how many receivers the group offered the last sentence has, for each
     // reply to name its receiver among those of its kind (DS139 C)
     uint8_t                          group_count;
+    // whether the question a receiver is being given was asked with a not,
+    // for the yes or the no of its answer (DS218 A; d_desc_answer)
+    uint8_t                          asks_not;
     uint16_t                         asked_size;
     char                             asked_text[D_CFG_DESC_REPORT_TEXT];
     const struct dj_desc_receiver*   about[D_CFG_DESC_GROUP];

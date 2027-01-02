@@ -809,6 +809,37 @@ d_desc_scope_meaning(
     const char*                _domain
 );
 
+/**
+ * @brief A receiver's answer, yes or no, to the question it is being given:
+ *        the statement that says how things are, with yes before one that says
+ *        what the question asks without its not, and no before one that says it
+ *        is not so (DS218 A).
+ *
+ * @note Asked "is 5 on the stack?" and "isn't 5 on the stack?" alike, a stack
+ *       that holds 5 says "Yes, the stack holds 5." and one that does not "No,
+ *       the stack does not hold 5."; French says si for the yes where the
+ *       question has a not, "Si, la pile contient 5.". The not is the
+ *       question's own, as it was said: "is the stack not empty?" has one, and
+ *       "is there anything on the stack?" and "is the stack non-empty?", which
+ *       ask the same, have none. The session knows it while it gives a receiver
+ *       its question; at any other time there is none.
+ *
+ * @param[in,out] _session  the session.
+ * @param[in]     _said     the statement that says how things are, (statement
+ *                          P).
+ * @param[in]     _holds    1 when what is asked, its not included, is so, else
+ *                          0.
+ * @return (statement P (yes)), (statement P (yes not)) where the question has a
+ *         not, or (statement P (no)); `NULL` for no session, for what is no
+ *         statement, or when the scratch is spent.
+ */
+const struct dj_desc_term*
+d_desc_answer(
+    struct dj_desc*            _session,
+    const struct dj_desc_term* _said,
+    int                        _holds
+);
+
 // 3.5    Writing
 //------------------------------------------------------------------------------
 /**

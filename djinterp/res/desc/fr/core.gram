@@ -26,6 +26,10 @@
 S st                : {CL}                       => (statement $1)
 S st.yes            : oui , {CL}                 => (statement $1 (yes))
 S st.no             : non , {CL}                 => (statement $1 (no))
+# the yes to a question with a not (DS218 A): "la pile ne contient-elle pas
+# 5 ?", "Si, la pile contient 5."
+S st.si             : si , {CL}                  => (statement $1 (yes not))
+S st.si.mais read   : mais si , {CL}             => (statement $1 (yes not))
 S st.join           : {join CL ;}                => (statement (and $1...))
 S st.and read       : {CL} , et {CL}             => (statement (and $1 $2))
 S st.but            : {CL} , mais {CL}           => (statement (but $1 $2))
@@ -114,6 +118,8 @@ S answer.none read  : aucun                      => (answer (none))
 S answer.neither.ni read : ni {l'|la|le} {une|un} ni {l'|la|le} autre => (answer (none))
 S answer.never read : laissez tomber             => (answer (none))
 S answer.yes        : oui                        => (answer (yes))
+S answer.si read    : si                         => (answer (yes))
+S answer.si.mais read : mais si                  => (answer (yes))
 S answer.no         : non                        => (answer (no))
 
 # ---- commands: one, or more joined

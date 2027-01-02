@@ -248,12 +248,15 @@ d_desc_logic_say(
 /**
  * @brief The reply to a question of whether a fact is so: yes or no, then the
  *        fact as it truly is, said as its one sentence: asked whether the stack
- *        is empty, "Yes, the stack is empty." or "No, the stack is not empty."
+ *        is empty, "Yes, the stack is empty." or "No, the stack is not empty.";
+ *        and asked "isn't the stack empty?" the same two, the yes and the no
+ *        taken from the question as it was said (DS218 A; d_desc_answer).
  *
  * @param[in,out] _session  the session.
  * @param[in,out] _logic    the domain's declarations.
  * @param[in]     _fact     the fact asked: a question's P, (not P) among them.
- * @param[in]     _holds    1 when the fact asked is so, else 0.
+ * @param[in]     _holds    1 when the fact asked, its not included, is so, else
+ *                          0.
  * @return the statement to reply with, a meaning; `NULL` when nothing says it.
  */
 const struct dj_desc_term*

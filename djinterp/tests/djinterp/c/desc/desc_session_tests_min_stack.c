@@ -46,7 +46,7 @@ static const struct dj_tests_desc_exchange dj_internal_tests_desc_talk[] =
     { "how many numbers are on the stack?",
                                   "The stack holds four numbers." },
     { "is the stack empty?",      "No, the stack is not empty." },
-    { "is the stack not empty?",  "Yes, the stack is not empty." },
+    { "is the stack not empty?",  "No, the stack is not empty." },
     { "is 8 on the stack?",       "Yes, the stack holds 8." },
     { "is 9 on the stack?",       "No, the stack does not hold 9." },
     { "describe the stack",       "The stack holds four numbers: 13, 8, 3, "
@@ -75,8 +75,8 @@ static const struct dj_tests_desc_exchange dj_internal_tests_desc_talk[] =
     { "pop",                      "The stack is empty. There is nothing to "
                                   "pop." },
     { "is the stack empty?",      "Yes, the stack is empty." },
-    { "is the stack not empty?",  "No, the stack is empty." },
-    { "isn't the stack empty?",   "No, the stack is empty." },
+    { "is the stack not empty?",  "Yes, the stack is empty." },
+    { "isn't the stack empty?",   "Yes, the stack is empty." },
     { "pop; push 1",              "The stack is empty. There is nothing to "
                                   "pop. I did none of it." },
     { "push 1, then pop",         "I pushed 1; 1 is on top.\n"
@@ -226,7 +226,7 @@ static const struct dj_tests_desc_exchange dj_internal_tests_desc_probes[] =
                                   D_TESTS_DESC_NOW },
     { "is the program running?",  D_TESTS_DESC_CAN_SAY },
     { "was the stack cleared?",   D_TESTS_DESC_CAN_SAY },
-    { "is 5 not on the stack?",   "No, the stack holds 5." },
+    { "is 5 not on the stack?",   "Yes, the stack holds 5." },
     { "is the big stack empty?",  D_TESTS_DESC_CAN_SAY },
     { "is my stack empty?",       D_TESTS_DESC_CAN_SAY },
     { "is the stack very empty?", D_TESTS_DESC_CAN_SAY },
@@ -338,7 +338,7 @@ static const struct dj_tests_desc_exchange dj_internal_tests_desc_asked[] =
     { "is 8 in the stack?",       "Yes, the stack holds 8." },
     { "is 9 in the stack?",       "No, the stack does not hold 9." },
     { "is the stack non-empty?",  "Yes, the stack is not empty." },
-    { "is it not non-empty?",     "No, the stack is not empty." },
+    { "is it not non-empty?",     "Yes, the stack is not empty." },
     { "does the stack hold 8?",   "Yes, the stack holds 8." },
     { "does it contain 9?",       "No, the stack does not hold 9." },
     { "does the stack have 5 plus 3?",
@@ -1019,11 +1019,63 @@ static const struct dj_tests_desc_exchange dj_internal_tests_desc_several[] =
       "No, the stack does not hold 6.\n"
       "No, the stack does not hold 7." },
     { "is 5 or 6 not on the stack?",
-      "No, the stack holds 5." },
+      "Yes, the stack holds 5." },
     { "is 6 or 7 not on the stack?",
-      "Yes, the stack does not hold 6 or 7." },
+      "No, the stack does not hold 6 or 7." },
     { "is the size not 5 or 6?",
-      "Yes, the size of the stack is neither 5 nor 6." },
+      "No, the size of the stack is neither 5 nor 6." },
+    { NULL, NULL }
+};
+
+// dj_internal_tests_desc_nots
+//   constant: a question with a not and the same one without, which asks the
+// same: yes before what it asks without its not, no before what is not so, and
+// French's si (DS218 A). What asks with "no" or "nothing" has no not.
+static const struct dj_tests_desc_exchange dj_internal_tests_desc_nots[] =
+{
+    { "push 3, 5 and 8",          "I pushed 3, 5, and 8; 8 is on top." },
+    { "is 5 on the stack?",       "Yes, the stack holds 5." },
+    { "isn't 5 on the stack?",    "Yes, the stack holds 5." },
+    { "does the stack not hold 5?",
+                                  "Yes, the stack holds 5." },
+    { "is 9 on the stack?",       "No, the stack does not hold 9." },
+    { "isn't 9 on the stack?",    "No, the stack does not hold 9." },
+    { "is the stack empty?",      "No, the stack is not empty." },
+    { "isn't the stack empty?",   "No, the stack is not empty." },
+    { "the stack isn't empty, is it?",
+                                  "No, the stack is not empty." },
+    { "is the stack non-empty?",  "Yes, the stack is not empty." },
+    { "is there anything on the stack?",
+                                  "Yes, the stack is not empty." },
+    { "isn't there anything on the stack?",
+                                  "Yes, the stack is not empty." },
+    { "is there nothing on the stack?",
+                                  "No, the stack is not empty." },
+    { "isn't the top 8?",         "Yes, 8 is on top." },
+    { "isn't the top 5?",         "No, 5 is not on top." },
+    { "isn't the top more than 5?",
+                                  "Yes, the top is greater than 5." },
+    { "tell me whether 5 is not on the stack",
+                                  "Yes, the stack holds 5." },
+    { NULL, NULL }
+};
+
+// the same in French
+static const struct dj_tests_desc_exchange dj_internal_tests_desc_nots_fr[] =
+{
+    { "empilez 3, 5 et 8",        "J'ai empilé 3, 5 et 8 ; 8 est au sommet." },
+    { "est-ce que la pile contient 5 ?",
+                                  "Oui, la pile contient 5." },
+    { "est-ce que la pile ne contient pas 5 ?",
+                                  "Si, la pile contient 5." },
+    { "la pile ne contient-elle pas 5 ?",
+                                  "Si, la pile contient 5." },
+    { "est-ce que la pile ne contient pas 9 ?",
+                                  "Non, la pile ne contient pas 9." },
+    { "la pile n'est-elle pas vide ?",
+                                  "Non, la pile n'est pas vide." },
+    { "le sommet n'est-il pas 8 ?",
+                                  "Si, 8 est au sommet." },
     { NULL, NULL }
 };
 
@@ -2131,6 +2183,21 @@ d_tests_desc_one(
                           &dj_desc_fr,
                           dj_internal_tests_desc_several_fr,
                           0);
+
+    (void)d_test_suite_test(_suite,
+                            "yes and no of a question with a not and the "
+                            "same without (DS218 A)");
+    d_tests_desc_converse(_suite,
+                          &dj_desc_en,
+                          dj_internal_tests_desc_nots,
+                          0);
+    d_tests_desc_converse(_suite,
+                          &dj_desc_fr,
+                          dj_internal_tests_desc_nots_fr,
+                          0);
+
+    (void)d_test_suite_test(_suite,
+                            "each said back as what was meant");
 
     // what was meant said back, where it was said otherwise
     D_TEST_CHECK(_suite,

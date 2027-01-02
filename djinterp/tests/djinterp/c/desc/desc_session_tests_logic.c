@@ -1391,6 +1391,15 @@ d_tests_desc_logic_nothing(
                                         yard.logic,
                                         NULL,
                                         1) == NULL)                 &&
+                   (d_desc_answer(NULL,
+                                  five,
+                                  1) == NULL)                       &&
+                   (d_desc_answer(yard.session,
+                                  NULL,
+                                  1) == NULL)                       &&
+                   (d_desc_answer(yard.session,
+                                  five,
+                                  1) == NULL)                       &&
                    (d_desc_logic_check(NULL,
                                        yard.logic,
                                        NULL,

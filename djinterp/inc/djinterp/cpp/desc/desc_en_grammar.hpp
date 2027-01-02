@@ -47,6 +47,8 @@ namespace en {
     static const DConstruction<lang::english> st_yes = { "st.yes", "S" };
     // S st.no : no , {CL} => (statement $1 (no))
     static const DConstruction<lang::english> st_no = { "st.no", "S" };
+    // S st.yes.not say : yes , {CL} => (statement $1 (yes not))
+    static const DConstruction<lang::english> st_yes_not = { "st.yes.not", "S" };
     // S st.join : {join CL ;} => (statement (and $1...))
     static const DConstruction<lang::english> st_join = { "st.join", "S" };
     // S st.and read : {CL} [,] and {CL} => (statement (and $1 $2))

@@ -72,7 +72,7 @@
 * path:      /inc/djinterp/cpp/desc/desc_session.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.27
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -2381,6 +2381,28 @@ public:
                                             _domain.empty()
                                                 ? D_NULLPTR
                                                 : _domain.c_str()));
+    }
+
+    /**
+     * @brief A receiver's answer, yes or no, to the question it is being given
+     *        (DS218 A, d_desc_answer): yes before a statement that says what
+     *        the question asks without its not, no before one that says it is
+     *        not so.
+     *
+     * @param[in] _said   the statement that says how things are.
+     * @param[in] _holds  whether what is asked, its not included, is so.
+     * @return the statement, for DReply::say; empty for what is no statement.
+     */
+    DTerm
+    answer(
+        const DTerm& _said,
+        bool         _holds
+    ) D_NOEXCEPT
+    {
+        return DTerm(m_session,
+                     ::d_desc_answer(m_session,
+                                     _said.core(),
+                                     _holds ? 1 : 0));
     }
 
     /**

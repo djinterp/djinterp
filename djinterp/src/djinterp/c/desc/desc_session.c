@@ -5127,6 +5127,65 @@ d_desc_internal_given(
 }
 
 /**
+ * @brief Whether the question in a meaning is asked with a not: each clause it
+ *        asks has one of its own, as it was said, "isn't 5 on the stack?" (DS218
+ *        A). One asked under a verb, "tell me whether 5 is not on the stack",
+ *        is that question.
+ *
+ * @param[in] _session  the session.
+ * @param[in] _term     the meaning, or a part of it.
+ * @param[in] _asked    1 for what a question asks, else 0.
+ * @return 1 when it is, 0 when not, -1 for a part that asks nothing.
+ */
+static int
+d_internal_desc_asked_not(
+    const struct dj_desc*      _session,
+    const struct dj_desc_term* _term,
+    int                        _asked
+)
+{
+    const int clause = d_desc_term_is(_session,
+                                      _term,
+                                      "clause");
+    const int within = ( (!clause)   &&
+                         ( (_asked)  ||
+                           (d_desc_term_is(_session,
+                                           _term,
+                                           "question")) ) ) ? 1 : 0;
+    int       found  = -1;
+
+    // a word or a number asks nothing
+    if ( (_term == NULL) ||
+         (_term->kind != D_DESC_TERM_LIST) )
+    {
+        return -1;
+    }
+
+    // what each part asks: one asked without a not, and the whole is
+    for (size_t i = 1u; i < _term->count; ++i)
+    {
+        const int part = d_internal_desc_asked_not(_session,
+                                                   _term->items[i],
+                                                   within);
+
+        found = ( (found < 0) ||
+                  (part == 0) ) ? part : found;
+    }
+
+    // a clause asked, with no question of its own within
+    if ( (found < 0)  &&
+         (_asked)     &&
+         (clause) )
+    {
+        found = (d_desc_term_part(_session,
+                                  _term,
+                                  "not") != NULL) ? 1 : 0;
+    }
+
+    return found;
+}
+
+/**
  * @brief A receiver's operation, given the meaning as its domain takes it, a
  *        request asked politely as its command; one of logic forms, given the
  *        meaning's form, or refused as its declarations refuse it (DS99 A).
@@ -5149,15 +5208,17 @@ d_internal_desc_accept(
 )
 {
     const struct dj_desc_term* meaning = NULL;
+    const uint8_t              outer   = _session->asks_not;
+    int                        status  = D_DESC_OK;
 
     // one of logic forms: the form, or why there is none
     if (_receiver->logic != NULL)
     {
-        const int status = d_desc_logic_form(_session,
-                                             _receiver->logic,
-                                             _meaning,
-                                             &meaning,
-                                             _reply);
+        status = d_desc_logic_form(_session,
+                                   _receiver->logic,
+                                   _meaning,
+                                   &meaning,
+                                   _reply);
 
         // no form: another's, or refused, with why
         if (status != D_DESC_OK)
@@ -5165,31 +5226,36 @@ d_internal_desc_accept(
             return ( (status == D_DESC_NOT_MINE) ||
                      (status == D_DESC_NO_MEMORY) ) ? status : D_DESC_REFUSED;
         }
-
-        return _receiver->accept(_receiver->context,
-                                 _session,
-                                 meaning,
-                                 _dry,
-                                 _reply);
     }
-
-    meaning = d_desc_scope_meaning(_session,
-                                   _meaning,
-                                   _receiver->domain);
-
-    // no memory for the scoped meaning
-    if ( (meaning == NULL) &&
-         (_meaning != NULL) )
+    else
     {
-        return D_DESC_NO_MEMORY;
+        meaning = d_desc_scope_meaning(_session,
+                                       _meaning,
+                                       _receiver->domain);
+
+        // no memory for the scoped meaning
+        if ( (meaning == NULL) &&
+             (_meaning != NULL) )
+        {
+            return D_DESC_NO_MEMORY;
+        }
+
+        meaning = d_desc_internal_given(_session,
+                                        meaning);
     }
 
-    return _receiver->accept(_receiver->context,
-                             _session,
-                             d_desc_internal_given(_session,
-                                                   meaning),
-                             _dry,
-                             _reply);
+    // while it answers, whether it is asked with a not
+    _session->asks_not = (d_internal_desc_asked_not(_session,
+                                                    _meaning,
+                                                    0) > 0) ? 1u : 0u;
+    status             = _receiver->accept(_receiver->context,
+                                           _session,
+                                           meaning,
+                                           _dry,
+                                           _reply);
+    _session->asks_not = outer;
+
+    return status;
 }
 
 /**
@@ -6663,6 +6729,59 @@ d_desc_offer(
 #endif
 
     return _report->status;
+}
+
+/*
+d_desc_answer
+  Yes where what is asked is so, its not left out, else no, after the
+statement's clause: (yes not) where there is one, which French says si.
+*/
+const struct dj_desc_term*
+d_desc_answer(
+    struct dj_desc*            _session,
+    const struct dj_desc_term* _said,
+    int                        _holds
+)
+{
+    const struct dj_desc_term* mark[2] = { NULL, NULL };
+    const struct dj_desc_term* all[3]  = { NULL, NULL, NULL };
+    size_t                     n       = 1u;
+
+    // no session, or no statement
+    if ( (_session == NULL)              ||
+         (!d_desc_term_is(_session,
+                          _said,
+                          "statement"))  ||
+         (_said->count < 2u) )
+    {
+        return NULL;
+    }
+
+    const int yes = ( (_holds != 0) != (_session->asks_not != 0u) ) ? 1 : 0;
+
+    mark[0] = d_desc_term_symbol(_session,
+                                 yes ? "yes" : "no");
+
+    // the yes that is so against the question's not
+    if ( (yes) &&
+         (_session->asks_not != 0u) )
+    {
+        mark[n++] = d_desc_term_symbol(_session,
+                                       "not");
+    }
+
+    all[0] = _said->items[0];
+    all[1] = _said->items[1];
+    all[2] = ( (mark[0] != NULL) &&
+               (mark[n - 1u] != NULL) ) ? d_desc_term_list(_session,
+                                                           mark,
+                                                           n)
+                                        : NULL;
+
+    return (all[2] != NULL) ? d_desc_term_list(_session,
+                                               all,
+                                               3u)
+                            : NULL;
 }
 
 /*
