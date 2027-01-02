@@ -10,7 +10,7 @@
 *
 * HOW TO USE
 * ----------
-*   Include coord.h, which includes its four parts in order; or this part
+*   Include coord.h, which includes its seven parts in order; or this part
 * alone, which includes the parts before it whose names it uses.
 *
 * OPTIONS
@@ -25,29 +25,49 @@
 * path:      /inc/djinterp/modules/math/c/geometry/coord_dbl.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.03
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-2.  THE DOUBLE FAMILY (_d)
+3.  THE DOUBLE FAMILY (_d)
     ----------------------
-    1.  Angles and canonical forms
-    2.  Conversions, distances, measures
+    1.  Helpers
+    2.  Angles and canonical forms
+    3.  Conversions, distances, measures
 */
 
 #ifndef DJINTERP_C_MATH_GEOMETRY_COORD_DBL_H
 #define DJINTERP_C_MATH_GEOMETRY_COORD_DBL_H 1
 
+// std
+#include <float.h>   // LDBL_MAX, LDBL_MANT_DIG, FLT_MIN, ...
+#include <stddef.h>  // NULL
+
 // djinterp
-#include "../real/trigonometric/circular.h"  // d_math_sin_dbl, _cos_dbl and
-                                             // ours, double's
-#include "../real/elementary.h"              // d_math_sqrt_*, _sin_*, _cos_*
-                                             // and ours
-#include "../core/math_common.h"             // D_CONSTEXPR_CPP14_INLINE
-#include "../core/remainder.h"               // d_math_fmod_*
-#include "../real/trigonometric/tangent.h"   // d_math_atan2_* and ours
+#include "../precision/big_functions.h"       // d_internal_math_big_*, the 256
+                                              // bits
+#include "../real/trigonometric/circular.h"   // d_math_sin_dbl, _cos_dbl and
+                                              // ours,
+                                              // double's
+#include "../complex/complex_kernels_pure.h"  // d_internal_complex_part_*,
+                                              // _cis_of_*,
+                                              // _arg_of_*, _quarter_turns_*
+#include "../real/elementary.h"               // d_math_sqrt_*, _sin_*, _cos_*,
+                                              // _asin_*
+                                              // and ours
+#include "../core/float_order.h"              // d_math_next_down_*
+#include "../core/math_common.h"              // D_CONSTEXPR_CPP14_INLINE,
+                                              // D_MATH_FN_KERNEL,
+                                              // D_MATH_FN_COLD
+#include "../real/power.h"                    // d_math_hypot_* and ours, the
+                                              // pairs
+#include "../real/trigonometric/tangent.h"    // d_math_atan2_* and ours
+// the parts before this one whose names it uses
+#include "./coord_kernels.h"
+#include "./coord_big.h"
+#include "./coord_kernels_dbl.h"
 
 
 // no multiply and add fused by the compiler in this header, where it can be
@@ -60,34 +80,157 @@ TABLE OF CONTENTS
 
 
 //==============================================================================
-// 2.  THE DOUBLE FAMILY (_d)
+// 3.  THE DOUBLE FAMILY (_d)
 //==============================================================================
 // A point is a caller's array: polar (r, theta), cylindrical (rho, phi, z),
-// spherical (r, theta, phi) with theta the polar angle from +z. The formulas
-// are the coordinate headers' own, in their order, one operation per
-// statement; an output may be the input.
+// spherical (r, theta, phi) with theta the polar angle from +z. An output may
+// be the input.
 
-// 2.1    Angles and canonical forms
+// 3.1    Helpers
 //------------------------------------------------------------------------------
-// Exact: the remainder is fmod_pure's, which is fmod's, so one form serves.
+
+// d_internal_coord_widen_dbl
+//   _out = _v's first _n parts, 3 at most, as the working type's numbers,
+// exactly, and 0 for what is left of the three; returned, whether each is
+// finite.
+D_CONSTEXPR_CPP14_INLINE bool
+d_internal_coord_widen_dbl(
+    dj_internal_math_work* _out,
+    const double*          _v,
+    int                    _n
+)
+{
+    bool finite = true;
+    int  i      = 0;
+
+    for (i = 0; i < 3; ++i)
+    {
+        _out[i] = (i < _n) ? (dj_internal_math_work)_v[i] : 0.0;
+        finite  = ( (finite)                               &&
+                    (_out[i] <= D_INTERNAL_MATH_WORK_MAX)  &&
+                    (_out[i] >= -D_INTERNAL_MATH_WORK_MAX) );
+    }
+
+    return finite;
+}
+
+// d_internal_coord_settled_long_dbl
+//   the part _i of the function _which of _a and _b, _b NULL where it takes one
+// point, worked out in 256 bits (section 1.4) and rounded once to the family: a
+// root by the exact sign of what its terms leave where it lies at a midpoint.
+D_MATH_FN_COLD double
+d_internal_coord_settled_long_dbl(
+    enum dj_internal_coord_big   _which,
+    int                          _i,
+    const dj_internal_math_work* _a,
+    const dj_internal_math_work* _b
+)
+{
+    const struct dj_internal_coord_big_args_ldbl args =
+        D_INTERNAL_MATH_WORK(d_internal_coord_args_of)(_a, _b);
+    const struct dj_internal_math_big_dbl value =
+        d_internal_coord_big_value_ldbl(_which, _i, args.a, args.b);
+    struct dj_internal_math_big_dbl middle = value;
+    double end[2] = { (double)0, (double)0 };
+
+    if ( (_which < D_INTERNAL_COORD_BIG_NORM)      ||
+         (d_internal_math_big_is_zero_dbl(value))  ||
+         (!d_internal_math_big_ends_dbl(end, &middle, value)) )
+    {
+        return d_internal_math_big_rounded_dbl(value);
+    }
+
+    return d_internal_math_big_chosen_dbl(
+        end, middle,
+        d_internal_coord_big_left_ldbl(_which, args.a, args.b, middle), false);
+}
+
+// d_internal_coord_settled_dbl
+//   _p, the part _i of the function _which of _a and _b, rounded once to the
+// family: as it is where that tells which of two values is the nearer
+// (d_internal_complex_part_suffices_dbl), and otherwise worked out again
+// (settled_long, above).
+D_MATH_FN_KERNEL double
+d_internal_coord_settled_dbl(
+    struct D_INTERNAL_MATH_WORK(dj_internal_coord_term) _p,
+    enum dj_internal_coord_big         _which,
+    int                                                 _i,
+    const dj_internal_math_work*                        _a,
+    const dj_internal_math_work*                        _b
+)
+{
+    if (d_internal_complex_part_suffices_dbl(_p.part, _p.spare))
+    {
+        return d_internal_complex_part_rounded_dbl(_p.part);
+    }
+
+    return d_internal_coord_settled_long_dbl(_which, _i, _a, _b);
+}
+
+// d_internal_coord_in_turn_dbl
+//   whether _v lies below 2 pi.
+D_CONSTEXPR_CPP14_INLINE bool
+d_internal_coord_in_turn_dbl(
+    double _v
+)
+{
+    const struct D_INTERNAL_MATH_WORK(dj_internal_math_pair) turn =
+        D_INTERNAL_MATH_WORK(d_internal_complex_quarter_turns)(4);
+
+    return (((dj_internal_math_work)_v - turn.high) < turn.low);
+}
+
+// d_internal_coord_turned_dbl
+//   _t, or -_t where _back, and _halves half turns, less whole turns: the angle
+// in [0, 2 pi), rounded once, and where that is 2 pi or more the value below;
+// _t itself where nothing turns it and it is there already, a zero's sign kept;
+// a NaN of an infinity.
+D_MATH_FN_KERNEL double
+d_internal_coord_turned_dbl(
+    double _t,
+    bool   _back,
+    int    _halves
+)
+{
+    dj_internal_math_work t[3]  = { 0.0, 0.0, 0.0 };
+    double                value = (double)0;
+
+    if (!d_internal_coord_widen_dbl(t, &_t, 1))
+    {
+        return _t - _t;
+    }
+
+    if ( (!_back)           &&
+         (_halves == 0)     &&
+         (_t >= (double)0)  &&
+         (d_internal_coord_in_turn_dbl(_t)) )
+    {
+        return _t;
+    }
+
+    value = d_internal_coord_settled_dbl(
+        D_INTERNAL_MATH_WORK(d_internal_coord_canonical)(t[0], _back, _halves),
+        D_INTERNAL_COORD_BIG_CANONICAL, (_back ? 1 : 0) + (2 * _halves), t,
+        NULL);
+
+    return d_internal_coord_in_turn_dbl(value) ? value
+                                               : d_math_next_down_dbl(value);
+}
+
+// 3.2    Angles and canonical forms
+//------------------------------------------------------------------------------
+// Each angle less whole turns, and half ones, is the exact one rounded once: a
+// turn is 2 pi, not the family's value nearest it, however many are taken away.
+// So one form serves, a constant expression from C++14.
 
 // d_coord_normalize_angle_dbl
-//   _angle in [0, 2 pi): its remainder by 2 pi, a negative one moved up.
+//   _angle less whole turns, in [0, 2 pi).
 D_CONSTEXPR_CPP14_INLINE double
 d_coord_normalize_angle_dbl(
     double _angle
 )
 {
-    const double two_pi = (double)2 * (double)3.14159265358979323846L;
-    double       result = d_internal_math_fmod_pure_dbl(_angle, two_pi);
-
-    // a negative remainder: one turn up
-    if (result < (double)0)
-    {
-        result += two_pi;
-    }
-
-    return result;
+    return d_internal_coord_turned_dbl(_angle, false, 0);
 }
 
 // d_coord_polar_canonicalize_dbl
@@ -99,18 +242,13 @@ d_coord_polar_canonicalize_dbl(
     const double* _p
 )
 {
-    double r = _p[0];
-    double t = _p[1];
-
+    const double r = _p[0];
+    const double t = _p[1];
     // a negative radius: the same point a half turn round
-    if (r < (double)0)
-    {
-        r  = -r;
-        t += (double)3.14159265358979323846L;
-    }
+    const bool minus = (r < (double)0);
 
-    _out[0] = r;
-    _out[1] = d_coord_normalize_angle_dbl(t);
+    _out[0] = minus ? -r : r;
+    _out[1] = d_internal_coord_turned_dbl(t, false, minus ? 1 : 0);
 
     return;
 }
@@ -123,156 +261,194 @@ d_coord_cylindrical_canonicalize_dbl(
     const double* _p
 )
 {
-    double r = _p[0];
-    double f = _p[1];
+    const double z = _p[2];
 
-    // a negative radius: the same point a half turn round
-    if (r < (double)0)
-    {
-        r  = -r;
-        f += (double)3.14159265358979323846L;
-    }
-
-    _out[0] = r;
-    _out[1] = d_coord_normalize_angle_dbl(f);
-    _out[2] = _p[2];
+    d_coord_polar_canonicalize_dbl(_out, _p);
+    _out[2] = z;
 
     return;
 }
 
 // d_coord_spherical_canonicalize_dbl
 //   _out = _p with r >= 0, theta in [0, pi] and phi in [0, 2 pi): a negative
-// r turned through the origin, a theta past pi folded back with phi a half
-// turn round.
-D_CONSTEXPR_CPP14_INLINE void
+// r turned through the origin, theta to pi - theta and phi a half turn round,
+// and a theta past pi folded back with phi a half turn round; the family's
+// value nearest pi is a theta of its own.
+D_MATH_FN_KERNEL void
 d_coord_spherical_canonicalize_dbl(
     double*       _out,
     const double* _p
 )
 {
-    const double pi     = (double)3.14159265358979323846L;
-    const double two_pi = (double)2 * pi;
-    double       r      = _p[0];
-    double       t      = _p[1];
-    double       f      = _p[2];
-
-    // a negative radius: through the origin
-    if (r < (double)0)
-    {
-        r = -r;
-        t = pi - t;
-    }
-
-    t = d_internal_math_fmod_pure_dbl(t, two_pi);
-
-    // a negative remainder: one turn up
-    if (t < (double)0)
-    {
-        t += two_pi;
-    }
+    const double r     = _p[0];
+    const double t     = _p[1];
+    const double f     = _p[2];
+    const bool   minus = (r < (double)0);
+    const bool   as_is = ( (!minus)          &&
+                           (t >= (double)0)  &&
+                           (t <= (double)3.14159265358979323846) );
+    // whether phi goes half way round
+    bool                  round = minus;
+    dj_internal_math_work p[3]  = { 0.0, 0.0, 0.0 };
 
     // past the south pole: back, and half way round
-    if (t > pi)
+    if ( (!as_is) &&
+         (d_internal_coord_widen_dbl(p, &t, 1)) )
     {
-        t  = two_pi - t;
-        f += pi;
+        const struct D_INTERNAL_MATH_WORK(dj_internal_math_reduced) a =
+            D_INTERNAL_MATH_WORK(d_internal_math_reduce)(p[0]);
+
+        if ( (a.quadrant == 3)                     ||
+             ( (a.quadrant == 2) && (a.r > 0.0) )  ||
+             ( (a.quadrant == 0) && (a.r < 0.0) ) )
+        {
+            round = (!round);
+        }
     }
 
-    f = d_internal_math_fmod_pure_dbl(f, two_pi);
-
-    // a negative remainder: one turn up
-    if (f < (double)0)
-    {
-        f += two_pi;
-    }
-
-    _out[0] = r;
-    _out[1] = t;
-    _out[2] = f;
+    _out[0] = minus ? -r : r;
+    _out[1] = as_is ? t : d_internal_coord_turned_dbl(t, round,
+                                                      minus ? 1 : 0);
+    _out[2] = d_internal_coord_turned_dbl(f, false, round ? 1 : 0);
 
     return;
 }
 
-// 2.2    Conversions, distances, measures
+// 3.3    Conversions, distances, measures
 //------------------------------------------------------------------------------
-// Each needs a root or a sine, and has two bodies: the pure body a constant
-// expression from C++14, the library one on the C library's.
+// Each needs a root, a sine or an arc-tangent, and has two bodies: the pure
+// body the kernels' (section 1), each value the exact one rounded once, a
+// constant expression from C++14; the library one the same formulas in the
+// family's type on the C library's, or ours where the type would not do, within
+// a few steps. An infinite part or a NaN gives what the formula as written
+// gives; an infinite radius or height beside a finite one is infinitely far.
+
+// d_internal_coord_plane_dbl
+//   *_x = _r cos _t and *_y = _r sin _t.
+D_MATH_FN_KERNEL void
+d_internal_coord_plane_dbl(
+    double* _x,
+    double* _y,
+    double  _r,
+    double  _t
+)
+{
+    const double v[2] = { _r, _t };
+    dj_internal_math_work p[3] = { 0.0, 0.0, 0.0 };
+    struct D_INTERNAL_MATH_WORK(dj_internal_coord_term) x =
+        { { { 0.0, 0.0 }, 0 }, 0.0 };
+    struct D_INTERNAL_MATH_WORK(dj_internal_coord_term) y =
+        { { { 0.0, 0.0 }, 0 }, 0.0 };
+
+    if (!d_internal_coord_widen_dbl(p, v, 2))
+    {
+        *_x = _r * d_internal_math_cos_pure_dbl(_t);
+        *_y = _r * d_internal_math_sin_pure_dbl(_t);
+
+        return;
+    }
+
+    D_INTERNAL_MATH_WORK(d_internal_coord_plane_parts)(&x, &y, p[0], p[1]);
+    *_x = d_internal_coord_settled_dbl(x, D_INTERNAL_COORD_BIG_PLANE, 0, p,
+                                       NULL);
+    *_y = d_internal_coord_settled_dbl(y, D_INTERNAL_COORD_BIG_PLANE, 1, p,
+                                       NULL);
+
+    return;
+}
+
+// d_internal_coord_distance_dbl
+//   the distance _which, D_INTERNAL_COORD_BIG_FLAT or _ROUND, between _a and
+// _b, of _n parts each.
+D_MATH_FN_KERNEL double
+d_internal_coord_distance_dbl(
+    enum dj_internal_coord_big _which,
+    const double*              _a,
+    const double*              _b,
+    int                        _n
+)
+{
+    const bool            flat = (_which == D_INTERNAL_COORD_BIG_FLAT);
+    dj_internal_math_work a[3] = { 0.0, 0.0, 0.0 };
+    dj_internal_math_work b[3] = { 0.0, 0.0, 0.0 };
+    const bool            one  = d_internal_coord_widen_dbl(a, _a, _n);
+    const bool            two  = d_internal_coord_widen_dbl(b, _b, _n);
+
+    // an infinite difference of radii or of heights, or a NaN
+    if ( (!one) ||
+         (!two) )
+    {
+        const dj_internal_math_work radii =
+            D_INTERNAL_MATH_WORK(d_internal_complex_abs)(a[0]) -
+                                            D_INTERNAL_MATH_WORK(
+                                                d_internal_complex_abs)(b[0]);
+        const dj_internal_math_work last  = a[2] - b[2];
+        const dj_internal_math_work angle = (a[1] - b[1]) * 0.0;
+
+        return (double)(((radii * radii) + angle) +
+                     (flat ? (last * last) : (last * 0.0)));
+    }
+
+    return d_internal_coord_settled_dbl(
+        flat ? D_INTERNAL_MATH_WORK(d_internal_coord_flat)(a, b)
+             : D_INTERNAL_MATH_WORK(d_internal_coord_round)(a, b), _which, 0, a,
+        b);
+}
 
 // d_internal_coord_polar_to_cartesian_pure_dbl
 //   _out = (r cos theta, r sin theta).
-D_CONSTEXPR_CPP14_INLINE void
+D_MATH_FN_KERNEL void
 d_internal_coord_polar_to_cartesian_pure_dbl(
     double*       _out,
     const double* _p
 )
 {
-    const double r = _p[0];
-    const double c = d_internal_math_cos_pure_dbl(_p[1]);
-    const double s = d_internal_math_sin_pure_dbl(_p[1]);
-
-    _out[0] = r * c;
-    _out[1] = r * s;
+    d_internal_coord_plane_dbl(&_out[0], &_out[1], _p[0], _p[1]);
 
     return;
 }
 
 // d_internal_coord_polar_from_cartesian_pure_dbl
 //   _out = (sqrt(x^2 + y^2), atan2(y, x)).
-D_CONSTEXPR_CPP14_INLINE void
+D_MATH_FN_KERNEL void
 d_internal_coord_polar_from_cartesian_pure_dbl(
     double*       _out,
     const double* _c
 )
 {
-    const double x   = _c[0];
-    const double y   = _c[1];
-    const double xx  = x * x;
-    const double yy  = y * y;
-    const double sum = xx + yy;
+    const double x = _c[0];
+    const double y = _c[1];
 
-    _out[0] = d_internal_math_sqrt_pure_dbl(sum);
+    _out[0] = d_internal_math_hypot_pure_dbl(x, y);
     _out[1] = d_internal_math_atan2_pure_dbl(y, x);
 
     return;
 }
 
 // d_internal_coord_polar_distance_pure_dbl
-//   sqrt(r1^2 + r2^2 - 2 r1 r2 cos(theta1 - theta2)), the law of cosines.
-D_CONSTEXPR_CPP14_INLINE double
+//   the distance between two points of the plane: sqrt((r - s)^2 + 4 r s
+// sin^2(d / 2)), d the difference of their angles.
+D_MATH_FN_KERNEL double
 d_internal_coord_polar_distance_pure_dbl(
     const double* _a,
     const double* _b
 )
 {
-    const double r1   = _a[0];
-    const double r2   = _b[0];
-    const double dt   = _a[1] - _b[1];
-    const double p1   = r1 * r1;
-    const double p2   = r2 * r2;
-    const double s    = p1 + p2;
-    const double q1   = (double)2 * r1;
-    const double q2   = q1 * r2;
-    const double q3   = q2 * d_internal_math_cos_pure_dbl(dt);
-    const double diff = s - q3;
-
-    return d_internal_math_sqrt_pure_dbl(diff);
+    return d_internal_coord_distance_dbl(D_INTERNAL_COORD_BIG_FLAT, _a, _b,
+                                         2);
 }
 
 // d_internal_coord_cylindrical_to_cartesian_pure_dbl
 //   _out = (rho cos phi, rho sin phi, z).
-D_CONSTEXPR_CPP14_INLINE void
+D_MATH_FN_KERNEL void
 d_internal_coord_cylindrical_to_cartesian_pure_dbl(
     double*       _out,
     const double* _p
 )
 {
-    const double r = _p[0];
-    const double c = d_internal_math_cos_pure_dbl(_p[1]);
-    const double s = d_internal_math_sin_pure_dbl(_p[1]);
     const double z = _p[2];
 
-    _out[0] = r * c;
-    _out[1] = r * s;
+    d_internal_coord_plane_dbl(&_out[0], &_out[1], _p[0], _p[1]);
     _out[2] = z;
 
     return;
@@ -280,21 +456,15 @@ d_internal_coord_cylindrical_to_cartesian_pure_dbl(
 
 // d_internal_coord_cylindrical_from_cartesian_pure_dbl
 //   _out = (sqrt(x^2 + y^2), atan2(y, x), z).
-D_CONSTEXPR_CPP14_INLINE void
+D_MATH_FN_KERNEL void
 d_internal_coord_cylindrical_from_cartesian_pure_dbl(
     double*       _out,
     const double* _c
 )
 {
-    const double x   = _c[0];
-    const double y   = _c[1];
-    const double z   = _c[2];
-    const double xx  = x * x;
-    const double yy  = y * y;
-    const double sum = xx + yy;
+    const double z = _c[2];
 
-    _out[0] = d_internal_math_sqrt_pure_dbl(sum);
-    _out[1] = d_internal_math_atan2_pure_dbl(y, x);
+    d_internal_coord_polar_from_cartesian_pure_dbl(_out, _c);
     _out[2] = z;
 
     return;
@@ -302,20 +472,17 @@ d_internal_coord_cylindrical_from_cartesian_pure_dbl(
 
 // d_internal_coord_cylindrical_to_spherical_pure_dbl
 //   _out = (sqrt(rho^2 + z^2), atan2(rho, z), phi).
-D_CONSTEXPR_CPP14_INLINE void
+D_MATH_FN_KERNEL void
 d_internal_coord_cylindrical_to_spherical_pure_dbl(
     double*       _out,
     const double* _p
 )
 {
-    const double r   = _p[0];
-    const double f   = _p[1];
-    const double z   = _p[2];
-    const double rr  = r * r;
-    const double zz  = z * z;
-    const double sum = rr + zz;
+    const double r = _p[0];
+    const double f = _p[1];
+    const double z = _p[2];
 
-    _out[0] = d_internal_math_sqrt_pure_dbl(sum);
+    _out[0] = d_internal_math_hypot_pure_dbl(r, z);
     _out[1] = d_internal_math_atan2_pure_dbl(r, z);
     _out[2] = f;
 
@@ -324,81 +491,79 @@ d_internal_coord_cylindrical_to_spherical_pure_dbl(
 
 // d_internal_coord_spherical_to_cylindrical_pure_dbl
 //   _out = (r sin theta, phi, r cos theta).
-D_CONSTEXPR_CPP14_INLINE void
+D_MATH_FN_KERNEL void
 d_internal_coord_spherical_to_cylindrical_pure_dbl(
     double*       _out,
     const double* _p
 )
 {
-    const double r = _p[0];
-    const double s = d_internal_math_sin_pure_dbl(_p[1]);
-    const double c = d_internal_math_cos_pure_dbl(_p[1]);
     const double f = _p[2];
 
-    _out[0] = r * s;
+    d_internal_coord_plane_dbl(&_out[2], &_out[0], _p[0], _p[1]);
     _out[1] = f;
-    _out[2] = r * c;
 
     return;
 }
 
 // d_internal_coord_cylindrical_distance_pure_dbl
-//   sqrt(r1^2 + r2^2 - 2 r1 r2 cos(phi1 - phi2) + (z1 - z2)^2).
-D_CONSTEXPR_CPP14_INLINE double
+//   the distance between two points:
+// d_internal_coord_polar_distance_pure_dbl's, and the heights' difference.
+D_MATH_FN_KERNEL double
 d_internal_coord_cylindrical_distance_pure_dbl(
     const double* _a,
     const double* _b
 )
 {
-    const double r1   = _a[0];
-    const double r2   = _b[0];
-    const double dp   = _a[1] - _b[1];
-    const double dz   = _a[2] - _b[2];
-    const double p1   = r1 * r1;
-    const double p2   = r2 * r2;
-    const double s    = p1 + p2;
-    const double q1   = (double)2 * r1;
-    const double q2   = q1 * r2;
-    const double q3   = q2 * d_internal_math_cos_pure_dbl(dp);
-    const double diff = s - q3;
-    const double zz   = dz * dz;
-    const double all  = diff + zz;
-
-    return d_internal_math_sqrt_pure_dbl(all);
+    return d_internal_coord_distance_dbl(D_INTERNAL_COORD_BIG_FLAT, _a, _b,
+                                         3);
 }
 
 // d_internal_coord_cylindrical_norm_pure_dbl
 //   sqrt(rho^2 + z^2), the distance from the origin.
-D_CONSTEXPR_CPP14_INLINE double
+D_MATH_FN_KERNEL double
 d_internal_coord_cylindrical_norm_pure_dbl(
     const double* _p
 )
 {
-    const double rr  = _p[0] * _p[0];
-    const double zz  = _p[2] * _p[2];
-    const double sum = rr + zz;
-
-    return d_internal_math_sqrt_pure_dbl(sum);
+    return d_internal_math_hypot_pure_dbl(_p[0], _p[2]);
 }
 
 // d_internal_coord_spherical_to_cartesian_pure_dbl
 //   _out = (r sin theta cos phi, r sin theta sin phi, r cos theta).
-D_CONSTEXPR_CPP14_INLINE void
+D_MATH_FN_KERNEL void
 d_internal_coord_spherical_to_cartesian_pure_dbl(
     double*       _out,
     const double* _p
 )
 {
-    const double r   = _p[0];
-    const double st  = d_internal_math_sin_pure_dbl(_p[1]);
-    const double ct  = d_internal_math_cos_pure_dbl(_p[1]);
-    const double cp  = d_internal_math_cos_pure_dbl(_p[2]);
-    const double sp  = d_internal_math_sin_pure_dbl(_p[2]);
-    const double rst = r * st;
+    dj_internal_math_work p[3] = { 0.0, 0.0, 0.0 };
+    struct D_INTERNAL_MATH_WORK(dj_internal_coord_term) c[3] =
+        { { { { 0.0, 0.0 }, 0 }, 0.0 },
+          { { { 0.0, 0.0 }, 0 }, 0.0 },
+          { { { 0.0, 0.0 }, 0 }, 0.0 } };
+    int i = 0;
 
-    _out[0] = rst * cp;
-    _out[1] = rst * sp;
-    _out[2] = r * ct;
+    if (!d_internal_coord_widen_dbl(p, _p, 3))
+    {
+        const double r   = _p[0];
+        const double t   = _p[1];
+        const double f   = _p[2];
+        const double rst = r * d_internal_math_sin_pure_dbl(t);
+
+        _out[0] = rst * d_internal_math_cos_pure_dbl(f);
+        _out[1] = rst * d_internal_math_sin_pure_dbl(f);
+        _out[2] = r * d_internal_math_cos_pure_dbl(t);
+
+        return;
+    }
+
+    D_INTERNAL_MATH_WORK(d_internal_coord_space_parts)(c, p);
+
+    for (i = 0; i < 3; ++i)
+    {
+        _out[i] = d_internal_coord_settled_dbl(c[i], D_INTERNAL_COORD_BIG_SPACE,
+                                               i, p, NULL);
+    }
 
     return;
 }
@@ -408,24 +573,32 @@ d_internal_coord_spherical_to_cartesian_pure_dbl(
 // z^2); the origin for the origin. The polar angle is an arc-tangent, not
 // acos(z / r): near a pole acos's slope is unbounded, and a float point a
 // thousandth of a radian from the pole lost two percent of its angle.
-D_CONSTEXPR_CPP14_INLINE void
+D_MATH_FN_KERNEL void
 d_internal_coord_spherical_from_cartesian_pure_dbl(
     double*       _out,
     const double* _c
 )
 {
-    const double x   = _c[0];
-    const double y   = _c[1];
-    const double z   = _c[2];
-    const double xx  = x * x;
-    const double yy  = y * y;
-    const double zz  = z * z;
-    const double xy  = xx + yy;
-    const double sum = xy + zz;
-    const double r   = d_internal_math_sqrt_pure_dbl(sum);
+    const double          x    = _c[0];
+    const double          y    = _c[1];
+    const double          z    = _c[2];
+    dj_internal_math_work c[3] = { 0.0, 0.0, 0.0 };
+
+    if (!d_internal_coord_widen_dbl(c, _c, 3))
+    {
+        const double rho = d_internal_math_hypot_pure_dbl(x, y);
+
+        _out[0] = d_internal_math_hypot_pure_dbl(rho, z);
+        _out[1] = d_internal_math_atan2_pure_dbl(rho, z);
+        _out[2] = d_internal_math_atan2_pure_dbl(y, x);
+
+        return;
+    }
 
     // the origin has no angles: the origin
-    if (r == (double)0)
+    if ( (x == (double)0)  &&
+         (y == (double)0)  &&
+         (z == (double)0) )
     {
         _out[0] = (double)0;
         _out[1] = (double)0;
@@ -434,138 +607,253 @@ d_internal_coord_spherical_from_cartesian_pure_dbl(
         return;
     }
 
-    {
-        const double rho = d_internal_math_sqrt_pure_dbl(xy);
-
-        _out[0] = r;
-        _out[1] = d_internal_math_atan2_pure_dbl(rho, z);
-        _out[2] = d_internal_math_atan2_pure_dbl(y, x);
-    }
+    _out[0] = d_internal_coord_settled_dbl(
+        D_INTERNAL_MATH_WORK(d_internal_coord_norm)(c),
+        D_INTERNAL_COORD_BIG_NORM, 0, c, NULL);
+    _out[1] = d_internal_coord_settled_dbl(
+        D_INTERNAL_MATH_WORK(d_internal_coord_polar_angle)(c),
+        D_INTERNAL_COORD_BIG_POLAR, 0, c, NULL);
+    _out[2] = d_internal_math_atan2_pure_dbl(y, x);
 
     return;
 }
 
 // d_internal_coord_spherical_distance_pure_dbl
-//   the distance between two points, through their cartesian forms.
-D_CONSTEXPR_CPP14_INLINE double
+//   the distance between two points: sqrt((r - s)^2 + 4 r s sin^2(g / 2)), g
+// the angle between their directions.
+D_MATH_FN_KERNEL double
 d_internal_coord_spherical_distance_pure_dbl(
     const double* _a,
     const double* _b
 )
 {
-    double ca[3] = { (double)0, (double)0, (double)0 };
-    double cb[3] = { (double)0, (double)0, (double)0 };
-
-    d_internal_coord_spherical_to_cartesian_pure_dbl(ca, _a);
-    d_internal_coord_spherical_to_cartesian_pure_dbl(cb, _b);
-
-    {
-        const double dx  = ca[0] - cb[0];
-        const double dy  = ca[1] - cb[1];
-        const double dz  = ca[2] - cb[2];
-        const double xx  = dx * dx;
-        const double yy  = dy * dy;
-        const double zz  = dz * dz;
-        const double xy  = xx + yy;
-        const double sum = xy + zz;
-
-        return d_internal_math_sqrt_pure_dbl(sum);
-    }
+    return d_internal_coord_distance_dbl(D_INTERNAL_COORD_BIG_ROUND, _a, _b,
+                                         3);
 }
 
 // d_internal_coord_spherical_angular_distance_pure_dbl
-//   the angle between two directions, by the Vincenty form: atan2 of the
-// cross product's length over the dot product, accurate at every angle.
-D_CONSTEXPR_CPP14_INLINE double
+//   the angle between two directions, in [0, pi]: 2 atan2(sqrt h, sqrt(1 - h)),
+// h the square of the sine of its half, as good near 0 as near pi.
+D_MATH_FN_KERNEL double
 d_internal_coord_spherical_angular_distance_pure_dbl(
     const double* _a,
     const double* _b
 )
 {
-    const double st1 = d_internal_math_sin_pure_dbl(_a[1]);
-    const double ct1 = d_internal_math_cos_pure_dbl(_a[1]);
-    const double st2 = d_internal_math_sin_pure_dbl(_b[1]);
-    const double ct2 = d_internal_math_cos_pure_dbl(_b[1]);
-    const double dp  = _a[2] - _b[2];
-    const double cdp = d_internal_math_cos_pure_dbl(dp);
-    const double sdp = d_internal_math_sin_pure_dbl(dp);
-    // n1 = st2 sdp; n2 = st1 ct2 - ct1 st2 cdp
-    const double n1  = st2 * sdp;
-    const double a1  = st1 * ct2;
-    const double b1  = ct1 * st2;
-    const double b2  = b1 * cdp;
-    const double n2  = a1 - b2;
-    const double n11 = n1 * n1;
-    const double n22 = n2 * n2;
-    const double nn  = n11 + n22;
-    const double num = d_internal_math_sqrt_pure_dbl(nn);
-    // den = ct1 ct2 + st1 st2 cdp
-    const double c12 = ct1 * ct2;
-    const double s12 = st1 * st2;
-    const double s3  = s12 * cdp;
-    const double den = c12 + s3;
+    dj_internal_math_work a[3] = { 0.0, 0.0, 0.0 };
+    dj_internal_math_work b[3] = { 0.0, 0.0, 0.0 };
+    const bool            one  = d_internal_coord_widen_dbl(a, _a + 1, 2);
+    const bool            two  = d_internal_coord_widen_dbl(b, _b + 1, 2);
 
-    return d_internal_math_atan2_pure_dbl(num, den);
+    if ( (!one) ||
+         (!two) )
+    {
+        return d_internal_math_nan_dbl();
+    }
+
+    return d_internal_coord_settled_dbl(
+        D_INTERNAL_MATH_WORK(d_internal_coord_between)(a, b),
+        D_INTERNAL_COORD_BIG_BETWEEN, 0, a, b);
 }
 
 // d_internal_coord_spherical_scale_factors_pure_dbl
 //   _out = (1, r, r sin theta), the Lame coefficients.
-D_CONSTEXPR_CPP14_INLINE void
+D_MATH_FN_KERNEL void
 d_internal_coord_spherical_scale_factors_pure_dbl(
     double*       _out,
     const double* _p
 )
 {
-    const double r  = _p[0];
-    const double st = d_internal_math_sin_pure_dbl(_p[1]);
+    const double r = _p[0];
 
+    d_internal_coord_plane_dbl(&_out[0], &_out[2], _p[0], _p[1]);
     _out[0] = (double)1;
     _out[1] = r;
-    _out[2] = r * st;
 
     return;
 }
 
 // d_internal_coord_spherical_jacobian_pure_dbl
 //   r^2 sin theta, the volume element.
-D_CONSTEXPR_CPP14_INLINE double
+D_MATH_FN_KERNEL double
 d_internal_coord_spherical_jacobian_pure_dbl(
     const double* _p
 )
 {
-    const double rr = _p[0] * _p[0];
+    dj_internal_math_work p[3] = { 0.0, 0.0, 0.0 };
 
-    return rr * d_internal_math_sin_pure_dbl(_p[1]);
+    if (!d_internal_coord_widen_dbl(p, _p, 2))
+    {
+        return (_p[0] * _p[0]) * d_internal_math_sin_pure_dbl(_p[1]);
+    }
+
+    return d_internal_coord_settled_dbl(
+        D_INTERNAL_MATH_WORK(d_internal_coord_element)(p[0], p[1]),
+        D_INTERNAL_COORD_BIG_JACOBIAN, 0, p, NULL);
 }
 
 // d_internal_coord_spherical_gradient_scale_pure_dbl
 //   _out = (1, 1 / r, 1 / (r sin theta)), 0 where the denominator is.
-D_CONSTEXPR_CPP14_INLINE void
+D_MATH_FN_KERNEL void
 d_internal_coord_spherical_gradient_scale_pure_dbl(
     double*       _out,
     const double* _p
 )
 {
-    const double r  = _p[0];
-    const double st = d_internal_math_sin_pure_dbl(_p[1]);
+    const double          r     = _p[0];
+    const double          t     = _p[1];
+    dj_internal_math_work p[3]  = { 0.0, 0.0, 0.0 };
+    const bool            plain = d_internal_coord_widen_dbl(p, _p, 2);
 
     _out[0] = (double)1;
-    _out[1] = (r == (double)0) ? (double)0 : ((double)1 / r);
+    _out[1] = (double)0;
+    _out[2] = (double)0;
 
-    // r sin theta, unless either factor is zero
-    if ( (r == (double)0) ||
-         (st == (double)0) )
+    if (r == (double)0)
     {
-        _out[2] = (double)0;
+        return;
     }
-    else
-    {
-        const double rs = r * st;
 
-        _out[2] = (double)1 / rs;
+    if (!plain)
+    {
+        _out[1] = (double)1 / r;
+        _out[2] = (t == (double)0) ? (double)0
+                                : ((double)1 /
+                                   (r * d_internal_math_sin_pure_dbl(t)));
+
+        return;
+    }
+
+    _out[1] = d_internal_coord_settled_dbl(
+        D_INTERNAL_MATH_WORK(d_internal_coord_inverse)(
+            D_INTERNAL_MATH_WORK(d_internal_coord_exact)(p[0])),
+        D_INTERNAL_COORD_BIG_INVERSE, 1, p, NULL);
+
+    // sin theta is 0 where theta is, alone
+    if (t != (double)0)
+    {
+        _out[2] = d_internal_coord_settled_dbl(
+            D_INTERNAL_MATH_WORK(d_internal_coord_across)(p[0], p[1]),
+            D_INTERNAL_COORD_BIG_INVERSE, 2, p, NULL);
     }
 
     return;
+}
+
+// d_internal_coord_ordinary_dbl
+//   whether _s, a sum of squares, is a normal number and lost nothing of them
+// below those.
+D_INLINE bool
+d_internal_coord_ordinary_dbl(
+    double _s
+)
+{
+    return ( (_s >= (DBL_MIN / DBL_EPSILON)) &&
+             (_s <= DBL_MAX) );
+}
+
+// d_internal_coord_alike_dbl
+//   whether two radii have one sign, a zero's being that of a positive one.
+D_INLINE bool
+d_internal_coord_alike_dbl(
+    double _r,
+    double _s
+)
+{
+    return ((_r < (double)0) == (_s < (double)0));
+}
+
+// d_internal_coord_plain_norm_dbl
+//   sqrt(_x^2 + _y^2): by hypot where the squares leave the normal numbers.
+D_INLINE double
+d_internal_coord_plain_norm_dbl(
+    double _x,
+    double _y
+)
+{
+    const double xx  = _x * _x;
+    const double yy  = _y * _y;
+    const double sum = xx + yy;
+
+    return d_internal_coord_ordinary_dbl(sum) ? d_math_sqrt_dbl(sum)
+                                              : d_math_hypot_dbl(_x, _y);
+}
+
+// d_internal_coord_half_turn_dbl
+//   the sine of half of _a + _b, or its cosine where _cosine: of the sum
+// rounded, and turned by what that lost, to the first order; a NaN where that
+// is too much for the first order, or takes the most of it away, and where the
+// half lies below the normal numbers.
+D_INLINE double
+d_internal_coord_half_turn_dbl(
+    double _a,
+    double _b,
+    bool   _cosine
+)
+{
+    const struct D_INTERNAL_MATH_WORK(dj_internal_math_pair) sum =
+        D_INTERNAL_MATH_WORK(d_internal_math_two_sum)(
+            (dj_internal_math_work)_a, (dj_internal_math_work)_b);
+    const double whole = (double)sum.high;
+    const double lost  =
+        (double)((sum.high - (dj_internal_math_work)whole) + sum.low) /
+                      (double)2;
+    const double half  = whole / (double)2;
+    const double value = _cosine ? d_math_cos_dbl(half)
+                              : d_math_sin_dbl(half);
+
+    if ( (d_internal_complex_abs_dbl(half) < DBL_MIN) &&
+         (whole != (double)0) )
+    {
+        return d_internal_math_nan_dbl();
+    }
+
+    // nothing lost, or under a quarter of a step of it
+    if ( (lost == (double)0) ||
+         ( (whole <= (double)1) && (whole >= (double)-1) ) )
+    {
+        return value;
+    }
+
+    {
+        const double turn = _cosine ? (-lost * d_math_sin_dbl(half))
+                                 : (lost * d_math_cos_dbl(half));
+        const double sure = d_internal_complex_abs_dbl(value);
+
+        return ( ((lost * lost) <= DBL_EPSILON) &&
+                 (sure >= ((double)8 * d_internal_complex_abs_dbl(turn))) )
+                   ? (value + turn)
+                   : d_internal_math_nan_dbl();
+    }
+}
+
+// d_internal_coord_plain_arc_dbl
+//   _r _s sin^2(g / 2), or _r _s cos^2(g / 2) where _other, g the angle between
+// the directions _a and _b, (theta, phi) each: the sum of section 1.3's two
+// terms, _r and _s in their factors before these meet.
+D_INLINE double
+d_internal_coord_plain_arc_dbl(
+    const double* _a,
+    const double* _b,
+    double        _r,
+    double        _s,
+    bool          _other
+)
+{
+    const double sa       = d_math_sin_dbl(_a[0]);
+    const double sb       = d_math_sin_dbl(_b[0]);
+    const bool   opposite = ( ( (sa < (double)0) && (sb > (double)0) ) ||
+                              ( (sa > (double)0) && (sb < (double)0) ) );
+    const bool   less     = (_other == opposite);
+    const double along    = d_internal_coord_half_turn_dbl(
+        _a[0], less ? -_b[0] : _b[0], _other);
+    const double across   = d_internal_coord_half_turn_dbl(_a[1], -_b[1],
+                                                           (!less));
+    const double first    = (_r * along) * (_s * along);
+    const double second   = ((_r * d_internal_complex_abs_dbl(sa)) * across) *
+                          ((_s * d_internal_complex_abs_dbl(sb)) * across);
+
+    return first + second;
 }
 
 // d_internal_coord_polar_to_cartesian_lib_dbl
@@ -621,13 +909,10 @@ d_internal_coord_polar_from_cartesian_lib_dbl(
     const double* _c
 )
 {
-    const double x   = _c[0];
-    const double y   = _c[1];
-    const double xx  = x * x;
-    const double yy  = y * y;
-    const double sum = xx + yy;
+    const double x = _c[0];
+    const double y = _c[1];
 
-    _out[0] = d_math_sqrt_dbl(sum);
+    _out[0] = d_internal_coord_plain_norm_dbl(x, y);
     _out[1] = d_math_atan2_dbl(y, x);
 
     return;
@@ -661,25 +946,24 @@ d_coord_polar_from_cartesian_dbl(
 }
 
 // d_internal_coord_polar_distance_lib_dbl
-//   sqrt(r1^2 + r2^2 - 2 r1 r2 cos(theta1 - theta2)), the law of cosines.
+//   the distance between two points of the plane, as the pure body has it.
 D_INLINE double
 d_internal_coord_polar_distance_lib_dbl(
     const double* _a,
     const double* _b
 )
 {
-    const double r1   = _a[0];
-    const double r2   = _b[0];
-    const double dt   = _a[1] - _b[1];
-    const double p1   = r1 * r1;
-    const double p2   = r2 * r2;
-    const double s    = p1 + p2;
-    const double q1   = (double)2 * r1;
-    const double q2   = q1 * r2;
-    const double q3   = q2 * d_math_cos_dbl(dt);
-    const double diff = s - q3;
+    const double r     = d_internal_complex_abs_dbl(_a[0]);
+    const double s     = d_internal_complex_abs_dbl(_b[0]);
+    const bool   one   = d_internal_coord_alike_dbl(_a[0], _b[0]);
+    const double w     = d_internal_coord_half_turn_dbl(_a[1], -_b[1], (!one));
+    const double radii = r - s;
+    const double turn  = (((double)2 * r) * w) * (((double)2 * s) * w);
+    const double sum   = (radii * radii) + turn;
 
-    return d_math_sqrt_dbl(diff);
+    return d_internal_coord_ordinary_dbl(sum)
+               ? d_math_sqrt_dbl(sum)
+               : d_internal_coord_polar_distance_pure_dbl(_a, _b);
 }
 
 // d_coord_polar_distance_dbl
@@ -714,13 +998,9 @@ d_internal_coord_cylindrical_to_cartesian_lib_dbl(
     const double* _p
 )
 {
-    const double r = _p[0];
-    const double c = d_math_cos_dbl(_p[1]);
-    const double s = d_math_sin_dbl(_p[1]);
     const double z = _p[2];
 
-    _out[0] = r * c;
-    _out[1] = r * s;
+    d_coord_polar_to_cartesian_dbl(_out, _p);
     _out[2] = z;
 
     return;
@@ -761,15 +1041,9 @@ d_internal_coord_cylindrical_from_cartesian_lib_dbl(
     const double* _c
 )
 {
-    const double x   = _c[0];
-    const double y   = _c[1];
-    const double z   = _c[2];
-    const double xx  = x * x;
-    const double yy  = y * y;
-    const double sum = xx + yy;
+    const double z = _c[2];
 
-    _out[0] = d_math_sqrt_dbl(sum);
-    _out[1] = d_math_atan2_dbl(y, x);
+    d_coord_polar_from_cartesian_dbl(_out, _c);
     _out[2] = z;
 
     return;
@@ -810,14 +1084,11 @@ d_internal_coord_cylindrical_to_spherical_lib_dbl(
     const double* _p
 )
 {
-    const double r   = _p[0];
-    const double f   = _p[1];
-    const double z   = _p[2];
-    const double rr  = r * r;
-    const double zz  = z * z;
-    const double sum = rr + zz;
+    const double r = _p[0];
+    const double f = _p[1];
+    const double z = _p[2];
 
-    _out[0] = d_math_sqrt_dbl(sum);
+    _out[0] = d_internal_coord_plain_norm_dbl(r, z);
     _out[1] = d_math_atan2_dbl(r, z);
     _out[2] = f;
 
@@ -899,28 +1170,25 @@ d_coord_spherical_to_cylindrical_dbl(
 }
 
 // d_internal_coord_cylindrical_distance_lib_dbl
-//   sqrt(r1^2 + r2^2 - 2 r1 r2 cos(phi1 - phi2) + (z1 - z2)^2).
+//   the distance between two points, as the pure body has it.
 D_INLINE double
 d_internal_coord_cylindrical_distance_lib_dbl(
     const double* _a,
     const double* _b
 )
 {
-    const double r1   = _a[0];
-    const double r2   = _b[0];
-    const double dp   = _a[1] - _b[1];
-    const double dz   = _a[2] - _b[2];
-    const double p1   = r1 * r1;
-    const double p2   = r2 * r2;
-    const double s    = p1 + p2;
-    const double q1   = (double)2 * r1;
-    const double q2   = q1 * r2;
-    const double q3   = q2 * d_math_cos_dbl(dp);
-    const double diff = s - q3;
-    const double zz   = dz * dz;
-    const double all  = diff + zz;
+    const double r     = d_internal_complex_abs_dbl(_a[0]);
+    const double s     = d_internal_complex_abs_dbl(_b[0]);
+    const bool   one   = d_internal_coord_alike_dbl(_a[0], _b[0]);
+    const double w     = d_internal_coord_half_turn_dbl(_a[1], -_b[1], (!one));
+    const double radii = r - s;
+    const double rise  = _a[2] - _b[2];
+    const double turn  = (((double)2 * r) * w) * (((double)2 * s) * w);
+    const double sum   = ((radii * radii) + turn) + (rise * rise);
 
-    return d_math_sqrt_dbl(all);
+    return d_internal_coord_ordinary_dbl(sum)
+               ? d_math_sqrt_dbl(sum)
+               : d_internal_coord_cylindrical_distance_pure_dbl(_a, _b);
 }
 
 // d_coord_cylindrical_distance_dbl
@@ -954,11 +1222,7 @@ d_internal_coord_cylindrical_norm_lib_dbl(
     const double* _p
 )
 {
-    const double rr  = _p[0] * _p[0];
-    const double zz  = _p[2] * _p[2];
-    const double sum = rr + zz;
-
-    return d_math_sqrt_dbl(sum);
+    return d_internal_coord_plain_norm_dbl(_p[0], _p[2]);
 }
 
 // d_coord_cylindrical_norm_dbl
@@ -1034,10 +1298,8 @@ d_coord_spherical_to_cartesian_dbl(
 }
 
 // d_internal_coord_spherical_from_cartesian_lib_dbl
-//   _out = (r, atan2(sqrt(x^2 + y^2), z), atan2(y, x)), r = sqrt(x^2 + y^2 +
-// z^2); the origin for the origin. The polar angle is an arc-tangent, not
-// acos(z / r): near a pole acos's slope is unbounded, and a float point a
-// thousandth of a radian from the pole lost two percent of its angle.
+//   _out = (r, atan2(sqrt(x^2 + y^2), z), atan2(y, x)), as the pure body has
+// it.
 D_INLINE void
 d_internal_coord_spherical_from_cartesian_lib_dbl(
     double*       _out,
@@ -1052,7 +1314,10 @@ d_internal_coord_spherical_from_cartesian_lib_dbl(
     const double zz  = z * z;
     const double xy  = xx + yy;
     const double sum = xy + zz;
-    const double r   = d_math_sqrt_dbl(sum);
+    const double rho = d_internal_coord_plain_norm_dbl(x, y);
+    const double r   = d_internal_coord_ordinary_dbl(sum)
+                        ? d_math_sqrt_dbl(sum)
+                        : d_math_hypot_dbl(rho, z);
 
     // the origin has no angles: the origin
     if (r == (double)0)
@@ -1064,13 +1329,18 @@ d_internal_coord_spherical_from_cartesian_lib_dbl(
         return;
     }
 
+    // rho below the normal numbers has lost what its angle needs: ours
+    if ( (rho < DBL_MIN) &&
+         (rho > (double)0) )
     {
-        const double rho = d_math_sqrt_dbl(xy);
+        d_internal_coord_spherical_from_cartesian_pure_dbl(_out, _c);
 
-        _out[0] = r;
-        _out[1] = d_math_atan2_dbl(rho, z);
-        _out[2] = d_math_atan2_dbl(y, x);
+        return;
     }
+
+    _out[0] = r;
+    _out[1] = d_math_atan2_dbl(rho, z);
+    _out[2] = d_math_atan2_dbl(y, x);
 
     return;
 }
@@ -1103,31 +1373,23 @@ d_coord_spherical_from_cartesian_dbl(
 }
 
 // d_internal_coord_spherical_distance_lib_dbl
-//   the distance between two points, through their cartesian forms.
+//   the distance between two points, as the pure body has it.
 D_INLINE double
 d_internal_coord_spherical_distance_lib_dbl(
     const double* _a,
     const double* _b
 )
 {
-    double ca[3] = { (double)0, (double)0, (double)0 };
-    double cb[3] = { (double)0, (double)0, (double)0 };
+    const double r     = d_internal_complex_abs_dbl(_a[0]);
+    const double s     = d_internal_complex_abs_dbl(_b[0]);
+    const bool   one   = d_internal_coord_alike_dbl(_a[0], _b[0]);
+    const double radii = r - s;
+    const double sum   = (radii * radii) + d_internal_coord_plain_arc_dbl(
+        _a + 1, _b + 1, (double)2 * r, (double)2 * s, (!one));
 
-    d_coord_spherical_to_cartesian_dbl(ca, _a);
-    d_coord_spherical_to_cartesian_dbl(cb, _b);
-
-    {
-        const double dx  = ca[0] - cb[0];
-        const double dy  = ca[1] - cb[1];
-        const double dz  = ca[2] - cb[2];
-        const double xx  = dx * dx;
-        const double yy  = dy * dy;
-        const double zz  = dz * dz;
-        const double xy  = xx + yy;
-        const double sum = xy + zz;
-
-        return d_math_sqrt_dbl(sum);
-    }
+    return d_internal_coord_ordinary_dbl(sum)
+               ? d_math_sqrt_dbl(sum)
+               : d_internal_coord_spherical_distance_pure_dbl(_a, _b);
 }
 
 // d_coord_spherical_distance_dbl
@@ -1155,38 +1417,40 @@ d_coord_spherical_distance_dbl(
 }
 
 // d_internal_coord_spherical_angular_distance_lib_dbl
-//   the angle between two directions, by the Vincenty form: atan2 of the
-// cross product's length over the dot product, accurate at every angle.
+//   the angle between two directions, in [0, pi]: twice the arc-sine of the
+// root of h (the pure body's), or past a quarter turn pi less that of 1 - h.
 D_INLINE double
 d_internal_coord_spherical_angular_distance_lib_dbl(
     const double* _a,
     const double* _b
 )
 {
-    const double st1 = d_math_sin_dbl(_a[1]);
-    const double ct1 = d_math_cos_dbl(_a[1]);
-    const double st2 = d_math_sin_dbl(_b[1]);
-    const double ct2 = d_math_cos_dbl(_b[1]);
-    const double dp  = _a[2] - _b[2];
-    const double cdp = d_math_cos_dbl(dp);
-    const double sdp = d_math_sin_dbl(dp);
-    // n1 = st2 sdp; n2 = st1 ct2 - ct1 st2 cdp
-    const double n1  = st2 * sdp;
-    const double a1  = st1 * ct2;
-    const double b1  = ct1 * st2;
-    const double b2  = b1 * cdp;
-    const double n2  = a1 - b2;
-    const double n11 = n1 * n1;
-    const double n22 = n2 * n2;
-    const double nn  = n11 + n22;
-    const double num = d_math_sqrt_dbl(nn);
-    // den = ct1 ct2 + st1 st2 cdp
-    const double c12 = ct1 * ct2;
-    const double s12 = st1 * st2;
-    const double s3  = s12 * cdp;
-    const double den = c12 + s3;
+    const double h = d_internal_coord_plain_arc_dbl(_a + 1, _b + 1, (double)1,
+                                                    (double)1, false);
 
-    return d_math_atan2_dbl(num, den);
+    if (!d_internal_coord_ordinary_dbl(h))
+    {
+        return d_internal_coord_spherical_angular_distance_pure_dbl(_a, _b);
+    }
+
+    if (h <= (double)0.5)
+    {
+        return (double)2 * d_math_asin_dbl(d_math_sqrt_dbl(h));
+    }
+
+    {
+        const double rest = d_internal_coord_plain_arc_dbl(
+            _a + 1, _b + 1, (double)1, (double)1, true);
+
+        // a NaN where the type would not do
+        if (!(rest >= (double)0))
+        {
+            return d_internal_coord_spherical_angular_distance_pure_dbl(_a, _b);
+        }
+
+        return (double)3.14159265358979323846 -
+               ((double)2 * d_math_asin_dbl(d_math_sqrt_dbl(rest)));
+    }
 }
 
 // d_coord_spherical_angular_distance_dbl
@@ -1259,15 +1523,19 @@ d_coord_spherical_scale_factors_dbl(
 }
 
 // d_internal_coord_spherical_jacobian_lib_dbl
-//   r^2 sin theta, the volume element.
+//   r^2 sin theta, the volume element: of an r whose square leaves the normal
+// numbers r (r sin theta).
 D_INLINE double
 d_internal_coord_spherical_jacobian_lib_dbl(
     const double* _p
 )
 {
-    const double rr = _p[0] * _p[0];
+    const double r  = _p[0];
+    const double st = d_math_sin_dbl(_p[1]);
+    const double rr = r * r;
 
-    return rr * d_math_sin_dbl(_p[1]);
+    return d_internal_coord_ordinary_dbl(rr) ? (rr * st)
+                                             : ((r * st) * r);
 }
 
 // d_coord_spherical_jacobian_dbl
@@ -1302,23 +1570,25 @@ d_internal_coord_spherical_gradient_scale_lib_dbl(
 )
 {
     const double r  = _p[0];
-    const double st = d_math_sin_dbl(_p[1]);
+    const double t  = _p[1];
+    const double st = d_math_sin_dbl(t);
+    const double rs = r * st;
+
+    // r sin theta below the normal numbers: ours
+    if ( (d_internal_complex_abs_dbl(rs) < DBL_MIN)  &&
+         (r != (double)0)                            &&
+         (t != (double)0) )
+    {
+        d_internal_coord_spherical_gradient_scale_pure_dbl(_out, _p);
+
+        return;
+    }
 
     _out[0] = (double)1;
     _out[1] = (r == (double)0) ? (double)0 : ((double)1 / r);
-
-    // r sin theta, unless either factor is zero
-    if ( (r == (double)0) ||
-         (st == (double)0) )
-    {
-        _out[2] = (double)0;
-    }
-    else
-    {
-        const double rs = r * st;
-
-        _out[2] = (double)1 / rs;
-    }
+    // unless either factor is zero
+    _out[2] = ( (r == (double)0) ||
+                (st == (double)0) ) ? (double)0 : ((double)1 / rs);
 
     return;
 }

@@ -316,7 +316,7 @@ SECTIONS = {
         "program's configuration picks.",
         SETTLED + WIDE),
     "coord.h": (
-        "Include it from C or C++; it includes its four parts. A point is "
+        "Include it from C or C++; it includes its seven parts. A point is "
         "the caller's array: d_coord_polar_from_cartesian_dbl and the other "
         "conversions, then each system's distances, norms and canonical "
         "forms, with _f and _ld beside them; in C++ "
@@ -327,7 +327,7 @@ SECTIONS = {
         "library one, the program's configuration picking which its name "
         "calls, and in C++ an _auto form that from C++20 takes the pure one "
         "in a constant expression.",
-        LEVELS),
+        SETTLED),
     "isect.h": (
         "Include it from C or C++. d_isect_ray_aabb_dbl and "
         "d_isect_ray_triangle_dbl test a ray, its origin and direction "

@@ -165,8 +165,8 @@
   </style>
 </head>
 <body>
-<h1 id="djinterp-math-the-lanes-decisions-s1-to-s837">djinterp math: the
-lane's decisions, S1 to S837</h1>
+<h1 id="djinterp-math-the-lanes-decisions-s1-to-s843">djinterp math: the
+lane's decisions, S1 to S843</h1>
 <p>Every decision the math lane has taken, in the words of the record
 that took it, with the alternative it set aside. The numbers run across
 the lane's records from S1 (slice 3, 2026.10.08); each record's section
@@ -379,12 +379,13 @@ the same functions in double's own arithmetic next. S824 to S832 are
 chunk 114's, his rulings of 2026.12.25 on the language built, a term in
 more digits than its type has, and memory kept back, which stand by his
 word of 2026.12.31 at 20:19, "continue", each as recommended, S825 as B
-and S829 as C, a step more each. S833 to S837 chunk 115's, what S811
-asked next, float's and double's functions in double's own arithmetic;
-they are open. His word of 2026.11.14 on the language's names, which
-kept them flat in <code>djinterp::math</code>, is S397's. Where a later
-decision changes an earlier one, the later one says so; the earlier one
-stays here as it was taken.</p>
+and S829 as C, a step more each. S833 to S837 are chunk 115's, what S811
+asked next, float's and double's functions in double's own arithmetic,
+and S838 to S843 chunk 116's, the coordinates right to the last bit;
+both chunks' are open. His word of 2026.11.14 on the language's names,
+which kept them flat in <code>djinterp::math</code>, is S397's. Where a
+later decision changes an earlier one, the later one says so; the
+earlier one stays here as it was taken.</p>
 <p>A decision names files and functions as they were when it was taken.
 Chunk 79 put the C core's headers in nine submodules' folders and gave
 the family files <code>_dbl</code> and <code>_ldbl</code> (S591, S594):
@@ -429,7 +430,7 @@ review recommends, judged on accuracy and functionality, the best
 solution rather than the cheapest. A review ends "Taken" where the path
 taken is the one it recommends, or "Ruled" where the owner ruled it; it
 ends in a flag where the path taken is not the one it recommends, or has
-a significant drawback. The 33 flagged decisions, the outstanding ones,
+a significant drawback. The 34 flagged decisions, the outstanding ones,
 come first, in ten groups by what they concern, the most urgent first in
 each (section 1); then every decision, by record (section 2).</p>
 <p>The questions put to the owner before the S numbers began, M0 to M3,
@@ -439,9 +440,9 @@ the notes that followed it; his rulings on them are the roadmap's
 principles and items (<code>roadmap.html</code>). From chunk 34 on, each
 chunk's delivery brings this file, its own decisions added at the end.
 This file is made by
-<code>_handoffs/math98_chunk115_2026.12.27/tools/decisions_c115.py</code>.</p>
+<code>_handoffs/math98_chunk116_2026.12.31/tools/decisions_c116.py</code>.</p>
 <h2 id="1-outstanding-decisions">1. Outstanding decisions</h2>
-<p>The 33 flagged decisions: those whose review recommends what is not
+<p>The 34 flagged decisions: those whose review recommends what is not
 yet done, or names a significant drawback of what was. Each gives when
 it is due, by the roadmap's steps, its flag and its review's
 recommendation; the decision itself and its whole review are in its
@@ -547,14 +548,41 @@ as in sin(x) / sin(x + 1), a call has no value at them, and so has one
 that needs none. Recommended: as taken. Taken. Ruled 2026.12.31 (20:19,
 "continue"): A, as recommended.</li>
 </ul>
-<h3 id="12-the-releases-gates">1.2 The release's gates</h3>
+<h3 id="12-speed">1.2 Speed</h3>
+<ul>
+<li>S838. When: next with the speed plan: the sine and the cosine in
+pairs by <code>double</code>'s own table, for the coordinates, the
+quaternions and the complex functions. A sine and a cosine in pairs take
+some 195 of a pure call's nanoseconds, where double's own table gives a
+pair in 10; with the last phase behind it the bits would be the same.
+Recommended: as taken, and next the sine and the cosine by double's own
+table. Taken.</li>
+<li>S523. When: from step 55 on, each group with the step that touches
+it: the double sine and cosine and the far reduction done in chunk 71
+(S525 to S527), the double tangent in chunk 78 (S581 to S588), the fixed
+point's carries and 2/pi's limbs in chunk 80 (S602, S603), the double
+exp2 in chunk 83 (S616 to S619), the double log2 and log10 in chunk 84
+(S621 to S624), the double log1p in chunk 85 (S626 to S629), the double
+expm1 in chunk 87 (S633 to S636), the double pow in chunk 88 (S638 to
+S641). A plan, begun in chunk 71, the double sine and cosine and the far
+reduction (S525 to S527); each group done with its step. Recommended:
+the plan, in its order. The double tangent done in chunk 78 (S581 to
+S588); the fixed point's carries and 2/pi's limbs in chunk 80 (S602,
+S603), as S568 proposed, the fifth group's 32-bit limbs not taken; the
+double exp2 in chunk 83 (S616 to S619), the first of exp's and log's
+kin; the double log2 and log10 in chunk 84 (S621 to S624), on log's
+phases; the double log1p in chunk 85 (S626 to S629), on log's phases
+too; the double expm1 in chunk 87 (S633 to S636), on exp's; the double
+pow in chunk 88 (S638 to S641), on log's and exp's.</li>
+</ul>
+<h3 id="13-the-releases-gates">1.3 The release's gates</h3>
 <ul>
 <li>S726. When: ruled A: the window's to add, before the next candidate.
 A gate that builds the tests, the owner's to add. Recommended: the face
 tests compiled in the window, and the smoke tier run before a candidate.
 Ruled 2026.12.22 (10:05): A, as recommended.</li>
 </ul>
-<h3 id="13-precision-and-one-answer">1.3 Precision and one answer</h3>
+<h3 id="14-precision-and-one-answer">1.4 Precision and one answer</h3>
 <ul>
 <li>S15. When: step 36 (6a), where one answer becomes bit-identity;
 sooner at no cost. Not the recommendation; two answers across levels.
@@ -607,7 +635,7 @@ far apart to tell, and an angle past some 2^190 that is not exact costs
 an exponential or a power its last bits. Recommended: as taken. Taken.
 Ruled 2026.12.26 (10:27): A, as recommended.</li>
 </ul>
-<h3 id="14-linear-algebra-and-eigenvalues">1.4 Linear algebra and
+<h3 id="15-linear-algebra-and-eigenvalues">1.5 Linear algebra and
 eigenvalues</h3>
 <ul>
 <li>S392. When: step 40 (6e), or sooner on demand:
@@ -630,33 +658,13 @@ representable, the same bits wherever no entry underflows. Ruled
 2026.11.04: the first alternative, the factors applied once at the end,
 as recommended.</li>
 </ul>
-<h3 id="15-number-types-and-the-values-kinds">1.5 Number types and the
+<h3 id="16-number-types-and-the-values-kinds">1.6 Number types and the
 value's kinds</h3>
 <ul>
 <li>S130. When: step 45 (P3), big rationals, as planned. Significant
 drawback until P3. Recommended: as taken as an interim, big rationals in
 P3, as planned. Ruled 2026.11.04: the interim stands; big rationals at
 P3, step 45.</li>
-</ul>
-<h3 id="16-speed">1.6 Speed</h3>
-<ul>
-<li>S523. When: from step 55 on, each group with the step that touches
-it: the double sine and cosine and the far reduction done in chunk 71
-(S525 to S527), the double tangent in chunk 78 (S581 to S588), the fixed
-point's carries and 2/pi's limbs in chunk 80 (S602, S603), the double
-exp2 in chunk 83 (S616 to S619), the double log2 and log10 in chunk 84
-(S621 to S624), the double log1p in chunk 85 (S626 to S629), the double
-expm1 in chunk 87 (S633 to S636), the double pow in chunk 88 (S638 to
-S641). A plan, begun in chunk 71, the double sine and cosine and the far
-reduction (S525 to S527); each group done with its step. Recommended:
-the plan, in its order. The double tangent done in chunk 78 (S581 to
-S588); the fixed point's carries and 2/pi's limbs in chunk 80 (S602,
-S603), as S568 proposed, the fifth group's 32-bit limbs not taken; the
-double exp2 in chunk 83 (S616 to S619), the first of exp's and log's
-kin; the double log2 and log10 in chunk 84 (S621 to S624), on log's
-phases; the double log1p in chunk 85 (S626 to S629), on log's phases
-too; the double expm1 in chunk 87 (S633 to S636), on exp's; the double
-pow in chunk 88 (S638 to S641), on log's and exp's.</li>
 </ul>
 <h3 id="17-the-reduction-and-the-wraps">1.7 The reduction and the
 wraps</h3>
@@ -24714,6 +24722,157 @@ there was one, each checked by its bound and by the comparisons with 256
 bits. The alternatives: polynomials fitted to each format; tables.
 Recommended: as taken; tables with the speed plan (S523) where a
 function's time is asked for. Taken.</p>
+</blockquote>
+<h3 id="s838-to-s843-chunk-116-20261231">S838 to S843: chunk 116,
+2026.12.31</h3>
+<p>The record:
+<code>_handoffs/math98_chunk116_2026.12.31/README.md</code>.</p>
+<p>Chunk 116's decisions, S838 to S843: the coordinates, by the owner's
+word of 2026.12.25 at 17:01, "Any way to offset accuracy deficiencies
+ought to be corrected". S839 to S841 mend what v0.9.0 has too.</p>
+<p><strong>S838. Each value of a coordinate function's pure body is the
+exact one correctly rounded, the same bits on every platform: the
+conversions, the distances, the angle between two directions, the volume
+element and the scales, in <code>float</code>, <code>double</code> and
+<code>long double</code>. It is computed as a pair and a power of 2, by
+one text in <code>long double</code> that the generator makes again in
+<code>double</code> (S833), beside how far off it may be, and where that
+leaves in doubt which of two values is the nearer, in 256 bits (S816).
+What a tiny angle or two points of one direction leave on the middle
+between two values is told by the exact sign of what remains. A pure
+call takes 0.2 to 1.5 microseconds in <code>double</code>, where it took
+0.02 to 0.5. The plain names call the library bodies, as
+before.</strong></p>
+<ul>
+<li>Alternative: the pure bodies in the type's own arithmetic, on our
+sine and root, as they were, with S839's formulas: the same bits
+everywhere too, within 3 steps of the exact value and not on it, and two
+to ten times as fast.</li>
+<li>Alternative: the library body alone, in every build: the C library's
+sine, and so its bits.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, the owner's word on accuracy,
+done for the last of the C core's functions of points: one answer on
+every platform, and the exact one rounded once. Against: a pure call
+takes two to ten times what it took, most of it a sine and a cosine in
+pairs. The alternatives: the type's own arithmetic, within 3 steps; the
+C library's bits in every build. Recommended: as taken, and next the
+sine and the cosine by double's own table. Taken. <strong>Flag:</strong>
+a sine and a cosine in pairs take some 195 of a pure call's nanoseconds,
+where double's own table gives a pair in 10; with the last phase behind
+it the bits would be the same.</p>
+</blockquote>
+<p><strong>S839. The distance between two points is sqrt((r - s)^2 + 4 r
+s sin^2(g / 2)), g the angle between their directions, in both bodies:
+in a plane g is the angles' difference, and on a sphere sin^2(g / 2) is
+sin^2((a - b) / 2) + sin a sin b sin^2(f / 2), a and b the polar angles
+and f the others' difference. Where a radius or a sine is negative the
+cosines take the sines' place, so that no term is ever negative. The law
+of cosines, which polar and cylindrical distances were by, takes one
+square from another: of two points 10^-6 of their radius apart it left
+three digits of a <code>double</code>'s sixteen, at 10^-8 none, and past
+that it was a NaN for one pair in eight. The distance on a sphere,
+through the cartesian points, and the angle between two directions, by
+Vincenty's form, lost their digits half as fast. Each is within 3 steps
+by its plain name now, at any two points: where a square leaves the
+normal numbers, or the difference of two angles loses more than its
+first order gives back, the pure body is taken. A distance in a plane
+takes 24 ns where it took 19, on a sphere 87 where it took 135, and the
+angle between two directions 162 where it took 124.</strong></p>
+<ul>
+<li>Alternative: the old formulas, and the new ones where two points lie
+close: the same bits as before for points far apart, and a test and a
+step in the value where one gives way to the other.</li>
+<li>Alternative: the law of cosines documented, and the near points left
+to the caller, as most libraries do.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, the digits that two close points
+share are no longer lost, which the law of cosines loses at every
+distance, half of them by 10^-4 of the radius. Against: a distance in a
+plane takes 5 ns more, and a value far from the trouble may differ from
+the old one in its last place. The alternatives: the old formulas for
+points far apart; the loss documented. Recommended: as taken. Taken.</p>
+</blockquote>
+<p><strong>S840. The canonical form of an angle, and
+<code>d_coord_normalize_angle_dbl</code>, take away turns of 2 pi, and
+not of the type's value nearest it: the exact angle, rounded once. They
+were <code>fmod</code> by that value, exact as such, but each turn taken
+away left its error, 2.4 10^-16 in a <code>double</code> and 1.7 10^-7
+in a <code>float</code>: at 1,000 radians some 350 steps, and at 10^12
+every digit past the fifth. An angle that lies in [0, 2 pi) already is
+itself, to the bit. It takes 22 ns where it took 4 for one that has to
+turn.</strong></p>
+<ul>
+<li>Alternative: <code>fmod</code> by the type's 2 pi, as before: the
+inverse of adding that value, for a program that counts its turns so.
+<code>d_math_fmod_dbl</code> does it by one call.</li>
+<li>Alternative: both, by a knob: a second meaning for every function
+that takes an angle's canonical form.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, the angle that is given is the
+one that is asked for, and the sine and cosine of it are kept. Against:
+who adds the type's 2 pi n times and takes it away again is n times its
+error off; and 22 ns where it took 4. The alternatives: the type's 2 pi;
+a knob. Recommended: as taken; <code>d_math_wrap_two_pi_dbl</code> has
+meant this since chunk 69 (S514), and two meanings for one thing would
+be worse. Taken.</p>
+</blockquote>
+<p><strong>S841. The canonical form of a spherical point whose radius is
+negative turns both of its angles: theta to pi - theta, and phi by half
+a turn. It turned theta alone, which is another point, its x and y of
+the other sign. Main has this too.</strong></p>
+<ul>
+<li>Alternative: a NaN, or the point as it is, for a negative radius:
+nothing to define, and the plane's forms, which take one, would
+differ.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, the canonical form is the same
+point. Against: none; a program that took the wrong one for right sees
+another point. The alternative: no value for a negative radius.
+Recommended: as taken. Taken.</p>
+</blockquote>
+<p><strong>S842. The ends. The type's value nearest pi is a polar angle
+of its own, so that the canonical form of a canonical form is itself,
+though <code>float</code>'s lies past pi. No angle comes out at 2 pi:
+where the exact one rounds up to it or past it, the value below is
+given, as <code>d_math_wrap_two_pi_dbl</code> has it (S514). An infinite
+radius or height beside a finite one is infinitely far, where it was
+mostly a NaN; two infinite radii, or an angle that is none, give a
+NaN.</strong></p>
+<ul>
+<li>Alternative: 0 for an angle that rounds to 2 pi: the nearer angle by
+the circle, and a jump of a whole turn in the number.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, each form is its own canonical
+form, and no answer leaves the range it promises. Against: an angle
+within half a step of 2 pi comes out a step below it, and not at 0. The
+alternative: 0. Recommended: as taken. Taken.</p>
+</blockquote>
+<p><strong>S843. A pair is rounded as it is only where every value
+within its bound rounds alike. Chunk 113's test (S816), for a family as
+wide as the pairs it is computed in, moved the low part by the bound's
+share of that part itself, and not by the bound: of 20 million pairs of
+<code>double</code>s as far off as 2^-(P + 3) of themselves, P the
+precision, it passed 6,986 that round to another value. It moves the low
+part by the bound now, either way: none of the 20 million, and 81 of 100
+are decided where 80 were. No function is known to have given a wrong
+value by it, as every comparison with 256 bits in chunks 113 to 115
+agreed. v0.9.0 does not have it.</strong></p>
+<ul>
+<li>Alternative: the test as it was, and each function's bound half of
+what is proven: the same safety, and more calls that go to the slower
+phase.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, what is called correctly rounded
+is so by proof again, and not by the chance that no function comes as
+near its bound; and it costs no time. Against: none. The alternative:
+halved bounds. Recommended: as taken. Taken.</p>
 </blockquote>
 </body>
 </html>

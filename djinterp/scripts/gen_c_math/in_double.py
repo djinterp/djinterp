@@ -197,7 +197,7 @@ def _runs(lines):
         yield run
 
 
-def _in_columns(text):
+def in_columns(text):
     """text, each run of declarations with one of them padded in columns
     again: names under names and values under values, where that keeps every
     line within 80"""
@@ -231,13 +231,13 @@ def in_double(text):
     """the text of a kernel, or of several, in double"""
     # a comment's "long double" that its lines part
     text = re.sub(r"(?m) long\n( *// )(?=doubles?\b)", r"\n\1", text)
-    return _in_columns(_made(text, RULES))
+    return in_columns(_made(text, RULES))
 
 
 def by_kernel(text):
     """float's or double's own text, its kernels those of the type that the
     target evaluates double in"""
-    return _in_columns(_made(text, BY_KERNEL))
+    return in_columns(_made(text, BY_KERNEL))
 
 
 # what calls nothing of a kernel in double: a target that evaluates double

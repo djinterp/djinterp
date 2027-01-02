@@ -1548,10 +1548,10 @@ BIG_FUNCTIONS_FAMILY = r"""
 //   whether _p, finite, rounds to the family as every value within 2^-(P + 1)
 // _spare of it does, P long double's precision; past a _spare of 1 it never
 // does. Where the family is as wide as long double, a midpoint lies half a last
-// place from the high part, and the low part, made longer by _spare of itself,
-// must not reach it; where it is narrower a midpoint is a long double, and lies
-// that near only as the high part itself, or the next, which the sums at either
-// end tell.
+// place from the high part, and the low part must not reach it, moved by as much
+// either way; where it is narrower a midpoint is a long double, and lies that
+// near only as the high part itself, or the next, which the sums at either end
+// tell.
 D_CONSTEXPR_CPP14_INLINE bool
 d_internal_math_@S@_decides(
     struct dj_internal_math_pair_ldbl _p,
@@ -1564,7 +1564,15 @@ d_internal_math_@S@_decides(
     }
 
 #if (@P@ == LDBL_MANT_DIG)
-    return ((_p.high + (_p.low + (_p.low * _spare))) == _p.high);
+    {
+        const long double size   = (_p.high < 0.0L) ? -_p.high : _p.high;
+        // 2^-(P + 1), and 2^-20 of it for the roundings here
+        const long double unit   = LDBL_EPSILON * 0.2500002384185791015625L;
+        const long double margin = size * (unit * _spare);
+
+        return ( ((_p.high + (_p.low + margin)) == _p.high) &&
+                 ((_p.high + (_p.low - margin)) == _p.high) );
+    }
 #else
     {
         const long double margin = ((_p.high < 0.0L) ? -_p.high : _p.high) *
@@ -1825,7 +1833,7 @@ def big_functions():
         "and the quaternion's algebra is the exact value rounded once, whatever",
         "finite operands it has (S817, S818).",
     ]
-    text = banner("big_functions.h", lines, "2026.12.25", "2026.12.27")
+    text = banner("big_functions.h", lines, "2026.12.25", "2026.12.31")
     text += "\n" + BIG_FUNCTIONS_HEAD
     # a number in 256 bits as a pair of doubles too (S833)
     body = BIG_FUNCTIONS_BODY

@@ -25,7 +25,7 @@
 * path:      /inc/djinterp/modules/math/c/quaternion/quaternion_f.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.27
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -69,7 +69,10 @@ TABLE OF CONTENTS
                                               // _scale_*, _add_*
 // the parts before this one whose names it uses
 #include "./quaternion_kernels.h"
+#include "./quaternion_functions.h"
 #include "./quaternion_big.h"
+#include "./quaternion_kernels_dbl.h"
+#include "./quaternion_functions_dbl.h"
 
 
 // no multiply and add fused by the compiler in this header, where it can be

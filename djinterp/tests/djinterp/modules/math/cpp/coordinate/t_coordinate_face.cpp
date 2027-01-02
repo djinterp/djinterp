@@ -7,8 +7,10 @@
 * against Cartesian distances, canonical forms in their ranges, the scale
 * factors and Jacobians, coord_point and coord_cast (through Cartesian and
 * directly between cylindrical and spherical), differential's line element,
-* the traits, an integer polar system (through double), and constant
-* expressions: the exact forms from C++14, a conversion from C++20.
+* the traits, an integer polar system (through double), two points that lie
+* close together, a spherical point of a negative radius, and constant
+* expressions: the canonical forms from C++14, a conversion and a distance
+* from C++20.
 *
 *   Build (from the repo root), at any level from C++98:
 *     c++ -std=c++98 -Wall -Wextra -Werror -pedantic-errors -Iinc              \
@@ -20,7 +22,7 @@
 * path:      /tests/djinterp/modules/math/cpp/coordinate/t_coordinate_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.06
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 // tested
 #include "../../../../../../inc/djinterp/modules/math/cpp/coordinate/coordinate.hpp"
@@ -182,6 +184,57 @@ namespace
         return;
     }
 
+    template<typename Type>
+    void
+    d_tests_close_points(Type _tol)
+    {
+        typedef dm::polar<Type>        pol;
+        typedef dm::cylindrical<Type>  cyl;
+        typedef dm::spherical<Type>    sph;
+        typedef dm::cartesian<3, Type> car3;
+
+        // two points of one radius, h apart in angle, are 2 sin(h / 2) apart:
+        // h, but for a part of 2^-44 / 24 of it. The law of cosines loses
+        // every digit of it
+        const Type half     = static_cast<Type>(0.5L);
+        const Type h        = static_cast<Type>(1.0L / 1048576.0L);
+        const Type theta[2] = { half, half + h };
+
+        D_TESTS_EXPECT(d_tests_near(pol::distance(pol::make_point(1, half),
+                                                  pol::make_point(1, half + h)),
+                                    h,
+                                    h * _tol),
+                       "a polar distance of two close points");
+        D_TESTS_EXPECT(d_tests_near(cyl::distance(
+                                        cyl::make_point(1, half, 2),
+                                        cyl::make_point(1, half + h, 2)),
+                                    h,
+                                    h * _tol),
+                       "a cylindrical distance of two close points");
+        D_TESTS_EXPECT(d_tests_near(sph::distance(
+                                        sph::make_point(1, theta[0], 2),
+                                        sph::make_point(1, theta[1], 2)),
+                                    h,
+                                    h * _tol),
+                       "a spherical distance of two close points");
+        D_TESTS_EXPECT(d_tests_near(sph::angular_distance(
+                                        sph::make_point(1, theta[0], 2),
+                                        sph::make_point(1, theta[1], 2)),
+                                    h,
+                                    h * _tol),
+                       "the angle between two close directions");
+
+        // a negative radius: the canonical form is the same point
+        const typename sph::point_type p = sph::make_point(-2, 1, half);
+
+        D_TESTS_EXPECT( (sph::canonicalize(p)[0] == 2) &&
+                        (car3::distance(sph::to_cartesian(sph::canonicalize(p)),
+                                        sph::to_cartesian(p)) <= _tol * 4),
+                        "a negative radius turns both angles");
+
+        return;
+    }
+
     void
     d_tests_traits_and_generic()
     {
@@ -222,12 +275,21 @@ D_STATIC_ASSERT((dm::polar<float>::is_polar && !dm::polar<float>::is_cartesian),
 static_assert(dm::polar<double>::canonicalize(
                   dm::polar<double>::make_point(-2.0, 0.0))[0] == 2.0,
               "an exact canonical form, from C++14");
+static_assert(dm::spherical<double>::canonicalize(
+                  dm::spherical<double>::make_point(-2.0, 1.0, 0.0))[2] ==
+                  static_cast<double>(3.14159265358979323846L),
+              "a negative radius turns phi by half a turn");
 #endif
 
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER
 static_assert(dm::spherical<double>::to_cartesian(
                   dm::spherical<double>::make_point(2.0, 0.0, 0.0))[2] == 2.0,
               "a conversion, from C++20");
+static_assert(dm::polar<double>::distance(
+                  dm::polar<double>::make_point(1.0, 0.0),
+                  dm::polar<double>::make_point(1.0, 1e-8)) ==
+                  static_cast<double>(1e-8L),
+              "a distance of two close points, from C++20");
 #endif
 
 int
@@ -236,6 +298,9 @@ main()
     d_tests_family<float>(1e-4f);
     d_tests_family<double>(1e-12);
     d_tests_family<long double>(1e-12L);
+    d_tests_close_points<float>(1e-6f);
+    d_tests_close_points<double>(1e-13);
+    d_tests_close_points<long double>(1e-13L);
     d_tests_traits_and_generic();
 
     std::printf("t_coordinate_face: %ld checks, %ld failures\n",

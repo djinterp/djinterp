@@ -17,7 +17,9 @@
 * 2^-200 or less of it, where the terms must tell; zeros that a quaternion's
 * power and its slerp reach exactly; angles of a tiny quotient, which lie below
 * it. And the ends of the range: the border of the subnormals, a power's turns
-* past P bits and by the least value, infinite parts beside the largest.
+* past P bits and by the least value, infinite parts beside the largest. And the
+* test that says whether a pair may be rounded as it is: no for a pair that its
+* bound can take past a midpoint, and yes for one that it cannot (S843).
 *
 *   With the argument "table" it prints the numbers this build finds.
 *
@@ -33,7 +35,7 @@
 * path:      /tests/djinterp/modules/math/c/precision/t_big_functions.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 // std
 #include <float.h>   // FLT_EPSILON, DBL_EPSILON, LDBL_EPSILON ...
@@ -1284,6 +1286,44 @@ d_tests_quad(void)
 // The last phase in constant evaluation, from C++14: a value that takes it is
 // the run time's.
 
+// a pair of the working type whose high part is just below 2 and whose low part
+// is _share of half its last place: with a bound of 2^-(P + 3) of itself, a
+// quarter of that half place, whether its rounding is taken as decided
+#define D_TESTS_BOUND(S, T, K, EPS)                                            \
+static bool                                                                    \
+d_tests_decided_##S(                                                           \
+    T _share                                                                   \
+)                                                                              \
+{                                                                              \
+    struct dj_internal_math_pair_##K pair = { (T)0, (T)0 };                    \
+                                                                               \
+    pair.high = (T)2 - EPS;                                                    \
+    pair.low  = _share * (EPS / (T)2);                                         \
+                                                                               \
+    return d_internal_math_decides_##S(pair, (T)0.25);                         \
+}                                                                              \
+                                                                               \
+static void                                                                    \
+d_tests_bound_##S(void)                                                        \
+{                                                                              \
+    D_TESTS_EXPECT( (d_tests_decided_##S((T)0.0))   &&                         \
+                    (d_tests_decided_##S((T)0.74))  &&                         \
+                    (d_tests_decided_##S((T)-0.74)),                           \
+                    #S " a pair that its bound leaves on its side");           \
+    D_TESTS_EXPECT( (!d_tests_decided_##S((T)0.76))   &&                       \
+                    (!d_tests_decided_##S((T)0.79))   &&                       \
+                    (!d_tests_decided_##S((T)-0.76))  &&                       \
+                    (!d_tests_decided_##S((T)-0.79)),                          \
+                    #S " a pair that its bound may take past a midpoint");     \
+                                                                               \
+    return;                                                                    \
+}
+
+#if !D_MATH_DBL_EVAL_WIDE
+D_TESTS_BOUND(dbl, double, dbl, DBL_EPSILON)
+#endif
+D_TESTS_BOUND(ldbl, long double, ldbl, LDBL_EPSILON)
+
 #if ( defined(__cplusplus) &&                                                  \
       (__cplusplus >= 201402L) )
 // dj_tests_four
@@ -1347,6 +1387,10 @@ main(int _argc, char** _argv)
 #endif
     d_tests_tails_ldbl();
     d_tests_quad();
+#if !D_MATH_DBL_EVAL_WIDE
+    d_tests_bound_dbl();
+#endif
+    d_tests_bound_ldbl();
 
     // with no last phase these are what the pairs make of them
 #if D_TESTS_SETTLED

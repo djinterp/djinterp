@@ -26,7 +26,7 @@
 * path:      /inc/djinterp/modules/math/c/complex/complex_functions_f.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.27
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -63,7 +63,12 @@ TABLE OF CONTENTS
 // the parts before this one whose names it uses
 #include "./complex_types.h"
 #include "./complex_arith_f.h"
+#include "./complex_arith_dbl.h"
+#include "./complex_arith_ldbl.h"
 #include "./complex_kernels_pure.h"
+#include "./complex_kernels_pure_powers.h"
+#include "./complex_kernels_pure_functions.h"
+#include "./complex_kernels_pure_functions_dbl.h"
 #include "./complex_kernels_lib_f.h"
 
 

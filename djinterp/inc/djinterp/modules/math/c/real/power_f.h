@@ -25,7 +25,7 @@
 * path:      /inc/djinterp/modules/math/c/real/power_f.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.17
-*                                                            revised: 2026.12.27
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -57,6 +57,8 @@ TABLE OF CONTENTS
 #include "../core/float_order.h"         // d_internal_math_binade_of_*,
                                          // _negative_*, d_math_next_up_*
 #include "../core/math_common.h"         // D_CONSTEXPR_CPP14_INLINE
+// the parts before this one whose names it uses
+#include "./power_kernels.h"
 
 
 // no multiply and add fused by the compiler in this header, where it can be

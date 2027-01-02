@@ -65,8 +65,9 @@ FOLDERS = {
                    "quaternion_kernels_dbl.h", "quaternion_functions_dbl.h",
                    "quaternion_f.h",
                    "quaternion_dbl.h", "quaternion_ldbl.h", "quaternion_cpp.h"],
-    "geometry": ["coord.h", "coord_f.h", "coord_dbl.h", "coord_ldbl.h",
-                 "coord_cpp.h", "plane.h", "isect.h"],
+    "geometry": ["coord.h", "coord_kernels.h", "coord_big.h",
+                 "coord_kernels_dbl.h", "coord_f.h", "coord_dbl.h",
+                 "coord_ldbl.h", "coord_cpp.h", "plane.h", "isect.h"],
     "number": ["rational.h", "decimal.h", "wide.h", "literal.h", "value.h",
                "value_wide.h"],
     "interval": ["interval.h", "interval_float.h"] +

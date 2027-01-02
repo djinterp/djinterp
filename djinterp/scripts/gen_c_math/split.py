@@ -249,10 +249,16 @@ SPLITS = {
          "one name for every family (C++)"),
     ],
     "coord.h": [
-        ("coord_f.h", None, "the float family"),
-        ("coord_dbl.h", r"^// 2\.  THE DOUBLE", "the double family"),
-        ("coord_ldbl.h", r"^// 3\.  THE LONG DOUBLE", "the long double family"),
-        ("coord_cpp.h", r"^// 4\.  ONE NAME",
+        ("coord_kernels.h", None, "the kernels every family shares"),
+        ("coord_big.h", r"^// 1\.4    ",
+         "the functions in 256 bits, which settle a value that its pair leaves "
+         "in doubt"),
+        ("coord_kernels_dbl.h", r"^// 1\.5    ",
+         "the kernels every family shares, in double"),
+        ("coord_f.h", r"^// 2\.  THE FLOAT", "the float family"),
+        ("coord_dbl.h", r"^// 3\.  THE DOUBLE", "the double family"),
+        ("coord_ldbl.h", r"^// 4\.  THE LONG DOUBLE", "the long double family"),
+        ("coord_cpp.h", r"^// 5\.  ONE NAME",
          "one name for every family, and for every level and any type (C++)"),
     ],
     "matrix.h": [
@@ -326,16 +332,23 @@ PART_CREATED_AT = {"complex_types.h": "2026.12.26",
                    "exponential_dbl_log.h": "2026.11.25",
                    "power_kernels.h": "2026.12.25", "power_f.h": "2026.12.17",
                    "power_dbl.h": "2026.12.17", "power_ldbl.h": "2026.12.17",
-                   "power_cpp.h": "2026.12.17"}
+                   "power_cpp.h": "2026.12.17",
+                   "coord_kernels.h": "2026.12.27",
+                   "coord_big.h": "2026.12.27",
+                   "coord_kernels_dbl.h": "2026.12.27"}
 PART_DATE = "2026.12.03"
 SPLIT_DATE = "2026.11.28"
 # a split header revised since SPLIT_DATE: its own date
 SPLIT_REVISED = {"exponential.h": "2026.12.27", "power.h": "2026.12.27",
                  "circular.h": "2026.12.21", "elementary.h": "2026.12.27",
                  "complex_number.h": "2026.12.27",
-                 "quaternion.h": "2026.12.27"}
+                 "quaternion.h": "2026.12.27", "coord.h": "2026.12.31"}
 # a part revised since PART_DATE: its own date
-PART_REVISED = {"quaternion_kernels_dbl.h": "2026.12.27",
+PART_REVISED = {"coord_ldbl.h": "2026.12.31",
+                "coord_kernels_dbl.h": "2026.12.31",
+                "coord_kernels.h": "2026.12.31", "coord_f.h": "2027.01.01",
+                "coord_dbl.h": "2027.01.01", "coord_big.h": "2026.12.31",
+                "quaternion_kernels_dbl.h": "2026.12.27",
                 "quaternion_functions_dbl.h": "2026.12.27",
                 "complex_types.h": "2026.12.27",
                 "complex_kernels_pure_powers.h": "2026.12.27",
@@ -345,20 +358,20 @@ PART_REVISED = {"quaternion_kernels_dbl.h": "2026.12.27",
                 "complex_arith_dbl.h": "2026.12.27",
                 "fixed_point.h": "2026.12.10", "reduction.h": "2026.12.22",
                 "exact_arithmetic.h": "2026.12.27",
-                "asin_acos.h": "2026.12.27",
-                "coord_cpp.h": "2026.12.18", "exponential_dbl.h": "2026.12.27",
+                "asin_acos.h": "2026.12.27", "coord_cpp.h": "2026.12.31",
+                "exponential_dbl.h": "2026.12.27",
                 "exponential_dbl_log.h": "2026.12.26",
                 "sin_table.h": "2026.12.11", "sin_cos_dbl.h": "2026.12.11",
                 "tan_dbl.h": "2026.12.11", "power_kernels.h": "2026.12.27",
-                "power_f.h": "2026.12.27", "power_dbl.h": "2026.12.27",
+                "power_f.h": "2027.01.01", "power_dbl.h": "2027.01.01",
                 "power_ldbl.h": "2026.12.27", "power_cpp.h": "2026.12.17",
                 "complex_cpp.h": "2026.12.27",
                 "complex_functions_c99.h": "2026.12.27",
-                "complex_functions_dbl.h": "2026.12.27",
-                "complex_functions_f.h": "2026.12.27",
+                "complex_functions_dbl.h": "2027.01.01",
+                "complex_functions_f.h": "2027.01.01",
                 "complex_functions_ldbl.h": "2026.12.27",
-                "complex_kernels_lib_dbl.h": "2026.12.27",
-                "complex_kernels_lib_f.h": "2026.12.27",
+                "complex_kernels_lib_dbl.h": "2027.01.01",
+                "complex_kernels_lib_f.h": "2027.01.01",
                 "complex_kernels_lib_ldbl.h": "2026.12.27",
                 "complex_kernels_pure.h": "2026.12.27",
                 "complex_kernels_pure_functions.h": "2026.12.27",
@@ -381,8 +394,8 @@ PART_REVISED = {"quaternion_kernels_dbl.h": "2026.12.27",
                 "decomp_ldbl_hessenberg.h": "2026.12.22",
                 "decomp_ldbl_hessenberg_pure.h": "2026.12.22",
                 "vector_dbl.h": "2026.12.27", "vector_f.h": "2026.12.27",
-                "vector_ldbl.h": "2026.12.26", "quaternion_f.h": "2026.12.27",
-                "quaternion_dbl.h": "2026.12.27",
+                "vector_ldbl.h": "2026.12.26", "quaternion_f.h": "2027.01.01",
+                "quaternion_dbl.h": "2027.01.01",
                 "quaternion_ldbl.h": "2026.12.27",
                 "quaternion_kernels.h": "2026.12.27",
                 "exponential_kernels.h": "2026.12.27",
@@ -391,9 +404,8 @@ PART_REVISED = {"quaternion_kernels_dbl.h": "2026.12.27",
                 "quaternion_big.h": "2026.12.27",
                 "quaternion_cpp.h": "2026.12.27",
                 "quaternion_functions.h": "2026.12.27",
-                "exponential_f.h": "2026.12.27",
-                "exponential_ldbl.h": "2026.12.26",
-                "sin_cos.h": "2026.12.27"}
+                "exponential_f.h": "2027.01.01",
+                "exponential_ldbl.h": "2026.12.26", "sin_cos.h": "2026.12.27"}
 
 
 def strip_c_comments(text):
@@ -438,7 +450,13 @@ def names_defined(text):
 
 
 def names_used(text):
-    return set(re.findall(r"[A-Za-z_]\w*", strip_c_comments(text)))
+    """every name in a slice of generated C, and each of the two that
+    D_INTERNAL_MATH_WORK (math_common.h) makes of the one it is given"""
+    code = strip_c_comments(text)
+    found = set(re.findall(r"[A-Za-z_]\w*", code))
+    for name in re.findall(r"\bD_INTERNAL_MATH_WORK\((\w+)\)", code):
+        found |= {name + "_dbl", name + "_ldbl"}
+    return found
 
 
 def guard_of(name):

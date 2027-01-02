@@ -25,7 +25,7 @@
 * path:      /inc/djinterp/modules/math/c/real/exponential/exponential_f.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.27
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -61,6 +61,8 @@ TABLE OF CONTENTS
                                                 // _binade_of_*
 #include "../../core/math_common.h"             // D_CONSTEXPR_CPP14_INLINE
 #include "../../../config/c/cfg_exponential.h"  // D_CFG_MATH_*_FAST
+// the parts before this one whose names it uses
+#include "./exponential_kernels.h"
 
 
 // no multiply and add fused by the compiler in this header, where it can be

@@ -51,7 +51,7 @@
 * path:      /inc/djinterp/modules/math/c/precision/big_functions.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.27
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -1640,8 +1640,8 @@ d_internal_math_spare_dbl(void)
 //   whether _p, finite, rounds to the family as every value within 2^-(P + 1)
 // _spare of it does, P the working type's precision; past a _spare of 1 it
 // never does. Where the family is as wide as the working type, a midpoint lies
-// half a last place from the high part, and the low part, made longer by _spare
-// of itself, must not reach it; where it is narrower a midpoint is the working
+// half a last place from the high part, and the low part must not reach it,
+// moved by as much either way; where it is narrower a midpoint is the working
 // type, and lies that near only as the high part itself, or the next, which the
 // sums at either end tell.
 D_CONSTEXPR_CPP14_INLINE bool
@@ -1656,7 +1656,17 @@ d_internal_math_decides_f(
     }
 
 #if (FLT_MANT_DIG == D_INTERNAL_MATH_WORK_MANT_DIG)
-    return ((_p.high + (_p.low + (_p.low * _spare))) == _p.high);
+    {
+        const dj_internal_math_work size   = (_p.high < 0.0) ?
+                                             -_p.high : _p.high;
+        // 2^-(P + 1), and 2^-20 of it for the roundings here
+        const dj_internal_math_work unit   =
+            D_INTERNAL_MATH_WORK_EPSILON * 0.2500002384185791015625;
+        const dj_internal_math_work margin = size * (unit * _spare);
+
+        return ( ((_p.high + (_p.low + margin)) == _p.high) &&
+                 ((_p.high + (_p.low - margin)) == _p.high) );
+    }
 #else
     {
         const dj_internal_math_work margin =
@@ -1895,8 +1905,8 @@ d_internal_math_settled_f(
 //   whether _p, finite, rounds to the family as every value within 2^-(P + 1)
 // _spare of it does, P the working type's precision; past a _spare of 1 it
 // never does. Where the family is as wide as the working type, a midpoint lies
-// half a last place from the high part, and the low part, made longer by _spare
-// of itself, must not reach it; where it is narrower a midpoint is the working
+// half a last place from the high part, and the low part must not reach it,
+// moved by as much either way; where it is narrower a midpoint is the working
 // type, and lies that near only as the high part itself, or the next, which the
 // sums at either end tell.
 D_CONSTEXPR_CPP14_INLINE bool
@@ -1911,7 +1921,17 @@ d_internal_math_decides_dbl(
     }
 
 #if (DBL_MANT_DIG == D_INTERNAL_MATH_WORK_MANT_DIG)
-    return ((_p.high + (_p.low + (_p.low * _spare))) == _p.high);
+    {
+        const dj_internal_math_work size   = (_p.high < 0.0) ?
+                                             -_p.high : _p.high;
+        // 2^-(P + 1), and 2^-20 of it for the roundings here
+        const dj_internal_math_work unit   =
+            D_INTERNAL_MATH_WORK_EPSILON * 0.2500002384185791015625;
+        const dj_internal_math_work margin = size * (unit * _spare);
+
+        return ( ((_p.high + (_p.low + margin)) == _p.high) &&
+                 ((_p.high + (_p.low - margin)) == _p.high) );
+    }
 #else
     {
         const dj_internal_math_work margin =
@@ -2150,8 +2170,8 @@ d_internal_math_settled_dbl(
 //   whether _p, finite, rounds to the family as every value within 2^-(P + 1)
 // _spare of it does, P long double's precision; past a _spare of 1 it never
 // does. Where the family is as wide as long double, a midpoint lies half a last
-// place from the high part, and the low part, made longer by _spare of itself,
-// must not reach it; where it is narrower a midpoint is a long double, and lies
+// place from the high part, and the low part must not reach it, moved by as
+// much either way; where it is narrower a midpoint is a long double, and lies
 // that near only as the high part itself, or the next, which the sums at either
 // end tell.
 D_CONSTEXPR_CPP14_INLINE bool
@@ -2166,7 +2186,15 @@ d_internal_math_decides_ldbl(
     }
 
 #if (LDBL_MANT_DIG == LDBL_MANT_DIG)
-    return ((_p.high + (_p.low + (_p.low * _spare))) == _p.high);
+    {
+        const long double size   = (_p.high < 0.0L) ? -_p.high : _p.high;
+        // 2^-(P + 1), and 2^-20 of it for the roundings here
+        const long double unit   = LDBL_EPSILON * 0.2500002384185791015625L;
+        const long double margin = size * (unit * _spare);
+
+        return ( ((_p.high + (_p.low + margin)) == _p.high) &&
+                 ((_p.high + (_p.low - margin)) == _p.high) );
+    }
 #else
     {
         const long double margin = ((_p.high < 0.0L) ? -_p.high : _p.high) *
