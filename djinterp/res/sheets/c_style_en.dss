@@ -180,7 +180,7 @@ file directive[name=include][form=quote]:not([header*="re_std/"])[pp-depth=0]:no
 
 #= re_std's includes sit in a // re_std group
 #  Each include of re_std must be in the group of re_std.
-file directive[name=include][header*="re_std/"]:is(comment[text="// re_std"] ... comment[form=line]:not([text="// re_std"]):has(+ directive[name=include]) ... *) {
+file directive[name=include][header*="re_std/"]:is(comment[text="// re_std"] ... comment[form=line]:not([text="// re_std"]):not([goes-on]):has(+ directive[name=include]) ... *) {
     violation: "Each include of re_std must be in the group of re_std.";
     severity:  warn;
 }

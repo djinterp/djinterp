@@ -17,7 +17,7 @@
 * path:      /src/djinterp/tools/dawk/ext/check/dtoken_node.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.12.31
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/check/dtoken_node.h"  // corresponding header
 // std
@@ -160,6 +160,8 @@ struct dj_internal_build
                                             // its #else or an #elif is passed
     uint32_t                   cond_depth;  // open conditionals
     bool                       corresponding;  // its header is included
+    uint32_t                   goes_on;     // the last comment beside code,
+                                            // or that goes on from one
 };
 
 // 1.2.2
@@ -2940,6 +2942,52 @@ d_internal_is_macro_parameter(
 }
 
 /**
+ * @brief Whether a line comment goes on from the one on the line above it: one
+ *        that stands beside code, or goes on itself, and starts in the same
+ *        column.
+ *
+ * @param[in,out] _build  the build; remembers the comment where the next may
+ *                        go on from it.
+ * @param[in]     _at     the line comment's token index.
+ * @return true if so; false otherwise.
+ *
+ * The guide's "additional-line" form: a summary beside an include, a member or
+ * a line of code, continued beneath itself.  The comments come in order, so
+ * the last one remembered answers for a run of any length.
+ */
+static
+bool
+d_internal_comment_goes_on(
+    struct dj_internal_build* _build,
+    uint32_t                  _at
+)
+{
+    const struct dj_token* const token   = &_build->tokens[_at];
+    const bool                   begins  =
+        ((token->flags & D_TOKEN_FLAG_LINE_START) != 0u);
+    bool                         goes_on = false;
+
+    // beneath the one remembered, with nothing between them
+    if ( (begins)    &&
+         (_at > 0u)  &&
+         (_build->goes_on == _at - 1u) )
+    {
+        const struct dj_token* const above = &_build->tokens[_at - 1u];
+
+        goes_on = ( (token->span.line == above->span.line + 1u) &&
+                    (token->span.column == above->span.column) );
+    }
+
+    if ( (goes_on) ||
+         (!begins) )
+    {
+        _build->goes_on = _at;
+    }
+
+    return goes_on;
+}
+
+/**
  * @brief Emits the node for any token that is neither a group nor a directive.
  *
  * @param[in,out] _build   the build.
@@ -3068,6 +3116,17 @@ d_internal_emit_leaf(
             d_internal_comment_marker(_build,
                                       _at,
                                       node);
+        }
+
+        // a summary or a remark carried on to this line
+        if ( ((token->flags & D_TOKEN_FLAG_COMMENT_LINE) != 0u) &&
+             (d_internal_comment_goes_on(_build,
+                                         _at)) )
+        {
+            (void)d_node_set_attribute(tree,
+                                       node,
+                                       "goes-on",
+                                       NULL);
         }
     }
 
@@ -4990,7 +5049,8 @@ d_token_node_build(
     build.tree    = _tree;
     build.source  = source;
     build.dialect = _dialect;
-    build.stats  = _out_stats ? _out_stats : &scratch;
+    build.stats   = _out_stats ? _out_stats : &scratch;
+    build.goes_on = D_SYNTAX_NONE;
 
     memset(build.stats,
            0,

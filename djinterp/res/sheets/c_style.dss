@@ -327,12 +327,13 @@ file:not([path*="re_std/"]) directive[name=include][form=angle]:is([header="stdi
 #  under a conditional is a language's own face and is left alone.  A
 #  re_std include is out of its group when another group's category
 #  comment, a line comment directly above an include, stands between
-#  the `// re_std` comment and it.
+#  the `// re_std` comment and it.  A line that the summary above goes on
+#  to (`goes-on`) is no category.
 file directive[name=include][header*="re_std/"] ... directive[name=include][form=quote][pp-depth=0]:not([header*="re_std/"]):not([corresponding]) {
     violation: "djinterp's includes come before re_std's";
     severity:  warn;
 }
-file comment[text="// re_std"] ... comment[form=line]:not([text="// re_std"]):has(+ directive[name=include]) ... directive[name=include][header*="re_std/"] {
+file comment[text="// re_std"] ... comment[form=line]:not([text="// re_std"]):not([goes-on]):has(+ directive[name=include]) ... directive[name=include][header*="re_std/"] {
     violation: "re_std's includes sit in a // re_std group";
     severity:  warn;
 }

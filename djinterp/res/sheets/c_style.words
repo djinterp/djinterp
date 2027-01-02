@@ -145,7 +145,7 @@ fact of-djinterp             : [form=quote]:not([header*="re_std/"])
 fact of-re-std               : [header*="re_std/"]
 fact says of include         : :has(> comment[text=$2])
 fact says                    : [text=$2]
-fact in-group fails          : :is(comment[text="// re_std"] ... comment[form=line]:not([text="// re_std"]):has(+ directive[name=include]) ... *)
+fact in-group fails          : :is(comment[text="// re_std"] ... comment[form=line]:not([text="// re_std"]):not([goes-on]):has(+ directive[name=include]) ... *)
 fact after-re-std            : :is(directive[name=include][header*="re_std/"] ... *)
 fact conditional fails       : [pp-depth=0]
 fact corresponding           : [corresponding]
