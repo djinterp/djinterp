@@ -366,21 +366,20 @@ namespace
                                               .limit<double>("x", 0.0),
                                           m::expr_status::no_convergence,
                                           m::expr_no_offset,
-                                          "expr_limit<Type>: the limits from "
+                                          "limit over x: the limits from "
                                           "below and above differ"))  &&
                         (d_tests_is_error(m::parse("x / abs(x)")
                                               .limit<double>("x", 0.0),
                                           m::expr_status::no_convergence,
                                           m::expr_no_offset,
-                                          "expr_limit<Type>: the limits from "
+                                          "limit over x: the limits from "
                                           "below and above differ"))  &&
                         (d_tests_is_error(m::parse("sin(1 / x)")
                                               .limit<double>("x", 0.0),
                                           m::expr_status::no_convergence,
                                           m::expr_no_offset,
-                                          "expr_limit<Type>: the values "
-                                          "settle on none as x nears the "
-                                          "point from above"))        &&
+                                          "limit over x: values that "
+                                          "settle on none"))          &&
                         (d_tests_is_error(m::parse("log(x)")
                                               .limit<double>(
                                                   "x",
@@ -391,9 +390,8 @@ namespace
                                                           left)),
                                           m::expr_status::no_convergence,
                                           m::expr_no_offset,
-                                          "expr_limit<Type>: the term is not "
-                                          "finite below the point, as x "
-                                          "nears it")),
+                                          "limit over x: a value on the way "
+                                          "that is no finite number")),
                         "sides that differ, values that settle on none, a "
                         "value not finite: no_convergence");
         D_TESTS_EXPECT( (std::isnan(m::parse("x").limit<double>(

@@ -645,11 +645,12 @@ NS_INTERNAL
     // 2.1.1
     // expr_work<Work>
     //   struct: what the methods of sums and series ask of the type they work
-    // in, a floating-point type or expr_pair: an index as its number; a
-    // number's magnitude, a long double, which bounds need no more than;
-    // whether it is finite; it times a power of 2; its nearest Type; the
-    // rounding of one operation, and a term's error, each relative; the most
-    // bits a whole number has in it; and the exponent its numbers are below.
+    // in, a floating-point type or expr_pair: an index, or a long double, as
+    // its number; a number's magnitude, a long double, which bounds need no
+    // more than; whether it is finite; it times a power of 2; its nearest
+    // Type; the rounding of one operation, and a term's error, each relative;
+    // the most bits a whole number has in it; and the exponent its numbers are
+    // below.
     template<typename Work>
     struct expr_work
     {
@@ -662,6 +663,14 @@ NS_INTERNAL
         )
         {
             return static_cast<Work>(_k);
+        }
+
+        static Work
+        of_long(
+            long double _x
+        )
+        {
+            return static_cast<Work>(_x);
         }
 
         static long double
@@ -725,6 +734,14 @@ NS_INTERNAL
         )
         {
             return expr_pair_of_index(_k);
+        }
+
+        static expr_pair
+        of_long(
+            long double _x
+        )
+        {
+            return expr_pair_of_long(_x);
         }
 
         static long double

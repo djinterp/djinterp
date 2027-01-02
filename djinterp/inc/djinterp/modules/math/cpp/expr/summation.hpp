@@ -10,14 +10,20 @@
 * SERIES, from a bound on, is computed in pairs of doubles, whatever the type,
 * by the method its terms allow that is nearest (series_method.hpp), to the
 * type's last place where that can be; where its terms do not shrink, or none
-* is within the tolerance, no_convergence. A LIMIT is found numerically: the
-* term evaluated at steps halving towards the point, from either side or both,
-* and Richardson's extrapolation of those values to the point; at an infinite
-* point, in 1/x. Values that grow without bound give an infinity; sides that
-* differ, or values that settle on none, no_convergence. A TAYLOR POLYNOMIAL
-* is symbolic: the term's derivatives (derivative.hpp) at the point, each over
+* is within the tolerance, no_convergence. A LIMIT is found by rules, exactly
+* (limit_exact.hpp), and where they do not know it numerically: the term
+* evaluated, in pairs of doubles, at steps halving towards the point, from
+* either side or both, and Richardson's extrapolation of those values to the
+* point; at an infinite point, in 1/x (summation_method.hpp). The caller may
+* ask for either alone. Values that grow without bound give an infinity; sides
+* that differ, or values that settle on none, no_convergence; and what the
+* rules alone do not know, no_closed_form. expr_limit with a point that is a
+* term gives the limit as a term, by the rules. A TAYLOR POLYNOMIAL is
+* symbolic: the term's derivatives (derivative.hpp) at the point, each over
 * its order's factorial, times the variable's distance from the point to that
-* power, simplified.
+* power, simplified; or its coefficients are numbers, by recurrences of the
+* term's own series (taylor_method.hpp), and no derivative is written, where
+* the caller asks for them, or for a list of them, expr_taylor_coefficients.
 *   ITS NAME. Until chunk 48 this header was series.hpp, the name of the
 * compile-time language's calculus/series.hpp; it is named for what step 27
 * fills it with, sums and products and the series and limits made of them
@@ -31,7 +37,8 @@
 *   STEPS. Step 27 (4c), its first part, filled every entry, chunk 100; its
 * second part added expr_expand, and moved the methods to
 * summation_method.hpp, below the folds; its third gave the series' its own
-* header and a working precision.
+* header and a working precision; its fourth, limits by rules, numeric ones and
+* finite sums in pairs of doubles, and coefficients as numbers.
 *
 * HOW TO USE
 * ----------
@@ -42,14 +49,19 @@
 *                                           m::expr_series_options(),
 *                                           &report);     // (pi - 1) / 2
 *     m::parse("sin(x) / x").limit<double>("x", 0)        // 1
+*     m::parse("(a ^ x - 1) / x").limit(
+*         "x", m::expr_number(m::value(0)), m::expr_limit_options(),
+*         m::declare("a", m::expr_domain::positive))      // log(a)
 *     m::parse("exp(x)").taylor("x", m::expr_number(m::value(0)), 4)
+*     m::parse("exp(sin(x))").taylor_coefficients<double>("x", 0.0, 20)
 *
 * OPTIONS
 * -------
 *   The index's bounds, the limit's point and the Taylor order are
 * arguments; the rest are summation_options.hpp's: a sum's summation, a
-* series' method, most terms, tolerance and working precision, and a limit's
-* side, first step and tolerance.
+* series' method, most terms, tolerance and working precision, a limit's side,
+* method, tolerance and working precision and what the rules take for granted,
+* and whether a Taylor polynomial's coefficients are terms or numbers.
 *
 * CONFIGURATION
 * -------------
@@ -82,12 +94,17 @@ TABLE OF CONTENTS
 3.  LIMITS
     ------
     1.  The entry
-         1.  expr_limit<Type>
+         1.  expr_point_value
+         2.  expr_limit<Type>
+    2.  The symbolic entry
+         1.  expr_limit
 4.  TAYLOR SERIES
     -------------
-    1.  The symbolic entries
+    1.  Its coefficients
+         1.  expr_taylor_coefficients<Type>
+    2.  The symbolic entries
          1.  expr_taylor
-    2.  In a term
+    3.  In a term
          1.  expr_holds_taylor
              expr_taylor_order
          2.  expr_expand_bound
@@ -103,6 +120,7 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
+#include <cmath>    // std::fabs, std::floor, std::ldexp
 #include <cstddef>  // std::size_t
 #include <limits>   // std::numeric_limits
 #include <string>   // std::string
@@ -117,11 +135,13 @@ TABLE OF CONTENTS
 #include "./domain.hpp"                   // expr_declarations
 #include "./evaluate.hpp"                 // expr_bindings
 #include "./expr_common.hpp"              // expr_result, expr_floating
+#include "./limit_exact.hpp"              // expr_limit_term
 #include "./numeric.hpp"                  // expr_numeric_function_of
 #include "./operator.hpp"                 // expr_op, expr_op_kind
 #include "./program.hpp"                  // expr_bound_in
 #include "./simplify.hpp"                 // expr_simplify
 #include "./substitute.hpp"               // expr_substitute
+#include "./taylor_method.hpp"            // expr_jet_coefficients
 #include "./summation_method.hpp"         // expr_compensated, ...
 #include "./summation_options.hpp"        // expr_sum_options, ...
 #include "./term.hpp"                     // expr_term
@@ -134,6 +154,62 @@ NS_MATH
 //==============================================================================
 // 1.  SUMS AND PRODUCTS
 //==============================================================================
+
+NS_INTERNAL
+
+    // expr_folded_in_pairs
+    //   function: whether the sum of _term over _index from _from to _to, or
+    // with _product its product, its other variables _bindings', has a value
+    // in pairs of doubles, rounded once to _out; false where a part of it, or
+    // a variable, has none there.
+    template<typename Type>
+    bool
+    expr_folded_in_pairs(
+        const expr_term&     _term,
+        const std::string&   _index,
+        dj_math_imax         _from,
+        dj_math_imax         _to,
+        const expr_bindings& _bindings,
+        bool                 _product,
+        Type&                _out
+    )
+    {
+        expr_context context;
+        expr_bound   bound;
+
+        context.sums       = expr_sum_options(expr_summation::pairs);
+        context.most_terms = 0;
+        bound.binding      = ( (_product) ? expr_binding::product
+                                          : expr_binding::sum );
+        bound.body         = _term;
+        bound.variable     = _index;
+        bound.bounds.push_back(expr_number(value(_from)));
+        bound.bounds.push_back(expr_number(value(_to)));
+
+        // bounds the type holds as they are, or else those of long double's
+        const long double most =
+            std::ldexp(1.0L, std::numeric_limits<Type>::digits);
+
+        if ( (std::fabs(static_cast<long double>(_from)) <= most) &&
+             (std::fabs(static_cast<long double>(_to)) <= most) )
+        {
+            const expr_result<Type> found = expr_bound_in<Type>(
+                ok<expr_bound, expr_error>(bound), _bindings, context);
+
+            _out = ( (found.is_ok()) ? found.value() : _out );
+
+            return found.is_ok();
+        }
+
+        const expr_result<long double> found = expr_bound_in<long double>(
+            ok<expr_bound, expr_error>(bound), _bindings, context);
+
+        _out = ( (found.is_ok()) ? static_cast<Type>(found.value()) : _out );
+
+        return found.is_ok();
+    }
+
+NS_END  // internal
 
 // 1.1    The entries
 //------------------------------------------------------------------------------
@@ -180,9 +256,17 @@ expr_sum(
         return err<Type, expr_error>(made.error());
     }
 
-    internal::expr_numeric_function<Type> f = made.value();
+    internal::expr_numeric_function<Type> f      = made.value();
     internal::expr_compensated<Type>      sum(
-        _options.summation == expr_summation::compensated);
+        _options.summation != expr_summation::plain);
+    Type                                  paired = Type(0.0);
+
+    if ( (_options.summation == expr_summation::pairs) &&
+         (internal::expr_folded_in_pairs(_term, _index, _from, _to,
+                                         _bindings, false, paired)) )
+    {
+        return ok<Type, expr_error>(paired);
+    }
 
     // each index from _from to _to, the last checked before it is passed
     for (dj_math_imax k = _from; _from <= _to; ++k)
@@ -211,18 +295,21 @@ expr_sum(
  * @param[in] _to        the last value of the index; no term where it is
  *                       below _from.
  * @param[in] _bindings  the values of the term's other variables.
+ * @param[in] _options   where its summation is pairs, the product is
+ *                       computed in pairs of doubles and rounded once.
  * @return the product, 1 for no term, as the type's multiplications give
- *         it; or the compiled term's error, or unbound_variable for another
- *         variable no binding gives.
+ *         it, or in pairs; or the compiled term's error, or
+ *         unbound_variable for another variable no binding gives.
  */
 template<typename Type>
 D_NODISCARD expr_result<Type>
 expr_product(
-    const expr_term&     _term,
-    const std::string&   _index,
-    dj_math_imax         _from,
-    dj_math_imax         _to,
-    const expr_bindings& _bindings = expr_bindings()
+    const expr_term&        _term,
+    const std::string&      _index,
+    dj_math_imax            _from,
+    dj_math_imax            _to,
+    const expr_bindings&    _bindings = expr_bindings(),
+    const expr_sum_options& _options  = expr_sum_options()
 )
 {
     D_STATIC_ASSERT(internal::expr_floating<Type>::value,
@@ -242,6 +329,13 @@ expr_product(
 
     internal::expr_numeric_function<Type> f       = made.value();
     Type                                  product = Type(1.0);
+
+    if ( (_options.summation == expr_summation::pairs) &&
+         (internal::expr_folded_in_pairs(_term, _index, _from, _to,
+                                         _bindings, true, product)) )
+    {
+        return ok<Type, expr_error>(product);
+    }
 
     // each index from _from to _to, the last checked before it is passed
     for (dj_math_imax k = _from; _from <= _to; ++k)
@@ -353,23 +447,54 @@ expr_series(
 
 // 3.1    The entry
 //------------------------------------------------------------------------------
-// 3.1.1
+NS_INTERNAL
+
+    // 3.1.1
+    // expr_point_value
+    //   function: the point _point of a limit as a value: exact where it is a
+    // multiple of 2^-16 below 2^31, a number its type holds as it was meant,
+    // 3 or 1/4, which the rules can then tell from another; else the long
+    // double it is, so that a tenth rounded is not taken for a tenth.
+    inline value
+    expr_point_value(
+        long double _point
+    )
+    {
+        const long double whole  = 65536.0L;
+        const long double scaled = _point * whole;
+
+        return ( ( (std::fabs(_point) < 2147483648.0L) &&
+                   (std::floor(scaled) == scaled) )
+                     ? value::ratio(static_cast<dj_math_imax>(scaled),
+                                    static_cast<dj_math_imax>(whole))
+                     : value(_point) );
+    }
+
+NS_END  // internal
+
+// 3.1.2
 // expr_limit<Type>
 /**
- * @brief The limit of a term as a variable nears a point, numerically, in
- *        float, double or long double.
+ * @brief The limit of a term as a variable nears a point, in float, double
+ *        or long double.
  *
  * @param[in] _term      the term.
  * @param[in] _variable  the variable; a binding of it is passed over.
  * @param[in] _point     the point it nears; an infinity is neared from the
- *                       one side there is, in 1/x.
+ *                       one side there is. The rules take a multiple of
+ *                       2^-16 for the exact number it is; any other, as 0.1
+ *                       rounded to the type, for one near it.
  * @param[in] _bindings  the values of the term's other variables.
- * @param[in] _options   the side, both by default; the first step; and the
- *                       relative tolerance, 0 for 2^(-digits / 2).
+ * @param[in] _options   the side, both by default; the method, by rules,
+ *                       and numerically where they do not know; and what
+ *                       each of them takes.
+ * @param[out] _report   where not null, the method that gave the limit, and
+ *                       a numeric one's error's estimate and precision.
  * @return the limit, an infinity where the values grow without bound, a NaN
  *         where the point is one; or no_convergence where the values
  *         settle on none, the two sides differ, or a value on the way is
- *         not finite, or the compiled term's error, or unbound_variable
+ *         not finite; or no_closed_form where the rules alone are asked and
+ *         do not know; or the compiled term's error, or unbound_variable
  *         for another variable no binding gives.
  */
 template<typename Type>
@@ -379,30 +504,104 @@ expr_limit(
     const std::string&        _variable,
     Type                      _point,
     const expr_bindings&      _bindings = expr_bindings(),
-    const expr_limit_options& _options  = expr_limit_options()
+    const expr_limit_options& _options  = expr_limit_options(),
+    expr_limit_report*        _report   = D_NULLPTR
 )
 {
     D_STATIC_ASSERT(internal::expr_floating<Type>::value,
                     "expr_limit<Type>: Type is float, double or long "
                     "double.");
 
-    expr_result<internal::expr_numeric_function<Type> > made =
-        internal::expr_numeric_function_of<Type>(_term,
-                                                 _variable,
-                                                 _bindings);
-
-    // the term's error, or an unbound variable's
-    if (made.is_err())
+    // a term made by default
+    if (_term.empty())
     {
-        return err<Type, expr_error>(made.error());
+        return err<Type, expr_error>(internal::expr_no_term());
     }
 
-    internal::expr_numeric_function<Type> f = made.value();
+    expr_bound                  bound;
+    expr_context                context;
+    internal::expr_program_note note;
 
-    return internal::expr_limit_with(f,
-                                     _point,
-                                     _options,
-                                     _variable);
+    bound.binding    = expr_binding::limit;
+    bound.body       = _term;
+    bound.variable   = _variable;
+    bound.bounds.push_back(expr_number(internal::expr_point_value(
+        static_cast<long double>(_point))));
+    context.limits   = _options;
+    context.failures = expr_failure::error;
+
+    const expr_result<Type> found = internal::expr_bound_in<Type>(
+        ok<expr_bound, expr_error>(bound), _bindings, context, &note);
+
+    if (_report != D_NULLPTR)
+    {
+        *_report = note.limit;
+    }
+
+    return found;
+}
+
+// 3.2    The symbolic entry
+//------------------------------------------------------------------------------
+// 3.2.1
+// expr_limit
+/**
+ * @brief The limit of a term as a variable nears a point, a term, by rules,
+ *        exactly (limit_exact.hpp).
+ *
+ * @param[in] _term      the term.
+ * @param[in] _variable  the variable, a real number.
+ * @param[in] _point     the point it nears, a term: a number, inf, -inf, or
+ *                       one of other variables.
+ * @param[in] _options   the side, both by default; the most steps; and
+ *                       whether a part that reads another variable is taken
+ *                       for a number that is not 0. The method is the
+ *                       rules', whatever it says.
+ * @param[in] _declared  the declared domains of the term's variables.
+ * @return the limit, simplified, inf or -inf where it is one; or
+ *         no_convergence where there is none, the two sides differing;
+ *         no_closed_form where the rules do not know it; or
+ *         missing_operand for a term or a point made by default.
+ */
+D_NODISCARD inline expr_result<expr_term>
+expr_limit(
+    const expr_term&          _term,
+    const std::string&        _variable,
+    const expr_term&          _point,
+    const expr_limit_options& _options  = expr_limit_options(),
+    const expr_declarations&  _declared = expr_declarations()
+)
+{
+    // a term or a point made by default
+    if ( (_term.empty()) || (_point.empty()) )
+    {
+        return err<expr_term, expr_error>(
+            expr_error(expr_status::missing_operand,
+                       expr_no_offset,
+                       "expr_limit: a term or a point made by default, with "
+                       "none"));
+    }
+
+    expr_term                          limit;
+    const internal::expr_limit_reached reached =
+        internal::expr_limit_term(_term, _variable, _point, _options,
+                                  _declared, limit);
+
+    if (!limit.empty())
+    {
+        return ok<expr_term, expr_error>(expr_simplify(limit, _declared));
+    }
+
+    return err<expr_term, expr_error>(
+        internal::expr_call_error(
+            expr_binding::limit,
+            _variable,
+            (reached == internal::expr_limit_reached::nowhere)
+                ? expr_status::no_convergence
+                : expr_status::no_closed_form,
+            (reached == internal::expr_limit_reached::nowhere)
+                ? "the limits from below and above differ"
+                : "a limit the rules do not know"));
 }
 
 
@@ -410,9 +609,183 @@ expr_limit(
 // 4.  TAYLOR SERIES
 //==============================================================================
 
-// 4.1    The symbolic entries
+// 4.1    Its coefficients
 //------------------------------------------------------------------------------
 // 4.1.1
+// expr_taylor_coefficients<Type>
+/**
+ * @brief The coefficients of a term's Taylor polynomial in a variable about
+ *        a point, in float, double or long double, with no derivative taken
+ *        (taylor_method.hpp).
+ *
+ * @param[in] _term      the term.
+ * @param[in] _variable  the variable; a binding of it is passed over.
+ * @param[in] _point     the point.
+ * @param[in] _order     the polynomial's degree.
+ * @param[in] _bindings  the values of the term's other variables.
+ * @param[in] _options   the precision they are computed in, pairs of doubles
+ *                       by default, rounded once; the next one down where a
+ *                       part of the term has no value there.
+ * @return the _order + 1 of them, that of (_variable - _point)^k the kth
+ *         derivative at _point over k!; or not_differentiable where the term
+ *         has none there, or the first error a fold of it finds.
+ */
+template<typename Type>
+D_NODISCARD expr_result<std::vector<Type> >
+expr_taylor_coefficients(
+    const expr_term&           _term,
+    const std::string&         _variable,
+    Type                       _point,
+    unsigned                   _order,
+    const expr_bindings&       _bindings = expr_bindings(),
+    const expr_taylor_options& _options  = expr_taylor_options()
+)
+{
+    D_STATIC_ASSERT(internal::expr_floating<Type>::value,
+                    "expr_taylor_coefficients<Type>: Type is float, double "
+                    "or long double.");
+
+    typedef std::vector<Type> coefficients;
+
+    coefficients           made;
+    expr_error             error;
+    expr_bindings          inside = _bindings;
+    const long double      point  = static_cast<long double>(_point);
+    expr_working_precision with   = _options.precision;
+    bool                   found  = false;
+
+    // no term, or one a fold finds an error in
+    if (_term.empty())
+    {
+        return err<coefficients, expr_error>(internal::expr_no_term());
+    }
+
+    inside.at(_variable, value(_point));
+
+    if (internal::expr_unfolded_error(_term, inside, true, error))
+    {
+        return err<coefficients, expr_error>(error);
+    }
+
+#if D_INTERNAL_MATH_EXPR_PAIRS
+    if (with == expr_working_precision::pairs)
+    {
+        found = internal::expr_jet_coefficients<expr_pair>(
+            _term, _variable, point, _order, _bindings, made, error);
+    }
+#endif  // D_INTERNAL_MATH_EXPR_PAIRS
+
+    // the next ones down
+    if ( (!found) && (with != expr_working_precision::own) )
+    {
+        found = internal::expr_jet_coefficients<long double>(
+            _term, _variable, point, _order, _bindings, made, error);
+    }
+
+    if (with == expr_working_precision::own)
+    {
+        found = internal::expr_jet_coefficients<Type>(
+            _term, _variable, point, _order, _bindings, made, error);
+    }
+
+    return ( (found) ? ok<coefficients, expr_error>(made)
+                     : err<coefficients, expr_error>(error) );
+}
+
+NS_INTERNAL
+
+    // expr_taylor_numbers
+    //   function: whether _term's Taylor polynomial in _variable about _point
+    // was found with numbers for its coefficients, neither reading another
+    // variable, written to _out; or its error, to _error.
+    inline bool
+    expr_taylor_numbers(
+        const expr_term&           _term,
+        const std::string&         _variable,
+        const expr_term&           _point,
+        unsigned                   _order,
+        const expr_taylor_options& _options,
+        expr_term&                 _out,
+        expr_error&                _error
+    )
+    {
+        const std::vector<std::string> read = expr_variables(_term);
+        const expr_result<long double> at   = ( (expr_variables(_point)
+                                                     .empty())
+            ? expr_evaluate<long double>(_point)
+            : err<long double, expr_error>(expr_no_term()) );
+
+        // another variable, or no number for a point
+        if ( (at.is_err())                                     ||
+             (!(std::fabs(at.value()) <=
+                    std::numeric_limits<long double>::max()))  ||
+             (read.size() > 1)                                 ||
+             ( (read.size() == 1) && (read[0] != _variable) ) )
+        {
+            return false;
+        }
+
+        const expr_result<std::vector<long double> > found =
+            expr_taylor_coefficients<long double>(_term, _variable,
+                                                  at.value(), _order,
+                                                  expr_bindings(), _options);
+
+        if (found.is_err())
+        {
+            _error = found.error();
+
+            return true;
+        }
+
+        const expr_term distance = expr_simplify(
+            expr_application(expr_op(expr_op_kind::sub),
+                             expr_variable(_variable), _point));
+
+        // the sum of the coefficients that are not 0
+        for (std::size_t k = 0; k < found.value().size(); ++k)
+        {
+            const long double c     = found.value()[k];
+            const expr_term   by    = expr_number(value(std::fabs(c)));
+            const expr_term   power =
+                ( (k == 1)
+                      ? distance
+                      : expr_application(
+                            expr_op(expr_op_kind::pow), distance,
+                            expr_number(value(
+                                static_cast<dj_math_imax>(k)))) );
+            const expr_term   piece =
+                ( (k == 0)
+                      ? by
+                      : expr_application(expr_op(expr_op_kind::mul), by,
+                                         power) );
+
+            if (c == 0.0L)
+            {
+                continue;
+            }
+
+            // the first by its sign, the others added or subtracted
+            _out = ( (_out.empty())
+                         ? ( (c < 0.0L)
+                                 ? expr_application(
+                                       expr_op(expr_op_kind::neg), piece)
+                                 : piece )
+                         : expr_application(
+                               expr_op( (c < 0.0L) ? expr_op_kind::sub
+                                                   : expr_op_kind::add ),
+                               _out, piece) );
+        }
+
+        _out = ( (_out.empty()) ? expr_number(value(0)) : _out );
+
+        return true;
+    }
+
+NS_END  // internal
+
+// 4.2    The symbolic entries
+//------------------------------------------------------------------------------
+// 4.2.1
 // expr_taylor
 /**
  * @brief The Taylor polynomial of a term in a variable about a point, its
@@ -423,6 +796,9 @@ expr_limit(
  * @param[in] _point     the point, a term.
  * @param[in] _order     the polynomial's degree.
  * @param[in] _declared  the declared domains of the term's variables.
+ * @param[in] _options   the coefficients: terms, by default; or numbers,
+ *                       where neither the term nor the point reads another
+ *                       variable.
  * @return the polynomial, the sum over k to _order of the kth derivative at
  *         _point over k!, times (_variable - _point)^k, simplified; each
  *         factorial exact while it is an integer of the value layer, to
@@ -432,11 +808,12 @@ expr_limit(
  */
 D_NODISCARD inline expr_result<expr_term>
 expr_taylor(
-    const expr_term&         _term,
-    const std::string&       _variable,
-    const expr_term&         _point,
-    unsigned                 _order,
-    const expr_declarations& _declared
+    const expr_term&           _term,
+    const std::string&         _variable,
+    const expr_term&           _point,
+    unsigned                   _order,
+    const expr_declarations&   _declared,
+    const expr_taylor_options& _options = expr_taylor_options()
 )
 {
     // a term or a point made by default
@@ -447,6 +824,19 @@ expr_taylor(
                        expr_no_offset,
                        "expr_taylor: a term or a point made by default, "
                        "with none"));
+    }
+
+    expr_term  numbers;
+    expr_error error;
+
+    // numbers for coefficients, where they are asked for and there are some
+    if ( (_options.coefficients == expr_coefficients::numbers) &&
+         (internal::expr_taylor_numbers(_term, _variable, _point, _order,
+                                        _options, numbers, error)) )
+    {
+        return ( (numbers.empty())
+                     ? err<expr_term, expr_error>(error)
+                     : ok<expr_term, expr_error>(numbers) );
     }
 
     const expr_term distance =
@@ -553,11 +943,11 @@ expr_taylor(
                        expr_declarations());
 }
 
-// 4.2    In a term
+// 4.3    In a term
 //------------------------------------------------------------------------------
 NS_INTERNAL
 
-    // 4.2.1
+    // 4.3.1
     // expr_holds_taylor
     //   function: whether _term holds a call of taylor.
     inline bool
@@ -613,7 +1003,7 @@ NS_INTERNAL
         return ( (most == 0u) || (_order <= most) );
     }
 
-    // 4.2.2
+    // 4.3.2
     // expr_expand_bound
     //   function: a call of taylor, _bound, its parts written out already, as
     // its polynomial at its place. Where its point reads a variable of the
@@ -674,7 +1064,7 @@ NS_INTERNAL
 
 NS_END  // internal
 
-// 4.2.3
+// 4.3.3
 // expr_expand
 /**
  * @brief A term with each call of taylor written out as its polynomial, as

@@ -7,17 +7,19 @@
 * (program.hpp), so that both give one answer. An infinite series' methods
 * are series_method.hpp's.
 *   A SUM adds its terms plainly, or compensated, as the sum of two numbers of
-* the type. A LIMIT is found by Richardson's extrapolation of the values at
-* steps halving towards the point, from either side or both.
+* the type. A LIMIT, where the rules (limit_exact.hpp) are not asked or do not
+* know, is found by Richardson's extrapolation of the values at steps halving
+* towards the point, from either side or both, in the working precision asked
+* for; and each side estimates its error.
 * summation.hpp's banner says what each gives, and summation_options.hpp
 * what each may be asked.
 *   A METHOD takes its function by reference, as an object called at a point
-* of the type and answering in the type, and names nothing of the language's
+* of the working type and answering in it, and names nothing of the language's
 * terms.
 *   STEPS. Step 27 (4c), its first part, wrote the methods, in
 * summation.hpp; its second part moved them here, below the folds; its
 * third the series' to a header of their own, and made a compensated sum
-* one of two numbers.
+* one of two numbers; its fourth gave a limit a working precision.
 *
 * HOW TO USE
 * ----------
@@ -50,9 +52,11 @@ TABLE OF CONTENTS
 2.  LIMITS
     ------
     1.  expr_limit_state
-    2.  expr_limit_from
-    3.  expr_limit_answer
-    4.  expr_limit_with
+    2.  expr_limit_side_found
+        expr_limit_grows
+    3.  expr_limit_from
+    4.  expr_limit_agreed
+    5.  expr_limit_with
 */
 
 #ifndef DJINTERP_MATH_EXPR_SUMMATION_METHOD_HPP
@@ -64,15 +68,13 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cmath>    // std::fabs, std::floor, std::ldexp, std::pow
+#include <cmath>    // std::fabs, std::floor, std::ldexp
 #include <cstddef>  // std::size_t
 #include <limits>   // std::numeric_limits
-#include <string>   // std::string
 #include <vector>   // std::vector
 // djinterp
 #include "../../c/core/math_common.h"     // dj_math_imax
 #include "../math_common.hpp"             // NS_MATH
-#include "./expr_common.hpp"              // expr_result, expr_error
 #include "./pair.hpp"                     // expr_pair, expr_work
 #include "./pair_function.hpp"            // expr_pair_whole
 #include "./summation_options.hpp"        // expr_limit_options
@@ -206,334 +208,305 @@ NS_INTERNAL
 
     // 2.1
     // expr_limit_state
-    //   enum: what one side of a limit came to: a finite value; an
-    // infinity, the values growing without bound; values that settle on
-    // none; or a value that is not finite on the way.
+    //   enum: what one side of a limit, or a limit, came to: a finite value;
+    // an infinity, the values growing without bound; values that settle on
+    // none; a value that is not finite on the way; or two sides that differ.
     enum class expr_limit_state
     {
         finite,
         infinite,
         unsettled,
-        not_finite
+        not_finite,
+        differs
     };
 
     // 2.2
+    // expr_limit_side_found<Work>
+    //   struct: what one side came to: its state; its value, or its infinity;
+    // the estimate of its error, a magnitude; and the greatest of the values
+    // read, or of its own, which a tolerance is of.
+    template<typename Work>
+    struct expr_limit_side_found
+    {
+        expr_limit_state state;
+        Work             value;
+        long double      error;
+        long double      size;
+
+        expr_limit_side_found()
+            : state(expr_limit_state::unsettled),
+              value(Work(0.0)),
+              error(std::numeric_limits<long double>::infinity()),
+              size(0.0L)
+        {}
+    };
+
+    // expr_limit_grows
+    //   function: whether the last six of _values are each at least 1.5 times
+    // the one before, of one sign.
+    template<typename Work>
+    bool
+    expr_limit_grows(
+        const std::vector<Work>& _values
+    )
+    {
+        typedef expr_work<Work> work;
+
+        const std::size_t count = _values.size();
+        bool              grows = (count >= 7);
+
+        for (std::size_t j = count - 6; ( (grows) && (j < count) ); ++j)
+        {
+            grows = ( ( (_values[j] > Work(0.0)) ==
+                        (_values[j - 1] > Work(0.0)) )  &&
+                      (work::size(_values[j]) >=
+                           1.5L * work::size(_values[j - 1])) );
+        }
+
+        return grows;
+    }
+
+    // 2.3
     // expr_limit_from
     //   function: the limit of _g(h) as h falls to 0 from _first, halving:
     // Neville's table of the values, extrapolated to 0 in h as Richardson's
-    // is, its entry of least error estimate taken, until the error grows
-    // past twice the least, 20 values at most; finite where that error is
-    // within _tolerance of the greater of the answer and the table's
-    // values' magnitude. Otherwise, with 12 values at least, infinite where
-    // each of the last six is at least 1.5 times the one before, of one
-    // sign. _answer, the limit; _size, the table's values' greatest
-    // magnitude.
-    template<typename Type, typename Function>
-    expr_limit_state
+    // is, its entry of least error estimate taken, until the error grows past
+    // twice the least, 20 values at most, or 28 in pairs of doubles; finite
+    // where that error is within _tolerance of the greater of the answer and
+    // the table's values' magnitude. Otherwise, with 12 values at least,
+    // infinite where the last six grow.
+    template<typename Work, typename Function>
+    expr_limit_side_found<Work>
     expr_limit_from(
-        Function& _g,
-        Type      _first,
-        Type      _tolerance,
-        Type&     _answer,
-        Type&     _size
+        Function&   _g,
+        Work        _first,
+        long double _tolerance
     )
     {
-        const std::size_t levels  = 20;
-        const Type        largest = std::numeric_limits<Type>::max();
-        std::vector<Type> values;
-        std::vector<Type> prev;
-        std::vector<Type> row;
-        Type              error   = largest;
-        Type              h       = _first;
-        bool              stopped = false;
+        typedef expr_work<Work> work;
 
-        _answer = Type(0.0);
-        _size   = Type(0.0);
+        const std::size_t           levels  = ( (work::digits > 64) ? 28
+                                                                    : 20 );
+        std::vector<Work>           values;
+        std::vector<Work>           prev;
+        std::vector<Work>           row;
+        Work                        h       = _first;
+        bool                        stopped = false;
+        expr_limit_side_found<Work> found;
 
-        for (std::size_t i = 0; i < levels; ++i, h *= Type(0.5))
+        for (std::size_t i = 0; i < levels; ++i, h = work::scaled(h, -1))
         {
-            const Type y = _g(h);
+            const Work y = _g(h);
 
             // a NaN or an infinity on the way
-            if (!(std::fabs(y) <= largest))
+            if (!work::finite(y))
             {
-                return expr_limit_state::not_finite;
+                found.state = expr_limit_state::not_finite;
+
+                return found;
             }
 
             values.push_back(y);
 
+            // the table given up: the values that tell whether they grow
+            if (stopped)
+            {
+                if (values.size() >= 12)
+                {
+                    break;
+                }
+
+                continue;
+            }
+
+            found.size = ( (work::size(y) > found.size) ? work::size(y)
+                                                        : found.size );
+            row.assign(i + 1, Work(0.0));
+            row[0] = y;
+
+            double factor = 1.0;
+
             // Neville's table, while its error estimates still fall
-            if (!stopped)
+            for (std::size_t j = 1; j <= i; ++j)
             {
-                _size = ( (std::fabs(y) > _size) ? std::fabs(y) : _size );
-                row.assign(i + 1, Type(0.0));
-                row[0] = y;
+                factor *= 2.0;
+                row[j]  = row[j - 1] +
+                          ((row[j - 1] - prev[j - 1]) / Work(factor - 1.0));
 
-                // the first value: no extrapolation yet
-                if (i == 0)
+                const long double left  = work::size(row[j] - row[j - 1]);
+                const long double right = work::size(row[j] - prev[j - 1]);
+                const long double guess = ( (left > right) ? left : right );
+
+                if (guess <= found.error)
                 {
-                    _answer = y;
-                    prev    = row;
-
-                    continue;
-                }
-
-                Type factor = Type(1.0);
-
-                for (std::size_t j = 1; j <= i; ++j)
-                {
-                    factor *= Type(2.0);
-                    row[j]  = row[j - 1] +
-                              (row[j - 1] - prev[j - 1]) /
-                                  (factor - Type(1.0));
-
-                    const Type left  = std::fabs(row[j] - row[j - 1]);
-                    const Type right = std::fabs(row[j] - prev[j - 1]);
-                    const Type guess = ( (left > right) ? left : right );
-
-                    if (guess <= error)
-                    {
-                        error   = guess;
-                        _answer = row[j];
-                    }
-                }
-
-                stopped = ( (i >= 3)                                    &&
-                            (std::fabs(row[i] - prev[i - 1]) >=
-                                 Type(2.0) * error) );
-                prev    = row;
-
-                // settled within the tolerance: no more values needed
-                if (stopped)
-                {
-                    const Type scale = ( (std::fabs(_answer) > _size)
-                                             ? std::fabs(_answer)
-                                             : _size );
-
-                    if (error <= _tolerance * scale)
-                    {
-                        return expr_limit_state::finite;
-                    }
+                    found.error = guess;
+                    found.value = row[j];
                 }
             }
-            else if (values.size() >= 12)
+
+            stopped = ( (i >= 3) &&
+                        (work::size(row[i] - prev[i - 1]) >=
+                             2.0L * found.error) );
+            prev    = row;
+
+            const long double at    = work::size(found.value);
+            const long double scale = ( (at > found.size) ? at
+                                                          : found.size );
+
+            // settled within the tolerance: no more values needed
+            if ( ( (stopped) || (i + 1 == levels) ) &&
+                 (found.error <= _tolerance * scale) )
             {
-                break;
+                found.state = expr_limit_state::finite;
+                found.size  = scale;
+
+                return found;
             }
         }
 
-        const Type scale = ( (std::fabs(_answer) > _size)
-                                 ? std::fabs(_answer)
-                                 : _size );
-
-        // within the tolerance at the last value
-        if (error <= _tolerance * scale)
+        if (expr_limit_grows(values))
         {
-            return expr_limit_state::finite;
+            found.state = expr_limit_state::infinite;
+            found.error = 0.0L;
+            found.value = Work( (values.back() > Work(0.0))
+                                    ? std::numeric_limits<double>::infinity()
+                                    : -std::numeric_limits<
+                                          double>::infinity() );
         }
 
-        const std::size_t count = values.size();
-        bool              grows = (count >= 7);
-
-        // each of the last six at least 1.5 times the one before, one sign
-        for (std::size_t j = count - 6; ( (grows) && (j < count) ); ++j)
-        {
-            grows = ( (values[j] * values[j - 1] > Type(0.0))  &&
-                      (std::fabs(values[j]) >=
-                           Type(1.5) * std::fabs(values[j - 1])) );
-        }
-
-        if (grows)
-        {
-            _answer = ( (values[count - 1] > Type(0.0))
-                            ? std::numeric_limits<Type>::infinity()
-                            : -std::numeric_limits<Type>::infinity() );
-
-            return expr_limit_state::infinite;
-        }
-
-        return expr_limit_state::unsettled;
-    }
-
-    // 2.3
-    // expr_limit_answer
-    //   function: the limit the sides taken came to: a side whose value on
-    // the way is not finite, or whose values settle on none, no_convergence;
-    // one side, its value; both, their mean where each is finite and they
-    // agree within _tolerance of the greater of the values' magnitudes, or
-    // their infinity where both are one of one sign, else no_convergence.
-    // The sides are [0] above the point, [1] below it.
-    template<typename Type>
-    expr_result<Type>
-    expr_limit_answer(
-        const expr_limit_state _reached[2],
-        const bool             _taken[2],
-        const Type             _answer[2],
-        const Type             _size[2],
-        Type                   _tolerance,
-        const std::string&     _variable
-    )
-    {
-        typedef expr_limit_state state;
-
-        const std::string who = "expr_limit<Type>: ";
-
-        // each side taken: a value that is not finite, or none settled on
-        for (int s = 0; s < 2; ++s)
-        {
-            const std::string where = ( (s == 0) ? "above" : "below" );
-
-            if ( (_taken[s]) && (_reached[s] == state::not_finite) )
-            {
-                return err<Type, expr_error>(
-                    expr_error(expr_status::no_convergence,
-                               expr_no_offset,
-                               who + "the term is not finite " + where +
-                                   " the point, as " + _variable +
-                                   " nears it"));
-            }
-
-            if ( (_taken[s]) && (_reached[s] == state::unsettled) )
-            {
-                return err<Type, expr_error>(
-                    expr_error(expr_status::no_convergence,
-                               expr_no_offset,
-                               who + "the values settle on none as " +
-                                   _variable + " nears the point from " +
-                                   where));
-            }
-        }
-
-        // one side
-        if (!(_taken[0] && _taken[1]))
-        {
-            return ok<Type, expr_error>( (_taken[0]) ? _answer[0]
-                                                     : _answer[1] );
-        }
-
-        const Type gap   = std::fabs(_answer[0] - _answer[1]);
-        Type       scale = ( (_size[0] > _size[1]) ? _size[0] : _size[1] );
-
-        scale = ( (std::fabs(_answer[0]) > scale) ? std::fabs(_answer[0])
-                                                  : scale );
-
-        // both infinite, of one sign; or both finite and within the
-        // tolerance
-        if ( ( (_reached[0] == state::infinite)  &&
-               (_reached[1] == state::infinite)  &&
-               (_answer[0] == _answer[1]) )                 ||
-             ( (_reached[0] == state::finite)  &&
-               (_reached[1] == state::finite)  &&
-               (gap <= _tolerance * scale) ) )
-        {
-            return ok<Type, expr_error>(
-                (_reached[0] == state::infinite)
-                    ? _answer[0]
-                    : Type(0.5) * (_answer[0] + _answer[1]));
-        }
-
-        return err<Type, expr_error>(
-            expr_error(expr_status::no_convergence,
-                       expr_no_offset,
-                       who + "the limits from below and above differ"));
+        return found;
     }
 
     // 2.4
-    // expr_limit_with
-    //   function: the limit of _f as _variable nears _point, as _options say,
-    // an infinite point neared from the one side there is, in 1/x; or
-    // no_convergence.
-    template<typename Type, typename Function>
-    expr_result<Type>
-    expr_limit_with(
-        Function&                 _f,
-        Type                      _point,
-        const expr_limit_options& _options,
-        const std::string&        _variable
+    // expr_limit_agreed
+    //   function: what two sides, _a and _b, come to together: the state of one
+    // that has no value; their mean, where each is finite and they agree within
+    // _tolerance of the greater of their magnitudes; their infinity, where both
+    // are one of one sign; or that they differ.
+    template<typename Work>
+    expr_limit_side_found<Work>
+    expr_limit_agreed(
+        const expr_limit_side_found<Work>& _a,
+        const expr_limit_side_found<Work>& _b,
+        long double                        _tolerance
     )
     {
+        typedef expr_work<Work>  work;
         typedef expr_limit_state state;
 
-        const Type largest   = std::numeric_limits<Type>::max();
-        const Type tolerance =
-            ( (_options.tolerance > 0.0L)
-                  ? static_cast<Type>(_options.tolerance)
-                  : std::pow(Type(2.0),
-                             -static_cast<Type>(
-                                 std::numeric_limits<Type>::digits) /
-                                 Type(2.0)) );
+        expr_limit_side_found<Work> both = _a;
+
+        // one with no value
+        if ( (_a.state != state::finite) && (_a.state != state::infinite) )
+        {
+            return _a;
+        }
+
+        if ( (_b.state != state::finite) && (_b.state != state::infinite) )
+        {
+            return _b;
+        }
+
+        const long double scale = ( (_a.size > _b.size) ? _a.size : _b.size );
+        const bool        alike = ( (_a.state == _b.state) &&
+                                    ( (_a.value > Work(0.0)) ==
+                                      (_b.value > Work(0.0)) ) );
+
+        // two infinities, or two numbers
+        if (_a.state == state::infinite)
+        {
+            both.state = ( (alike) ? state::infinite : state::differs );
+
+            return both;
+        }
+
+        if ( (_b.state != state::finite) ||
+             (!(work::size(_a.value - _b.value) <= _tolerance * scale)) )
+        {
+            both.state = state::differs;
+
+            return both;
+        }
+
+        both.value = work::scaled(_a.value + _b.value, -1);
+        both.error = ( (_a.error > _b.error) ? _a.error : _b.error );
+        both.size  = scale;
+
+        return both;
+    }
+
+    // 2.5
+    // expr_limit_with
+    //   function: the limit of _f as its variable nears _point, as _options
+    // say, within _tolerance, an infinite point neared from the one side there
+    // is, in 1/x.
+    template<typename Work, typename Function>
+    expr_limit_side_found<Work>
+    expr_limit_with(
+        Function&                 _f,
+        const Work&               _point,
+        const expr_limit_options& _options,
+        long double               _tolerance
+    )
+    {
+        typedef expr_work<Work> work;
+
+        expr_limit_side_found<Work> sides[2];
+        const double                step =
+            static_cast<double>(_options.step);
 
         // a NaN: the arithmetic's own answer
-        if (!(_point == _point))
+        if (_point != _point)
         {
-            return ok<Type, expr_error>(_point);
-        }
+            sides[0].state = expr_limit_state::finite;
+            sides[0].value = _point;
 
-        Type  answer[2]  = { Type(0.0), Type(0.0) };
-        Type  size[2]    = { Type(0.0), Type(0.0) };
-        state reached[2] = { state::unsettled, state::unsettled };
-        bool  taken[2]   = { false, false };
+            return sides[0];
+        }
 
         // an infinite point: the one side there is, in t = 1/x from above 0
-        if (!(std::fabs(_point) <= largest))
+        if (!work::finite(_point))
         {
-            const Type sign  = ( (_point > Type(0.0)) ? Type(1.0)
-                                                      : Type(-1.0) );
-            const Type first = ( (_options.step > 0.0L)
-                                     ? static_cast<Type>(_options.step)
-                                     : Type(0.125) );
-            auto       g     = [&_f, sign](Type _t)
-                               {
-                                   return _f(sign / _t);
-                               };
+            const Work sign( (_point > Work(0.0)) ? 1.0 : -1.0 );
+            auto       g = [&_f, &sign](const Work& _t) -> Work
+                           {
+                               return _f(sign / _t);
+                           };
 
-            reached[0] = expr_limit_from(g,
-                                         first,
-                                         tolerance,
-                                         answer[0],
-                                         size[0]);
-            taken[0]   = true;
+            return expr_limit_from(g,
+                                   Work( (step > 0.0) ? step : 0.125 ),
+                                   _tolerance);
         }
-        else
+
+        const long double at    = work::size(_point);
+        const double      first =
+            ( (step > 0.0)
+                  ? step
+                  : static_cast<double>( (at > 1.0L) ? at : 1.0L ) / 8.0 );
+
+        // from above, then from below, as the side says
+        for (int s = 0; s < 2; ++s)
         {
-            const Type scale = ( (std::fabs(_point) > Type(1.0))
-                                     ? std::fabs(_point)
-                                     : Type(1.0) );
-            const Type first = ( (_options.step > 0.0L)
-                                     ? static_cast<Type>(_options.step)
-                                     : scale / Type(8.0) );
+            const Work sign( (s == 0) ? 1.0 : -1.0 );
+            auto       g = [&_f, &_point, &sign](const Work& _h) -> Work
+                           {
+                               return _f(_point + (sign * _h));
+                           };
 
-            // from above, then from below, as the side says
-            for (int s = 0; s < 2; ++s)
+            if (_options.side != ( (s == 0) ? expr_limit_side::left
+                                            : expr_limit_side::right ))
             {
-                const Type sign = ( (s == 0) ? Type(1.0) : Type(-1.0) );
-                auto       g    = [&_f, &_point, sign](Type _h)
-                                  {
-                                      return _f(_point + sign * _h);
-                                  };
-
-                if ( (_options.side == expr_limit_side::both)       ||
-                     ( (s == 0) &&
-                       (_options.side == expr_limit_side::right) )  ||
-                     ( (s == 1) &&
-                       (_options.side == expr_limit_side::left) ) )
-                {
-                    reached[s] = expr_limit_from(g,
-                                                 first,
-                                                 tolerance,
-                                                 answer[s],
-                                                 size[s]);
-                    taken[s]   = true;
-                }
+                sides[s] = expr_limit_from(g, Work(first), _tolerance);
             }
         }
 
-        return expr_limit_answer(reached,
-                                 taken,
-                                 answer,
-                                 size,
-                                 tolerance,
-                                 _variable);
+        // one side, or both
+        if (_options.side != expr_limit_side::both)
+        {
+            return sides[ (_options.side == expr_limit_side::right) ? 0 : 1 ];
+        }
+
+        return expr_limit_agreed(sides[0], sides[1], _tolerance);
     }
 
 NS_END  // internal

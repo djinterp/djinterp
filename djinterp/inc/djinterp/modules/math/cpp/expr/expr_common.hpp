@@ -166,7 +166,8 @@ enum class expr_status
     no_convergence     = 11,  // a numeric method stopped at its limit
                               // without converging (4b, 4c)
     no_closed_form     = 12,  // an antiderivative the table of elementary
-                              // forms does not give (4d)
+                              // forms does not give (4d); a limit the rules
+                              // do not know (4c)
     bad_binding        = 13,  // a call that binds a variable, whose second
                               // argument is none, or a limit whose side is
                               // none (4c)

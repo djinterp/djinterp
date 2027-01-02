@@ -157,16 +157,26 @@
 * product folds its body at each index, exact where each term is, of any kind
 * + or * takes, a product's factors in their order; a series, or a sum to
 * inf, whose sum is a rational number series_exact.hpp knows is exact; and any
-* other, or a limit, is a long double, or a complex number of them. The body's
+* other is a long double, or a complex number of them. A limit is by the rules
+* where they know it (limit_exact.hpp), the other variables their values',
+* exact where its term is; else numeric, a long double. The body's
 * error comes first, even where no index reaches it, then the bounds'. One
 * that has no value - a series or a limit that does not converge, a bound of
 * a sum that is no whole number, more terms than the context's most_terms -
 * is a NaN in a type and a domain error as a value, as arithmetic's errors
-* are, so that a branch of piecewise not taken may hold one; or, where the
-* context's failures asks for it, the fold's error. A series is computed in
-* pairs of doubles, whatever the type (series_method.hpp). A call of taylor
+* are; or, where the context's failures asks for it, the fold's error. A
+* series, and a limit taken numerically, are computed in pairs of doubles,
+* whatever the type (series_method.hpp, summation_method.hpp), and a finite
+* sum where the context asks for it. A call of taylor
 * is not_expanded: expr_expand writes it out first (summation.hpp), as every
 * member of the handle does.
+*   PIECEWISE computes its conditions in turn, and then the branch of the
+* first that holds; no other branch, nor a condition after that one, is
+* computed, whatever it would cost or come to. An error that no value would
+* change is still the fold's, the first in the term's order, wherever it
+* stands: a name of no function, a variable not bound, a number of operands
+* an operation does not take, and in a type a literal; so that a term is
+* sound or not whatever its variables' values.
 *   STEPS. Step 14 (2b) filled both folds for numbers, variables and the
 * arithmetic, step 15 (2c) for calls, constants and the factorial, step 16
 * (2d) for the relations and logic, piecewise a call, step 19 (3a) for the
@@ -181,7 +191,8 @@
 * Chunk 47 gave the complex fold's operations a form that takes their
 * operands where they lie, with no vector, which a compiled term runs
 * (expr/program.hpp, S395). Step 27 (4c), its second part, added the calls
-* that bind a variable, and the fold that meets them whole (binder.hpp).
+* that bind a variable, and the fold that meets them whole (binder.hpp); its
+* fourth, limits by the rules, and piecewise's branch taken alone.
 *
 * HOW TO USE
 * ----------
@@ -244,7 +255,8 @@ TABLE OF CONTENTS
          3.  expr_running_value
          4.  expr_no_value
          5.  expr_series_exact
-         6.  expr_bound_value
+         6.  expr_value_branches
+         7.  expr_bound_value
 3.  THE FOLDS
     ---------
     1.  In a floating-point type
@@ -262,7 +274,7 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cmath>    // std::fabs, std::isinf
+#include <cmath>    // std::fabs, std::isfinite, std::isinf
 #include <cstddef>  // std::size_t
 #include <limits>   // std::numeric_limits
 #include <string>   // std::string
@@ -277,10 +289,12 @@ TABLE OF CONTENTS
 #include "./complex_kind.hpp"          // expr_complex_of
 #include "./expr_common.hpp"           // expr_result
 #include "./function_table.hpp"        // the tables
+#include "./limit_exact.hpp"           // expr_limit_exact
 #include "./logic.hpp"                 // the relations, logic
 #include "./matrix_kind.hpp"           // expr_matrix
 #include "./quaternion_kind.hpp"       // expr_is_quaternion
 #include "./operator.hpp"              // expr_signature
+#include "./substitute.hpp"            // expr_substitute
 #include "./summation_method.hpp"      // expr_index_in
 #include "./term.hpp"                  // expr_term
 #include "./token.hpp"                 // expr_read_decimal
@@ -483,6 +497,17 @@ NS_INTERNAL
 
         return ( (descriptor != D_NULLPTR) &&
                  (descriptor->m_arity == _operands) );
+    }
+
+    // expr_literal_error
+    //   function: the error of a vector or a matrix a fold in a type meets.
+    inline expr_error
+    expr_literal_error()
+    {
+        return expr_error(expr_status::bad_shape,
+                          expr_no_offset,
+                          "expr_evaluate<Type>: a vector or a matrix has no "
+                          "value in a type");
     }
 
     // expr_index_error
@@ -917,6 +942,26 @@ NS_INTERNAL
             return expr_nan_of<Type>::make();
         }
 
+        // whether a condition is true, 1, false, 0, or a NaN, unknown, 2; and
+        // what piecewise gives where every one of its is false
+        static int
+        truth(
+            const Type& _x
+        )
+        {
+            return ( (expr_is_nan_of(_x)) ? 2 : ( (_x != Type(0)) ? 1 : 0 ) );
+        }
+
+        static Type
+        nowhere(
+            const expr_context& _context
+        )
+        {
+            static_cast<void>(_context);
+
+            return nan();
+        }
+
         static Type
         apply(
             expr_op_kind             _kind,
@@ -1290,6 +1335,30 @@ NS_INTERNAL
             }
 
             return ( (_x.z == number_type(Type(0))) ? Type(0) : Type(1) );
+        }
+
+        // truth, nowhere
+        //   whether a condition is true, 1, false, 0, or unknown, 2; and what
+        // piecewise gives where every one of its is false: a NaN in both
+        // parts, or where real results are asked a real one.
+        static int
+        truth(
+            const carrier& _x
+        )
+        {
+            const Type of = truth_of(_x);
+
+            return ( (std::isnan(of)) ? 2 : ( (of != Type(0)) ? 1 : 0 ) );
+        }
+
+        static carrier
+        nowhere(
+            const expr_context& _context
+        )
+        {
+            return ( (_context.real_results)
+                         ? nan()
+                         : of_complex(expr_nan_of<number_type>::make()) );
         }
 
         // apply_complex
@@ -1709,6 +1778,19 @@ NS_INTERNAL
     );
 
     // 2.5.6
+    // expr_value_branches
+    //   function: piecewise's arguments _x as a value, as expr_typed_branches
+    // has them in a type: a condition that is an error passes, and one that is
+    // no boolean is a domain error, as is piecewise where every condition is
+    // false.
+    inline expr_result<value>
+    expr_value_branches(
+        const std::vector<expr_term>& _x,
+        const expr_bindings&          _bindings,
+        const expr_context&           _context
+    );
+
+    // 2.5.7
     // expr_bound_value
     //   function: a binding call as a value, its other variables _bindings': a
     // sum or a product of its body's values, folded at each index, exact where
@@ -1818,11 +1900,7 @@ NS_INTERNAL
         // a literal: no value in a type
         if (expr_is_literal(_op.kind))
         {
-            return err<carrier, expr_error>(
-                expr_error(expr_status::bad_shape,
-                           expr_no_offset,
-                           "expr_evaluate<Type>: a vector or a matrix "
-                           "has no value in a type"));
+            return err<carrier, expr_error>(expr_literal_error());
         }
 
         // indexing: in a type no operand is a matrix, so a NaN
@@ -1863,6 +1941,221 @@ NS_INTERNAL
                                                         x.size()));
     }
 
+    // expr_operation_error
+    //   function: whether the operation _op of _count operands has an error
+    // whatever they are, with _typed in a type: that written to _error.
+    inline bool
+    expr_operation_error(
+        const expr_op& _op,
+        std::size_t    _count,
+        bool           _typed,
+        expr_error&    _error
+    )
+    {
+        if ( (_typed) && (expr_is_literal(_op.kind)) )
+        {
+            _error = expr_literal_error();
+
+            return true;
+        }
+
+        if (_op.kind == expr_op_kind::index)
+        {
+            _error = ( (expr_index_takes(_count))
+                           ? _error
+                           : expr_index_error(_count) );
+
+            return !expr_index_takes(_count);
+        }
+
+        if (_op.kind == expr_op_kind::call)
+        {
+            const expr_result<const expr_function*> function =
+                expr_function_of(_op, _count);
+
+            _error = ( (function.is_err()) ? function.error() : _error );
+
+            return function.is_err();
+        }
+
+        if ( (expr_is_literal(_op.kind)) || (expr_takes(_op.kind, _count)) )
+        {
+            return false;
+        }
+
+        _error = expr_fold_error(_op, _count);
+
+        return true;
+    }
+
+    // expr_unfolded_error
+    //   function: whether _term, a part a fold does not compute, as a branch of
+    // piecewise not taken, has an error the fold would find before computing
+    // it, the first of them, written to _error: a name of no function or
+    // constant, a number of operands or arguments one does not take, a call
+    // that binds badly, a variable _bindings do not give, and with _typed a
+    // literal, which has no value in a type. So a term's errors do not depend
+    // on its branches' conditions.
+    inline bool
+    expr_unfolded_error(
+        const expr_term&     _term,
+        const expr_bindings& _bindings,
+        bool                 _typed,
+        expr_error&          _error
+    )
+    {
+        // a leaf
+        if (!expr_is_application(_term))
+        {
+            const expr_atom& atom = expr_atom_of(_term);
+
+            if (atom.kind == expr_atom_kind::constant)
+            {
+                const expr_result<const expr_named_constant*> constant =
+                    expr_constant_of(atom.text);
+
+                _error = ( (constant.is_err()) ? constant.error() : _error );
+
+                return constant.is_err();
+            }
+
+            if ( (atom.kind != expr_atom_kind::variable) ||
+                 (_bindings.find(atom.text) != D_NULLPTR) )
+            {
+                return false;
+            }
+
+            _error = expr_unbound(atom.text);
+
+            return true;
+        }
+
+        const expr_op&         op     = expr_op_of(_term);
+        std::vector<expr_term> parts  = expr_operands_of(_term);
+        const std::size_t      count  = parts.size();
+        expr_bindings          inside = _bindings;
+
+        // a call that binds: its body, its own variable known, and its bounds
+        if (expr_binding_of(op) != expr_binding::none)
+        {
+            const expr_result<expr_bound> bound = expr_bound_of(_term);
+
+            if (bound.is_err())
+            {
+                _error = bound.error();
+
+                return true;
+            }
+
+            if (bound.value().binding == expr_binding::taylor)
+            {
+                _error = expr_error(expr_status::not_expanded,
+                                    expr_no_offset,
+                                    "taylor is written out by expr_expand "
+                                    "before a fold");
+
+                return true;
+            }
+
+            inside.at(bound.value().variable, value(0));
+
+            if (expr_unfolded_error(bound.value().body, inside, _typed,
+                                    _error))
+            {
+                return true;
+            }
+
+            parts = bound.value().bounds;
+        }
+
+        for (std::size_t i = 0; i < parts.size(); ++i)
+        {
+            if (expr_unfolded_error(parts[i], _bindings, _typed, _error))
+            {
+                return true;
+            }
+        }
+
+        if (expr_binding_of(op) != expr_binding::none)
+        {
+            return false;
+        }
+
+        return expr_operation_error(op, count, _typed, _error);
+    }
+
+    // expr_carried_in, expr_typed_branches
+    //   functions: the fold in Type of a term, the number it carries; and of
+    // piecewise's arguments _x: each condition in turn till one is true or
+    // unknown, a NaN, which is then its value; the value of the true one's
+    // branch; and no other branch computed, only asked for its error.
+    template<typename Type>
+    typename expr_typed<Type>::carried
+    expr_carried_in(
+        const expr_term&     _term,
+        const expr_bindings& _bindings,
+        const expr_context&  _context
+    );
+
+    template<typename Type>
+    typename expr_typed<Type>::carried
+    expr_typed_branches(
+        const std::vector<expr_term>& _x,
+        const expr_bindings&          _bindings,
+        const expr_context&           _context
+    )
+    {
+        typedef expr_typed<Type>        typed;
+        typedef typename typed::carrier carrier;
+        typedef typename typed::carried carried;
+
+        carried     answer = ok<carrier, expr_error>(typed::nowhere(_context));
+        bool        taken  = false;
+        bool        holds  = false;
+        expr_error  error;
+
+        for (std::size_t i = 0; i < _x.size(); ++i)
+        {
+            const bool condition = ( (i % 2 == 0) && (i + 1 < _x.size()) );
+
+            // a branch not taken, or a condition after one that is
+            if ( (taken) || ( (!condition) && (i % 2 == 1) && (!holds) ) )
+            {
+                if (expr_unfolded_error(_x[i], _bindings, true, error))
+                {
+                    return err<carrier, expr_error>(error);
+                }
+
+                continue;
+            }
+
+            const carried found = expr_carried_in<Type>(_x[i], _bindings,
+                                                        _context);
+
+            if (found.is_err())
+            {
+                return found;
+            }
+
+            // a condition, or the branch it or the otherwise takes
+            if (condition)
+            {
+                const int truth = typed::truth(found.value());
+
+                holds  = (truth == 1);
+                taken  = (truth == 2);
+                answer = ( (taken) ? found : answer );
+            }
+            else
+            {
+                taken  = true;
+                answer = found;
+            }
+        }
+
+        return answer;
+    }
+
 NS_END  // internal
 
 // 3.1.1
@@ -1897,43 +2190,68 @@ expr_evaluate(
                     "double, or the math::complex of one; a math::value "
                     "comes from expr_evaluate with an expr_context.");
 
-    using typed  = internal::expr_typed<Type>;
-    using answer = typename typed::carried;
-
     // no term: a term made by default
     if (_term.empty())
     {
         return err<Type, expr_error>(internal::expr_no_term());
     }
 
-    return typed::result(expr_fold<answer>(
-        _term,
-        // a leaf: a number, a constant, or a bound variable
-        [&_bindings](const expr_atom& _atom) -> answer
-        {
-            return internal::expr_typed_leaf<Type>(_bindings,
-                                                   _atom);
-        },
-        // an application: its operands' first error, or the operation
-        [&_context](const expr_op&             _op,
-                    const std::vector<answer>& _operands) -> answer
-        {
-            return internal::expr_typed_application<Type>(_context,
-                                                          _op,
-                                                          _operands);
-        },
-        // a call that binds a variable: compiled, and run
-        [&_bindings, &_context](const expr_term&               _call,
-                                const expr_result<expr_bound>& _bound)
-            -> answer
-        {
-            static_cast<void>(_call);
+    return internal::expr_typed<Type>::result(
+        internal::expr_carried_in<Type>(_term, _bindings, _context));
+}
 
-            return internal::expr_bound_in<Type>(_bound,
+NS_INTERNAL
+
+    // expr_carried_in
+    //   function: 3.1's, defined once what it calls is.
+    template<typename Type>
+    typename expr_typed<Type>::carried
+    expr_carried_in(
+        const expr_term&     _term,
+        const expr_bindings& _bindings,
+        const expr_context&  _context
+    )
+    {
+        typedef typename expr_typed<Type>::carried answer;
+
+        return expr_fold<answer>(
+            _term,
+            // a leaf: a number, a constant, or a bound variable
+            [&_bindings](const expr_atom& _atom) -> answer
+            {
+                return expr_typed_leaf<Type>(_bindings,
+                                             _atom);
+            },
+            // an application: its operands' first error, or the operation
+            [&_context](const expr_op&             _op,
+                        const std::vector<answer>& _operands) -> answer
+            {
+                return expr_typed_application<Type>(_context,
+                                                    _op,
+                                                    _operands);
+            },
+            // a call that binds a variable: compiled, and run
+            [&_bindings, &_context](const expr_term&               _call,
+                                    const expr_result<expr_bound>& _bound)
+                -> answer
+            {
+                static_cast<void>(_call);
+
+                return expr_bound_in<Type>(_bound,
+                                           _bindings,
+                                           _context);
+            },
+            // piecewise: the branch taken
+            [&_bindings, &_context](const std::vector<expr_term>& _x)
+                -> answer
+            {
+                return expr_typed_branches<Type>(_x,
                                                  _bindings,
                                                  _context);
-        }));
-}
+            });
+    }
+
+NS_END  // internal
 
 // 3.2    As a value
 //------------------------------------------------------------------------------
@@ -2038,10 +2356,76 @@ expr_evaluate(
             return internal::expr_bound_value(_bound,
                                               _bindings,
                                               _context);
+        },
+        // piecewise: the branch taken
+        [&_bindings, &_context](const std::vector<expr_term>& _x) -> answer
+        {
+            return internal::expr_value_branches(_x,
+                                                 _bindings,
+                                                 _context);
         });
 }
 
 NS_INTERNAL
+
+    // expr_value_branches
+    //   function: 2.5.6's, defined once the fold it calls is.
+    inline expr_result<value>
+    expr_value_branches(
+        const std::vector<expr_term>& _x,
+        const expr_bindings&          _bindings,
+        const expr_context&           _context
+    )
+    {
+        value      answer(D_MATH_VALUE_ERROR_DOMAIN);
+        bool       taken = false;
+        bool       holds = false;
+        expr_error error;
+
+        for (std::size_t i = 0; i < _x.size(); ++i)
+        {
+            const bool condition = ( (i % 2 == 0) && (i + 1 < _x.size()) );
+
+            // a branch not taken, or a condition after one that is
+            if ( (taken) || ( (!condition) && (i % 2 == 1) && (!holds) ) )
+            {
+                if (expr_unfolded_error(_x[i], _bindings, false, error))
+                {
+                    return err<value, expr_error>(error);
+                }
+
+                continue;
+            }
+
+            const expr_result<value> found = expr_evaluate(_x[i], _bindings,
+                                                           _context);
+
+            if (found.is_err())
+            {
+                return found;
+            }
+
+            // the branch a condition or the otherwise takes
+            if (!condition)
+            {
+                taken  = true;
+                answer = found.value();
+
+                continue;
+            }
+
+            // a condition: an error passes, and no boolean is one
+            if (!found.value().to(holds))
+            {
+                taken  = true;
+                answer = ( (found.value().kind() == D_MATH_VALUE_ERROR)
+                               ? found.value()
+                               : answer );
+            }
+        }
+
+        return ok<value, expr_error>(answer);
+    }
 
     // expr_failed_value
     //   function: a binding call as a value that has none: a domain error, or
@@ -2098,9 +2482,147 @@ NS_INTERNAL
                                     _out)) );
     }
 
+    // expr_limit_value
+    //   function: the value of a limit found by the rules, _term, which does
+    // not read _variable, the limit's: where it is a finite long double, by
+    // _term's own in pairs of doubles, where the options ask for them, so that
+    // what cancels in it costs none of its digits.
+    inline expr_result<value>
+    expr_limit_value(
+        const expr_term&     _term,
+        const std::string&   _variable,
+        const expr_bindings& _bindings,
+        const expr_context&  _context
+    )
+    {
+        typedef math::complex<long double> number;
+
+        const expr_result<value> found = expr_evaluate(_term, _bindings,
+                                                       _context);
+        long double              x     = 0.0L;
+
+        if ( (found.is_err())                     ||
+             (!expr_is_application(_term))        ||
+             (_context.limits.precision !=
+                  expr_working_precision::pairs)  ||
+             (found.value().is_exact())           ||
+             (!found.value().to(x))               ||
+             (!std::isfinite(x)) )
+        {
+            return found;
+        }
+
+        // the limit at 0 of what reads no variable: it, where it is
+        expr_bound   bound;
+        expr_context context = _context;
+
+        bound.binding         = expr_binding::limit;
+        bound.body            = _term;
+        bound.variable        = _variable;
+        bound.bounds.push_back(expr_number(value(0)));
+        context.limits.method = expr_limit_method::symbolic;
+
+        const typename expr_typed<number>::carried again =
+            expr_bound_in<number>(ok<expr_bound, expr_error>(bound), _bindings,
+                                  context);
+
+        return ( ( (again.is_ok())       &&
+                   (again.value().real)  &&
+                   (std::isfinite(again.value().z.real())) )
+                     ? ok<value, expr_error>(value(again.value().z.real()))
+                     : found );
+    }
+
+    // expr_ruled_value
+    //   function: whether the limit _bound has a value by the rules
+    // (limit_exact.hpp), or has none by them, the term's other variables the
+    // values _bindings give them; and so its value, or its failure, in _out.
+    inline bool
+    expr_ruled_value(
+        const expr_bound&     _bound,
+        const expr_bindings&  _bindings,
+        const expr_context&   _context,
+        expr_result<value>&   _out
+    )
+    {
+        typedef expr_limit_reached reached;
+
+        std::vector<std::string> read;
+        expr_bound               bound   = _bound;
+        expr_limit_options       options = _context.limits;
+
+        options.side = ( (_bound.sided) ? _bound.side : options.side );
+        expr_read_variables(_bound.body, read);
+        expr_read_variables(_bound.bounds[0], read);
+
+        // each variable's value in its place
+        for (std::size_t i = 0; i < read.size(); ++i)
+        {
+            const value* given = _bindings.find(read[i]);
+
+            if (given == D_NULLPTR)
+            {
+                continue;
+            }
+
+            bound.bounds[0] = expr_substitute(bound.bounds[0], read[i],
+                                              expr_number(*given));
+
+            if (read[i] != bound.variable)
+            {
+                bound.body = expr_substitute(bound.body, read[i],
+                                             expr_number(*given));
+            }
+        }
+
+        const expr_limit_found found =
+            expr_limit_exact(bound.body, bound.variable, bound.bounds[0],
+                             options, expr_declarations());
+        const long double      inf   =
+            std::numeric_limits<long double>::infinity();
+
+        // by what the rules say
+        switch (found.reached)
+        {
+            case reached::finite:
+                _out = expr_limit_value(found.term, bound.variable, _bindings,
+                                        _context);
+
+                return true;
+            case reached::above:
+            case reached::below:
+                _out = ok<value, expr_error>(
+                    value( (found.reached == reached::above) ? inf : -inf ));
+
+                return true;
+            case reached::nowhere:
+                _out = expr_failed_value(_bound, _context,
+                                         expr_status::no_convergence,
+                                         "the limits from below and above "
+                                         "differ");
+
+                return true;
+            case reached::unknown:
+            default:
+                break;
+        }
+
+        if (options.method != expr_limit_method::symbolic)
+        {
+            return false;
+        }
+
+        _out = expr_failed_value(_bound, _context,
+                                 expr_status::no_closed_form,
+                                 "a limit the rules do not know");
+
+        return true;
+    }
+
     // expr_infinite_value
     //   function: a series or a limit, or a sum to infinity, as a value: a
-    // series' rational sum, where _context asks for it and it is known; and
+    // series' rational sum, where _context asks for it and it is known; a
+    // limit by the rules, where _context asks them and they know; and
     // otherwise a long double, or a complex number of them, computed there.
     inline expr_result<value>
     expr_infinite_value(
@@ -2111,7 +2633,8 @@ NS_INTERNAL
     {
         typedef math::complex<long double> number;
 
-        value exact;
+        value        exact;
+        expr_context context = _context;
 
         if ( (_context.series.exact) &&
              (expr_exact_series_value(_bound, _bindings, _context, exact)) )
@@ -2119,8 +2642,30 @@ NS_INTERNAL
             return ok<value, expr_error>(exact);
         }
 
+        // a limit by the rules, once each part of it is known to be sound
+        if ( (_bound.is_ok())                                 &&
+             (_bound.value().binding == expr_binding::limit)  &&
+             (_context.limits.method != expr_limit_method::numeric) )
+        {
+            expr_result<value> ruled  = ok<value, expr_error>(exact);
+            expr_error         error;
+
+            if (expr_unfolded_error(expr_bound_term(_bound.value()),
+                                    _bindings, true, error))
+            {
+                return err<value, expr_error>(error);
+            }
+
+            if (expr_ruled_value(_bound.value(), _bindings, _context, ruled))
+            {
+                return ruled;
+            }
+
+            context.limits.method = expr_limit_method::numeric;
+        }
+
         const typename expr_typed<number>::carried found =
-            expr_bound_in<number>(_bound, _bindings, _context);
+            expr_bound_in<number>(_bound, _bindings, context);
 
         if (found.is_err())
         {
@@ -2211,12 +2756,28 @@ NS_INTERNAL
             }
         }
 
-        return ok<value, expr_error>( (sums) ? sum.total()
-                                             : product );
+        product = ( (sums) ? sum.total() : product );
+
+        // one of real numbers that is not exact, in pairs where they are
+        // asked for
+        if ( (_context.sums.summation == expr_summation::pairs)  &&
+             (!product.is_exact())                               &&
+             (expr_complex_real_number(product)) )
+        {
+            const expr_result<long double> found =
+                expr_bound_in<long double>(
+                    ok<expr_bound, expr_error>(_bound), _bindings, _context);
+
+            return ( (found.is_ok())
+                         ? ok<value, expr_error>(value(found.value()))
+                         : ok<value, expr_error>(product) );
+        }
+
+        return ok<value, expr_error>(product);
     }
 
     // expr_bound_value
-    //   function: 2.5.6's, defined once the fold it calls is.
+    //   function: 2.5.7's, defined once the fold it calls is.
     inline expr_result<value>
     expr_bound_value(
         const expr_result<expr_bound>& _bound,

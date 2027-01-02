@@ -31,9 +31,10 @@
 * derivative and the factors after it, in their order, or, of a body known
 * positive (domain.hpp), the product times the sum of its body's derivative
 * over its body, which costs one pass where the other costs one a factor. A
-* series' and a limit's are not always those of their terms, and have none;
-* nor has a call whose bounds hold the variable. A call of taylor is
-* not_expanded, as the folds' is (summation.hpp).
+* limit's that the rules know (limit_exact.hpp) is that of the term it is; a
+* series', and any other limit's, are not always those of their terms, and have
+* none; nor has another call whose bounds hold the variable. A call of taylor
+* is not_expanded, as the folds' is (summation.hpp).
 *   NOT DIFFERENTIABLE (expr_status::not_differentiable). A function with no
 * complex derivative - abs, sign, real, imag, conj, arg, the roundings, min,
 * max, atan2, hypot, fmod, remainder, the operator mod, A' that conjugates
@@ -53,7 +54,7 @@
 * the term's derivative's: the limit of its difference quotient.
 *   STEPS. Step 25 (4a), its third part, filled every entry; until then each
 * answered expr_status::not_yet. Step 27 (4c), its second part, added the
-* calls that bind a variable.
+* calls that bind a variable, and its fourth the limits the rules know.
 *
 * HOW TO USE
 * ----------
@@ -133,6 +134,7 @@ TABLE OF CONTENTS
 #include "./evaluate.hpp"         // expr_function_of
 #include "./expr_common.hpp"      // expr_result
 #include "./function_table.hpp"   // expr_function, expr_partial
+#include "./limit_exact.hpp"      // expr_limit_term
 #include "./operator.hpp"         // expr_op_kind
 #include "./partial.hpp"          // expr_partial_rule
 #include "./simplify.hpp"         // expr_simplify, expr_holds_matrix
@@ -836,11 +838,12 @@ NS_INTERNAL
     // 2.3.4
     // expr_differentiate_bound
     //   function: the derivative of _term, a call that binds a variable, by
-    // _name, which it reads outside what it binds: a finite sum's, the sum
-    // of its body's derivative; and a product's, expr_differentiate_product.
-    // A series' and a limit's are not, in general, those of its terms, and
-    // are refused, as is a call whose bounds hold _name; and a Taylor
-    // polynomial's waits for it to be written out, not_expanded.
+    // _name, which it reads outside what it binds: a finite sum's, the sum of
+    // its body's derivative; a product's, expr_differentiate_product; and a
+    // limit's that the rules know, the term's it is. A series', and any other
+    // limit's, are not, in general, those of its terms, and are refused, as is
+    // a call whose bounds hold _name; and a Taylor polynomial's waits for it
+    // to be written out, not_expanded.
     inline expr_differential_result
     expr_differentiate_bound(
         const expr_term&         _term,
@@ -868,6 +871,24 @@ NS_INTERNAL
                            expr_no_offset,
                            "taylor is written out by expr_expand before a "
                            "derivative"));
+        }
+
+        expr_limit_options options;
+        expr_term          limit;
+
+        // a limit the rules know: the term it is
+        if ( (bound.binding == expr_binding::limit) &&
+             (options.method != expr_limit_method::numeric) )
+        {
+            options.side = ( (bound.sided) ? bound.side : options.side );
+            static_cast<void>(
+                expr_limit_term(bound.body, bound.variable, bound.bounds[0],
+                                options, _declared, limit));
+        }
+
+        if (!limit.empty())
+        {
+            return expr_differentiate(limit, _name, _declared);
         }
 
         // a bound that holds the variable

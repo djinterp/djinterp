@@ -13,8 +13,8 @@
 * method by its name, and what a series tells of its sum; terms that grow
 * before they shrink, or for ever; a series in a series and a sum in one;
 * complex series; the sums known exactly, as values and simplified, and those
-* that are not; a call with no value as an error; and compensated sums of
-* many terms.
+* that are not; a call with no value as an error, but in a branch not taken;
+* and compensated sums of many terms.
 *
 *
 * requires:  C++11 <--> C++26
@@ -263,6 +263,10 @@ namespace
                              D_CFG_MATH_EXPR_SERIES_PRECISION)        &&
                         (static_cast<int>(options.relative_to) ==
                              D_CFG_MATH_EXPR_SERIES_SCALE)            &&
+                        (options.tolerance ==
+                             D_CFG_MATH_EXPR_SERIES_TOLERANCE)        &&
+                        (options.epsilons ==
+                             D_CFG_MATH_EXPR_SERIES_EPSILONS)         &&
                         (static_cast<int>(context.failures) ==
                              D_CFG_MATH_EXPR_FAILURE)                 &&
                         (D_CFG_MATH_EXPR_SERIES_EXACT == 1),
@@ -373,26 +377,31 @@ namespace
 
     // d_tests_series_sums_in
     //   in Type: each sum within _places of the type's epsilons, and no
-    // further than the report's error and one of them say.
+    // further than the report's error and one of them say, where _epsilons of
+    // them are the tolerance.
     template<typename Type>
     bool
     d_tests_series_sums_in(
-        long double _places
+        long double _places,
+        std::size_t _epsilons = D_CFG_MATH_EXPR_SERIES_EPSILONS
     )
     {
         const std::size_t count   = sizeof(d_tests_series_sums) /
                                     sizeof(d_tests_series_sums[0]);
         const long double epsilon = static_cast<long double>(
             std::numeric_limits<Type>::epsilon());
+        m::expr_series_options options;
         bool              fine    = true;
+
+        options.epsilons = _epsilons;
 
         for (std::size_t i = 0; i < count; ++i)
         {
             const d_tests_series_case&  one   = d_tests_series_sums[i];
             m::expr_series_report       report;
             const m::expr_result<Type>  found = m::parse(one.term)
-                .series<Type>("k", one.from, m::expr_bindings(),
-                              m::expr_series_options(), &report);
+                .series<Type>("k", one.from, m::expr_bindings(), options,
+                              &report);
             const long double           bound = report.error +
                                                 (2.0L * epsilon * one.sum);
 
@@ -454,7 +463,8 @@ namespace
         // a long double of 64 bits, or fewer
         if (std::numeric_limits<long double>::digits <= 64)
         {
-            D_TESTS_EXPECT( d_tests_series_sums_in<long double>(8.0L),
+            // 1 / (k log(k)^2)'s is known to some 20 epsilons of it
+            D_TESTS_EXPECT( d_tests_series_sums_in<long double>(8.0L, 256),
                             "series in long double to its last places");
         }
 #endif  // D_INTERNAL_MATH_EXPR_PAIRS
@@ -485,8 +495,12 @@ namespace
         long double           _want
     )
     {
-        const m::expr_series_options options(_method);
-        m::expr_series_report        report;
+        m::expr_series_options options(_method);
+        m::expr_series_report  report;
+
+        // half the digits: one method alone, without pairs, may have no more
+        options.epsilons = 0;
+
         const m::expr_result<double> found = m::parse(_term)
             .series<double>("k", _from, m::expr_bindings(), options,
                             &report);
@@ -578,11 +592,17 @@ namespace
 
         const m::expr_result<double> grows   =
             m::parse("300 ^ k / k!").series<double>("k", 0);
+        m::expr_series_options       loose;
+
+        // half the type's digits
+        loose.epsilons = 0;
+
         const m::expr_result<double> falls   =
-            m::parse("(-20) ^ k / k!").series<double>("k", 0);
+            m::parse("(-20) ^ k / k!")
+                .series<double>("k", 0, m::expr_bindings(), loose);
         const m::expr_result<double> nested  =
             m::parse("series(1 / (k ^ 2 * j ^ 2), j, 1)")
-                .series<double>("k", 1);
+                .series<double>("k", 1, m::expr_bindings(), loose);
         const m::expr_result<double> partial =
             m::parse("sum(1 / j, j, 1, k) / 2 ^ k").series<double>("k", 1);
         const m::expr_result<number> turned  =
@@ -610,9 +630,12 @@ namespace
                                       1.0e-15L))  &&
                         (d_tests_near(partial,
                                       1.386294361119890618834464L,
-                                      1.0e-15L)),
+                                      1.0e-15L))  &&
+                        (m::parse("(-20) ^ k / k!").series<double>("k", 0)
+                             .is_err()),
                         "e^-20 by its series, a series of series and one of "
-                        "sums, to a double's last places");
+                        "sums, to a double's last places; the first refused "
+                        "by the tolerance made by default");
 #else
         D_TESTS_EXPECT( (falls.is_err())         &&
                         (d_tests_near(nested,
@@ -735,7 +758,7 @@ namespace
 
     // d_tests_series_failures
     //   a call that has no value an error where the context asks for one,
-    // each kind; in a branch not taken too; and one that has a value.
+    // each kind; but none in a branch not taken; and one that has a value.
     void
     d_tests_series_failures()
     {
@@ -752,7 +775,7 @@ namespace
                         (d_tests_series_failure(
                              "limit(sin(1 / x), x, 0)",
                              status::no_convergence,
-                             "limit over x: no value settled on"))           &&
+                             "limit over x: values that settle on none"))    &&
                         (d_tests_series_failure(
                              "sum(k, k, 1, 5 / 2)",
                              status::bad_bound,
@@ -767,14 +790,14 @@ namespace
         D_TESTS_EXPECT( (m::parse("piecewise(when(1 < 2, 3), "
                                   "otherwise(series(1, k, 0)))")
                              .eval<double>(m::expr_bindings(), context)
-                             .is_err())         &&
+                             .value() == 3.0)   &&
                         (m::parse("sum(k, k, 1, 4)")
                              .eval<double>(m::expr_bindings(), context)
                              .value() == 10.0)  &&
                         (std::isnan(m::parse("sum(log(k), k, -1, 1)")
                                         .eval<double>(m::expr_bindings(),
                                                       context).value())),
-                        "in a branch not taken too; a value, and a NaN of "
+                        "none in a branch not taken; a value, and a NaN of "
                         "the terms', no failure");
 
         return;

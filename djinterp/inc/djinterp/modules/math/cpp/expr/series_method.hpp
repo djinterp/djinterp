@@ -725,9 +725,9 @@ NS_INTERNAL
               m_from(work::of_index(_from)),
               m_method(_options.method),
               m_most( (_options.terms < 1) ? 1 : _options.terms ),
-              m_tolerance( (_options.tolerance > 0.0L)
-                               ? _options.tolerance
-                               : std::sqrt(_unit / 2.0L) ),
+              m_tolerance(expr_tolerance_of(_options.tolerance,
+                                            _options.epsilons,
+                                            _unit)),
               m_relative_to(_options.relative_to),
               m_unit(_unit),
               m_goal(_unit / 8.0L),
@@ -750,11 +750,13 @@ NS_INTERNAL
         {
             // terms that are themselves series, each of which costs what
             // this one does: the estimate, which their errors swell, held
-            // to some 48 bits, or 36 where they are no pairs
+            // to some 48 bits, or 36 where they are no pairs, but not past
+            // the tolerance
             const long double most   = std::ldexp(1.0L, -36);
+            const long double wide   = std::ldexp(m_noise, 36);
+            const long double held   = ( (wide < most) ? wide : most );
             const long double coarse =
-                ( (std::ldexp(m_noise, 36) < most) ? std::ldexp(m_noise, 36)
-                                                   : most );
+                ( (held > m_tolerance) ? m_tolerance : held );
 
             if ( (_noise > work::noise()) && (coarse > m_goal) )
             {

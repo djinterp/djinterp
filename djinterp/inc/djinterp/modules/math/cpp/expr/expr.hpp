@@ -31,8 +31,9 @@
 * expr_evaluate's, compile expr_compile's, subs expr_substitute's, simplify
 * expr_simplify's, diff expr_derivative's, integrate expr_integrate's,
 * derivative_at expr_derivative_at's, sum expr_sum's, product
-* expr_product's, series expr_series's, limit expr_limit's, taylor
-* expr_taylor's and expand expr_expand's; parse and try_parse are
+* expr_product's, series expr_series's, limit expr_limit's, of a number a
+* number and of a term a handle, taylor expr_taylor's, taylor_coefficients
+* expr_taylor_coefficients's and expand expr_expand's; parse and try_parse are
 * expr_parse_declared's. A text's own calls of sum, product, series, limit
 * and taylor (binder.hpp) are parts of its term: a member that computes,
 * simplifies or differentiates writes taylor's out first, and str() writes
@@ -52,7 +53,9 @@
 * (summation.hpp), and its second the same as calls in a text (binder.hpp),
 * and expand, and its third a series computed in pairs of doubles
 * (series_method.hpp, pair.hpp), its report, and the sums known exactly
-* (series_exact.hpp). Step 24 (3f), its second part, named complex.hpp and
+* (series_exact.hpp), and its fourth limits by rules (limit_exact.hpp,
+* limit_form.hpp), limit with a term for its point, and taylor_coefficients
+* (taylor_method.hpp). Step 24 (3f), its second part, named complex.hpp and
 * quaternion.hpp among the headers this one includes, which it had read only
 * through the others. Chunk 47 added compile, a term compiled once for a type,
 * and program.hpp among the headers (S395). Chunk 48 renamed four headers
@@ -67,8 +70,9 @@
 *   Include it, or math.hpp, from C++11, for the whole run-time language:
 * math::parse(text) gives a handle, math::expr, whose members chain, diff,
 * simplify, subs, taylor, str and eval<T>, integrate<T>, derivative_at<T>,
-* sum<T>, product<T>, series<T> and limit<T>; math::try_parse gives a
-* result to branch on. A text may sum, take a series or a limit itself:
+* sum<T>, product<T>, series<T>, limit<T>, limit and taylor_coefficients<T>;
+* math::try_parse gives a result to branch on. A text may sum, take a series
+* or a limit itself:
 *     m::parse("sum(x ^ k / k!, k, 0, n)").eval<double>(
 *         m::at("x", 1).at("n", 20));                            // e
 *     m::parse("limit(sin(x) / x, x, 0)").eval<double>();         // 1
@@ -81,7 +85,8 @@
 * off by default; eval takes an expr_context, its real_results off by default,
 * and the options of a text's sums, series and limits, and of one that has no
 * value (expr_common_options.hpp); integrate and derivative_at take their
-* options (numeric_options.hpp), and sum, series and limit theirs
+* options (numeric_options.hpp), and sum, product, series, limit and
+* taylor theirs, and compile when its bodies are compiled
 * (summation_options.hpp).
 *
 * CONFIGURATION
@@ -132,6 +137,8 @@ TABLE OF CONTENTS
 #include "./evaluate.hpp"         // expr_evaluate, expr_bindings, at
 #include "./expr_common.hpp"      // expr_error, expr_result, expr_syntax
 #include "./function_table.hpp"   // the function and constant tables
+#include "./limit_exact.hpp"      // a limit by rules
+#include "./limit_form.hpp"       // the forms it computes in
 #include "./logic.hpp"            // the relations and logic
 #include "./matrix_function.hpp"  // det, inv, eig, solve, ...
 #include "./matrix_kind.hpp"      // matrix values, which includes its parts:
@@ -153,6 +160,7 @@ TABLE OF CONTENTS
 #include "./series_method.hpp"    // the series' methods
 #include "./summation.hpp"        // expr_sum, expr_limit, expr_taylor
 #include "./summation_method.hpp" // the sums' and limits' methods
+#include "./taylor_method.hpp"    // a Taylor polynomial's numbers
 #include "./term.hpp"             // expr_term
 #include "./token.hpp"            // expr_tokenize
 
@@ -328,13 +336,18 @@ public:
      * @param[in] _variables  the variables' names, in the order a run takes
      *                        their values; by default the term's own, in
      *                        the order first read (expr_variables).
+     * @param[in] _when       when what a call of series or limit computes
+     *                        in another precision is compiled: with the term
+     *                        by default.
      * @return expr_compile<Type>'s program, or its error, or the error the
      *         handle holds.
      */
     template<typename Type>
     D_NODISCARD expr_result<expr_program<Type> >
     compile(
-        const std::vector<std::string>& _variables
+        const std::vector<std::string>& _variables,
+        expr_compiling                  _when =
+            static_cast<expr_compiling>(D_CFG_MATH_EXPR_COMPILE)
     ) const
     {
         const expr_result<expr_term> source = written(m_declared);
@@ -346,12 +359,16 @@ public:
         }
 
         return expr_compile<Type>(source.value(),
-                                  _variables);
+                                  _variables,
+                                  _when);
     }
 
     template<typename Type>
     D_NODISCARD expr_result<expr_program<Type> >
-    compile() const
+    compile(
+        expr_compiling _when =
+            static_cast<expr_compiling>(D_CFG_MATH_EXPR_COMPILE)
+    ) const
     {
         const expr_result<expr_term> source = written(m_declared);
 
@@ -361,7 +378,8 @@ public:
             return err<expr_program<Type>, expr_error>(source.error());
         }
 
-        return expr_compile<Type>(source.value());
+        return expr_compile<Type>(source.value(),
+                                  _when);
     }
 
     /**
@@ -485,16 +503,19 @@ public:
      * @param[in] _from      its first value.
      * @param[in] _to        its last value.
      * @param[in] _bindings  the values of its other variables.
+     * @param[in] _options   whether it is computed in pairs of doubles
+     *                       (summation_options.hpp).
      * @return expr_product<Type>'s product, or its error, or the error the
      *         handle holds.
      */
     template<typename Type>
     D_NODISCARD expr_result<Type>
     product(
-        const std::string&   _index,
-        dj_math_imax         _from,
-        dj_math_imax         _to,
-        const expr_bindings& _bindings = expr_bindings()
+        const std::string&      _index,
+        dj_math_imax            _from,
+        dj_math_imax            _to,
+        const expr_bindings&    _bindings = expr_bindings(),
+        const expr_sum_options& _options  = expr_sum_options()
     ) const
     {
         const expr_result<expr_term> source = written(m_declared);
@@ -509,7 +530,8 @@ public:
                                   _index,
                                   _from,
                                   _to,
-                                  _bindings);
+                                  _bindings,
+                                  _options);
     }
 
     /**
@@ -554,14 +576,16 @@ public:
     }
 
     /**
-     * @brief The expression's limit as a variable nears a point,
-     *        numerically, in float, double or long double (step 27, 4c).
+     * @brief The expression's limit as a variable nears a point, in float,
+     *        double or long double (step 27, 4c).
      *
      * @param[in] _variable  the variable.
      * @param[in] _point     the point, an infinity too.
      * @param[in] _bindings  the values of its other variables.
-     * @param[in] _options   the side, first step and tolerance
-     *                       (summation_options.hpp).
+     * @param[in] _options   the side, and the method, by rules or
+     *                       numerically (summation_options.hpp).
+     * @param[out] _report   where not null, the method that gave it, and a
+     *                       numeric one's error's estimate and precision.
      * @return expr_limit<Type>'s limit, or its error, or the error the
      *         handle holds.
      */
@@ -571,7 +595,8 @@ public:
         const std::string&        _variable,
         Type                      _point,
         const expr_bindings&      _bindings = expr_bindings(),
-        const expr_limit_options& _options  = expr_limit_options()
+        const expr_limit_options& _options  = expr_limit_options(),
+        expr_limit_report*        _report   = D_NULLPTR
     ) const
     {
         const expr_result<expr_term> source = written(m_declared);
@@ -586,7 +611,95 @@ public:
                                 _variable,
                                 _point,
                                 _bindings,
-                                _options);
+                                _options,
+                                _report);
+    }
+
+    /**
+     * @brief A handle of the expression's limit as a variable nears a point,
+     *        a term, by rules, its declarations and _declared read
+     *        (step 27, 4c).
+     *
+     * @param[in] _variable  the variable.
+     * @param[in] _point     the point, a term: a number, inf, or one of
+     *                       other variables.
+     * @param[in] _options   the side, the most steps, and what is taken for
+     *                       granted (summation_options.hpp).
+     * @param[in] _declared  declarations read after the handle's.
+     * @return a handle of the limit, holding the declarations read; or of
+     *         expr_limit's error; this handle where it holds an error.
+     */
+    D_NODISCARD expr
+    limit(
+        const std::string&        _variable,
+        const expr_term&          _point,
+        const expr_limit_options& _options  = expr_limit_options(),
+        const expr_declarations&  _declared = expr_declarations()
+    ) const
+    {
+        // an error: passed on
+        if (!m_ok)
+        {
+            return *this;
+        }
+
+        const expr_declarations      declared = joined(_declared);
+        const expr_result<expr_term> source   = written(declared);
+
+        // a call of taylor that cannot be written out
+        if (source.is_err())
+        {
+            return expr(source.error());
+        }
+
+        const expr_result<expr_term> limit = expr_limit(source.value(),
+                                                        _variable,
+                                                        _point,
+                                                        _options,
+                                                        declared);
+
+        return ( (limit.is_ok()) ? expr(limit.value(), declared)
+                                 : expr(limit.error()) );
+    }
+
+    /**
+     * @brief The coefficients of the expression's Taylor polynomial in a
+     *        variable about a point, in float, double or long double, with
+     *        no derivative taken (step 27, 4c).
+     *
+     * @param[in] _variable  the variable.
+     * @param[in] _point     the point.
+     * @param[in] _order     the polynomial's degree.
+     * @param[in] _bindings  the values of its other variables.
+     * @param[in] _options   the precision they are computed in
+     *                       (summation_options.hpp).
+     * @return expr_taylor_coefficients<Type>'s, that of the kth power the
+     *         kth; or its error, or the error the handle holds.
+     */
+    template<typename Type>
+    D_NODISCARD expr_result<std::vector<Type> >
+    taylor_coefficients(
+        const std::string&         _variable,
+        Type                       _point,
+        unsigned                   _order,
+        const expr_bindings&       _bindings = expr_bindings(),
+        const expr_taylor_options& _options  = expr_taylor_options()
+    ) const
+    {
+        const expr_result<expr_term> source = written(m_declared);
+
+        // an error: passed on
+        if (source.is_err())
+        {
+            return err<std::vector<Type>, expr_error>(source.error());
+        }
+
+        return expr_taylor_coefficients<Type>(source.value(),
+                                              _variable,
+                                              _point,
+                                              _order,
+                                              _bindings,
+                                              _options);
     }
 
     /**
@@ -598,15 +711,18 @@ public:
      * @param[in] _point     the point, a term.
      * @param[in] _order     the polynomial's degree.
      * @param[in] _declared  declarations read after the handle's.
+     * @param[in] _options   its coefficients, terms by default or numbers
+     *                       (summation_options.hpp).
      * @return a handle of the polynomial, holding the declarations read; or
      *         of expr_taylor's error; this handle where it holds an error.
      */
     D_NODISCARD expr
     taylor(
-        const std::string&       _variable,
-        const expr_term&         _point,
-        unsigned                 _order,
-        const expr_declarations& _declared
+        const std::string&         _variable,
+        const expr_term&           _point,
+        unsigned                   _order,
+        const expr_declarations&   _declared,
+        const expr_taylor_options& _options = expr_taylor_options()
     ) const
     {
         // an error: passed on
@@ -628,7 +744,8 @@ public:
                                                               _variable,
                                                               _point,
                                                               _order,
-                                                              declared);
+                                                              declared,
+                                                              _options);
 
         return ( (polynomial.is_ok()) ? expr(polynomial.value(),
                                              declared)

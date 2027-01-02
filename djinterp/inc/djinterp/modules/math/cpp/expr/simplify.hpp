@@ -63,9 +63,11 @@
 * another, of no more terms than D_CFG_MATH_EXPR_SUM_FOLD_TERMS, is its
 * value where that is exact: sum(k ^ 2, k, 1, 10) is 385. A series, or a sum
 * to inf, of a rational sum is it, where series_exact.hpp knows it:
-* series(1 / 2 ^ k, k, 0) is 2. Any other stays, as its value is not exact,
-* and so does a limit; a call of taylor is written out first (summation.hpp,
-* expr_expand).
+* series(1 / 2 ^ k, k, 0) is 2. Any other stays, as its value is not exact. A
+* limit is written where the rules of limit_exact.hpp know it, by the domains
+* declared, limit(sin(a * x) / x, x, 0) as a; and stays where they do not, or
+* where D_CFG_MATH_EXPR_LIMIT asks for numeric ones. A call of taylor is
+* written out first (summation.hpp, expr_expand).
 *   A sum or a product is collected once, at the root of its chain, and in the
 * first order of its terms and factors. Each rule makes the term it rewrites
 * smaller, or as small with fewer terms, as x + x and 2 * x are; so a pass of
@@ -100,7 +102,7 @@
 * declared domains, a variable not declared a complex number, and beside a
 * quaternion kept every factor not known real in its place (S274); its
 * third part adds what the derivative needs; step 27 (4c), its second part,
-* the calls that bind a variable.
+* the calls that bind a variable, and its fourth the limits known by rules.
 *
 * HOW TO USE
 * ----------
@@ -118,8 +120,9 @@
 *   D_CFG_MATH_EXPR_SUM_FOLD_TERMS (modules/math/config/cpp/expr/cfg_expr.h):
 * the most terms of a sum or a product it folds, 1024 by default, 0 for any
 * number; and D_CFG_MATH_EXPR_SERIES_EXACT, whether a series' rational sum is
-* written, 1 by default. It compiles from C++11, as the run-time language does,
-* and is empty below it.
+* written, 1 by default; and D_CFG_MATH_EXPR_LIMIT and its _SIDE, _STEPS and
+* _GENERIC, whether and how a limit is. It compiles from C++11, as the run-time
+* language does, and is empty below it.
 *
 *
 * requires:  C++11 <--> C++26
@@ -194,6 +197,7 @@ TABLE OF CONTENTS
 #include "./domain.hpp"                                // expr_declarations
 #include "./evaluate.hpp"                              // expr_evaluate
 #include "./expr_common.hpp"                           // expr_result
+#include "./limit_exact.hpp"                           // expr_limit_term
 #include "./matrix_kind.hpp"                           // expr_is_matrix
 #include "./quaternion_kind.hpp"                       // expr_is_quaternion
 #include "./operator.hpp"                              // expr_op_kind
@@ -1436,8 +1440,27 @@ NS_INTERNAL
                                                  _declared);
         }
 
-        return ( (expr_fold_bound(bound, folded)) ? expr_number(folded)
-                                                  : expr_bound_term(bound) );
+        const expr_term left = ( (expr_fold_bound(bound, folded))
+                                     ? expr_number(folded)
+                                     : expr_bound_term(bound) );
+        expr_limit_options options;
+        expr_term          limit;
+
+        // a limit the rules know, no larger than its call
+        if ( (bound.binding == expr_binding::limit) &&
+             (options.method != expr_limit_method::numeric) )
+        {
+            options.side = ( (bound.sided) ? bound.side : options.side );
+            static_cast<void>(
+                expr_limit_term(bound.body, bound.variable, bound.bounds[0],
+                                options, _declared, limit));
+        }
+
+        return ( ( (!limit.empty()) &&
+                   (::djinterp::size<expr_op, expr_atom>(limit) <=
+                        ::djinterp::size<expr_op, expr_atom>(left)) )
+                     ? limit
+                     : left );
     }
 
     // 3.1.4

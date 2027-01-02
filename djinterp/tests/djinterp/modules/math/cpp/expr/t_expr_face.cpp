@@ -119,17 +119,22 @@
 *     each working precision, and those with no sum refused; the sums known
 *     exactly; a call with no value as an error; compensated sums of many
 *     terms;
+*   - step 27 (4c), its fourth part: limits by rules, some 150 of them, and
+*     by numbers, to each type's last place; the limits simplification and
+*     the derivative take; a compiled term's bodies made at each time; a
+*     branch of piecewise not taken not computed; finite sums in pairs of
+*     doubles; and a Taylor polynomial's coefficients as numbers;
 *   - every stub of a later step: the answer its contract names until its
 *     step, the error not_yet with its message;
 *   - each entry's type, by static assertion.
 * Each later step of Phases 2 to 4 turns its stubs' checks into checks of
 * what it fills.
-*   Its text is in fifteen parts, t_expr_face_*.hpp beside it, included
+*   Its text is in sixteen parts, t_expr_face_*.hpp beside it, included
 * below in order (S438): the helpers, the types, parsing, the rewrites,
 * three of matrices, the handle, the derivative, the declarations, their
 * places, the numeric calculus, sums, series, limits and Taylor
-* polynomials, the same as calls, and a series' accuracy; this file holds
-* the module's driver and main.
+* polynomials, the same as calls, a series' accuracy, and limits by rules;
+* this file holds the module's driver and main.
 *   Build (from the repo root), at any level from C++98, with expression core
 * v2's C units, which the language's parser calls, compiled first as C99, as
 * scripts/ci/check_math_tests.sh builds them:
@@ -171,6 +176,10 @@
 #include "../../../../../../inc/djinterp/modules/math/cpp/expr/expr_common_options.hpp"
 // the function and constant tables
 #include "../../../../../../inc/djinterp/modules/math/cpp/expr/function_table.hpp"
+// expr_limit_exact
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/limit_exact.hpp"
+// expr_forms
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/limit_form.hpp"
 // the relations, logic, piecewise
 #include "../../../../../../inc/djinterp/modules/math/cpp/expr/logic.hpp"
 // det, inv, trace, norm, eig, dot, ...
@@ -219,6 +228,8 @@
 #include "../../../../../../inc/djinterp/modules/math/cpp/expr/summation_method.hpp"
 // expr_sum_options, expr_series_options, expr_limit_options
 #include "../../../../../../inc/djinterp/modules/math/cpp/expr/summation_options.hpp"
+// expr_jet_solver
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/taylor_method.hpp"
 // expr_term, expr_number
 #include "../../../../../../inc/djinterp/modules/math/cpp/expr/term.hpp"
 // expr_tokenize, expr_read_decimal
@@ -239,12 +250,13 @@
 #include "./t_expr_face_summation.hpp"        // section 19
 #include "./t_expr_face_calls.hpp"            // section 20
 #include "./t_expr_face_series.hpp"           // section 21
+#include "./t_expr_face_limits.hpp"           // section 22
 
 
 // D_TESTS_MODULE_READ
-//   1 where each of math/expr/'s thirty-three headers this test reads was
-// read, every one but reify.hpp, t_reify_face's: at every level, as each
-// defines its guard before its floor.
+//   1 where each of math/expr/'s forty headers this test reads was read, every
+// one but reify.hpp, t_reify_face's: at every level, as each defines its guard
+// before its floor.
 #if ( defined(DJINTERP_MATH_EXPR_ANTIDERIVATIVE_HPP)          &&               \
       defined(DJINTERP_MATH_EXPR_ARITHMETIC_HPP)              &&               \
       defined(DJINTERP_MATH_EXPR_BINDER_HPP)                  &&               \
@@ -257,6 +269,8 @@
       defined(DJINTERP_MATH_EXPR_EXPR_COMMON_HPP)             &&               \
       defined(DJINTERP_MATH_EXPR_COMMON_OPTIONS_HPP)          &&               \
       defined(DJINTERP_MATH_EXPR_FUNCTION_TABLE_HPP)          &&               \
+      defined(DJINTERP_MATH_EXPR_LIMIT_EXACT_HPP)             &&               \
+      defined(DJINTERP_MATH_EXPR_LIMIT_FORM_HPP)              &&               \
       defined(DJINTERP_MATH_EXPR_LOGIC_HPP)                   &&               \
       defined(DJINTERP_MATH_EXPR_MATRIX_FUNCTION_HPP)         &&               \
       defined(DJINTERP_MATH_EXPR_MATRIX_KIND_HPP)             &&               \
@@ -266,16 +280,21 @@
       defined(DJINTERP_MATH_EXPR_NUMERIC_HPP)                 &&               \
       defined(DJINTERP_MATH_EXPR_NUMERIC_OPTIONS_HPP)         &&               \
       defined(DJINTERP_MATH_EXPR_OPERATOR_HPP)                &&               \
+      defined(DJINTERP_MATH_EXPR_PAIR_HPP)                    &&               \
+      defined(DJINTERP_MATH_EXPR_PAIR_FUNCTION_HPP)           &&               \
       defined(DJINTERP_MATH_EXPR_PARSE_HPP)                   &&               \
       defined(DJINTERP_MATH_EXPR_PROGRAM_HPP)                 &&               \
       defined(DJINTERP_MATH_EXPR_QUATERNION_KIND_HPP)         &&               \
       defined(DJINTERP_MATH_EXPR_RENDER_HPP)                  &&               \
       defined(DJINTERP_MATH_EXPR_ROTATION_HPP)                &&               \
+      defined(DJINTERP_MATH_EXPR_SERIES_EXACT_HPP)            &&               \
+      defined(DJINTERP_MATH_EXPR_SERIES_METHOD_HPP)           &&               \
       defined(DJINTERP_MATH_EXPR_SIMPLIFY_HPP)                &&               \
       defined(DJINTERP_MATH_EXPR_SUBSTITUTE_HPP)              &&               \
       defined(DJINTERP_MATH_EXPR_SUMMATION_HPP)               &&               \
       defined(DJINTERP_MATH_EXPR_SUMMATION_METHOD_HPP)        &&               \
       defined(DJINTERP_MATH_EXPR_SUMMATION_OPTIONS_HPP)       &&               \
+      defined(DJINTERP_MATH_EXPR_TAYLOR_METHOD_HPP)           &&               \
       defined(DJINTERP_MATH_EXPR_TERM_HPP)                    &&               \
       defined(DJINTERP_MATH_EXPR_TOKEN_HPP) )
     #define D_TESTS_MODULE_READ 1
@@ -288,7 +307,7 @@
 namespace
 {
     //==========================================================================
-    // 21. THE MODULE
+    // 23. THE MODULE
     //==========================================================================
 
     // d_tests_module
@@ -297,7 +316,7 @@ namespace
     d_tests_module()
     {
         D_TESTS_EXPECT( (D_TESTS_MODULE_READ == 1),
-                        "the module's thirty-three headers read");
+                        "the module's forty headers read");
 
         d_tests_errors();
         d_tests_tokens();
@@ -397,6 +416,15 @@ namespace
         d_tests_series_exact();
         d_tests_series_failures();
         d_tests_series_compensated();
+        d_tests_limits_knobs();
+        d_tests_limits_ruled();
+        d_tests_limits_granted();
+        d_tests_limits_methods();
+        d_tests_limits_in_terms();
+        d_tests_limits_compiled();
+        d_tests_branches();
+        d_tests_folds_in_pairs();
+        d_tests_taylor_numbers();
         d_tests_matrices();
         d_tests_parse_literals();
         d_tests_render_literals();
@@ -434,7 +462,7 @@ namespace
 namespace
 {
     //==========================================================================
-    // 21. THE MODULE
+    // 23. THE MODULE
     //==========================================================================
 
     // d_tests_module
@@ -444,7 +472,7 @@ namespace
     d_tests_module()
     {
         D_TESTS_EXPECT( (D_TESTS_MODULE_READ == 1),
-                        "the module's thirty-three headers read");
+                        "the module's forty headers read");
 
         return;
     }

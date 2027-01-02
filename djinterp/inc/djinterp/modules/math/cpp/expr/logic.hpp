@@ -28,7 +28,8 @@
 * holds. A condition that is an error, or no boolean, as a value, or a NaN
 * in a type, gives its error, a domain error or a NaN, there; where no
 * branch holds, piecewise is a domain error as a value and a NaN in a type,
-* its arguments outside its domain.
+* its arguments outside its domain. A fold, and a compiled term, compute no
+* branch but the one taken (evaluate.hpp), and call no evaluator of these.
 *   ONE HEADER FOR THEM. Until chunk 48 this was section 4 of function.hpp,
 * with the tables and the arithmetic (S401).
 *   STEPS. Step 16 (2d) gave the relations' and logic's arithmetic, and

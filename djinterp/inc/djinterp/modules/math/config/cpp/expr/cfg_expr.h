@@ -13,14 +13,17 @@
 * derivative at a point's difference; and the defaults of the sums',
 * series' and limits' options (expr/summation_options.hpp, chunk 100): a
 * finite sum's summation, an infinite series' method, most terms, working
-* precision and tolerance's scale, and a limit's side; and what a text's own
-* calls of sum, product and taylor may ask for, and give where they have no
-* value (expr/binder.hpp, S728).
-*   The stack's, the subintervals', the levels' and the terms' knobs are of
-* the value model, numbers validated as such; the places' and the exact
-* series' are each 0 or 1; the word is a string literal; the
-* redeclaration's, the rule's, the difference's, the summation's, the
-* series' method's, precision's and scale's, the side's and the failure's are
+* precision, tolerance and its scale, and a limit's method, side, working
+* precision and tolerance; a Taylor polynomial's coefficients; and what a
+* text's own calls of sum, product and taylor may ask for, and give where they
+* have no value (expr/binder.hpp, S728).
+*   The stack's, the subintervals', the levels', the terms', the epsilons' and
+* the steps' knobs are of the value model, numbers validated as such; the
+* tolerances are floating-point literals, which summation_options.hpp
+* validates; the places', the exact series' and the limits' generic are each 0
+* or 1; the word is a string literal; the redeclaration's, the rule's, the
+* difference's, the summation's, the methods', the precisions', the scale's,
+* the side's, the coefficients', the compiling's and the failure's are
 * enumerated, each naming one of its values, and are refused otherwise. Each
 * is #ifndef-guarded, so a definition made before the language is first
 * included - with -D, in cfg_custom.h, or in the including file - wins over
@@ -33,7 +36,8 @@
 *             D_CFG_MATH_EXPR_QUADRATURE*, D_CFG_MATH_EXPR_DIFFERENCE
 *             modules/math/cpp/expr/summation_options.hpp ->
 *             D_CFG_MATH_EXPR_SUMMATION, D_CFG_MATH_EXPR_SERIES*,
-*             D_CFG_MATH_EXPR_LIMIT_SIDE
+*             D_CFG_MATH_EXPR_LIMIT*, D_CFG_MATH_EXPR_TAYLOR_COEFFICIENTS,
+*             D_CFG_MATH_EXPR_COMPILE
 *             modules/math/cpp/expr/expr_common_options.hpp ->
 *             D_CFG_MATH_EXPR_SUM_TERMS, D_CFG_MATH_EXPR_FAILURE
 *             modules/math/cpp/expr/simplify.hpp ->
@@ -60,7 +64,9 @@
 * declarations' places, word and redeclaration an expr_syntax's
 * (expr/expr_common_options.hpp); the integral's rule, subintervals and
 * levels, and the difference (expr/numeric_options.hpp); the summation, the
-* series' method, terms, precision, scale and exactness, and the limit's side
+* series' method, terms, precision, tolerance, scale and exactness, the
+* limit's method, side, precision, tolerance, steps and generic, the Taylor
+* polynomial's coefficients, and what a compiled term compiles with it
 * (expr/summation_options.hpp); and a call's failure an expr_context's
 * (expr/expr_common_options.hpp).
 *
@@ -83,12 +89,22 @@
 *     D_CFG_MATH_EXPR_SERIES                   automatic
 *     D_CFG_MATH_EXPR_SERIES_TERMS             2^20
 *     D_CFG_MATH_EXPR_SERIES_PRECISION         pairs of doubles
+*     D_CFG_MATH_EXPR_SERIES_TOLERANCE         0.0L, by the type's epsilon
+*     D_CFG_MATH_EXPR_SERIES_EPSILONS          16 of them
 *     D_CFG_MATH_EXPR_SERIES_SCALE             the answer
 *     D_CFG_MATH_EXPR_SERIES_EXACT             1, a rational sum exact
+*     D_CFG_MATH_EXPR_LIMIT                    by rules, then numerically
 *     D_CFG_MATH_EXPR_LIMIT_SIDE               both
+*     D_CFG_MATH_EXPR_LIMIT_PRECISION          pairs of doubles
+*     D_CFG_MATH_EXPR_LIMIT_TOLERANCE          0.0L, by the type's epsilon
+*     D_CFG_MATH_EXPR_LIMIT_EPSILONS           16 of them
+*     D_CFG_MATH_EXPR_LIMIT_STEPS              100000, 0 for no limit
+*     D_CFG_MATH_EXPR_LIMIT_GENERIC            0, no variable taken not 0
+*     D_CFG_MATH_EXPR_COMPILE                  with the term
 *     D_CFG_MATH_EXPR_SUM_TERMS                2^24, 0 for no limit
 *     D_CFG_MATH_EXPR_SUM_FOLD_TERMS           1024, 0 for no limit
 *     D_CFG_MATH_EXPR_TAYLOR_ORDER             64, 0 for no limit
+*     D_CFG_MATH_EXPR_TAYLOR_COEFFICIENTS      symbolic
 *     D_CFG_MATH_EXPR_FAILURE                  a value, a NaN or an error's
 *
 *
@@ -123,6 +139,7 @@ TABLE OF CONTENTS
     4.  A finite sum's summation
          1.  D_CFG_MATH_EXPR_SUMMATION_PLAIN
          2.  D_CFG_MATH_EXPR_SUMMATION_COMPENSATED
+         3.  D_CFG_MATH_EXPR_SUMMATION_PAIRS
     5.  An infinite series' method
          1.  D_CFG_MATH_EXPR_SERIES_DIRECT
          2.  D_CFG_MATH_EXPR_SERIES_LEVIN
@@ -134,7 +151,7 @@ TABLE OF CONTENTS
          1.  D_CFG_MATH_EXPR_LIMIT_BOTH
          2.  D_CFG_MATH_EXPR_LIMIT_LEFT
          3.  D_CFG_MATH_EXPR_LIMIT_RIGHT
-    7.  An infinite series' working precision
+    7.  A series' and a limit's working precision
          1.  D_CFG_MATH_EXPR_PRECISION_OWN
          2.  D_CFG_MATH_EXPR_PRECISION_WIDE
          3.  D_CFG_MATH_EXPR_PRECISION_PAIRS
@@ -144,6 +161,17 @@ TABLE OF CONTENTS
     9.  What a call with no value gives
          1.  D_CFG_MATH_EXPR_FAILURE_VALUE
          2.  D_CFG_MATH_EXPR_FAILURE_ERROR
+    10. A limit's method
+         1.  D_CFG_MATH_EXPR_LIMIT_NUMERIC
+         2.  D_CFG_MATH_EXPR_LIMIT_SYMBOLIC
+         3.  D_CFG_MATH_EXPR_LIMIT_AUTOMATIC
+    11. A Taylor polynomial's coefficients
+         1.  D_CFG_MATH_EXPR_TAYLOR_SYMBOLIC
+         2.  D_CFG_MATH_EXPR_TAYLOR_NUMBERS
+    12. When a body is compiled in its working precision
+         1.  D_CFG_MATH_EXPR_COMPILE_WITH_TERM
+         2.  D_CFG_MATH_EXPR_COMPILE_AT_FIRST_RUN
+         3.  D_CFG_MATH_EXPR_COMPILE_AT_EACH_RUN
 2.  KNOBS
     -----
     1.  A compiled term
@@ -165,14 +193,24 @@ TABLE OF CONTENTS
          2.  D_CFG_MATH_EXPR_SERIES
          3.  D_CFG_MATH_EXPR_SERIES_TERMS
          4.  D_CFG_MATH_EXPR_SERIES_PRECISION
-         5.  D_CFG_MATH_EXPR_SERIES_SCALE
-         6.  D_CFG_MATH_EXPR_SERIES_EXACT
-         7.  D_CFG_MATH_EXPR_LIMIT_SIDE
+         5.  D_CFG_MATH_EXPR_SERIES_TOLERANCE
+         6.  D_CFG_MATH_EXPR_SERIES_EPSILONS
+         7.  D_CFG_MATH_EXPR_SERIES_SCALE
+         8.  D_CFG_MATH_EXPR_SERIES_EXACT
+         9.  D_CFG_MATH_EXPR_LIMIT
+         10. D_CFG_MATH_EXPR_LIMIT_SIDE
+         11. D_CFG_MATH_EXPR_LIMIT_PRECISION
+         12. D_CFG_MATH_EXPR_LIMIT_TOLERANCE
+         13. D_CFG_MATH_EXPR_LIMIT_EPSILONS
+         14. D_CFG_MATH_EXPR_LIMIT_STEPS
+         15. D_CFG_MATH_EXPR_LIMIT_GENERIC
+         16. D_CFG_MATH_EXPR_COMPILE
     5.  The calls in a text
          1.  D_CFG_MATH_EXPR_SUM_TERMS
          2.  D_CFG_MATH_EXPR_SUM_FOLD_TERMS
          3.  D_CFG_MATH_EXPR_TAYLOR_ORDER
-         4.  D_CFG_MATH_EXPR_FAILURE
+         4.  D_CFG_MATH_EXPR_TAYLOR_COEFFICIENTS
+         5.  D_CFG_MATH_EXPR_FAILURE
 */
 
 #ifndef DJINTERP_CONFIG_CPP_MATH_EXPR_CFG_EXPR_H
@@ -284,6 +322,13 @@ TABLE OF CONTENTS
 // sum and its error two numbers of the type, normalized at each term.
 #define D_CFG_MATH_EXPR_SUMMATION_COMPENSATED       2
 
+// 1.4.3
+// D_CFG_MATH_EXPR_SUMMATION_PAIRS
+//   constant: each term, and their sum or their product, in pairs of doubles
+// (expr/pair.hpp), rounded once: right where large terms cancel too, at
+// several times the work; compensated where a term has no value in pairs.
+#define D_CFG_MATH_EXPR_SUMMATION_PAIRS             3
+
 // 1.5    An infinite series' method
 //------------------------------------------------------------------------------
 // How an infinite series is summed (expr/series_method.hpp, chunks 100 and
@@ -343,11 +388,12 @@ TABLE OF CONTENTS
 //   constant: from above the point.
 #define D_CFG_MATH_EXPR_LIMIT_RIGHT                 3
 
-// 1.7    An infinite series' working precision
+// 1.7    A series' and a limit's working precision
 //------------------------------------------------------------------------------
-// What a series in float, double or long double computes its terms and its
-// methods in (chunk 103). A term that has no value there is computed in the
-// next one down.
+// What an infinite series, or a limit found numerically, in float, double or
+// long double computes its body and its methods in, and one found by the rules
+// its value (chunks 103 and 104). A body that has no value there is computed
+// in the next one down.
 
 // 1.7.1
 // D_CFG_MATH_EXPR_PRECISION_OWN
@@ -395,6 +441,63 @@ TABLE OF CONTENTS
 // D_CFG_MATH_EXPR_FAILURE_ERROR
 //   constant: the fold's own error, which says which call failed and why.
 #define D_CFG_MATH_EXPR_FAILURE_ERROR               2
+
+// 1.10   A limit's method
+//------------------------------------------------------------------------------
+// How a limit is found (chunk 104): numerically, from values at steps that
+// halve (expr/summation_method.hpp), or by rules, exactly
+// (expr/limit_exact.hpp).
+
+// 1.10.1
+// D_CFG_MATH_EXPR_LIMIT_NUMERIC
+//   constant: numerically alone.
+#define D_CFG_MATH_EXPR_LIMIT_NUMERIC               1
+
+// 1.10.2
+// D_CFG_MATH_EXPR_LIMIT_SYMBOLIC
+//   constant: by the rules alone; a limit they do not know has no value.
+#define D_CFG_MATH_EXPR_LIMIT_SYMBOLIC              2
+
+// 1.10.3
+// D_CFG_MATH_EXPR_LIMIT_AUTOMATIC
+//   constant: by the rules, and numerically where they do not know.
+#define D_CFG_MATH_EXPR_LIMIT_AUTOMATIC             3
+
+// 1.11   A Taylor polynomial's coefficients
+//------------------------------------------------------------------------------
+
+// 1.11.1
+// D_CFG_MATH_EXPR_TAYLOR_SYMBOLIC
+//   constant: terms, exact where the term's derivatives are.
+#define D_CFG_MATH_EXPR_TAYLOR_SYMBOLIC             1
+
+// 1.11.2
+// D_CFG_MATH_EXPR_TAYLOR_NUMBERS
+//   constant: numbers, long doubles computed without a derivative
+// (expr/taylor_method.hpp), where the term reads no variable but the
+// polynomial's own; terms where it does.
+#define D_CFG_MATH_EXPR_TAYLOR_NUMBERS              2
+
+// 1.12   When a body is compiled in its working precision
+//------------------------------------------------------------------------------
+// A compiled term compiles the body of a series, a limit or a sum in its own
+// type; and in its working precision, and a limit by the rules, at one of
+// these times (chunk 104).
+
+// 1.12.1
+// D_CFG_MATH_EXPR_COMPILE_WITH_TERM
+//   constant: with the term, so that a run compiles nothing.
+#define D_CFG_MATH_EXPR_COMPILE_WITH_TERM           1
+
+// 1.12.2
+// D_CFG_MATH_EXPR_COMPILE_AT_FIRST_RUN
+//   constant: at the first run that asks for it, and kept for the others.
+#define D_CFG_MATH_EXPR_COMPILE_AT_FIRST_RUN        2
+
+// 1.12.3
+// D_CFG_MATH_EXPR_COMPILE_AT_EACH_RUN
+//   constant: at each run that asks for it, and not kept.
+#define D_CFG_MATH_EXPR_COMPILE_AT_EACH_RUN         3
 
 
 //==============================================================================
@@ -576,9 +679,8 @@ TABLE OF CONTENTS
 //------------------------------------------------------------------------------
 // The defaults of the options a finite sum, an infinite series and a limit
 // are given (expr/summation_options.hpp, chunk 100). A caller's options set
-// each at run time, whatever these say; a series' and a limit's tolerances
-// and a limit's first step are run-time options alone, chosen for the
-// type by default.
+// each at run time, whatever these say; a limit's first step is a run-time
+// option alone, chosen for the point by default.
 
 // 2.4.1
 // D_CFG_MATH_EXPR_SUMMATION
@@ -588,10 +690,10 @@ TABLE OF CONTENTS
     #define D_CFG_MATH_EXPR_SUMMATION D_CFG_MATH_EXPR_SUMMATION_COMPENSATED
 #endif  // D_CFG_MATH_EXPR_SUMMATION
 
-// validated: one of section 1.4's values, 1 or 2, named
+// validated: one of section 1.4's values, 1 to 3, named
 #if ( (!D_CFG_IS_INT_LITERAL(D_CFG_MATH_EXPR_SUMMATION))  ||                  \
       (D_CFG_MATH_EXPR_SUMMATION < 1)                     ||                  \
-      (D_CFG_MATH_EXPR_SUMMATION > 2) )
+      (D_CFG_MATH_EXPR_SUMMATION > 3) )
     #error "cfg_expr.h: D_CFG_MATH_EXPR_SUMMATION must name one of its values"
 #endif
 
@@ -639,6 +741,30 @@ TABLE OF CONTENTS
 #endif
 
 // 2.4.5
+// D_CFG_MATH_EXPR_SERIES_TOLERANCE
+//   knob: the most an infinite series' answer may be off by, relatively, by
+// its error's estimate, a floating-point literal from 0 to below 1; past it
+// the series has no value. At 0.0L, the default, it is
+// D_CFG_MATH_EXPR_SERIES_EPSILONS' for the answer's type.
+#ifndef D_CFG_MATH_EXPR_SERIES_TOLERANCE
+    #define D_CFG_MATH_EXPR_SERIES_TOLERANCE 0.0L
+#endif  // D_CFG_MATH_EXPR_SERIES_TOLERANCE
+
+// 2.4.6
+// D_CFG_MATH_EXPR_SERIES_EPSILONS
+//   knob: that tolerance as a number of the answer's type's epsilon, from 1,
+// 16 by default; or 0, 2^(-digits / 2) of the type, half its digits, as until
+// chunk 104: fewer series refused, and answers of fewer digits given.
+#ifndef D_CFG_MATH_EXPR_SERIES_EPSILONS
+    #define D_CFG_MATH_EXPR_SERIES_EPSILONS 16
+#endif  // D_CFG_MATH_EXPR_SERIES_EPSILONS
+
+// validated: a number from 0
+#if ( (D_CFG_MATH_EXPR_SERIES_EPSILONS) < 0 )
+    #error "cfg_expr.h: D_CFG_MATH_EXPR_SERIES_EPSILONS must be from 0"
+#endif
+
+// 2.4.7
 // D_CFG_MATH_EXPR_SERIES_SCALE
 //   knob: what an infinite series' tolerance is relative to, one of section
 // 1.8's values; D_CFG_MATH_EXPR_SCALE_ANSWER by default.
@@ -653,7 +779,7 @@ TABLE OF CONTENTS
     #error "cfg_expr.h: D_CFG_MATH_EXPR_SERIES_SCALE must name a value"
 #endif
 
-// 2.4.6
+// 2.4.8
 // D_CFG_MATH_EXPR_SERIES_EXACT
 //   knob: 1, the default, an infinite series whose sum is a rational number
 // the language knows, as 1 / 2^k's from 0 is 2, is that number as a value; 0,
@@ -666,7 +792,23 @@ TABLE OF CONTENTS
     #error "cfg_expr.h: D_CFG_MATH_EXPR_SERIES_EXACT must be 0 or 1"
 #endif
 
-// 2.4.7
+// 2.4.9
+// D_CFG_MATH_EXPR_LIMIT
+//   knob: a limit's method, one of section 1.10's values;
+// D_CFG_MATH_EXPR_LIMIT_AUTOMATIC by default. Where it is
+// D_CFG_MATH_EXPR_LIMIT_NUMERIC, simplification leaves a limit as it is.
+#ifndef D_CFG_MATH_EXPR_LIMIT
+    #define D_CFG_MATH_EXPR_LIMIT D_CFG_MATH_EXPR_LIMIT_AUTOMATIC
+#endif  // D_CFG_MATH_EXPR_LIMIT
+
+// validated: one of section 1.10's values, 1 to 3, named
+#if ( (!D_CFG_IS_INT_LITERAL(D_CFG_MATH_EXPR_LIMIT))  ||                      \
+      (D_CFG_MATH_EXPR_LIMIT < 1)                     ||                      \
+      (D_CFG_MATH_EXPR_LIMIT > 3) )
+    #error "cfg_expr.h: D_CFG_MATH_EXPR_LIMIT must name one of its values"
+#endif
+
+// 2.4.10
 // D_CFG_MATH_EXPR_LIMIT_SIDE
 //   knob: a limit's side, one of section 1.6's values;
 // D_CFG_MATH_EXPR_LIMIT_BOTH by default.
@@ -679,6 +821,91 @@ TABLE OF CONTENTS
       (D_CFG_MATH_EXPR_LIMIT_SIDE < 1)                     ||                 \
       (D_CFG_MATH_EXPR_LIMIT_SIDE > 3) )
     #error "cfg_expr.h: D_CFG_MATH_EXPR_LIMIT_SIDE must name one of its values"
+#endif
+
+// 2.4.11
+// D_CFG_MATH_EXPR_LIMIT_PRECISION
+//   knob: the working precision of a limit found numerically, and of the value
+// of one the rules give, one of section 1.7's values;
+// D_CFG_MATH_EXPR_PRECISION_PAIRS by default.
+#ifndef D_CFG_MATH_EXPR_LIMIT_PRECISION
+    #define D_CFG_MATH_EXPR_LIMIT_PRECISION D_CFG_MATH_EXPR_PRECISION_PAIRS
+#endif  // D_CFG_MATH_EXPR_LIMIT_PRECISION
+
+// validated: one of section 1.7's values, 1 to 3, named
+#if ( (!D_CFG_IS_INT_LITERAL(D_CFG_MATH_EXPR_LIMIT_PRECISION))  ||            \
+      (D_CFG_MATH_EXPR_LIMIT_PRECISION < 1)                     ||            \
+      (D_CFG_MATH_EXPR_LIMIT_PRECISION > 3) )
+    #error "cfg_expr.h: D_CFG_MATH_EXPR_LIMIT_PRECISION must name a value"
+#endif
+
+// 2.4.12
+// D_CFG_MATH_EXPR_LIMIT_TOLERANCE
+//   knob: the most a limit found numerically may be off by, relatively, by its
+// error's estimate, and its two sides may differ by, a floating-point literal
+// from 0 to below 1; past it the limit has no value. At 0.0L, the default, it
+// is D_CFG_MATH_EXPR_LIMIT_EPSILONS' for the answer's type.
+#ifndef D_CFG_MATH_EXPR_LIMIT_TOLERANCE
+    #define D_CFG_MATH_EXPR_LIMIT_TOLERANCE 0.0L
+#endif  // D_CFG_MATH_EXPR_LIMIT_TOLERANCE
+
+// 2.4.13
+// D_CFG_MATH_EXPR_LIMIT_EPSILONS
+//   knob: that tolerance as a number of the answer's type's epsilon, from 1,
+// 16 by default; or 0, 2^(-digits / 2) of the type, as until chunk 104.
+#ifndef D_CFG_MATH_EXPR_LIMIT_EPSILONS
+    #define D_CFG_MATH_EXPR_LIMIT_EPSILONS 16
+#endif  // D_CFG_MATH_EXPR_LIMIT_EPSILONS
+
+// validated: a number from 0
+#if ( (D_CFG_MATH_EXPR_LIMIT_EPSILONS) < 0 )
+    #error "cfg_expr.h: D_CFG_MATH_EXPR_LIMIT_EPSILONS must be from 0"
+#endif
+
+// 2.4.14
+// D_CFG_MATH_EXPR_LIMIT_STEPS
+//   knob: the most products of its forms the rules make for one limit before
+// they give it up as not known, 100000 by default, some 25 ms of them; 0 for
+// no limit.
+#ifndef D_CFG_MATH_EXPR_LIMIT_STEPS
+    #define D_CFG_MATH_EXPR_LIMIT_STEPS 100000
+#endif  // D_CFG_MATH_EXPR_LIMIT_STEPS
+
+// validated: a number from 0
+#if ( (D_CFG_MATH_EXPR_LIMIT_STEPS) < 0 )
+    #error "cfg_expr.h: D_CFG_MATH_EXPR_LIMIT_STEPS must be a number from 0"
+#endif
+
+// 2.4.15
+// D_CFG_MATH_EXPR_LIMIT_GENERIC
+//   knob: 1, the rules take a part that reads another variable, and is not
+// known to be 0, for a number that is not: limit(x / (a * x + x ^ 2), x, 0) is
+// 1 / a, wrong where a is 0. 0, the default, they do not know that limit
+// unless a is declared positive.
+#ifndef D_CFG_MATH_EXPR_LIMIT_GENERIC
+    #define D_CFG_MATH_EXPR_LIMIT_GENERIC 0
+#endif  // D_CFG_MATH_EXPR_LIMIT_GENERIC
+
+#if (!D_CFG_IS_BOOL(D_CFG_MATH_EXPR_LIMIT_GENERIC))
+    #error "cfg_expr.h: D_CFG_MATH_EXPR_LIMIT_GENERIC must be 0 or 1"
+#endif
+
+// 2.4.16
+// D_CFG_MATH_EXPR_COMPILE
+//   knob: when a compiled term compiles the body of a series or a limit in its
+// working precision, and finds a limit by the rules, one of section 1.12's
+// values; D_CFG_MATH_EXPR_COMPILE_WITH_TERM by default. A finite sum's body,
+// which pairs are asked for at run time alone, is compiled in them at the
+// first run that asks, unless D_CFG_MATH_EXPR_SUMMATION asks for all.
+#ifndef D_CFG_MATH_EXPR_COMPILE
+    #define D_CFG_MATH_EXPR_COMPILE D_CFG_MATH_EXPR_COMPILE_WITH_TERM
+#endif  // D_CFG_MATH_EXPR_COMPILE
+
+// validated: one of section 1.12's values, 1 to 3, named
+#if ( (!D_CFG_IS_INT_LITERAL(D_CFG_MATH_EXPR_COMPILE))  ||                    \
+      (D_CFG_MATH_EXPR_COMPILE < 1)                     ||                    \
+      (D_CFG_MATH_EXPR_COMPILE > 3) )
+    #error "cfg_expr.h: D_CFG_MATH_EXPR_COMPILE must name one of its values"
 #endif
 
 // 2.5    The calls in a text
@@ -730,6 +957,21 @@ TABLE OF CONTENTS
 #endif
 
 // 2.5.4
+// D_CFG_MATH_EXPR_TAYLOR_COEFFICIENTS
+//   knob: a Taylor polynomial's coefficients, one of section 1.11's values;
+// D_CFG_MATH_EXPR_TAYLOR_SYMBOLIC by default.
+#ifndef D_CFG_MATH_EXPR_TAYLOR_COEFFICIENTS
+    #define D_CFG_MATH_EXPR_TAYLOR_COEFFICIENTS D_CFG_MATH_EXPR_TAYLOR_SYMBOLIC
+#endif  // D_CFG_MATH_EXPR_TAYLOR_COEFFICIENTS
+
+// validated: one of section 1.11's values, 1 or 2, named
+#if ( (!D_CFG_IS_INT_LITERAL(D_CFG_MATH_EXPR_TAYLOR_COEFFICIENTS))  ||        \
+      (D_CFG_MATH_EXPR_TAYLOR_COEFFICIENTS < 1)                     ||        \
+      (D_CFG_MATH_EXPR_TAYLOR_COEFFICIENTS > 2) )
+    #error "cfg_expr.h: D_CFG_MATH_EXPR_TAYLOR_COEFFICIENTS must name a value"
+#endif
+
+// 2.5.5
 // D_CFG_MATH_EXPR_FAILURE
 //   knob: what a call of sum, product, series or limit with no value gives,
 // one of section 1.9's values; D_CFG_MATH_EXPR_FAILURE_VALUE by default.

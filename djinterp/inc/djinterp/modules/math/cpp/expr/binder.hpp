@@ -19,14 +19,16 @@
 *   HOW A PASS MEETS THEM. A pass that folds a term from its leaves up gives
 * a body's variable what it gives the term's of that name, which is another
 * variable. expr_fold folds as parse/expression's evaluate does, but hands
-* each such call over whole, read by expr_bound_of; the folds
-* (evaluate.hpp), the compiler (program.hpp), substitution
+* each such call over whole, read by expr_bound_of, and to a pass that asks
+* for it piecewise too, so that a branch not taken need not be computed; the
+* folds (evaluate.hpp), the compiler (program.hpp), substitution
 * (substitute.hpp), simplification (simplify.hpp) and the derivative
 * (derivative.hpp) each answer it their own way.
 *   ERRORS. A call of the wrong number of arguments is wrong_arity, as any
 * call's is; one whose second argument is no variable, or whose side is no
 * side, bad_binding.
-*   STEPS. Step 27 (4c), its second part, made this header.
+*   STEPS. Step 27 (4c), its second part, made this header; its fourth handed
+* piecewise over whole, by the owner's ruling of 2026.12.22 on S748.
 *
 * HOW TO USE
 * ----------
@@ -65,7 +67,9 @@ TABLE OF CONTENTS
 2.  THE FOLD
     --------
     1.  Over a term
-         1.  expr_fold
+         1.  expr_no_branches
+             expr_branches_taken
+         2.  expr_fold
 3.  THE VARIABLES A TERM READS
     --------------------------
     1.  Outside what its calls bind
@@ -389,11 +393,56 @@ expr_bound_term(
 
 // 2.1    Over a term
 //------------------------------------------------------------------------------
-// 2.1.1
+NS_INTERNAL
+
+    // 2.1.1
+    // expr_no_branches, expr_branches_taken
+    //   structs: what a fold that has no answer of its own for piecewise gives
+    // in its place; and whether one has, and so its answer.
+    struct expr_no_branches
+    {};
+
+    template<typename Result, typename Branches>
+    struct expr_branches_taken
+    {
+        static bool
+        answer(
+            const Branches&               _branches,
+            const std::vector<expr_term>& _operands,
+            std::vector<Result>&          _out
+        )
+        {
+            _out.push_back(_branches(_operands));
+
+            return true;
+        }
+    };
+
+    template<typename Result>
+    struct expr_branches_taken<Result, expr_no_branches>
+    {
+        static bool
+        answer(
+            const expr_no_branches&       _branches,
+            const std::vector<expr_term>& _operands,
+            std::vector<Result>&          _out
+        )
+        {
+            static_cast<void>(_branches);
+            static_cast<void>(_operands);
+            static_cast<void>(_out);
+
+            return false;
+        }
+    };
+
+NS_END  // internal
+
+// 2.1.2
 // expr_fold
 /**
  * @brief A term folded from its leaves up, each binding call handed over
- *        whole.
+ *        whole, and piecewise too.
  *
  * @param[in] _term         the term, not one made by default.
  * @param[in] _leaf         a leaf's answer, of its expr_atom.
@@ -402,6 +451,76 @@ expr_bound_term(
  * @param[in] _bound        a binding call's answer, of the call and of the
  *                          expr_result expr_bound_of gives it: what it
  *                          binds, its parts unfolded, or its error.
+ * @param[in] _branches     the answer of a call of piecewise with an
+ *                          argument at least, of its arguments, unfolded.
+ * @return the answer of _term's root.
+ */
+template<typename Result,
+         typename Leaf,
+         typename Application,
+         typename Bound,
+         typename Branches>
+D_NODISCARD Result
+expr_fold(
+    const expr_term&   _term,
+    const Leaf&        _leaf,
+    const Application& _application,
+    const Bound&       _bound,
+    const Branches&    _branches
+)
+{
+    // a leaf
+    if (!expr_is_application(_term))
+    {
+        return _leaf(expr_atom_of(_term));
+    }
+
+    const expr_op&                op       = expr_op_of(_term);
+    const std::vector<expr_term>& operands = expr_operands_of(_term);
+
+    // a call that binds: its own answer
+    if (expr_binding_of(op) != expr_binding::none)
+    {
+        return _bound(_term,
+                      expr_bound_of(_term));
+    }
+
+    std::vector<Result> answers;
+
+    // piecewise: its own answer, where the fold has one
+    if ( (op.kind == expr_op_kind::call)  &&
+         (!operands.empty())              &&
+         (op.function == "piecewise")     &&
+         (internal::expr_branches_taken<Result, Branches>::answer(
+              _branches, operands, answers)) )
+    {
+        return answers[0];
+    }
+
+    answers.reserve(operands.size());
+
+    // the operands, left to right
+    for (std::size_t i = 0; i < operands.size(); ++i)
+    {
+        answers.push_back(expr_fold<Result>(operands[i],
+                                            _leaf,
+                                            _application,
+                                            _bound,
+                                            _branches));
+    }
+
+    return _application(op,
+                        answers);
+}
+
+/**
+ * @brief A term folded from its leaves up, each binding call handed over
+ *        whole, and piecewise an application as any other.
+ *
+ * @param[in] _term         the term, not one made by default.
+ * @param[in] _leaf         as the fold above takes it.
+ * @param[in] _application  as the fold above takes it.
+ * @param[in] _bound        as the fold above takes it.
  * @return the answer of _term's root.
  */
 template<typename Result,
@@ -416,37 +535,11 @@ expr_fold(
     const Bound&       _bound
 )
 {
-    // a leaf
-    if (!expr_is_application(_term))
-    {
-        return _leaf(expr_atom_of(_term));
-    }
-
-    const expr_op& op = expr_op_of(_term);
-
-    // a call that binds: its own answer
-    if (expr_binding_of(op) != expr_binding::none)
-    {
-        return _bound(_term,
-                      expr_bound_of(_term));
-    }
-
-    const std::vector<expr_term>& operands = expr_operands_of(_term);
-    std::vector<Result>           answers;
-
-    answers.reserve(operands.size());
-
-    // the operands, left to right
-    for (std::size_t i = 0; i < operands.size(); ++i)
-    {
-        answers.push_back(expr_fold<Result>(operands[i],
-                                            _leaf,
-                                            _application,
-                                            _bound));
-    }
-
-    return _application(op,
-                        answers);
+    return expr_fold<Result>(_term,
+                             _leaf,
+                             _application,
+                             _bound,
+                             internal::expr_no_branches());
 }
 
 

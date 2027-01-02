@@ -194,8 +194,9 @@ struct expr_syntax
 // has no value, a bound that is no whole number, too many terms, or no
 // convergence: a value, a NaN in a type and a domain error as a value, which
 // the rest of the term takes on, as it does log(-1)'s in a real type; or an
-// error of the fold, which names the call, the first that failed, in a branch
-// of piecewise not taken too. cfg_expr.h's values are these.
+// error of the fold, which names the call, the first that failed; one in a
+// branch of piecewise not taken is not computed, and fails nothing.
+// cfg_expr.h's values are these.
 enum class expr_failure
 {
     value = D_CFG_MATH_EXPR_FAILURE_VALUE,  // 1

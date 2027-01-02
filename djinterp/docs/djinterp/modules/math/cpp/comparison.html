@@ -1046,8 +1046,9 @@ S714); symbolic rules in chunk 104</td>
 <td>Sums and products</td>
 <td>done: exact as values, and in each type; infinite series to the
 type's last place, and exact where rational; calls in the language,
-<code>sum(f, k, a, b)</code>; no other closed forms (step 27, chunks
-100, 102 and 103, S711, S732, S743, S746)</td>
+<code>sum(f, k, a, b)</code>; no other closed forms; limits by Gruntz's
+algorithm, exact (step 27, chunks 100 and 102 to 104, S711, S732, S743,
+S746, S753)</td>
 <td>yes, closed forms</td>
 <td>no</td>
 <td>no</td>
@@ -1431,9 +1432,9 @@ from the core (<code>asinh</code>, <code>acosh</code>,
 step 22's complex functions), and Boost.Math's breadth (Bessel, zeta,
 elliptic, distributions) is far off;</li>
 <li>computer algebra past the basics: expand, factor and gcd, symbolic
-solving, symbolic limits, differential equations and assumptions past
-step 25's declared domains (S274), where SymPy and GiNaC have two
-decades of work and SymEngine more than one;</li>
+solving, differential equations and assumptions past step 25's declared
+domains (S274), where SymPy and GiNaC have two decades of work and
+SymEngine more than one;</li>
 <li>element-wise operators, broadcasting and slices, which math.js and
 NumPy-style languages have (S246, S249);</li>
 <li>sparse matrices and SIMD, which Eigen has;</li>

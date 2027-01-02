@@ -1125,31 +1125,46 @@ structure); 4a (declared domains, chunk 94)</td>
 <td>4c (chunk 102)</td>
 </tr>
 <tr class="odd">
+<td><code>limit_form.hpp</code></td>
+<td>Phase 4, the forms a limit is computed in</td>
+<td>4c (chunk 104)</td>
+</tr>
+<tr class="even">
+<td><code>limit_exact.hpp</code></td>
+<td>Phase 4, a limit by rules</td>
+<td>4c (chunk 104)</td>
+</tr>
+<tr class="odd">
+<td><code>taylor_method.hpp</code></td>
+<td>Phase 4, a Taylor polynomial's coefficients as numbers</td>
+<td>4c (chunk 104)</td>
+</tr>
+<tr class="even">
 <td><code>series_method.hpp</code></td>
 <td>Phase 4, the series' methods</td>
 <td>4c (chunk 103)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>series_exact.hpp</code></td>
 <td>Phase 4, the series whose sums are rational</td>
 <td>4c (chunk 103)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>pair.hpp</code></td>
 <td>4, a pair of doubles as a number</td>
 <td>4c (chunk 103)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>pair_function.hpp</code></td>
 <td>4, the language's functions in pairs</td>
 <td>4c (chunk 103)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>summation_options.hpp</code></td>
 <td>Phase 4, the sums', series' and limits' options</td>
 <td>4c (chunk 100)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>antiderivative.hpp</code></td>
 <td>Phase 4</td>
 <td>4d</td>
@@ -1734,8 +1749,8 @@ sums, series, limits and Taylor polynomials; its second part, the same
 as calls in a text, in chunk 102 (S728 to S740). The owner's rulings of
 2026.12.22 add to 4c a series' accuracy and the series known exactly,
 done in chunk 103 (S741 to S751), and symbolic limits with either kind
-of Taylor coefficient, chunk 104 (S714, S715); then what S752 orders,
-and 4d.</p>
+of Taylor coefficient, done in chunk 104 (S753 to S763); then what S752
+and S764 order, and 4d.</p>
 <ul class="task-list">
 <li><label><input type="checkbox" checked="" /><strong>4a</strong> (step
 25) (chunks 92, 94, 95 and 96) The symbolic derivative: rules for each
@@ -1764,25 +1779,29 @@ handle's <code>integrate</code> and <code>derivative_at</code>. An
 adaptive rule and infinite ranges are proposed after 4c
 (S708).</label></li>
 <li><label><input type="checkbox" /><strong>4c</strong> (step 27)
-(chunks 100, 102 and 103) Sums, products, sequences and series. Taylor
-series from 4a. Limits, numeric first. Chunk 100's (S711 to S720):
-<code>expr_sum&lt;T&gt;</code> and <code>expr_product&lt;T&gt;</code>,
-compensated by default; <code>expr_series&lt;T&gt;</code>, by Levin's
-u-transformation beside a direct test, <code>no_convergence</code> where
-it does not settle; <code>expr_limit&lt;T&gt;</code>, by Richardson's
-extrapolation from either side or both, at an infinity in 1/x, an
-infinite limit said as one; a sequence's limit is a limit at an
-infinity; <code>expr_taylor</code>, exact coefficients about a number or
-a variable; their options and knobs; the handle's members. Chunk 102's
+(chunks 100, 102, 103 and 104) Sums, products, sequences and series.
+Taylor series from 4a. Limits, numeric first. Chunk 100's (S711 to
+S720): <code>expr_sum&lt;T&gt;</code> and
+<code>expr_product&lt;T&gt;</code>, compensated by default;
+<code>expr_series&lt;T&gt;</code>, by Levin's u-transformation beside a
+direct test, <code>no_convergence</code> where it does not settle;
+<code>expr_limit&lt;T&gt;</code>, by Richardson's extrapolation from
+either side or both, at an infinity in 1/x, an infinite limit said as
+one; a sequence's limit is a limit at an infinity;
+<code>expr_taylor</code>, exact coefficients about a number or a
+variable; their options and knobs; the handle's members. Chunk 102's
 (S728 to S739): the same as calls in a text,
 <code>sum(f, k, a, b)</code> and the rest, each binding a variable of
 its own; <code>inf</code>; <code>expand</code>. Chunk 103's (S741 to
 S751): a series in pairs of doubles, by five methods, to its type's last
 place, its report, and exact where its sum is a rational number the
-language finds; a failing call an error by option. Left, as ruled on
-2026.12.22: symbolic limits and Taylor coefficients in a type (chunk
-104), and a node for a binding call in parse's core, with a range
-written <code>k = 1..10</code> (S752).</label></li>
+language finds; a failing call an error by option. Chunk 104's (S753 to
+S763): a limit by rules, exact, by Gruntz's algorithm, the numeric one
+in pairs beside it; a Taylor polynomial's coefficients as numbers;
+tolerances in epsilons; finite sums in pairs; piecewise's branch taken
+alone computed. Left, as ruled on 2026.12.22: a node for a binding call
+in parse's core, with a range written <code>k = 1..10</code>
+(S752).</label></li>
 <li><label><input type="checkbox" /><strong>4d</strong> (step 28)
 Antiderivatives from a table of elementary forms. This is later work:
 symbolic integration in general is large.</label></li>
