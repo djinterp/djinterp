@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/c/desc/desc_of_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -34,9 +34,10 @@ TABLE OF CONTENTS
 #include <stddef.h>  // size_t
 #include <string.h>  // strcmp, for D_TESTS_OF_SAYS
 // djinterp
-#include "./desc_tests.h"                                // the sections
-#include "../../../../inc/djinterp/c/desc/desc_units.h"  // the engine
-#include "../../../../inc/djinterp/c/desc/of/desc_of.h"  // the layout row
+#include "./desc_tests.h"                                   // the sections
+#include "../../../../inc/djinterp/c/desc/desc_machines.h"  // JSON's
+#include "../../../../inc/djinterp/c/desc/desc_units.h"     // the engine
+#include "../../../../inc/djinterp/c/desc/of/desc_of.h"     // the layout row
 // re_std
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
 
@@ -53,6 +54,12 @@ TABLE OF CONTENTS
       (D_CFG_DESC_UNITS)          &&                                           \
       (D_CFG_DESC_RING_MAX == 3)  &&                                           \
       (D_CFG_DESC_LAYERS_BUILT == 0x1FF) )
+
+// D_TESTS_OF_JSON
+//   constant: 1 where the build writes an object's facts as JSON too.
+#define D_TESTS_OF_JSON                                                        \
+    ( (D_CFG_DESC_FACTS) &&                                                    \
+      (D_DESC_MACHINE_BUILT(D_DESC_FORMAT_JSON)) )
 
 // D_TESTS_OF_A
 //   constant: the article "a " where articles are on; else nothing.

@@ -233,7 +233,7 @@ d_internal_tests_of_described(
         }
     }
 #endif  // D_CFG_DESC_ENABLED && D_CFG_DESC_UNITS
-#if D_TESTS_OF_FACTS
+#if D_TESTS_OF_JSON
     memset(text,
            0,
            sizeof(text));
@@ -246,7 +246,7 @@ d_internal_tests_of_described(
     {
         return 0;
     }
-#endif  // D_TESTS_OF_FACTS
+#endif  // D_TESTS_OF_JSON
 
     (void)_type;
     (void)_object;
@@ -565,6 +565,9 @@ d_tests_desc_of_registry_named(
                         named,
                         typed);
     }
+#elif (!D_INTERNAL_DESC_OF_FILESYS)
+    (void)d_test_suite_skip(_suite,
+                            "neither memory's nor filesys's are built");
 #endif  // D_INTERNAL_DESC_OF_MEMORY
 
     return;

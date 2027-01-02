@@ -19,7 +19,7 @@
 * path:      /tests/djinterp/c/event/event_dispatcher_contracts_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.30
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "./event_dispatcher_contracts_tests.h"  // corresponding header
 
@@ -1581,6 +1581,11 @@ d_tests_disp_staging_and_merge(
                      "took it");
 #endif  // D_INTERNAL_EVENT_QUEUE
 #endif  // D_INTERNAL_EVENT_DISPATCHER_MERGE
+#if ( (D_INTERNAL_EVENT_REGISTRY_STAGING != 1) &&                              \
+      (D_INTERNAL_EVENT_DISPATCHER_MERGE != 1) )
+    (void)d_test_suite_skip(_suite,
+                            "neither staging nor the merge is built");
+#endif
 
     d_event_dispatcher_dispose(&other.dispatcher);
     d_event_dispatcher_dispose(&f.dispatcher);

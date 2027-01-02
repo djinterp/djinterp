@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/c/log/log_lines_contracts_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.29
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./log_lines_contracts_tests.h"  // corresponding header
 
@@ -880,7 +880,10 @@ d_tests_ll_random(
 
     for (uint32_t i = 0u; i < 9000u; ++i)
     {
-        const uint32_t format = i % 3u;
+        // where the settings are not built, the format is the build's
+        const uint32_t format = (d_log_djin() != NULL)
+                                    ? (i % 3u)
+                                    : (uint32_t)D_CFG_LOG_FORMAT;
         const uint64_t before = d_log_failures();
 
         d_internal_ll_reset(format);

@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/c/log/log_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./log_tests.h"  // corresponding header
 
@@ -1031,6 +1031,7 @@ d_tests_log_json(
             "\"t.net\",\"host\":\"h\",\"timeout_ms\":\"500\",\"peer.addr\":"
             "\"10.0.0.1\",\"peer.rtt\":1.5}}\n"));
 
+#if D_CFG_LOG_RESOURCE
     // the resource: the service, and the process where there is one
     d_internal_log_reset();
     (void)d_internal_log_put("format=json");
@@ -1043,6 +1044,7 @@ d_tests_log_json(
                  strstr(dj_internal_log_out.text,
                         ",\"resource\":{\"service.name\":\"probe\"")
                  != NULL);
+#endif  // D_CFG_LOG_RESOURCE
 #endif
 
     return;

@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/c/desc/desc_of_db_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./desc_of_tests.h"  // corresponding header
 
@@ -482,6 +482,7 @@ d_tests_desc_of_db_lists(
                                               "name") == 2u) ));
 
 #if D_TESTS_OF_FULL_BUILD
+    #if D_TESTS_OF_JSON
     (void)d_tests_of_json(D_DESC_OF(dj_db_name_list),
                           &named,
                           text,
@@ -491,6 +492,7 @@ d_tests_desc_of_db_lists(
                     text,
                     "{\"type\":\"name list\",\"count\":2,"
                     "\"names\":[\"users\",\"orders\"]}");
+    #endif  // D_TESTS_OF_JSON
     (void)d_tests_of_say(D_DESC_OF(dj_db_column_list),
                          &list,
                          D_DESC_RING_LINE,
@@ -867,6 +869,7 @@ d_tests_desc_of_db_rows(
                     "rows",
                     text,
                     D_TESTS_OF_A "query result with 3 rows and 2 columns");
+    #if D_TESTS_OF_JSON
     {
         // two columns of one name, as a join returns them: both are there
         char json[512] = { 0 };
@@ -887,6 +890,7 @@ d_tests_desc_of_db_rows(
                                    "\"name\":\"id\"") != NULL) ),
                          json);
     }
+    #endif  // D_TESTS_OF_JSON
     rows.row_count = 0u;
     (void)d_tests_of_say(D_DESC_OF(dj_db_rows),
                          &rows,

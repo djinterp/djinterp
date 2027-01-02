@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/c/desc/desc_of_container_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.28
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./desc_of_tests.h"  // corresponding header
 
@@ -238,7 +238,8 @@ d_tests_desc_of_container_registry(
                                             &keep) == 0)         &&
                    (d_tests_of_is(&keep, "name_count", 0u, 4u))  &&
                    (keep.enters == 1u) ));
-#if D_TESTS_OF_FULL_BUILD
+#if ( (D_TESTS_OF_FULL_BUILD) &&                                               \
+      (D_TESTS_OF_JSON) )
     {
         char json[1024] = { 0 };
 
@@ -354,7 +355,8 @@ d_tests_desc_of_container_static(
                                     D_DESC_RING_SENTENCE,
                                     D_TESTS_OF_A "registry with 2 rows. None "
                                     "of its rows has a name.");
-#if D_TESTS_OF_FULL_BUILD
+#if ( (D_TESTS_OF_FULL_BUILD) &&                                               \
+      (D_TESTS_OF_JSON) )
     {
         char json[1024] = { 0 };
 
@@ -386,6 +388,10 @@ d_tests_desc_of_container_static(
                                     D_TESTS_OF_A "registry with 2 rows and 2 "
                                     "names. A row takes 24 bytes. Its rows are"
                                     " static.");
+#if (!D_TESTS_OF_FULL_BUILD)
+    (void)d_test_suite_skip(_suite,
+                            "its words are not all built");
+#endif
 
     return;
 }
@@ -446,7 +452,8 @@ d_tests_desc_of_container_enum_map(
                                   "capacity",
                                   0u,
                                   (uint64_t)map->capacity)) ));
-#if D_TESTS_OF_FULL_BUILD
+#if ( (D_TESTS_OF_FULL_BUILD) &&                                               \
+      (D_TESTS_OF_JSON) )
     {
         char json[512]     = { 0 };
         char expected[512] = { 0 };

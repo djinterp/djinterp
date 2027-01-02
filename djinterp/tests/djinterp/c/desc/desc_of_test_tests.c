@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/c/desc/desc_of_test_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./desc_of_tests.h"  // corresponding header
 
@@ -735,6 +735,7 @@ d_tests_desc_of_test_specs(
                                             &keep) == 0) &&
                    (keep.enters == 1u) ));
 #if D_TESTS_OF_FULL_BUILD
+    #if D_TESTS_OF_JSON
     {
         // the blocks and their tests, each an array
         char json[1024] = { 0 };
@@ -752,6 +753,7 @@ d_tests_desc_of_test_specs(
                                    "\"tests\":[\"d_tests_one\",") != NULL) ),
                          json);
     }
+    #endif  // D_TESTS_OF_JSON
 
     (void)d_tests_of_say(D_DESC_OF(dj_test_module_spec),
                          &dj_internal_tests_of_module,
