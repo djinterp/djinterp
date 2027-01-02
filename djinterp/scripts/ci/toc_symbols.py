@@ -6,7 +6,8 @@
 # one symbol a line. An entry that names two or more (joined by "/", "," or
 # "and") keeps the first on its numbered line and puts each other beneath it,
 # in the first name's column; a suffix written alone (_PLATFORM after
-# RE_STD_..._AUTO) takes the first name's stem. Only an item's entry is read,
+# RE_STD_..._AUTO) takes the longest stem of the first name that makes a name
+# the file holds, and an entry with none is left. Only an item's entry is read,
 # or a subsection's whose names all hold an underscore: a title's words stay.
 # check_style.py reports a file this would change as Q.
 #
@@ -34,6 +35,16 @@ def is_symbolish(p):
     return (bool(re.search(r'_|[A-Z].*[A-Z]|::|\(\)|^[a-z]+[A-Z]', p)) or
             p.isupper())
 
+def joined(first, suffix, text):
+    # the suffix on the longest stem of FIRST that makes a name of TEXT's, or
+    # None where no stem does
+    stem = first
+    while '_' in stem.strip('_'):
+        stem = stem.rsplit('_', 1)[0]
+        if re.search(r'(?<!\w)' + re.escape(stem + suffix) + r'(?!\w)', text):
+            return stem + suffix
+    return None
+
 def fix(text):
     lines = text.split('\n')
     out = []
@@ -49,14 +60,13 @@ def fix(text):
         if m and PARTS.match(m.group(3)):
             parts = [p for p in SPLIT.split(m.group(3)) if p]
             # a suffix written alone (_PLATFORM after RE_STD_..._AUTO) takes
-            # the first name's stem
+            # the first name's stem, as the file has it
             for k in range(1, len(parts)):
                 if parts[k].startswith('_') and '_' in parts[0].strip('_'):
-                    cut = parts[k].count('_')
-                    stem = parts[0].rsplit('_', cut)[0]
-                    parts[k] = stem + parts[k]
+                    parts[k] = joined(parts[0], parts[k], text)
             deep = len(m.group(1)) >= 9
-            if len(parts) > 1 and all(is_symbolish(p) for p in parts) and \
+            if len(parts) > 1 and all(parts) and \
+                    all(is_symbolish(p) for p in parts) and \
                     (deep or all('_' in p for p in parts)):
                 col = len(m.group(1)) + len(m.group(2))
                 out.append(m.group(1) + m.group(2) + parts[0])

@@ -54,7 +54,7 @@
 * path:      /inc/djinterp/config/tools/cli/cfg_cli.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.22
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -102,7 +102,7 @@ TABLE OF CONTENTS
          3.  D_INTERNAL_CLI_HELP_COLUMN_MAX
     3.  Plugins
          1.  D_INTERNAL_CLI_PLUGIN_SEARCH
-             D_INTERNAL_CLI_SEARCH_DEFAULT
+             D_INTERNAL_CLI_PLUGIN_SEARCH_DEFAULT
          2.  D_INTERNAL_CLI_PLUGIN_VARIABLE
          3.  D_INTERNAL_CLI_PLUGIN_STRICT_VERSION
     4.  Allocation

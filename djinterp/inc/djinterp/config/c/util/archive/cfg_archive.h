@@ -44,7 +44,7 @@
 * path:      /inc/djinterp/config/c/util/archive/cfg_archive.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.12.23
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -83,12 +83,14 @@ TABLE OF CONTENTS
          1.  D_INTERNAL_ARCHIVE_CAN_WRITE_*
              D_INTERNAL_ARCHIVE_CAN_READ_*
          2.  D_INTERNAL_ARCHIVE_PREFER_BUILTIN
-             D_INTERNAL_CHECK_ENTRY_NAMES
+             D_INTERNAL_ARCHIVE_CHECK_ENTRY_NAMES
          3.  D_INTERNAL_ARCHIVE_EPOCH
-             D_INTERNAL_USE_CLOCK
+             D_INTERNAL_ARCHIVE_USE_CLOCK
          4.  D_INTERNAL_ARCHIVE_TAR_GZ_STAGING
-         5.  D_INTERNAL_ARCHIVE_STORE_ONLY / _LEVEL / _ZIP_METHOD /
-              _SEVENZIP_METHOD
+         5.  D_INTERNAL_ARCHIVE_STORE_ONLY
+             D_INTERNAL_ARCHIVE_LEVEL
+             D_INTERNAL_ARCHIVE_ZIP_METHOD
+             D_INTERNAL_ARCHIVE_SEVENZIP_METHOD
 */
 
 #ifndef DJINTERP_CONFIG_C_UTIL_ARCHIVE_CFG_ARCHIVE_H
