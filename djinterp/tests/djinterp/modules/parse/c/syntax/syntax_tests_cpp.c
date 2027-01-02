@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/modules/parse/c/syntax/syntax_tests_cpp.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.06
-*                                                            revised: 2026.12.31
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "./syntax_tests.h"  // corresponding header
 
@@ -430,6 +430,12 @@ d_tests_syntax_cpp_objects
     function's body, a level in
   - `extern "C"` before a brace of its own opens one, whose contents are the
     file's
+  - an operator, `true`, a cast, `&_x`, `this`, a parenthesis, a brace and a
+    lambda begin a value as a number does, first or after a comma, and after
+    `a < b` too, which opens no template arguments
+  - a comma among template arguments parts nothing, so the `4` of
+    `std::array<int, 4> _a` is no value; nor does `this` before a type, a
+    second bracket or a default begin one
 */
 bool
 d_tests_syntax_cpp_objects(void)
@@ -460,12 +466,63 @@ d_tests_syntax_cpp_objects(void)
         { "long", 0u, D_SYNTAX_ITEM_FN_DECL, 0u, "d_inside", 1, 0u, 0u, 0u,
           NULL }
     };
+    static const char* const VALUES[] =
+    {
+        "DEvent event(-1);",
+        "DEvent event(!_x);",
+        "DEvent event(true);",
+        "DEvent event(nullptr, _x);",
+        "DEvent event(static_cast<int>(_x));",
+        "DEvent event(&_x);",
+        "DEvent event(this);",
+        "DEvent event((_x + 1));",
+        "DEvent event({ 1, 2 });",
+        "DEvent event([&]() { return 1; });",
+        "DEvent event(_x, ~_y);",
+        "DEvent event(DPair<int, 4>(_x), 9);",
+        "DEvent event(_a < _b, 9);"
+    };
+    static const char* const TYPES[] =
+    {
+        "DEvent event(_x);",
+        "DEvent event(std::array<int, 4> _a);",
+        "DEvent event(DPair<DPair<int, 4>, 5> _a, int _b);",
+        "DEvent event(this DEvent& _self);",
+        "DEvent event([[maybe_unused]] int _a);",
+        "DEvent event(int = -1);"
+    };
+    static const struct dj_tests_syntax_expect OBJECT =
+        { "DEvent", 0u, D_SYNTAX_ITEM_DECLARATION, 0u, "event",
+          D_TESTS_SYNTAX_ANY, 0u, 0u, 0u, NULL };
+    static const struct dj_tests_syntax_expect FUNCTION =
+        { "DEvent", 0u, D_SYNTAX_ITEM_FN_DECL, 0u, "event",
+          D_TESTS_SYNTAX_ANY, 0u, 0u, 0u, NULL };
 
     D_TEST_REQUIRE(d_tests_syntax_text(TEXT,
                                        true,
                                        NULL,
                                        EXPECT,
                                        sizeof(EXPECT) / sizeof(EXPECT[0])));
+
+    // each text that holds a value declares an object
+    for (size_t i = 0u; i < (sizeof(VALUES) / sizeof(VALUES[0])); ++i)
+    {
+        D_TEST_REQUIRE(d_tests_syntax_text(VALUES[i],
+                                           true,
+                                           NULL,
+                                           &OBJECT,
+                                           1u));
+    }
+
+    // each that holds parameters, or what may be one, a function
+    for (size_t i = 0u; i < (sizeof(TYPES) / sizeof(TYPES[0])); ++i)
+    {
+        D_TEST_REQUIRE(d_tests_syntax_text(TYPES[i],
+                                           true,
+                                           NULL,
+                                           &FUNCTION,
+                                           1u));
+    }
 
     return true;
 }

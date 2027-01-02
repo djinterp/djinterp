@@ -26,7 +26,7 @@
 * path:      /src/djinterp/modules/parse/c/syntax/syntax_item.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.12.31
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/parse/c/syntax/syntax_item.h"  // corresponding header
 // std
@@ -1192,14 +1192,82 @@ d_internal_returns_void(
 }
 
 /**
+ * @brief Reports whether a token begins a value, where it begins a part of
+ *        what a parenthesis after a name holds.
+ *
+ * @param[in] _b      the recognition in progress.
+ * @param[in] _at     the token's index.
+ * @param[in] _close  the parenthesis's closing token index.
+ * @return `true` if no parameter can begin there, `false` if one can, a name
+ *         included, which may be a type's.
+ *
+ * Some tokens begin a value or a parameter by what follows. A bracket opens a
+ * lambda, unless a second opens an attribute. `this` names the object, unless
+ * a type after it declares one. `*`, `&` or a parenthesis begins a value,
+ * unless the whole is a declarator, as in `static Type (*table)(int)`, which a
+ * parenthesis or a bracket follows.
+ */
+static bool
+d_internal_begins_value(
+    const struct dj_internal_build* _b,
+    uint32_t                        _at,
+    uint32_t                        _close
+)
+{
+    const int next  = _b->tokens[_at + 1u].kind;
+    const int after = ((_close + 1u) < _b->count)
+                      ? _b->tokens[_close + 1u].kind
+                      : D_TOKEN_END;
+
+    // by the token, and by what follows where it begins either
+    switch (_b->tokens[_at].kind)
+    {
+        case D_TOKEN_NUMBER:         case D_TOKEN_CHARACTER:
+        case D_TOKEN_STRING:         case D_TOKEN_PLUS:
+        case D_TOKEN_MINUS:          case D_TOKEN_NOT:
+        case D_TOKEN_TILDE:          case D_TOKEN_INCREMENT:
+        case D_TOKEN_DECREMENT:      case D_TOKEN_BRACE_OPEN:
+        case D_TOKEN_KW_TRUE:        case D_TOKEN_KW_FALSE:
+        case D_TOKEN_KW_NULLPTR:     case D_TOKEN_KW_SIZEOF:
+        case D_TOKEN_KW_ALIGNOF:     case D_TOKEN_KW_NEW:
+        case D_TOKEN_KW_TYPEID:      case D_TOKEN_KW_NOEXCEPT:
+        case D_TOKEN_KW_STATIC_CAST: case D_TOKEN_KW_DYNAMIC_CAST:
+        case D_TOKEN_KW_CONST_CAST:  case D_TOKEN_KW_REINTERPRET_CAST:
+            return true;
+
+        case D_TOKEN_BRACKET_OPEN:
+            return (next != D_TOKEN_BRACKET_OPEN);
+
+        case D_TOKEN_KW_THIS:
+            return ( (next == D_TOKEN_PAREN_CLOSE)  ||
+                     (next == D_TOKEN_COMMA)        ||
+                     (next == D_TOKEN_ARROW) );
+
+        case D_TOKEN_STAR:
+        case D_TOKEN_AMP:
+        case D_TOKEN_PAREN_OPEN:
+            return ( (after != D_TOKEN_PAREN_OPEN) &&
+                     (after != D_TOKEN_BRACKET_OPEN) );
+
+        default:
+            return false;
+    }
+}
+
+/**
  * @brief Reports whether a parenthesis after a name holds a value, so that
  *        the name is an object's, built from it, and no function's.
  *
  * @param[in] _b      the recognition in progress.
  * @param[in] _paren  the parenthesis's index.
- * @return true when a number, a character or a string begins one of the
- *         parenthesis's parts, as in `DEvent event(9, "x")`: a parameter
- *         begins with its type. False otherwise.
+ * @return `true` when a value begins one of the parenthesis's parts, as in
+ *         `DEvent event(9, "x")` and `DEvent event(-1)`: a parameter begins
+ *         with its type. `false` otherwise, and for `DEvent event(x)`, which
+ *         reads as either.
+ *
+ * A comma among template arguments parts nothing: `std::array<int, 4> _a` is
+ * one parameter. A `<` that nothing closes opened no arguments but compared,
+ * and then what follows its commas counts after all.
  */
 static bool
 d_internal_holds_value(
@@ -1207,8 +1275,11 @@ d_internal_holds_value(
     uint32_t                        _paren
 )
 {
-    const uint32_t end   = _b->groups->match[_paren];
-    bool           fresh = true;
+    const uint32_t end       = _b->groups->match[_paren];
+    bool           fresh     = true;
+    bool           among     = false;
+    int            prev_kind = D_TOKEN_END;
+    uint8_t        angle     = 0u;
 
     // a parenthesis that never closed holds nothing to read
     if (end == D_SYNTAX_NONE)
@@ -1226,23 +1297,37 @@ d_internal_holds_value(
     {
         const int kind = _b->tokens[at].kind;
 
+        // a comment or a directive begins no part
         if (d_internal_is_trivia(&_b->tokens[at]))
         {
             continue;
         }
 
-        if ( (fresh) &&
-             ( (kind == D_TOKEN_NUMBER)     ||
-               (kind == D_TOKEN_CHARACTER)  ||
-               (kind == D_TOKEN_STRING) ) )
+        const bool value = ( (fresh) &&
+                             (d_internal_begins_value(_b,
+                                                      at,
+                                                      end)) );
+
+        fresh = (kind == D_TOKEN_COMMA);
+
+        // among template arguments, or what reads as them so far
+        if (d_internal_angle_step(kind,
+                                  prev_kind,
+                                  &angle))
+        {
+            among = ( (among) ||
+                      (value) );
+        }
+        else if (value)
         {
             return true;
         }
 
-        fresh = (kind == D_TOKEN_COMMA);
+        prev_kind = kind;
     }
 
-    return false;
+    return ( (among) &&
+             (angle > 0u) );
 }
 
 /**
@@ -2340,7 +2425,7 @@ d_internal_brace(
     // `D_TRY { }`, a macro that takes no arguments
     if ( (block) &&
          ( ( (scratch->macro_head) &&
-             (scratch->prev == scratch->fn_params) )  ||
+             (scratch->prev == scratch->fn_params) ) ||
            ( (scratch->seen == 1u) &&
              (d_internal_in_capitals(_b,
                                      scratch->prev)) ) ) )
