@@ -7,15 +7,18 @@
 * (-u8: byte arrays, which every compiler takes; base85 is one string
 * literal past cl's 64 KB limit), run over the copies of Roboto-Medium.ttf
 * (the interface) and Cousine-Regular.ttf (values and code) that uxoxo's
-* ImGui carries. Both are under the Apache License 2.0. Regenerate rather
-* than edit.
+* ImGui carries. Regenerate rather than edit.
+*   Roboto is under the Apache License 2.0, and Cousine under the SIL Open
+* Font License 1.1. Both texts are in fonts_license.txt, in
+* /docs/djinterp/tools/bitwisedom/, which has to go with this file and with a
+* program built from it.
 *
 *
 * requires:  C++98 <--> C++26
 * path:      /src/ui/bitwisedom/fonts/fonts.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "./fonts.hpp"  // corresponding header
 
