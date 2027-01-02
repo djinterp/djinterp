@@ -22,7 +22,7 @@
 * path:      /src/djinterp/c/filesys/file_dir.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.31
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/filesys/file_dir.h"  // corresponding header
 // std
@@ -3678,9 +3678,10 @@ d_internal_dir_remove_tree(
     struct dj_dir_t* _root
 )
 {
-    size_t                        room  = 16;
-    size_t                        depth = 1;
-    struct dj_internal_dir_frame* stack =
+    size_t                        room   = 16;
+    size_t                        depth  = 1;
+    int                           result = 0;
+    struct dj_internal_dir_frame* stack  =
         (struct dj_internal_dir_frame*)d_internal_file_alloc(room *
                                                              sizeof(*stack));
 
@@ -3698,7 +3699,8 @@ d_internal_dir_remove_tree(
     stack[0].dir  = _root;
     stack[0].name = NULL;
 
-    while (depth > 0)
+    while ( (depth > 0) &&
+            (result == 0) )
     {
         uint8_t type = DT_UNKNOWN;
 
@@ -3710,32 +3712,28 @@ d_internal_dir_remove_tree(
         // an entry: taken, unless it is "." or ".."
         if (name)
         {
-            if ( (!d_internal_dir_is_dots(name)) &&
-                 (d_internal_dir_take_entry(&stack,
-                                            &depth,
-                                            &room,
-                                            name,
-                                            type) != 0) )
+            if (!d_internal_dir_is_dots(name))
             {
-                break;
+                result = d_internal_dir_take_entry(&stack,
+                                                   &depth,
+                                                   &room,
+                                                   name,
+                                                   type);
             }
 
             continue;
         }
 
-        // a failed read, or the end and a failed removal: what is still open
-        // is closed below
-        if ( (errno != 0) ||
-             (d_internal_dir_remove_level(stack,
-                                          &depth,
-                                          _path) != 0) )
-        {
-            break;
-        }
+        // the end, or a failed read
+        result = (errno == 0) ? d_internal_dir_remove_level(stack,
+                                                            &depth,
+                                                            _path)
+                              : -1;
     }
 
-    // a failure leaves frames open
-    if (depth > 0)
+    // a failure leaves frames open, but for the root's own removal, which has
+    // closed them all by then
+    if (result != 0)
     {
         const int saved = (errno != 0) ? errno : EIO;
 
