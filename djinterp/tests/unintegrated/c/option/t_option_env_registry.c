@@ -2,12 +2,12 @@
 * djinterp [option]                                      t_option_env_registry.c
 *
 *   The djin registry's C harness (c/option/option_env_registry.h): the
-* program's registry, ready before main; a registry of the harness's own,
-* with a program-wide variable in its root and two djins beneath it; djins
-* listed, found and refused; settings by full name from every source, by
-* statement and by script, routed to the frame they name; the process's
-* environment under the prefix and each djin's name; the command line's
-* forms; did-you-mean over djins, scopes and variables; a machine's frame
+* program's registry, ready before main; a registry of the harness's own, with a
+* program-wide variable in its root and two djins beneath it; djins listed,
+* found and refused; settings by full name from every source, by statement and
+* by script, routed to the frame they name, whatever blanks stand round it; the
+* process's environment under the prefix and each djin's name; the command
+* line's forms; did-you-mean over djins, scopes and variables; a machine's frame
 * beneath its djin.
 *   A standalone program, as the tests not yet in DTest are: a line per group,
 * one per failed check, "N checks, M failed" at the end, and exit 0 only when
@@ -18,11 +18,11 @@
 * path:      /tests/unintegrated/c/option/t_option_env_registry.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 // std
 #include <stdbool.h>  // bool
-#include <stdio.h>    // printf
+#include <stdio.h>    // printf, snprintf
 #include <stdlib.h>   // setenv
 #include <string.h>   // strcmp, strlen
 // djinterp
@@ -561,6 +561,82 @@ d_tests_registry_names(void)
                                 &printer,
                                 &machine,
                                 style);
+
+    return;
+}
+
+/*
+d_tests_registry_blanks
+  A script's blanks, which are option_env's own: what a frame's loader passes
+over, the registry's does.
+  Tests the following, for each of the six space characters:
+  - a line of nothing else is no statement: a form feed, which some files part
+    their pages with, is one
+  - a statement with one before its name goes to the frame it names, by
+    statement and by script
+*/
+static
+void
+d_tests_registry_blanks(void)
+{
+    static const char blanks[] = " \t\r\n\f\v";
+    static struct dj_option_env_registry registry;
+    struct dj_tests_djin_storage         printer_storage =
+                                             D_OPTION_ENV_STORAGE_INIT;
+    struct dj_tests_djin_storage         logger_storage =
+                                             D_OPTION_ENV_STORAGE_INIT;
+    struct dj_option_env                 printer = { 0 };
+    struct dj_option_env                 logger = { 0 };
+
+    printf("  a script's blanks\n");
+
+    d_internal_registry_make(&registry,
+                             &printer,
+                             &printer_storage,
+                             &logger,
+                             &logger_storage);
+
+    const uint32_t level = d_option_env_find(&logger,
+                                             "level",
+                                             5u)
+                               .payload.value;
+
+    // each space character
+    for (size_t index = 0u; blanks[index] != '\0'; ++index)
+    {
+        char script[80];
+
+        (void)snprintf(script,
+                       sizeof(script),
+                       "logger.level=1\n%c\n%clogger.level = 2%c",
+                       blanks[index],
+                       blanks[index],
+                       blanks[index]);
+
+        const struct dj_option_result done =
+            d_option_env_registry_load(&registry,
+                                       script,
+                                       D_OPTION_ENV_SOURCE_PROGRAM,
+                                       NULL);
+
+        D_TESTS_REGISTRY_CHECK( (done.is_ok) &&
+                                (done.payload.value == 2u) );
+        D_TESTS_REGISTRY_CHECK(d_option_env_int(&logger,
+                                                0u,
+                                                level) == 2);
+
+        (void)snprintf(script,
+                       sizeof(script),
+                       "%clogger.level=4",
+                       blanks[index]);
+        D_TESTS_REGISTRY_CHECK(d_option_env_registry_put(
+                                   &registry,
+                                   script,
+                                   D_OPTION_ENV_SOURCE_PROGRAM).is_ok);
+        D_TESTS_REGISTRY_CHECK(d_option_env_int(&logger,
+                                                0u,
+                                                level) == 4);
+    }
 
     return;
 }
@@ -1537,6 +1613,7 @@ main(void)
     d_tests_registry_program();
     d_tests_registry_djins();
     d_tests_registry_names();
+    d_tests_registry_blanks();
     d_tests_registry_environment();
     d_tests_registry_import_each();
     d_tests_registry_scoped();
