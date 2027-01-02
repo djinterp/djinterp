@@ -54,7 +54,7 @@
 * path:      /src/djinterp/tools/djinterp/djinterp_commands.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "./djinterp_commands.h"  // corresponding header
 // std
@@ -3784,13 +3784,34 @@ d_internal_djinterp_parsegen(void)
 #endif  // D_INTERNAL_PARSEGEN_SETTINGS && INT64_MAX
 
 /**
+ * @brief Reads what registering a module's frame returned, in a build that may
+ *        leave the module's settings out (D_CFG_DESC_OPTIONS or
+ *        D_CFG_LOG_OPTIONS 0): with no frame there is nothing to register, and
+ *        the program has the others' settings.
+ *
+ * @param[in] _frame  the module's frame; NULL where the build has none.
+ * @param[in] _made   what registering it returned.
+ * @return _made; or a success, where there is no frame.
+ */
+static
+struct dj_option_result
+d_internal_djinterp_registered(
+    const struct dj_option_env* _frame,
+    struct dj_option_result     _made
+)
+{
+    return (_frame != NULL) ? _made : d_option_ok(0u);
+}
+
+/**
  * @brief Registers every core djin's frame in the program's registry: parse's,
  *        parsegen's, desc's, the environment printer's, event's and the
  *        log's, then awk's frame (dframe.h), so that their settings are read
  *        from the user's file, the environment and the command line, and
  *        listed.
  *
- * @return `true` if each was registered, or was there already, which is kept.
+ * @return `true` if each that the build has was registered, or was there
+ *         already, which is kept.
  *
  * awk's frame is static and ready before the program runs. Registered here,
  * it is there in a build with no awk djin, which links dframe.c alone, not
@@ -3808,10 +3829,12 @@ d_internal_djinterp_core(void)
     {
         d_parse_register(NULL),
         d_internal_djinterp_parsegen(),
-        d_desc_register(NULL),
+        d_internal_djinterp_registered(d_desc_djin(),
+                                       d_desc_register(NULL)),
         d_env_printer_register(NULL),
         d_event_register(NULL),
-        d_log_register(NULL),
+        d_internal_djinterp_registered(d_log_djin(),
+                                       d_log_register(NULL)),
         d_option_env_registry_add(d_option_env_registry(),
                                   d_awk_frame())
     };
