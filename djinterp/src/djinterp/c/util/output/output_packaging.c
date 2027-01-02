@@ -8,7 +8,7 @@
 * path:      /src/djinterp/c/util/output/output_packaging.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.10
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/output/output_packaging.h"  // corresponding header
 // std
@@ -190,8 +190,6 @@ d_output_default_name(
     struct dj_string* _out
 )
 {
-    char number[D_INTERNAL_OUTPUT_NUMBER];  // filled when there are several
-
     if (_out == NULL)
     {
         return 0;
@@ -205,6 +203,8 @@ d_output_default_name(
 
     if (_total > 1u)
     {
+        char number[D_INTERNAL_OUTPUT_NUMBER];  // filled before it is read
+
         (void)snprintf(number,
                        sizeof(number),
                        "_%zu",
@@ -228,7 +228,7 @@ d_output_config_init
 struct dj_output_config
 d_output_config_init(void)
 {
-    struct dj_output_config config;  // filled below
+    struct dj_output_config config;  // filled before it is read
 
     memset(&config,
            0,
@@ -311,7 +311,7 @@ d_output_buffer_sink(
     const char*                   _separator
 )
 {
-    struct dj_output_sink sink;  // filled below
+    struct dj_output_sink sink;  // filled before it is read
 
     _buffer->out       = _out;
     _buffer->separator = _separator;
@@ -333,7 +333,7 @@ d_output_disk_sink(
     void*                       _context
 )
 {
-    struct dj_output_sink sink;  // filled below
+    struct dj_output_sink sink;  // filled before it is read
 
     _disk->path     = _path;
     _disk->context  = _context;
