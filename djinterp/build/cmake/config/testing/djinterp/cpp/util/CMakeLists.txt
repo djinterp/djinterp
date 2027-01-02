@@ -2,7 +2,7 @@
 # testing/djinterp/core/util/
 #   AGGREGATE only (GENERATED) — recurses into the child leaf/cluster directories
 # (archive, archive_options, color, compress, compress_options, counter,
-# document, git, metadata, output, pdf, sort, timer) and publishes
+# document, git, metadata, output, pdf, sort, table_index, timer) and publishes
 # all_djinterp_core_util over every test exe at or below here. Composes upward
 # automatically: the parent core/ aggregate recurses straight through this file.
 # A directory that carries no CMakeLists is simply skipped, so a component that
