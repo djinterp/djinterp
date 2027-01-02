@@ -60,7 +60,7 @@
 * path:      /inc/djinterp/cpp/paradigm/observer/observer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.05.19
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -105,6 +105,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../djinterp.hpp"           // framework root
 #include "../../meta/type_traits.hpp"   // conjunction
+#include "../../meta/trait_detect.hpp"  // D_TYPE_TRAIT_HAS_STATIC_MEMBER
 #include "../../meta/type_utility.hpp"  // void_t
 
 
@@ -1464,17 +1465,10 @@ NS_INTERNAL
     // ---- capacity detector --------------------------------------------------
 
     // has_static_capacity
-    //   True if T::capacity is a valid static constexpr member.
-    template<typename,
-             typename = void>
-    struct has_static_capacity : std::false_type
-    {};
-
-    template<typename Type>
-    struct has_static_capacity<Type, void_t<
-        decltype(Type::capacity)
-    >> : std::true_type
-    {};
+    //   trait: whether Type has a static member `capacity`. A container's
+    // capacity() is no such member.
+    D_TYPE_TRAIT_HAS_STATIC_MEMBER(has_static_capacity,
+                                   capacity)
 
     /***********************************************************************/
 

@@ -13,9 +13,11 @@
 * path:      /tests/djinterp/cpp/paradigm/observer/observer_tests_traits.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
+// std
+#include <vector>  // std::vector
 // djinterp
 #include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "observer_tests.hpp"  // the suite's declarations
@@ -33,6 +35,18 @@ namespace
     using evt_t = event<void(int, int), 4>;
     using obs_t = observer<void(int)>;
     using non_t = int;
+
+    // capacity_field / capacity_enumerator
+    //   structs: a capacity that each object has, and one of the class's own.
+    struct capacity_field
+    {
+        int capacity;
+    };
+
+    struct capacity_enumerator
+    {
+        enum { capacity = 4 };
+    };
 }
 
 /*
@@ -158,15 +172,21 @@ tests_trait_has_static_capacity
   Tests the following:
   - true for every tier (delegate 1, event N, observer 0 all expose it)
   - false for a non-observable type
+  - false for a field and for a member function of that name, as a standard
+    container's capacity() is
+  - true for an enumerator
 */
 bool
 tests_trait_has_static_capacity()
 {
     return (
-        (ot::has_static_capacity_v<del_t>)  &&
-        (ot::has_static_capacity_v<evt_t>)  &&
-        (ot::has_static_capacity_v<obs_t>)  &&
-        (!ot::has_static_capacity_v<non_t>) );
+        (ot::has_static_capacity_v<del_t>)              &&
+        (ot::has_static_capacity_v<evt_t>)              &&
+        (ot::has_static_capacity_v<obs_t>)              &&
+        (!ot::has_static_capacity_v<non_t>)             &&
+        (!ot::has_static_capacity_v<std::vector<int>>)  &&
+        (!ot::has_static_capacity_v<capacity_field>)    &&
+        (ot::has_static_capacity_v<capacity_enumerator>) );
 }
 
 /*
