@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/modules/parsegen/c/parsegen_general_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.28
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "./parsegen_general_tests.h"  // corresponding header
 // std
@@ -1023,6 +1023,9 @@ bool d_internal_stage_calls(void)
     size_t                           size    = 0u;
     bool                             ok;
 
+    memset(&grammar, 0, sizeof(grammar));
+    memset(&lowered, 0, sizeof(lowered));
+
     if (!d_internal_kit_open(&kit))
     {
         return false;
@@ -1153,6 +1156,8 @@ bool d_internal_bnf_text(void)
     char                         text[64];
     char                         cut[4];
     bool                         ok = false;
+
+    memset(&tagged, 0, sizeof(tagged));
 
     if (!d_internal_kit_open(&kit))
     {
@@ -1493,6 +1498,8 @@ bool d_internal_lr_ielr(void)
     const struct dj_parsegen_tables* ielr = NULL;
     bool                             ok   = false;
 
+    memset(&lowered, 0, sizeof(lowered));
+
     if (!d_internal_kit_open(&kit))
     {
         return false;
@@ -1542,6 +1549,8 @@ bool d_internal_lr_conflicts(void)
     const struct dj_parsegen_tables*  tables = NULL;
     char                              text[2048];
     bool                              ok     = false;
+
+    memset(&lowered, 0, sizeof(lowered));
 
     if (!d_internal_kit_open(&kit))
     {
@@ -1657,7 +1666,9 @@ bool d_internal_follow_428(
     struct dj_parsegen_rule_sets byte_sets;
     uint32_t                     token_ids[5];
     uint32_t                     byte_ids[5];
-    bool                         ok = false;
+    bool                         ok   = false;
+
+    memset(&bytes, 0, sizeof(bytes));
 
     for (uint32_t at = 0u; at < 5u; at++)
     {
@@ -1714,6 +1725,8 @@ const struct dj_parsegen_tables* d_internal_tables_of(
     struct dj_parsegen_grammar       grammar;
     struct dj_parsegen_grammar       lowered;
     const struct dj_parsegen_tables* tables = NULL;
+
+    memset(&lowered, 0, sizeof(lowered));
 
     if ( (d_parsegen_grammar_init_heap(&grammar, 0u, 0u) == 0)  &&
          (d_parsegen_grammar_init_heap(&lowered, 0u, 0u) == 0)  &&
@@ -1917,10 +1930,12 @@ bool d_internal_lr_reports(void)
     struct dj_parsegen_grammar        lowered;
     struct dj_parsegen_lr_options     options;
     struct dj_parsegen_counterexample example;
-    const struct dj_parsegen_tables*  t = NULL;
+    const struct dj_parsegen_tables*  t     = NULL;
     char                              buffer[64];
     bool                              ok;
     bool                              shown = false;
+
+    memset(&lowered, 0, sizeof(lowered));
 
     if (!d_internal_kit_open(&kit))
     {
@@ -2003,6 +2018,10 @@ bool d_internal_carried(void)
     const void*                      bytes  = NULL;
     size_t                           size   = 0u;
     bool                             ok     = false;
+
+    memset(&lowered, 0, sizeof(lowered));
+    memset(&other, 0, sizeof(other));
+    memset(&other_lowered, 0, sizeof(other_lowered));
 
     if (!d_internal_kit_open(&kit))
     {
@@ -2216,6 +2235,10 @@ bool d_internal_empty(void)
     struct dj_tests_general_spec nothing;
     struct dj_tests_general_spec cycle;
     bool                         ok = false;
+
+    memset(&pair, 0, sizeof(pair));
+    memset(&nothing, 0, sizeof(nothing));
+    memset(&cycle, 0, sizeof(cycle));
 
     if (!d_internal_kit_open(&kit))
     {
@@ -2655,6 +2678,8 @@ bool d_internal_failure(void)
     struct dj_tests_general_spec   lines;
     struct dj_parsegen_abnf_result result;
     bool                           ok = false;
+
+    memset(&lines, 0, sizeof(lines));
 
     if (!d_internal_kit_open(&kit))
     {
@@ -3460,9 +3485,11 @@ bool d_internal_kinds_exact(
     static const uint32_t            conflicts[4] = { 0u, 2u, 2u, 6u };
     struct dj_parsegen_grammar       grammar;
     struct dj_parsegen_grammar       lowered;
-    const struct dj_parsegen_tables* t  = NULL;
+    const struct dj_parsegen_tables* t            = NULL;
     char                             text[1024];
-    bool                             ok = true;
+    bool                             ok           = true;
+
+    memset(&lowered, 0, sizeof(lowered));
 
     for (uint32_t kind = D_PARSEGEN_LR_IELR;
          ok && (kind <= D_PARSEGEN_LR_LR0);
@@ -3613,12 +3640,15 @@ bool d_internal_lr_kinds(void)
     struct dj_parsegen_lr_options    options;
     struct dj_parsegen_grammar       grammar;
     struct dj_parsegen_grammar       lowered;
-    const struct dj_parsegen_tables* t      = NULL;
-    const struct dj_parsegen_tables* back   = NULL;
-    const void*                      bytes  = NULL;
-    size_t                           size   = 0u;
+    const struct dj_parsegen_tables* t     = NULL;
+    const struct dj_parsegen_tables* back  = NULL;
+    const void*                      bytes = NULL;
+    size_t                           size  = 0u;
     char                             text[256];
     bool                             ok;
+
+    memset(&grammar, 0, sizeof(grammar));
+    memset(&lowered, 0, sizeof(lowered));
 
     if (!d_internal_kit_open(&kit))
     {
@@ -3912,6 +3942,8 @@ bool d_internal_pack_reading(
     struct dj_parsegen_kbest         kbest;
     bool                             ok;
 
+    memset(&lowered, 0, sizeof(lowered));
+
     ok = ( (d_parsegen_grammar_init_heap(&grammar, 0u, 0u) == 0)           &&
            (d_parsegen_grammar_init_heap(&lowered, 0u, 0u) == 0)           &&
            ( (!_pack_first) ||
@@ -3982,6 +4014,8 @@ bool d_internal_packs(void)
     const char*                 winner[4] = { "", "", "", "" };
     uint64_t                    hash[4]   = { 0u, 0u, 0u, 0u };
     bool                        ok        = true;
+
+    memset(&grammar, 0, sizeof(grammar));
 
     if (!d_internal_kit_open(&kit))
     {
@@ -5098,6 +5132,11 @@ bool d_internal_binarized_form(void)
     uint32_t                     seen = 0u;
     bool                         ok   = false;
 
+    memset(&mixed, 0, sizeof(mixed));
+    memset(&plain, 0, sizeof(plain));
+    memset(&pairs, 0, sizeof(pairs));
+    memset(&tail, 0, sizeof(tail));
+
     if (!d_internal_kit_open(&kit))
     {
         return false;
@@ -5266,6 +5305,8 @@ bool d_internal_binarized_cubic(void)
     uint32_t                     binarized[3];
     uint32_t                     at = 0u;
     bool                         ok = false;
+
+    memset(&four, 0, sizeof(four));
 
     if (!d_internal_kit_open(&kit))
     {
