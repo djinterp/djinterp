@@ -11,7 +11,7 @@
 * path:      /src/djinterp/c/desc/desc_options_give.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.27
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/desc/desc_options.h"  // its header
 // std
@@ -41,7 +41,7 @@ d_desc_option_give(
     const char* const rules  = d_desc_option_tie_rules();
     const uint32_t    budget = d_desc_option_lr_budget();
     const unsigned    strict = (unsigned)d_desc_option_grammar_strict();
-    int               each[10];
+    int               each[10];  // filled before it is read
     int               given  = D_DESC_OK;
     size_t            i      = 0u;
 

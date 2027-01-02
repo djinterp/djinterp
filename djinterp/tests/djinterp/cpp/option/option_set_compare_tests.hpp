@@ -46,7 +46,7 @@
 * path:      /tests/djinterp/cpp/option/option_set_compare_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.07
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -72,9 +72,9 @@ III.  BLOCK PROVIDERS        (one DBlockSpec per section group)
 // djinterp (resolved via the project include path)
 #include "djinterp/modules/test/cpp/test_defaults.hpp"  // DTest's specs and runners
 #ifndef DTEST_SPEC_MODE
-#include "djinterp/cpp/option/option_set_compare.hpp" // DKeyList, congruity,
-                                                      // value carriers,
-                                                      // value_eq
+#include "djinterp/cpp/option/option_set_compare.hpp"  // DKeyList, congruity,
+                                                       // value carriers,
+                                                       // value_eq
 #endif  // !DTEST_SPEC_MODE
 
 NS_DJINTERP

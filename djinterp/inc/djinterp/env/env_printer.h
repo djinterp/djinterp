@@ -95,7 +95,7 @@
 * path:      /inc/djinterp/env/env_printer.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -1511,7 +1511,7 @@ d_env_print(
     const char*        _script
 )
 {
-    struct dj_env_printer printer;  // d_env_printer_init fills it first
+    struct dj_env_printer printer;  // filled before it is read
 
     // a script that fails prints nothing, rather than something unasked for
     if ( (d_env_printer_init(&printer) == 0) ||
@@ -1545,8 +1545,8 @@ d_env_print_file(
     const char* _script
 )
 {
-    struct dj_ostream os;            // d_ostream_init_file fills it first
-    unsigned char     buffer[1024];  // the stream fills it before a read
+    struct dj_ostream os;            // filled before it is read
+    unsigned char     buffer[1024];  // filled before it is read
 
     // a stream that will not open or take the buffer prints nothing
     if ( (d_ostream_init_file(&os,

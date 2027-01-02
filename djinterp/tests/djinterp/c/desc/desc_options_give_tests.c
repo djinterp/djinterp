@@ -214,13 +214,13 @@ static const struct dj_test_case_spec dj_internal_tests_desc_give_cases[] =
 {
     { "desc_give_knobs",
       "a session given the knobs' settings where the run set none",
-      d_tests_desc_give_knobs, 0 },
+      d_tests_desc_give_knobs, 0, NULL, NULL, __FILE__, __LINE__ },
     { "desc_give_set",
       "a session given what a run set in desc's djin (DS159 A)",
-      d_tests_desc_give_set, 0 },
+      d_tests_desc_give_set, 0, NULL, NULL, __FILE__, __LINE__ },
     { "desc_give_none",
       "what d_desc_option_give refuses",
-      d_tests_desc_give_none, 0 }
+      d_tests_desc_give_none, 0, NULL, NULL, __FILE__, __LINE__ }
 };
 
 /*
@@ -243,6 +243,7 @@ main(
           NULL,
           NULL,
           NULL,
+          NULL,
           NULL }
     };
     const struct dj_test_module_spec        module    =
@@ -251,6 +252,7 @@ main(
         "desc's djin given to a session",
         blocks,
         1u,
+        NULL,
         NULL,
         NULL
     };

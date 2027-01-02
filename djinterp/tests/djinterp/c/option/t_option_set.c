@@ -17,7 +17,7 @@
 * path:      /tests/djinterp/c/option/t_option_set.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.30
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 // std
 #include <stdbool.h>  // bool
@@ -95,7 +95,7 @@ main(void)
     d_internal_option_expect(d_option_set_is_pristine(&set),
                              "marked pristine");
     d_internal_option_expect(( (cells[0].flags == 0x10u) &&
-                            (cells[2].flags == 0u) ),
+                               (cells[2].flags == 0u) ),
                              "only ASSIGNED lowered");
     d_internal_option_expect(cells[3].flags == D_OPTION_FLAG_ASSIGNED,
                              "cells past count untouched");

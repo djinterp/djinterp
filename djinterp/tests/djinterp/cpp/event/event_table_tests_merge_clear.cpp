@@ -22,7 +22,7 @@
 * path:      /tests/djinterp/cpp/event/event_table_tests_merge_clear.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 // std
@@ -106,7 +106,7 @@ namespace
                 }
             });
 
-        return ( (total == _table.total_count())     &&
+        return ( (total == _table.total_count()) &&
                  (enabled == _table.enabled_count()) );
     }
 

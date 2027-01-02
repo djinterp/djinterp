@@ -29,7 +29,7 @@
 * path:      /tests/djinterp/cpp/event/event_common_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 #ifndef DJINTERP_EVENT_COMMON_TESTS_
@@ -49,7 +49,7 @@
 #include <djinterp/cpp/event/event_common.hpp>  // the header under test
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/modules/test/cpp/test_defaults.hpp"   // spec mode: enriched authoring surface + run_module / run_suite
+#include "djinterp/modules/test/cpp/test_defaults.hpp"  // spec mode: enriched authoring surface + run_module / run_suite
 #endif
 
 

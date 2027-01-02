@@ -18,7 +18,7 @@
 #include <stddef.h>  // NULL
 #include <string.h>  // strcmp, strlen
 // djinterp
-#include "../../../../inc/djinterp/c/desc/desc_machines.h"  // the machines
+#include "../../../../inc/djinterp/c/desc/desc_machines.h"  // D_DESC_TEXT_*
 // re_std
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, uint32_t,
                                                        // INT64_MAX, INT64_MIN
