@@ -27,7 +27,8 @@
 * core: the pure body a constant expression from C++14, one long double
 * kernel of pure arithmetic shared by the three families
 * (D_MATH_FN_KERNEL), each of its parts a pair of long doubles and a power
-* of 2, rounded once to the family (S811) - or, where the argument lies on
+* of 2, rounded once to the family, or where that leaves a doubt worked out
+* in 256 bits (S811, S816) - or, where the argument lies on
 * an axis and a part of the value is a real function's, the family's own
 * real function; the library body the same algorithms in the family's own
 * type on the C library's real functions, fast. The algorithms are the
@@ -63,9 +64,8 @@
 * checks them at the points of math_tests_complex_refs.h and, for the
 * five, math_tests_complex_five_refs.h, computed by mpmath: points exact
 * in float, each family's at the ends of its range, and double's and long
-* double's at their full width. The product, the quotient, the modulus and
-* the argument within 1, the product and the quotient measured 0; the pure
-* bodies, the five's among them, within 1 in every family, measured 0; the
+* double's at their full width. The product, the quotient, the modulus, the
+* argument and the pure bodies, the five's among them, 0 in every family; the
 * library bodies within 4, 3 for log and sqrt, 2 for the modulus and the
 * argument and 5 for tan and tanh (6 for long double's), the C library's
 * own errors among them; the library pow's as the pure body's, its general
@@ -73,38 +73,43 @@
 * type would carry |w log z| times log's error; and the library bodies of
 * the five the pure ones.
 *
-*   A pure body's part is good to some 2^-(P + 26) of itself before its
-* one rounding, P long double's precision, so that a float's and a
-* double's have the same bits whatever long double is - MSVC's double, the
-* x87's 64 bits, ARM64's 113 - but where the exact part lies as near a
-* midpoint: one double in some 2^25 where long double is double (S811).
-* tests/djinterp/modules/math/c/core/t_long_double.c holds each to it. A
-* power magnifies the error by |w log z|, and carries its logarithm further
-* past |w| = 2^(P - 47): a double's, to a real w, is good to some 2^-69 of
-* itself up to an angle of 2^25 where long double is double, and of 2^45 on
-* the x87 (S813).
+*   A product's and a quotient's parts are the exact ones rounded once,
+* whatever finite numbers they are of: where a pair leaves a doubt, by the
+* four products themselves, whose sum is taken exactly, and for a quotient
+* by the exact sign of what those leave at a midpoint (S817). A pure body's
+* part is a pair good to some 2^-(P + 26) of itself, P long double's
+* precision, and where that does not tell which of two values is the nearer
+* the function is worked out again in 256 bits (section 2.4): so it is the
+* exact part correctly rounded, the same bits whatever long double is -
+* MSVC's double, the x87's 64 bits, ARM64's 113 - and with a fused multiply-
+* add or without (S811, S816), but for a chance of one in some 2^170.
+* Where its first term lies on the middle between two values and the next is
+* too little for those bits, as a part some 2^100 times the other can put
+* it, the side of the next one tells; of a power to a complex exponent
+* nothing does, and there it is rounded as if on the middle. And an angle
+* of w log z past some 2^190 costs a power its last bits, past 2^255 all.
+* D_CFG_MATH_LAST_PHASE (cfg_precision.h) turns the last phase off, or
+* asks it for every part.
+* tests/djinterp/modules/math/c/core/t_long_double.c and
+* precision/t_big_functions.c hold each function to it.
 *
 *   A whole power, z^n for n from -2^30 to 2^30, is repeated squaring
 * carried in long double's pairs, each part rounded once, in both bodies
-* (S370): exact where the power is exact in twice long double's precision;
-* each part within a step of the part correctly rounded where it is at
-* least |n| 2^(4 - P) of the larger part, P long double's precision, as
-* t_complex.c checks it at the points of math_tests_complex_pow_refs.h,
-* where a part cancels (measured 0 in every family); and a part below
-* that, which may cancel past what the pairs carry, within |n| 2^(3 - 2P)
-* of the larger part (measured 0.031 of it). The library body's whole
-* power is the pure body's, bit for bit.
+* (S370), and where a part cancels past what those carry squared again in
+* 256 bits: each part correctly rounded, as t_complex.c checks it at the
+* points of math_tests_complex_pow_refs.h, where a part cancels (0 in every
+* family). The library body's whole power is the pure body's, bit for bit.
 *
-*   Its text is in 11 parts, each a header that stands alone, included
+*   Its text is in 15 parts, each a header that stands alone, included
 * below in order (S436).
 *
 * HOW TO USE
 * ----------
-*   Include it from C or C++; it includes its eleven parts. A complex number is
-* struct dj_complex_dbl (and _f, _ld), the real part first: d_complex_add_dbl
-* and the arithmetic, then C99's 22 functions, d_complex_exp_dbl, _log, _sqrt,
-* _pow and the rest; complex.hpp is its C++ face. Where the C compiler has
-* _Complex, its section 5 converts.
+*   Include it from C or C++; it includes its fifteen parts. A complex number
+* is struct dj_complex_dbl (and _f, _ld), the real part first:
+* d_complex_add_dbl and the arithmetic, then C99's 22 functions,
+* d_complex_exp_dbl, _log, _sqrt, _pow and the rest; complex.hpp is its C++
+* face. Where the C compiler has _Complex, its section 5 converts.
 *
 * OPTIONS
 * -------
@@ -114,22 +119,24 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no knob of its own changes it. The knob that reaches it is
-* math_common.h's D_CFG_MATH_LIBRARY, which picks for the whole program the
-* body each function's name calls: undefined, each as ruling 12 left it; 0, the
-* pure ones, the same bits on every platform; 1, the C library's wherever it
-* has the function; in C++ the pure one in a constant evaluation wherever the
-* compiler can tell one. It compiles as C, and as C++ from ISO strict C++98;
-* its pure bodies and kernels are constant expressions from C++14 (the root's
-* D_CONSTEXPR_CPP14_INLINE). Where float and double are evaluated wider, as on
-* a 32-bit x87, their exact steps are taken in long double
-* (D_MATH_FLT_EVAL_WIDE, D_MATH_DBL_EVAL_WIDE).
+*   None: no knob of its own changes it. Two knobs reach it: cfg_precision.h's
+* D_CFG_MATH_LAST_PHASE, which says when a pure body works a value out again in
+* 256 bits: where its pair leaves the nearer of two values in doubt, the
+* default; never; or always; and math_common.h's D_CFG_MATH_LIBRARY, which
+* picks for the whole program the body each function's name calls: undefined,
+* each as ruling 12 left it; 0, the pure ones, the same bits on every platform;
+* 1, the C library's wherever it has the function; in C++ the pure one in a
+* constant evaluation wherever the compiler can tell one. It compiles as C, and
+* as C++ from ISO strict C++98; its pure bodies and kernels are constant
+* expressions from C++14 (the root's D_CONSTEXPR_CPP14_INLINE). Where float and
+* double are evaluated wider, as on a 32-bit x87, their exact steps are taken
+* in long double (D_MATH_FLT_EVAL_WIDE, D_MATH_DBL_EVAL_WIDE).
 *
 *
 * path:      /inc/djinterp/modules/math/c/complex/complex_number.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.27
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -146,6 +153,7 @@ TABLE OF CONTENTS
     1.  The float family (_f)
     2.  The double family (_dbl)
     3.  The long double family (_ldbl)
+    4.  The functions in 256 bits
 3.  THE KERNELS
     -----------
     1.  Pure arithmetic, in pairs of long doubles
@@ -169,8 +177,13 @@ TABLE OF CONTENTS
 /*
 THE PARTS
 =========
-complex_arith.h                   the complex types and their arithmetic, every
-                                  family
+complex_types.h                   the complex types, every family
+complex_arith_f.h                 the arithmetic, the float family
+complex_arith_dbl.h               the arithmetic, the double family
+complex_arith_ldbl.h              the arithmetic, the long double family
+complex_big.h                     the functions in 256 bits, which settle a
+                                  part that its pair of long doubles leaves too
+                                  near the middle between two values
 complex_kernels_pure.h            the functions' kernels in pure arithmetic, in
                                   pairs of long doubles: a part and its
                                   rounding, exp, log, sqrt and pow
@@ -196,7 +209,11 @@ complex_cpp.h                     one name for every family (C++)
 #ifndef DJINTERP_C_MATH_COMPLEX_NUMBER_H
 #define DJINTERP_C_MATH_COMPLEX_NUMBER_H 1
 
-#include "./complex_arith.h"
+#include "./complex_types.h"
+#include "./complex_arith_f.h"
+#include "./complex_arith_dbl.h"
+#include "./complex_arith_ldbl.h"
+#include "./complex_big.h"
 #include "./complex_kernels_pure.h"
 #include "./complex_kernels_pure_functions.h"
 #include "./complex_kernels_lib_f.h"

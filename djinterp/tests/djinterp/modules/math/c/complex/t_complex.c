@@ -60,7 +60,7 @@
 * path:      /tests/djinterp/modules/math/c/complex/t_complex.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.27
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 // std
 #include <float.h>   // the families' digits and least exponents
@@ -3203,13 +3203,20 @@ d_tests_paths(void)
 //   a power that overflows, of a base on the negative real or the imaginary
 // axis, whose turn is a whole number of right angles: an infinity, and beside
 // it a zero and no NaN. The exponents are a half and one past int, which no
-// repeated squaring takes.
+// repeated squaring takes. And a power whose turn is the value just below a
+// half one, which must not be taken for it: -1 beside pi times what it lacks.
+// And i to the least exponent there is, whose half would be 0.
 static void
 d_tests_turns(void)
 {
     const long double past_int = 17179869184.0L;
     const int         top_e[3] = { FLT_MAX_EXP - 1, DBL_MAX_EXP - 1,
                                    LDBL_MAX_EXP - 1 };
+    const long double least[3] = { (long double)FLT_EPSILON,
+                                   (long double)DBL_EPSILON, LDBL_EPSILON };
+    const int         low_e[3] = { FLT_MIN_EXP - FLT_MANT_DIG,
+                                   DBL_MIN_EXP - DBL_MANT_DIG,
+                                   LDBL_MIN_EXP - LDBL_MANT_DIG };
     int               family   = 0;
 
     for (family = 0; family < 3; ++family)
@@ -3219,6 +3226,14 @@ d_tests_turns(void)
         const long double in_conj[4] = { -top, -0.0L, 1.5L, 0.0L };
         const long double in_real[4] = { -top, 0.0L, past_int, 0.0L };
         const long double in_imag[4] = { 0.0L, -top, past_int, 0.0L };
+        const long double eps        = least[family];
+        const long double in_near[4] = { -1.0L, 0.0L, 1.0L - (eps / 2.0L),
+                                         0.0L };
+        const long double in_next[4] = { 0.0L, 1.0L, 2.0L - eps, 0.0L };
+        const long double lacks      =
+            1.57079632679489661923132169163975144L * eps;
+        const long double bottom     = d_tests_point(1L, low_e[family]);
+        const long double in_tiny[4] = { 0.0L, 1.0L, bottom, 0.0L };
         int               form       = 0;
 
         for (form = 0; form < 2; ++form)
@@ -3232,6 +3247,12 @@ d_tests_turns(void)
                 d_tests_call(family, D_TESTS_POW, pure, in_real);
             const struct dj_tests_result imag =
                 d_tests_call(family, D_TESTS_POW, pure, in_imag);
+            const struct dj_tests_result by_one =
+                d_tests_call(family, D_TESTS_POW, pure, in_near);
+            const struct dj_tests_result by_two =
+                d_tests_call(family, D_TESTS_POW, pure, in_next);
+            const struct dj_tests_result by_tiny =
+                d_tests_call(family, D_TESTS_POW, pure, in_tiny);
 
             D_TESTS_EXPECT( ( (d_tests_matches(family, half.part[0], 'z'))  &&
                               (d_tests_matches(family, half.part[1], 'i'))  &&
@@ -3243,6 +3264,21 @@ d_tests_turns(void)
                               (d_tests_matches(family, imag.part[0], 'I'))  &&
                               (d_tests_matches(family, imag.part[1], 'z')) ),
                             "(-MAX)^(2^34) and (-i MAX)^(2^34) are inf + i0" );
+            D_TESTS_EXPECT( ( (by_one.part[0] == -1.0L)                     &&
+                              (by_one.part[1] >= (lacks * (1.0L -
+                                                           (8.0L * eps))))  &&
+                              (by_one.part[1] <= (lacks * (1.0L +
+                                                           (8.0L * eps)))) ),
+                            "(-1)^(1 - eps / 2) is -1 + i pi eps / 2" );
+            D_TESTS_EXPECT( ( (by_two.part[0] == -1.0L)                     &&
+                              (by_two.part[1] >= (lacks * (1.0L -
+                                                           (8.0L * eps))))  &&
+                              (by_two.part[1] <= (lacks * (1.0L +
+                                                           (8.0L * eps)))) ),
+                            "i^(2 - eps) is -1 + i pi eps / 2" );
+            D_TESTS_EXPECT( ( (by_tiny.part[0] == 1.0L) &&
+                              (by_tiny.part[1] == (2.0L * bottom)) ),
+                            "i to the least value is 1 + i twice it" );
         }
     }
 

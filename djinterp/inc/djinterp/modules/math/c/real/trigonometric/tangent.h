@@ -9,10 +9,12 @@
 *   Each function has one name and two bodies, as in elementary.h. The pure
 * one is pure arithmetic, so the same text is a constant expression from
 * C++14; the library one calls the C library (std:: in C++), fast at run
-* time. The pure bodies are computed once, in long double, as exact pairs,
-* and rounded once to the family: the correctly rounded value but where the
-* exact one lies within the kernel's error of a midpoint, and so within an
-* ulp of the library's. tan_pure reduces its argument by pi/2 exactly at every
+* time. The pure bodies are computed in long double, as exact pairs, and
+* rounded once to the family, or where that leaves in doubt which of two
+* values is the nearer worked out again in 256 bits (precision/
+* big_functions.h): the correctly rounded value, the same bits whatever
+* long double is (S816), and so within an ulp of the library's. tan_pure
+* reduces its argument by pi/2 exactly at every
 * finite value, as elementary.h's sine and cosine do. The double family's
 * tangent is circular.h's, which this header includes: correctly rounded
 * in doubles on its reduction and the sine's table (chunk 78).
@@ -34,20 +36,22 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no knob of its own changes it. The knob that reaches it is
-* math_common.h's D_CFG_MATH_LIBRARY, which picks for the whole program the
-* body each function's name calls: undefined, each as ruling 12 left it; 0, the
-* pure ones, the same bits on every platform; 1, the C library's wherever it
-* has the function; in C++ the pure one in a constant evaluation wherever the
-* compiler can tell one. It compiles as C, and as C++ from ISO strict C++98;
-* its pure bodies and kernels are constant expressions from C++14 (the root's
-* D_CONSTEXPR_CPP14_INLINE).
+*   None: no knob of its own changes it. Two knobs reach it: cfg_precision.h's
+* D_CFG_MATH_LAST_PHASE, which says when a pure body works a value out again in
+* 256 bits: where its pair leaves the nearer of two values in doubt, the
+* default; never; or always; and math_common.h's D_CFG_MATH_LIBRARY, which
+* picks for the whole program the body each function's name calls: undefined,
+* each as ruling 12 left it; 0, the pure ones, the same bits on every platform;
+* 1, the C library's wherever it has the function; in C++ the pure one in a
+* constant evaluation wherever the compiler can tell one. It compiles as C, and
+* as C++ from ISO strict C++98; its pure bodies and kernels are constant
+* expressions from C++14 (the root's D_CONSTEXPR_CPP14_INLINE).
 *
 *
 * path:      /inc/djinterp/modules/math/c/real/trigonometric/tangent.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.09
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -87,12 +91,14 @@ TABLE OF CONTENTS
 #include <float.h>           // FLT_MAX ... LDBL_MAX, LDBL_MANT_DIG
 #include <math.h>            // tanf ... atan2l
 // djinterp
-#include "./circular.h"              // d_internal_math_tan_pure_dbl,
-                                     // d_math_tan_dbl
-#include "../elementary.h"           // d_internal_math_sin_cos_of_ldbl,
-                                     // *_atan_reduced
-#include "../../core/float_order.h"  // d_internal_math_pow2_ldbl, _negative_*
-#include "../../core/math_common.h"  // D_CONSTEXPR_CPP14_INLINE
+#include "../../precision/big_functions.h"  // d_internal_math_settled_*
+#include "./circular.h"                     // d_internal_math_tan_pure_dbl,
+                                            // d_math_tan_dbl
+#include "../elementary.h"                  // d_internal_math_sin_cos_of_ldbl,
+                                            // *_atan_reduced
+#include "../../core/float_order.h"         // d_internal_math_pow2_ldbl,
+                                            // _negative_*
+#include "../../core/math_common.h"         // D_CONSTEXPR_CPP14_INLINE
 
 
 // no multiply and add fused by the compiler in this header, where it can be
@@ -150,6 +156,20 @@ d_internal_math_tan_of_ldbl(
     }
 
     return result;
+}
+
+// d_internal_math_tan_accurate_of_ldbl
+//   tan _x as a pair, _x finite and not 0: the quotient of the sine and the
+// cosine to the pairs' precision (elementary.h's section 1.4).
+D_MATH_FN_KERNEL struct dj_internal_math_pair_ldbl
+d_internal_math_tan_accurate_of_ldbl(
+    long double _x
+)
+{
+    const struct dj_internal_math_sin_cos_ldbl w =
+        d_internal_math_sin_cos_angle_ldbl(_x, 0.0L, 0);
+
+    return d_internal_math_pair_quotient_ldbl(w.sine, w.cosine);
 }
 
 // 1.2    The arc-tangent's core
@@ -272,10 +292,25 @@ d_internal_math_tan_pure_f(
     }
 
     {
-        const struct dj_internal_math_pair_ldbl result =
-            d_internal_math_tan_of_ldbl((long double)_x);
+        const long double x = (long double)_x;
 
-        return d_internal_math_round_pair_f(result.high, result.low);
+        // the quick kernel's, to 2^-(P + 1), nearly always enough where the
+        // family is narrower than long double, and else the accurate one's
+        if ( (FLT_MANT_DIG < LDBL_MANT_DIG) ||
+             (D_CFG_MATH_LAST_PHASE == D_CFG_MATH_LAST_PHASE_NEVER) )
+        {
+            const struct dj_internal_math_pair_ldbl quick =
+                d_internal_math_tan_of_ldbl(x);
+
+            if (d_internal_math_suffices_f(quick, 1.0L))
+            {
+                return d_internal_math_round_pair_f(quick.high, quick.low);
+            }
+        }
+
+        return d_internal_math_settled_f(
+            d_internal_math_tan_accurate_of_ldbl(x),
+            D_INTERNAL_MATH_BIG_TAN, x, 0.0L);
     }
 }
 
@@ -336,7 +371,15 @@ d_internal_math_atan_pure_f(
         const struct dj_internal_math_pair_ldbl result =
             d_internal_math_atan_of_ldbl((long double)_x);
 
-        return d_internal_math_round_pair_f(result.high, result.low);
+        // an infinity's pi/2, whose pair decides in every family
+        if ( (_x > FLT_MAX) ||
+             (_x < -FLT_MAX) )
+        {
+            return d_internal_math_round_pair_f(result.high, result.low);
+        }
+
+        return d_internal_math_settled_f(result, D_INTERNAL_MATH_BIG_ATAN,
+                                         (long double)_x, 0.0L);
     }
 }
 
@@ -470,7 +513,21 @@ d_internal_math_atan2_pure_f(
                 d_internal_math_atan2_of_ldbl((long double)_y,
                                               (long double)_x);
 
-            return d_internal_math_round_pair_f(result.high, result.low);
+            // so small that the low part, or the pair itself, lies below long
+            // double's normal numbers: as a big number, rounded once
+            if ( (D_CFG_MATH_LAST_PHASE != D_CFG_MATH_LAST_PHASE_NEVER)      &&
+                 (result.high < (LDBL_MIN / (LDBL_EPSILON * LDBL_EPSILON)))  &&
+                 (result.high > -(LDBL_MIN / (LDBL_EPSILON * LDBL_EPSILON))) )
+            {
+                return d_internal_math_big_rounded_f(
+                    d_internal_math_big_value_ldbl(D_INTERNAL_MATH_BIG_ATAN2,
+                                                   (long double)_y,
+                                                   (long double)_x));
+            }
+
+            return d_internal_math_settled_f(
+                result, D_INTERNAL_MATH_BIG_ATAN2, (long double)_y,
+                (long double)_x);
         }
     }
 }
@@ -546,7 +603,15 @@ d_internal_math_atan_pure_dbl(
         const struct dj_internal_math_pair_ldbl result =
             d_internal_math_atan_of_ldbl((long double)_x);
 
-        return d_internal_math_round_pair_dbl(result.high, result.low);
+        // an infinity's pi/2, whose pair decides in every family
+        if ( (_x > DBL_MAX) ||
+             (_x < -DBL_MAX) )
+        {
+            return d_internal_math_round_pair_dbl(result.high, result.low);
+        }
+
+        return d_internal_math_settled_dbl(result, D_INTERNAL_MATH_BIG_ATAN,
+                                           (long double)_x, 0.0L);
     }
 }
 
@@ -680,7 +745,21 @@ d_internal_math_atan2_pure_dbl(
                 d_internal_math_atan2_of_ldbl((long double)_y,
                                               (long double)_x);
 
-            return d_internal_math_round_pair_dbl(result.high, result.low);
+            // so small that the low part, or the pair itself, lies below long
+            // double's normal numbers: as a big number, rounded once
+            if ( (D_CFG_MATH_LAST_PHASE != D_CFG_MATH_LAST_PHASE_NEVER)      &&
+                 (result.high < (LDBL_MIN / (LDBL_EPSILON * LDBL_EPSILON)))  &&
+                 (result.high > -(LDBL_MIN / (LDBL_EPSILON * LDBL_EPSILON))) )
+            {
+                return d_internal_math_big_rounded_dbl(
+                    d_internal_math_big_value_ldbl(D_INTERNAL_MATH_BIG_ATAN2,
+                                                   (long double)_y,
+                                                   (long double)_x));
+            }
+
+            return d_internal_math_settled_dbl(
+                result, D_INTERNAL_MATH_BIG_ATAN2, (long double)_y,
+                (long double)_x);
         }
     }
 }
@@ -752,10 +831,25 @@ d_internal_math_tan_pure_ldbl(
     }
 
     {
-        const struct dj_internal_math_pair_ldbl result =
-            d_internal_math_tan_of_ldbl((long double)_x);
+        const long double x = (long double)_x;
 
-        return d_internal_math_round_pair_ldbl(result.high, result.low);
+        // the quick kernel's, to 2^-(P + 1), nearly always enough where the
+        // family is narrower than long double, and else the accurate one's
+        if ( (LDBL_MANT_DIG < LDBL_MANT_DIG) ||
+             (D_CFG_MATH_LAST_PHASE == D_CFG_MATH_LAST_PHASE_NEVER) )
+        {
+            const struct dj_internal_math_pair_ldbl quick =
+                d_internal_math_tan_of_ldbl(x);
+
+            if (d_internal_math_suffices_ldbl(quick, 1.0L))
+            {
+                return d_internal_math_round_pair_ldbl(quick.high, quick.low);
+            }
+        }
+
+        return d_internal_math_settled_ldbl(
+            d_internal_math_tan_accurate_of_ldbl(x),
+            D_INTERNAL_MATH_BIG_TAN, x, 0.0L);
     }
 }
 
@@ -816,7 +910,15 @@ d_internal_math_atan_pure_ldbl(
         const struct dj_internal_math_pair_ldbl result =
             d_internal_math_atan_of_ldbl((long double)_x);
 
-        return d_internal_math_round_pair_ldbl(result.high, result.low);
+        // an infinity's pi/2, whose pair decides in every family
+        if ( (_x > LDBL_MAX) ||
+             (_x < -LDBL_MAX) )
+        {
+            return d_internal_math_round_pair_ldbl(result.high, result.low);
+        }
+
+        return d_internal_math_settled_ldbl(result, D_INTERNAL_MATH_BIG_ATAN,
+                                            (long double)_x, 0.0L);
     }
 }
 
@@ -950,7 +1052,21 @@ d_internal_math_atan2_pure_ldbl(
                 d_internal_math_atan2_of_ldbl((long double)_y,
                                               (long double)_x);
 
-            return d_internal_math_round_pair_ldbl(result.high, result.low);
+            // so small that the low part, or the pair itself, lies below long
+            // double's normal numbers: as a big number, rounded once
+            if ( (D_CFG_MATH_LAST_PHASE != D_CFG_MATH_LAST_PHASE_NEVER)      &&
+                 (result.high < (LDBL_MIN / (LDBL_EPSILON * LDBL_EPSILON)))  &&
+                 (result.high > -(LDBL_MIN / (LDBL_EPSILON * LDBL_EPSILON))) )
+            {
+                return d_internal_math_big_rounded_ldbl(
+                    d_internal_math_big_value_ldbl(D_INTERNAL_MATH_BIG_ATAN2,
+                                                   (long double)_y,
+                                                   (long double)_x));
+            }
+
+            return d_internal_math_settled_ldbl(
+                result, D_INTERNAL_MATH_BIG_ATAN2, (long double)_y,
+                (long double)_x);
         }
     }
 }

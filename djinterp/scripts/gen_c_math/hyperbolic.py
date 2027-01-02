@@ -26,7 +26,7 @@ HYPERBOLIC_KERNELS = r"""
 //------------------------------------------------------------------------------
 // sinh a and cosh a for a >= 0, both as pairs scaled by a power of 2, so that
 // neither overflows before its family rounds it. To ln 2 / 2 of e = e^a - 1,
-// a pair (power.h's section 1.4), as (e + q) / 2 and 1 + e q / 2, q = e / (1 +
+// a pair (exponential.h's section 1.6), as (e + q) / 2 and 1 + e q / 2, q = e / (1 +
 // e), whose terms have one sign; past it by (E - 1/E) / 2 and (E + 1/E) / 2, E
 // = e^a from the same section as (y + y_lo) 2^k and 1/E as a pair: the sine
 // loses a bit to the difference, at a = ln 2 / 2, and 1/E is dropped once it
@@ -108,7 +108,7 @@ d_internal_math_sinh_cosh_of_ldbl(
 // asinh a = log(a + sqrt(a^2 + 1)) and acosh x = log(x + sqrt(x^2 - 1)): the
 // square and its sum with 1 or -1 a pair, its root a pair - the long double
 // root, and the residual over twice it - and the logarithm of the sum with a or
-// x, a pair, by power.h's (its section 1.5). Near 0 asinh a is log1p(a + a^2 /
+// x, a pair, by exponential.h's (its section 1.7). Near 0 asinh a is log1p(a + a^2 /
 // (1 + sqrt(1 + a^2))), and near 1 acosh x is log1p(t + sqrt(2t + t^2)), t = x
 // - 1 exact by Sterbenz's lemma, so that no 1 + something small is rounded;
 // past 2^((P + 32) / 2) both are log(2a), the next term, 1/(4a^2), below 2^-(P
@@ -293,17 +293,27 @@ HYPERBOLIC_TEMPLATE = r"""
 //------------------------------------------------------------------------------
 
 // d_internal_math_@S@_scale_pair
-//   _value 2^_exponent rounded once to the family, for a pair _value of at
-// least 2^-(P/2 + 1) and below 2 and a result in the normal range or past it:
-// the pair rounded, then scaled exactly; +inf past the largest finite value.
+//   _value 2^_exponent, the function _which of _x, rounded once to the family,
+// for a pair _value of at least 2^-(P/2 + 1) and below 2 and a result in the
+// normal range or past it: the pair rounded, then scaled exactly; +inf past the
+// largest finite value; and worked out again where the pair does not decide
+// (precision/big_functions.h).
 D_CONSTEXPR_CPP14_INLINE @T@
 d_internal_math_@S@_scale_pair(
-    struct dj_internal_math_pair_ldbl _value,
-    int                             _exponent
+    struct dj_internal_math_pair_ldbl  _value,
+    int                                _exponent,
+    enum dj_internal_math_big_function _which,
+    long double                        _x
 )
 {
     const @T@ value =
         d_internal_math_@S@_round_pair(_value.high, _value.low);
+
+    if (!d_internal_math_@S@_suffices(_value, d_internal_math_spare_ldbl()))
+    {
+        return d_internal_math_@S@_big_rounded(
+            d_internal_math_big_value_ldbl(_which, _x, 0.0L));
+    }
 
     // in [1, 2) it reaches 2^EMAX from _exponent = EMAX, below 1 from EMAX + 1
     if ( ( (value >= (@T@)1) && (_exponent >= @EMAX@) ) ||
@@ -354,7 +364,8 @@ d_math_@S@_sinh_c(
         const struct dj_internal_math_sinh_cosh_ldbl h =
             d_internal_math_sinh_cosh_of_ldbl(a);
         const @T@ value =
-            d_internal_math_@S@_scale_pair(h.sinh_part, h.exponent);
+            d_internal_math_@S@_scale_pair(h.sinh_part, h.exponent,
+                                           D_INTERNAL_MATH_BIG_SINH, a);
 
         if (negative)
         {
@@ -416,7 +427,8 @@ d_math_@S@_cosh_c(
         const struct dj_internal_math_sinh_cosh_ldbl h =
             d_internal_math_sinh_cosh_of_ldbl(a);
 
-        return d_internal_math_@S@_scale_pair(h.cosh_part, h.exponent);
+        return d_internal_math_@S@_scale_pair(h.cosh_part, h.exponent,
+                                              D_INTERNAL_MATH_BIG_COSH, a);
     }
 }
 
@@ -473,7 +485,8 @@ d_math_@S@_tanh_c(
                                      h.cosh_part.high, h.cosh_part.low);
         const struct dj_internal_math_pair_ldbl t =
             d_internal_math_two_sum_ldbl(q.high, q.low);
-        const @T@ value = d_internal_math_@S@_round_pair(t.high, t.low);
+        const @T@ value = d_internal_math_@S@_settled(
+            t, D_INTERNAL_MATH_BIG_TANH, a, 0.0L);
 
         if (negative)
         {
@@ -524,9 +537,10 @@ d_math_@S@_asinh_c(
     {
         const struct dj_internal_math_pair_ldbl r =
             d_internal_math_asinh_of_ldbl(a);
+        const @T@ value = d_internal_math_@S@_settled(
+            r, D_INTERNAL_MATH_BIG_ASINH, a, 0.0L);
 
-        return negative ? d_internal_math_@S@_round_pair(-r.high, -r.low)
-                        : d_internal_math_@S@_round_pair(r.high, r.low);
+        return negative ? -value : value;
     }
 }
 
@@ -576,7 +590,8 @@ d_math_@S@_acosh_c(
         const struct dj_internal_math_pair_ldbl r =
             d_internal_math_acosh_of_ldbl((long double)_x);
 
-        return d_internal_math_@S@_round_pair(r.high, r.low);
+        return d_internal_math_@S@_settled(r, D_INTERNAL_MATH_BIG_ACOSH,
+                                           (long double)_x, 0.0L);
     }
 }
 
@@ -634,9 +649,10 @@ d_math_@S@_atanh_c(
     {
         const struct dj_internal_math_pair_ldbl r =
             d_internal_math_atanh_of_ldbl(a);
+        const @T@ value = d_internal_math_@S@_settled(
+            r, D_INTERNAL_MATH_BIG_ATANH, a, 0.0L);
 
-        return negative ? d_internal_math_@S@_round_pair(-r.high, -r.low)
-                        : d_internal_math_@S@_round_pair(r.high, r.low);
+        return negative ? -value : value;
     }
 }
 
@@ -705,6 +721,7 @@ TABLE OF CONTENTS
 #include <float.h>           // FLT_MAX ... LDBL_MAX, LDBL_MANT_DIG
 #include <math.h>            // sinhf ... atanhl
 // djinterp
+#include "./big_functions.h" // d_internal_math_settled_*
 #include "./elementary.h"    // d_internal_math_product_exact_ldbl,
                              // _ratio_ldbl
 #include "./exponential.h"   // d_internal_math_exp_split_ldbl
@@ -748,15 +765,17 @@ def hyperbolic():
         "run time. The pure bodies are computed once, in long double, as exact",
         "pairs - near 0 by their series, further out from exponential.h's",
         "kernels, the inverses from its logarithms - and rounded once to the",
-        "family: the correctly rounded value but where the exact one lies within",
-        "some 2^-(P + 26) of itself of a midpoint, P long double's precision, and",
-        "so the same bits whatever long double is, MSVC's double or a quad's 113",
-        "bits (S811). The library's need not be so close -",
+        "family, or, where the pair, good to some 2^-(P + 26) of itself, P long",
+        "double's precision, leaves in doubt which of two values is the nearer,",
+        "worked out again in 256 bits (precision/big_functions.h): so each is the",
+        "correctly rounded value, the same bits whatever long double is, MSVC's",
+        "double or a quad's 113 bits (S811, S816). The library's need not be so",
+        "close -",
         "glibc's are up to three ulps from these - and so the two bodies can",
         "differ in their last bits. C++ before C++11 has no asinh, acosh or",
         "atanh, and there their library bodies are the pure ones.",
     ]
-    text = banner("hyperbolic.h", lines, "2026.10.09", "2026.12.25")
+    text = banner("hyperbolic.h", lines, "2026.10.09", "2026.12.26")
     text += "\n" + HYPERBOLIC_HEAD
     text += HYPERBOLIC_KERNELS
     for i, (suffix, ctype, prefix, prose) in enumerate(FAMILIES):

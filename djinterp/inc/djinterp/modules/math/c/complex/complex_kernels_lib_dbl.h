@@ -11,8 +11,8 @@
 *
 * HOW TO USE
 * ----------
-*   Include complex_number.h, which includes its eleven parts in order; or this
-* part alone, which includes the parts before it whose names it uses.
+*   Include complex_number.h, which includes its fifteen parts in order; or
+* this part alone, which includes the parts before it whose names it uses.
 *
 * OPTIONS
 * -------
@@ -26,7 +26,7 @@
 * path:      /inc/djinterp/modules/math/c/complex/complex_kernels_lib_dbl.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #ifndef DJINTERP_C_MATH_COMPLEX_KERNELS_LIB_DBL_H
@@ -36,6 +36,7 @@
 #include <float.h>               // FLT_MAX ... LDBL_MAX, LDBL_MANT_DIG
 #include <string.h>              // memcpy, for _Complex's conversions
 // djinterp
+#include "../precision/big_functions.h"       // the functions in 256 bits
 #include "../real/trigonometric/circular.h"   // ours of double's sin and cos
 #include "../real/elementary.h"               // ours of sqrt, sin and asin; NaN
 #include "../real/exponential/exponential.h"  // ours of exp and log1p; the
@@ -50,7 +51,9 @@
 #include "../core/scalar.h"                   // ours of ldexp
 #include "../real/trigonometric/tangent.h"    // ours of atan2
 // the parts before this one whose names it uses
-#include "./complex_arith.h"
+#include "./complex_types.h"
+#include "./complex_arith_dbl.h"
+#include "./complex_arith_ldbl.h"
 #include "./complex_kernels_pure.h"
 
 
@@ -447,7 +450,15 @@ d_internal_complex_turn_dbl(
 )
 {
     const double half = _a / (double)2;
-    const double k    = d_internal_math_floor_pure_dbl(half + (double)0.5);
+    // t / 2 + 1/2 rounded down: 0 for the value just below 1/2, where the sum
+    // would round to 1, and t / 2 itself where that can only be whole
+    const double k    =
+        ( (half < (double)0.5) &&
+          (half >= (double)-0.5) )
+            ? (double)0
+            : ( (d_internal_complex_abs_dbl(half) >= ((double)1 / DBL_EPSILON))
+                    ? half
+                    : d_internal_math_floor_pure_dbl(half + (double)0.5) );
     const double r    = _a - ((double)2 * k);
 
     return d_internal_complex_cispi_dbl(r);
@@ -467,12 +478,17 @@ d_internal_complex_pow_general_dbl(
     struct dj_complex_dbl _w
 )
 {
-    return d_internal_complex_parts_rounded_dbl(
-        d_internal_complex_pow_general_parts_ldbl(
-            d_internal_complex_make_ldbl((long double)_z.part[0],
-                                         (long double)_z.part[1]),
-            d_internal_complex_make_ldbl((long double)_w.part[0],
-                                         (long double)_w.part[1])));
+    const struct dj_complex_ldbl z = d_internal_complex_make_ldbl(
+        (long double)_z.part[0], (long double)_z.part[1]);
+    const struct dj_complex_ldbl w = d_internal_complex_make_ldbl(
+        (long double)_w.part[0], (long double)_w.part[1]);
+    const struct dj_internal_complex_parts_ldbl p =
+        d_internal_complex_pow_general_parts_ldbl(z, w);
+
+    return d_internal_complex_parts_settled_dbl(
+        p, d_internal_complex_pow_spare_ldbl(p, 0, z, w),
+        d_internal_complex_pow_spare_ldbl(p, 1, z, w),
+        D_INTERNAL_COMPLEX_BIG_POW, z, w);
 }
 
 // d_internal_complex_pow_int_dbl
@@ -486,11 +502,17 @@ d_internal_complex_pow_int_dbl(
     int                   _n
 )
 {
-    return d_internal_complex_parts_rounded_dbl(
-        d_internal_complex_pow_int_parts_ldbl(
-            d_internal_complex_make_ldbl((long double)_z.part[0],
-                                         (long double)_z.part[1]),
-            _n));
+    const struct dj_complex_ldbl z = d_internal_complex_make_ldbl(
+        (long double)_z.part[0], (long double)_z.part[1]);
+    const struct dj_complex_ldbl w = d_internal_complex_make_ldbl(
+        (long double)_n, 0.0L);
+    const struct dj_internal_complex_parts_ldbl p =
+        d_internal_complex_pow_int_parts_ldbl(z, _n);
+
+    return d_internal_complex_parts_settled_dbl(
+        p, d_internal_complex_pow_spare_ldbl(p, 0, z, w),
+        d_internal_complex_pow_spare_ldbl(p, 1, z, w),
+        D_INTERNAL_COMPLEX_BIG_POW, z, w);
 }
 
 // d_internal_complex_pow_dbl
@@ -562,14 +584,20 @@ d_internal_complex_pow_dbl(
             }
         }
 
-        // an imaginary z: |y|^w (cos + i sin)(+-w pi/2)
+        // an imaginary z: |y|^w (cos + i sin)(+-w pi/2); of a tiny w, whose
+        // half may lose its last bit, the cosine is 1 and the sine the angle
         if ( (x == (double)0)  &&
              (y != (double)0)  &&
              (!d_internal_complex_is_inf_dbl(y)) )
         {
             const double r = d_math_pow_dbl(d_internal_complex_abs_dbl(y), a);
-            const struct dj_complex_dbl c = d_internal_complex_turn_dbl(
-                (y < (double)0) ? (-a / (double)2) : (a / (double)2));
+            const double t = (y < (double)0) ? -a : a;
+            const struct dj_complex_dbl c =
+                (d_internal_complex_abs_dbl(a) < (DBL_MIN / DBL_EPSILON))
+                    ? d_internal_complex_make_dbl(
+                          (double)1,
+                          t * (double)1.570796326794896619231321691639751442L)
+                    : d_internal_complex_turn_dbl(t / (double)2);
 
             return d_internal_complex_stretched_dbl(c, r);
         }

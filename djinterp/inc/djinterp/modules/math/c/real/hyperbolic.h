@@ -12,10 +12,12 @@
 * run time. The pure bodies are computed once, in long double, as exact
 * pairs - near 0 by their series, further out from exponential.h's
 * kernels, the inverses from its logarithms - and rounded once to the
-* family: the correctly rounded value but where the exact one lies within
-* some 2^-(P + 26) of itself of a midpoint, P long double's precision, and
-* so the same bits whatever long double is, MSVC's double or a quad's 113
-* bits (S811). The library's need not be so close -
+* family, or, where the pair, good to some 2^-(P + 26) of itself, P long
+* double's precision, leaves in doubt which of two values is the nearer,
+* worked out again in 256 bits (precision/big_functions.h): so each is the
+* correctly rounded value, the same bits whatever long double is, MSVC's
+* double or a quad's 113 bits (S811, S816). The library's need not be so
+* close -
 * glibc's are up to three ulps from these - and so the two bodies can
 * differ in their last bits. C++ before C++11 has no asinh, acosh or
 * atanh, and there their library bodies are the pure ones.
@@ -38,20 +40,22 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no knob of its own changes it. The knob that reaches it is
-* math_common.h's D_CFG_MATH_LIBRARY, which picks for the whole program the
-* body each function's name calls: undefined, each as ruling 12 left it; 0, the
-* pure ones, the same bits on every platform; 1, the C library's wherever it
-* has the function; in C++ the pure one in a constant evaluation wherever the
-* compiler can tell one. It compiles as C, and as C++ from ISO strict C++98;
-* its pure bodies and kernels are constant expressions from C++14 (the root's
-* D_CONSTEXPR_CPP14_INLINE).
+*   None: no knob of its own changes it. Two knobs reach it: cfg_precision.h's
+* D_CFG_MATH_LAST_PHASE, which says when a pure body works a value out again in
+* 256 bits: where its pair leaves the nearer of two values in doubt, the
+* default; never; or always; and math_common.h's D_CFG_MATH_LIBRARY, which
+* picks for the whole program the body each function's name calls: undefined,
+* each as ruling 12 left it; 0, the pure ones, the same bits on every platform;
+* 1, the C library's wherever it has the function; in C++ the pure one in a
+* constant evaluation wherever the compiler can tell one. It compiles as C, and
+* as C++ from ISO strict C++98; its pure bodies and kernels are constant
+* expressions from C++14 (the root's D_CONSTEXPR_CPP14_INLINE).
 *
 *
 * path:      /inc/djinterp/modules/math/c/real/hyperbolic.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.09
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -102,13 +106,14 @@ TABLE OF CONTENTS
 #include <float.h>           // FLT_MAX ... LDBL_MAX, LDBL_MANT_DIG
 #include <math.h>            // sinhf ... atanhl
 // djinterp
-#include "./elementary.h"               // d_internal_math_product_exact_ldbl,
-                                        // _ratio_ldbl
-#include "./exponential/exponential.h"  // d_internal_math_exp_split_ldbl
-#include "../core/float_order.h"        // d_internal_math_pow2_*
-#include "../core/math_common.h"        // D_CONSTEXPR_CPP14_INLINE
-#include "./power_kernels.h"            // d_internal_math_expm1_pair_ldbl,
-                                        // _log1p_accurate_of_pair_ldbl
+#include "../precision/big_functions.h"  // d_internal_math_settled_*
+#include "./elementary.h"                // d_internal_math_product_exact_ldbl,
+                                         // _ratio_ldbl
+#include "./exponential/exponential.h"   // d_internal_math_exp_split_ldbl
+#include "../core/float_order.h"         // d_internal_math_pow2_*
+#include "../core/math_common.h"         // D_CONSTEXPR_CPP14_INLINE
+#include "./power_kernels.h"             // d_internal_math_expm1_pair_ldbl,
+                                         // _log1p_accurate_of_pair_ldbl
 
 
 // no multiply and add fused by the compiler in this header, where it can be
@@ -133,11 +138,11 @@ TABLE OF CONTENTS
 //------------------------------------------------------------------------------
 // sinh a and cosh a for a >= 0, both as pairs scaled by a power of 2, so that
 // neither overflows before its family rounds it. To ln 2 / 2 of e = e^a - 1,
-// a pair (power.h's section 1.4), as (e + q) / 2 and 1 + e q / 2, q = e / (1 +
-// e), whose terms have one sign; past it by (E - 1/E) / 2 and (E + 1/E) / 2, E
-// = e^a from the same section as (y + y_lo) 2^k and 1/E as a pair: the sine
-// loses a bit to the difference, at a = ln 2 / 2, and 1/E is dropped once it
-// lies below 2^-(2P + 32) of E. Both are good to some 2^-(P + 26).
+// a pair (exponential.h's section 1.6), as (e + q) / 2 and 1 + e q / 2, q = e /
+// (1 + e), whose terms have one sign; past it by (E - 1/E) / 2 and (E + 1/E) /
+// 2, E = e^a from the same section as (y + y_lo) 2^k and 1/E as a pair: the
+// sine loses a bit to the difference, at a = ln 2 / 2, and 1/E is dropped once
+// it lies below 2^-(2P + 32) of E. Both are good to some 2^-(P + 26).
 
 // dj_internal_math_sinh_cosh_ldbl
 //   struct: sinh a and cosh a, each 2^exponent times its pair.
@@ -215,8 +220,9 @@ d_internal_math_sinh_cosh_of_ldbl(
 // asinh a = log(a + sqrt(a^2 + 1)) and acosh x = log(x + sqrt(x^2 - 1)): the
 // square and its sum with 1 or -1 a pair, its root a pair - the long double
 // root, and the residual over twice it - and the logarithm of the sum with a or
-// x, a pair, by power.h's (its section 1.5). Near 0 asinh a is log1p(a + a^2 /
-// (1 + sqrt(1 + a^2))), and near 1 acosh x is log1p(t + sqrt(2t + t^2)), t = x
+// x, a pair, by exponential.h's (its section 1.7). Near 0 asinh a is log1p(a +
+// a^2 / (1 + sqrt(1 + a^2))), and near 1 acosh x is log1p(t + sqrt(2t + t^2)),
+// t = x
 // - 1 exact by Sterbenz's lemma, so that no 1 + something small is rounded;
 // past 2^((P + 32) / 2) both are log(2a), the next term, 1/(4a^2), below 2^-(P
 // + 34). atanh a = log1p(2a / (1 - a)) / 2, 1 - a a pair. Each is good to some
@@ -399,17 +405,27 @@ d_internal_math_atanh_of_ldbl(
 //------------------------------------------------------------------------------
 
 // d_internal_math_scale_pair_f
-//   _value 2^_exponent rounded once to the family, for a pair _value of at
-// least 2^-(P/2 + 1) and below 2 and a result in the normal range or past it:
-// the pair rounded, then scaled exactly; +inf past the largest finite value.
+//   _value 2^_exponent, the function _which of _x, rounded once to the family,
+// for a pair _value of at least 2^-(P/2 + 1) and below 2 and a result in the
+// normal range or past it: the pair rounded, then scaled exactly; +inf past the
+// largest finite value; and worked out again where the pair does not decide
+// (precision/big_functions.h).
 D_CONSTEXPR_CPP14_INLINE float
 d_internal_math_scale_pair_f(
-    struct dj_internal_math_pair_ldbl _value,
-    int                               _exponent
+    struct dj_internal_math_pair_ldbl  _value,
+    int                                _exponent,
+    enum dj_internal_math_big_function _which,
+    long double                        _x
 )
 {
     const float value =
         d_internal_math_round_pair_f(_value.high, _value.low);
+
+    if (!d_internal_math_suffices_f(_value, d_internal_math_spare_ldbl()))
+    {
+        return d_internal_math_big_rounded_f(
+            d_internal_math_big_value_ldbl(_which, _x, 0.0L));
+    }
 
     // in [1, 2) it reaches 2^EMAX from _exponent = EMAX, below 1 from EMAX + 1
     if ( ( (value >= (float)1) && (_exponent >= FLT_MAX_EXP) ) ||
@@ -460,7 +476,8 @@ d_internal_math_sinh_pure_f(
         const struct dj_internal_math_sinh_cosh_ldbl h =
             d_internal_math_sinh_cosh_of_ldbl(a);
         const float value =
-            d_internal_math_scale_pair_f(h.sinh_part, h.exponent);
+            d_internal_math_scale_pair_f(h.sinh_part, h.exponent,
+                                         D_INTERNAL_MATH_BIG_SINH, a);
 
         if (negative)
         {
@@ -544,7 +561,8 @@ d_internal_math_cosh_pure_f(
         const struct dj_internal_math_sinh_cosh_ldbl h =
             d_internal_math_sinh_cosh_of_ldbl(a);
 
-        return d_internal_math_scale_pair_f(h.cosh_part, h.exponent);
+        return d_internal_math_scale_pair_f(h.cosh_part, h.exponent,
+                                            D_INTERNAL_MATH_BIG_COSH, a);
     }
 }
 
@@ -623,7 +641,8 @@ d_internal_math_tanh_pure_f(
                                        h.cosh_part.high, h.cosh_part.low);
         const struct dj_internal_math_pair_ldbl t =
             d_internal_math_two_sum_ldbl(q.high, q.low);
-        const float value = d_internal_math_round_pair_f(t.high, t.low);
+        const float value = d_internal_math_settled_f(
+            t, D_INTERNAL_MATH_BIG_TANH, a, 0.0L);
 
         if (negative)
         {
@@ -696,9 +715,10 @@ d_internal_math_asinh_pure_f(
     {
         const struct dj_internal_math_pair_ldbl r =
             d_internal_math_asinh_of_ldbl(a);
+        const float value = d_internal_math_settled_f(
+            r, D_INTERNAL_MATH_BIG_ASINH, a, 0.0L);
 
-        return negative ? d_internal_math_round_pair_f(-r.high, -r.low)
-                        : d_internal_math_round_pair_f(r.high, r.low);
+        return negative ? -value : value;
     }
 }
 
@@ -770,7 +790,8 @@ d_internal_math_acosh_pure_f(
         const struct dj_internal_math_pair_ldbl r =
             d_internal_math_acosh_of_ldbl((long double)_x);
 
-        return d_internal_math_round_pair_f(r.high, r.low);
+        return d_internal_math_settled_f(r, D_INTERNAL_MATH_BIG_ACOSH,
+                                         (long double)_x, 0.0L);
     }
 }
 
@@ -850,9 +871,10 @@ d_internal_math_atanh_pure_f(
     {
         const struct dj_internal_math_pair_ldbl r =
             d_internal_math_atanh_of_ldbl(a);
+        const float value = d_internal_math_settled_f(
+            r, D_INTERNAL_MATH_BIG_ATANH, a, 0.0L);
 
-        return negative ? d_internal_math_round_pair_f(-r.high, -r.low)
-                        : d_internal_math_round_pair_f(r.high, r.low);
+        return negative ? -value : value;
     }
 }
 
@@ -902,17 +924,27 @@ d_math_atanh_f(
 //------------------------------------------------------------------------------
 
 // d_internal_math_scale_pair_dbl
-//   _value 2^_exponent rounded once to the family, for a pair _value of at
-// least 2^-(P/2 + 1) and below 2 and a result in the normal range or past it:
-// the pair rounded, then scaled exactly; +inf past the largest finite value.
+//   _value 2^_exponent, the function _which of _x, rounded once to the family,
+// for a pair _value of at least 2^-(P/2 + 1) and below 2 and a result in the
+// normal range or past it: the pair rounded, then scaled exactly; +inf past the
+// largest finite value; and worked out again where the pair does not decide
+// (precision/big_functions.h).
 D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_scale_pair_dbl(
-    struct dj_internal_math_pair_ldbl _value,
-    int                               _exponent
+    struct dj_internal_math_pair_ldbl  _value,
+    int                                _exponent,
+    enum dj_internal_math_big_function _which,
+    long double                        _x
 )
 {
     const double value =
         d_internal_math_round_pair_dbl(_value.high, _value.low);
+
+    if (!d_internal_math_suffices_dbl(_value, d_internal_math_spare_ldbl()))
+    {
+        return d_internal_math_big_rounded_dbl(
+            d_internal_math_big_value_ldbl(_which, _x, 0.0L));
+    }
 
     // in [1, 2) it reaches 2^EMAX from _exponent = EMAX, below 1 from EMAX + 1
     if ( ( (value >= (double)1) && (_exponent >= DBL_MAX_EXP) ) ||
@@ -963,7 +995,8 @@ d_internal_math_sinh_pure_dbl(
         const struct dj_internal_math_sinh_cosh_ldbl h =
             d_internal_math_sinh_cosh_of_ldbl(a);
         const double value =
-            d_internal_math_scale_pair_dbl(h.sinh_part, h.exponent);
+            d_internal_math_scale_pair_dbl(h.sinh_part, h.exponent,
+                                           D_INTERNAL_MATH_BIG_SINH, a);
 
         if (negative)
         {
@@ -1047,7 +1080,8 @@ d_internal_math_cosh_pure_dbl(
         const struct dj_internal_math_sinh_cosh_ldbl h =
             d_internal_math_sinh_cosh_of_ldbl(a);
 
-        return d_internal_math_scale_pair_dbl(h.cosh_part, h.exponent);
+        return d_internal_math_scale_pair_dbl(h.cosh_part, h.exponent,
+                                              D_INTERNAL_MATH_BIG_COSH, a);
     }
 }
 
@@ -1126,7 +1160,8 @@ d_internal_math_tanh_pure_dbl(
                                        h.cosh_part.high, h.cosh_part.low);
         const struct dj_internal_math_pair_ldbl t =
             d_internal_math_two_sum_ldbl(q.high, q.low);
-        const double value = d_internal_math_round_pair_dbl(t.high, t.low);
+        const double value = d_internal_math_settled_dbl(
+            t, D_INTERNAL_MATH_BIG_TANH, a, 0.0L);
 
         if (negative)
         {
@@ -1199,9 +1234,10 @@ d_internal_math_asinh_pure_dbl(
     {
         const struct dj_internal_math_pair_ldbl r =
             d_internal_math_asinh_of_ldbl(a);
+        const double value = d_internal_math_settled_dbl(
+            r, D_INTERNAL_MATH_BIG_ASINH, a, 0.0L);
 
-        return negative ? d_internal_math_round_pair_dbl(-r.high, -r.low)
-                        : d_internal_math_round_pair_dbl(r.high, r.low);
+        return negative ? -value : value;
     }
 }
 
@@ -1273,7 +1309,8 @@ d_internal_math_acosh_pure_dbl(
         const struct dj_internal_math_pair_ldbl r =
             d_internal_math_acosh_of_ldbl((long double)_x);
 
-        return d_internal_math_round_pair_dbl(r.high, r.low);
+        return d_internal_math_settled_dbl(r, D_INTERNAL_MATH_BIG_ACOSH,
+                                           (long double)_x, 0.0L);
     }
 }
 
@@ -1353,9 +1390,10 @@ d_internal_math_atanh_pure_dbl(
     {
         const struct dj_internal_math_pair_ldbl r =
             d_internal_math_atanh_of_ldbl(a);
+        const double value = d_internal_math_settled_dbl(
+            r, D_INTERNAL_MATH_BIG_ATANH, a, 0.0L);
 
-        return negative ? d_internal_math_round_pair_dbl(-r.high, -r.low)
-                        : d_internal_math_round_pair_dbl(r.high, r.low);
+        return negative ? -value : value;
     }
 }
 
@@ -1405,17 +1443,27 @@ d_math_atanh_dbl(
 //------------------------------------------------------------------------------
 
 // d_internal_math_scale_pair_ldbl
-//   _value 2^_exponent rounded once to the family, for a pair _value of at
-// least 2^-(P/2 + 1) and below 2 and a result in the normal range or past it:
-// the pair rounded, then scaled exactly; +inf past the largest finite value.
+//   _value 2^_exponent, the function _which of _x, rounded once to the family,
+// for a pair _value of at least 2^-(P/2 + 1) and below 2 and a result in the
+// normal range or past it: the pair rounded, then scaled exactly; +inf past the
+// largest finite value; and worked out again where the pair does not decide
+// (precision/big_functions.h).
 D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_scale_pair_ldbl(
-    struct dj_internal_math_pair_ldbl _value,
-    int                               _exponent
+    struct dj_internal_math_pair_ldbl  _value,
+    int                                _exponent,
+    enum dj_internal_math_big_function _which,
+    long double                        _x
 )
 {
     const long double value =
         d_internal_math_round_pair_ldbl(_value.high, _value.low);
+
+    if (!d_internal_math_suffices_ldbl(_value, d_internal_math_spare_ldbl()))
+    {
+        return d_internal_math_big_rounded_ldbl(
+            d_internal_math_big_value_ldbl(_which, _x, 0.0L));
+    }
 
     // in [1, 2) it reaches 2^EMAX from _exponent = EMAX, below 1 from EMAX + 1
     if ( ( (value >= (long double)1) && (_exponent >= LDBL_MAX_EXP) ) ||
@@ -1466,7 +1514,8 @@ d_internal_math_sinh_pure_ldbl(
         const struct dj_internal_math_sinh_cosh_ldbl h =
             d_internal_math_sinh_cosh_of_ldbl(a);
         const long double value =
-            d_internal_math_scale_pair_ldbl(h.sinh_part, h.exponent);
+            d_internal_math_scale_pair_ldbl(h.sinh_part, h.exponent,
+                                            D_INTERNAL_MATH_BIG_SINH, a);
 
         if (negative)
         {
@@ -1550,7 +1599,8 @@ d_internal_math_cosh_pure_ldbl(
         const struct dj_internal_math_sinh_cosh_ldbl h =
             d_internal_math_sinh_cosh_of_ldbl(a);
 
-        return d_internal_math_scale_pair_ldbl(h.cosh_part, h.exponent);
+        return d_internal_math_scale_pair_ldbl(h.cosh_part, h.exponent,
+                                               D_INTERNAL_MATH_BIG_COSH, a);
     }
 }
 
@@ -1629,8 +1679,8 @@ d_internal_math_tanh_pure_ldbl(
                                        h.cosh_part.high, h.cosh_part.low);
         const struct dj_internal_math_pair_ldbl t =
             d_internal_math_two_sum_ldbl(q.high, q.low);
-        const long double value =
-            d_internal_math_round_pair_ldbl(t.high, t.low);
+        const long double value = d_internal_math_settled_ldbl(
+            t, D_INTERNAL_MATH_BIG_TANH, a, 0.0L);
 
         if (negative)
         {
@@ -1703,9 +1753,10 @@ d_internal_math_asinh_pure_ldbl(
     {
         const struct dj_internal_math_pair_ldbl r =
             d_internal_math_asinh_of_ldbl(a);
+        const long double value = d_internal_math_settled_ldbl(
+            r, D_INTERNAL_MATH_BIG_ASINH, a, 0.0L);
 
-        return negative ? d_internal_math_round_pair_ldbl(-r.high, -r.low)
-                        : d_internal_math_round_pair_ldbl(r.high, r.low);
+        return negative ? -value : value;
     }
 }
 
@@ -1777,7 +1828,8 @@ d_internal_math_acosh_pure_ldbl(
         const struct dj_internal_math_pair_ldbl r =
             d_internal_math_acosh_of_ldbl((long double)_x);
 
-        return d_internal_math_round_pair_ldbl(r.high, r.low);
+        return d_internal_math_settled_ldbl(r, D_INTERNAL_MATH_BIG_ACOSH,
+                                            (long double)_x, 0.0L);
     }
 }
 
@@ -1857,9 +1909,10 @@ d_internal_math_atanh_pure_ldbl(
     {
         const struct dj_internal_math_pair_ldbl r =
             d_internal_math_atanh_of_ldbl(a);
+        const long double value = d_internal_math_settled_ldbl(
+            r, D_INTERNAL_MATH_BIG_ATANH, a, 0.0L);
 
-        return negative ? d_internal_math_round_pair_ldbl(-r.high, -r.low)
-                        : d_internal_math_round_pair_ldbl(r.high, r.low);
+        return negative ? -value : value;
     }
 }
 

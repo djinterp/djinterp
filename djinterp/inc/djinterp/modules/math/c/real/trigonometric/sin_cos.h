@@ -26,7 +26,7 @@
 * path:      /inc/djinterp/modules/math/c/real/trigonometric/sin_cos.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #ifndef DJINTERP_C_MATH_REAL_TRIGONOMETRIC_SIN_COS_H
@@ -39,9 +39,10 @@
 #include <float.h>           // LDBL_MANT_DIG, LDBL_MAX_EXP, LDBL_EPSILON
 #include <math.h>            // sqrtf ... cosl, HUGE_VAL, NAN
 // djinterp
-#include "../../core/float_order.h"  // d_math_next_up_*,
-                                     // d_internal_math_binade_of_*
-#include "../../core/math_common.h"  // D_CONSTEXPR_CPP14_INLINE
+#include "../../precision/big_functions.h"  // d_internal_math_settled_*
+#include "../../core/float_order.h"         // d_math_next_up_*,
+                                            // d_internal_math_binade_of_*
+#include "../../core/math_common.h"         // D_CONSTEXPR_CPP14_INLINE
 // the parts before this one whose names it uses
 #include "../../core/exact_arithmetic.h"
 #include "./trigonometric_kernels.h"
@@ -59,10 +60,10 @@
 //------------------------------------------------------------------------------
 // sin_pure and cos_pure are pure arithmetic, constant expressions from C++14,
 // at every finite argument: the kernel's pair (section 1.4) - the argument
-// reduced exactly, however large - rounded once to the family: the correctly
-// rounded value but where the exact one lies within the kernel's error of a
-// midpoint, and so within an ulp of sin and cos, which are the C library's. NaN
-// and an infinity give NaN; -0 stays -0 for sin.
+// reduced exactly, however large - rounded once to the family, or where that
+// leaves a doubt worked out in 256 bits (S816): the correctly rounded value,
+// and so within an ulp of sin and cos, which are the C library's. NaN and an
+// infinity give NaN; -0 stays -0 for sin.
 
 D_CONSTEXPR_CPP14_INLINE float
 d_internal_math_sin_pure_f(
@@ -83,10 +84,25 @@ d_internal_math_sin_pure_f(
     }
 
     {
-        const struct dj_internal_math_pair_ldbl result =
-            d_internal_math_trig_ldbl((long double)_x, false);
+        const long double x = (long double)_x;
 
-        return d_internal_math_round_pair_f(result.high, result.low);
+        // the quick kernel's, to 2^-(P + 1), nearly always enough where the
+        // family is narrower than long double, and else the accurate one's
+        if ( (FLT_MANT_DIG < LDBL_MANT_DIG) ||
+             (D_CFG_MATH_LAST_PHASE == D_CFG_MATH_LAST_PHASE_NEVER) )
+        {
+            const struct dj_internal_math_pair_ldbl quick =
+                d_internal_math_trig_ldbl(x, false);
+
+            if (d_internal_math_suffices_f(quick, 1.0L))
+            {
+                return d_internal_math_round_pair_f(quick.high, quick.low);
+            }
+        }
+
+        return d_internal_math_settled_f(
+            d_internal_math_sin_cos_angle_ldbl(x, 0.0L, 0).sine,
+            D_INTERNAL_MATH_BIG_SIN, x, 0.0L);
     }
 }
 
@@ -103,10 +119,25 @@ d_internal_math_cos_pure_f(
     }
 
     {
-        const struct dj_internal_math_pair_ldbl result =
-            d_internal_math_trig_ldbl((long double)_x, true);
+        const long double x = (long double)_x;
 
-        return d_internal_math_round_pair_f(result.high, result.low);
+        // the quick kernel's, to 2^-(P + 1), nearly always enough where the
+        // family is narrower than long double, and else the accurate one's
+        if ( (FLT_MANT_DIG < LDBL_MANT_DIG) ||
+             (D_CFG_MATH_LAST_PHASE == D_CFG_MATH_LAST_PHASE_NEVER) )
+        {
+            const struct dj_internal_math_pair_ldbl quick =
+                d_internal_math_trig_ldbl(x, true);
+
+            if (d_internal_math_suffices_f(quick, 1.0L))
+            {
+                return d_internal_math_round_pair_f(quick.high, quick.low);
+            }
+        }
+
+        return d_internal_math_settled_f(
+            d_internal_math_sin_cos_angle_ldbl(x, 0.0L, 0).cosine,
+            D_INTERNAL_MATH_BIG_COS, x, 0.0L);
     }
 }
 
@@ -190,10 +221,10 @@ d_math_cos_f(
 //------------------------------------------------------------------------------
 // sin_pure and cos_pure are pure arithmetic, constant expressions from C++14,
 // at every finite argument: the kernel's pair (section 1.4) - the argument
-// reduced exactly, however large - rounded once to the family: the correctly
-// rounded value but where the exact one lies within the kernel's error of a
-// midpoint, and so within an ulp of sin and cos, which are the C library's. NaN
-// and an infinity give NaN; -0 stays -0 for sin.
+// reduced exactly, however large - rounded once to the family, or where that
+// leaves a doubt worked out in 256 bits (S816): the correctly rounded value,
+// and so within an ulp of sin and cos, which are the C library's. NaN and an
+// infinity give NaN; -0 stays -0 for sin.
 
 D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_sin_pure_ldbl(
@@ -214,10 +245,25 @@ d_internal_math_sin_pure_ldbl(
     }
 
     {
-        const struct dj_internal_math_pair_ldbl result =
-            d_internal_math_trig_ldbl((long double)_x, false);
+        const long double x = (long double)_x;
 
-        return d_internal_math_round_pair_ldbl(result.high, result.low);
+        // the quick kernel's, to 2^-(P + 1), nearly always enough where the
+        // family is narrower than long double, and else the accurate one's
+        if ( (LDBL_MANT_DIG < LDBL_MANT_DIG) ||
+             (D_CFG_MATH_LAST_PHASE == D_CFG_MATH_LAST_PHASE_NEVER) )
+        {
+            const struct dj_internal_math_pair_ldbl quick =
+                d_internal_math_trig_ldbl(x, false);
+
+            if (d_internal_math_suffices_ldbl(quick, 1.0L))
+            {
+                return d_internal_math_round_pair_ldbl(quick.high, quick.low);
+            }
+        }
+
+        return d_internal_math_settled_ldbl(
+            d_internal_math_sin_cos_angle_ldbl(x, 0.0L, 0).sine,
+            D_INTERNAL_MATH_BIG_SIN, x, 0.0L);
     }
 }
 
@@ -234,10 +280,25 @@ d_internal_math_cos_pure_ldbl(
     }
 
     {
-        const struct dj_internal_math_pair_ldbl result =
-            d_internal_math_trig_ldbl((long double)_x, true);
+        const long double x = (long double)_x;
 
-        return d_internal_math_round_pair_ldbl(result.high, result.low);
+        // the quick kernel's, to 2^-(P + 1), nearly always enough where the
+        // family is narrower than long double, and else the accurate one's
+        if ( (LDBL_MANT_DIG < LDBL_MANT_DIG) ||
+             (D_CFG_MATH_LAST_PHASE == D_CFG_MATH_LAST_PHASE_NEVER) )
+        {
+            const struct dj_internal_math_pair_ldbl quick =
+                d_internal_math_trig_ldbl(x, true);
+
+            if (d_internal_math_suffices_ldbl(quick, 1.0L))
+            {
+                return d_internal_math_round_pair_ldbl(quick.high, quick.low);
+            }
+        }
+
+        return d_internal_math_settled_ldbl(
+            d_internal_math_sin_cos_angle_ldbl(x, 0.0L, 0).cosine,
+            D_INTERNAL_MATH_BIG_COS, x, 0.0L);
     }
 }
 

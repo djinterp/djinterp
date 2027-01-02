@@ -27,7 +27,7 @@
 * path:      /inc/djinterp/modules/math/c/real/exponential/exponential_dbl.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -51,6 +51,7 @@ TABLE OF CONTENTS
 #include <float.h>           // LDBL_MANT_DIG
 #include <math.h>            // expf ... expm1l, HUGE_VAL
 // djinterp
+#include "../../precision/big_functions.h"      // d_internal_math_settled_*
 #include "../../precision/dd.h"                 // dj_math_dd,
                                                 // d_math_dd_two_sum, ...
 #include "../elementary.h"                      // d_internal_math_two_sum_ldbl,
@@ -140,9 +141,10 @@ d_internal_math_exp_scale_dbl(
         const long double lo   = (_split.y_lo * a) * b;
         long double       hi   = half * b;
 
-        // in long double's subnormals, y rounded onto a midpoint between two
-        // of them: y_lo's sign decides, as round_pair's does
-        if ( (hi < LDBL_MIN) &&
+        // in long double's subnormals, or up to the least normal value beside
+        // them, y rounded from a midpoint between two of them: y_lo's sign
+        // decides, as round_pair's does
+        if ( (hi <= LDBL_MIN) &&
              (_split.y_lo != 0.0L) )
         {
             // what the rounding moved, exactly, at half's scale
@@ -163,6 +165,57 @@ d_internal_math_exp_scale_dbl(
 
         return d_internal_math_round_pair_dbl(hi, lo);
     }
+}
+
+// d_internal_math_exp_suffices_dbl
+//   whether _split, off by less than 2^-(P + 1) _spare of itself, may be scaled
+// and rounded as it is (d_internal_math_suffices_dbl, precision/
+// big_functions.h): below the family's normal range, where the sums as far off
+// on either side round alike.
+D_CONSTEXPR_CPP14_INLINE bool
+d_internal_math_exp_suffices_dbl(
+    struct dj_internal_math_exp_split_ldbl _split,
+    long double                            _spare
+)
+{
+    const long double margin = _split.y * ((LDBL_EPSILON * 0.5L) * _spare);
+    struct dj_internal_math_exp_split_ldbl under = _split;
+    struct dj_internal_math_exp_split_ldbl over  = _split;
+
+    // in the normal range, and where the knob leaves nothing to ask
+    if ( (_split.k >= DBL_MIN_EXP) ||
+         (D_CFG_MATH_LAST_PHASE != D_CFG_MATH_LAST_PHASE_NEEDED) )
+    {
+        return d_internal_math_suffices_dbl(
+            d_internal_math_pair_of_ldbl(_split.y, _split.y_lo), _spare);
+    }
+
+    under.y_lo = _split.y_lo - margin;
+    over.y_lo  = _split.y_lo + margin;
+
+    return (d_internal_math_exp_scale_dbl(under) ==
+            d_internal_math_exp_scale_dbl(over));
+}
+
+// d_internal_math_exp_settled_dbl
+//   _split, the function _which of _x, or of _x and _y, good to 2^-(P + 17) of
+// itself, scaled and rounded once: as exp_scale does where that suffices, and
+// otherwise worked out again in 256 bits (precision/big_functions.h, S816).
+D_MATH_FN_KERNEL double
+d_internal_math_exp_settled_dbl(
+    struct dj_internal_math_exp_split_ldbl _split,
+    enum dj_internal_math_big_function     _which,
+    long double                            _x,
+    long double                            _y
+)
+{
+    if (d_internal_math_exp_suffices_dbl(_split, d_internal_math_spare_ldbl()))
+    {
+        return d_internal_math_exp_scale_dbl(_split);
+    }
+
+    return d_internal_math_big_rounded_dbl(
+        d_internal_math_big_value_ldbl(_which, _x, _y));
 }
 
 // d_internal_math_log_arg_of_dbl
@@ -1512,8 +1565,21 @@ d_internal_math_exp2_pure_dbl(
         return (double)0;
     }
 
-    return d_internal_math_exp_scale_dbl(
-        d_internal_math_exp2_split_of_ldbl(x));
+    {
+        // the quick kernel's, to 2^-(P + 8), or the accurate one's
+        const struct dj_internal_math_exp_split_ldbl quick =
+            d_internal_math_exp2_split_of_ldbl(x);
+
+        if (d_internal_math_exp_suffices_dbl(quick, 0.015625L))
+        {
+            return d_internal_math_exp_scale_dbl(quick);
+        }
+
+        return d_internal_math_exp_settled_dbl(
+            d_internal_math_exp2_pair_split_of_ldbl(
+                d_internal_math_pair_of_ldbl(x, 0.0L)),
+            D_INTERNAL_MATH_BIG_EXP2, x, 0.0L);
+    }
 #else
     // 2^-54: below it in size 2^x rounds to 1
     const double tiny = 1.0 / 18014398509481984.0;
@@ -2012,15 +2078,24 @@ d_internal_math_expm1_pure_dbl(
             return d_internal_math_infinity_dbl();
         }
 
-        return d_internal_math_exp_scale_dbl(
-            d_internal_math_exp_split_of_ldbl(x));
+        return d_internal_math_exp_settled_dbl(
+            d_internal_math_exp_split_accurate_of_ldbl(x),
+            D_INTERNAL_MATH_BIG_EXPM1, x, 0.0L);
     }
 
     {
-        const struct dj_internal_math_pair_ldbl result =
+        // the quick kernel's, to 2^-(P + 6), or the accurate one's
+        const struct dj_internal_math_pair_ldbl quick =
             d_internal_math_expm1_of_ldbl(x);
 
-        return d_internal_math_round_pair_dbl(result.high, result.low);
+        if (d_internal_math_suffices_dbl(quick, 0.03125L))
+        {
+            return d_internal_math_round_pair_dbl(quick.high, quick.low);
+        }
+
+        return d_internal_math_settled_dbl(
+            d_internal_math_expm1_accurate_of_ldbl(x),
+            D_INTERNAL_MATH_BIG_EXPM1, x, 0.0L);
     }
 #else
     // the last argument whose exponential is finite, as exp's

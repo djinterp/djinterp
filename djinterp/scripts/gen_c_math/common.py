@@ -169,6 +169,13 @@ def instantiate(template, suffix, ctype, prefix, prose):
                      "long double": "1e-290L"}[ctype]),
         ("@LEASTSUM@", {"float": "2e-23f", "double": "1e-275",
                         "long double": "1e-275L"}[ctype]),
+        # how small beside its terms a sum of products is taken exactly, and
+        # by how much of itself a quotient's low part may be off for that, in
+        # units of @EPS@ (S817)
+        ("@CANCEL@", {"float": "0.015625f", "double": "0.0000152587890625",
+                      "long double": "0.0000152587890625L"}[ctype]),
+        ("@DOUBT@", {"float": "2048.0f", "double": "2097152.0",
+                     "long double": "2097152.0L"}[ctype]),
         ("@PRINTF@", "L" if ctype == "long double" else ""),
         ("@SCANF@", {"float": "", "double": "l", "long double": "L"}[ctype]),
     ):

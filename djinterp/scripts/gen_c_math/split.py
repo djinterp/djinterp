@@ -34,15 +34,18 @@ SPLITS = {
          "exact sums and products, and each family's helpers: pairs, "
          "rounding, NaN, the wide words (core/, 2026.12.05)",
          {"also": [r"^// 2\.  THE FLOAT", r"^// 3\.  THE DOUBLE",
-                   r"^// 4\.  THE LONG DOUBLE"]}),
+                   r"^// 4\.  THE LONG DOUBLE"],
+          "drop": ["big_functions.h"]}),
         ("sqrt.h", r"^// 2\.2    Square root",
          "the square root, every family (core/, 2026.12.05)",
-         {"also": [r"^// 3\.2    Square root", r"^// 4\.2    Square root"]}),
+         {"also": [r"^// 3\.2    Square root", r"^// 4\.2    Square root"],
+          "drop": ["big_functions.h"]}),
         ("trigonometric_kernels.h", r"^// 1\.2    ",
          "the long double kernels the circular functions share: the digits "
          "of 2/pi, the reduction by pi/2, the sine and cosine of the reduced "
          "argument, the arc-tangent of the unit interval, the arc-sine and "
-         "arc-cosine"),
+         "arc-cosine",
+         {"drop": ["big_functions.h"]}),
         ("asin_acos.h", r"^// 2\.3    Arc-sine",
          "the arc-sine and arc-cosine, every family",
          {"also": [r"^// 3\.3    Arc-sine", r"^// 4\.3    Arc-sine"]}),
@@ -52,7 +55,8 @@ SPLITS = {
          {"also": [r"^// 3\.4    Sine and cosine",
                    r"^// 4\.4    Sine and cosine"]}),
         ("elementary_cpp.h", r"^// 5\.  ONE NAME",
-         "one name for every family (C++)"),
+         "one name for every family (C++)",
+         {"drop": ["big_functions.h"]}),
     ],
     "circular.h": [
         ("reduction.h", None,
@@ -170,8 +174,20 @@ SPLITS = {
          "one name for every family (C++)"),
     ],
     "complex_number.h": [
-        ("complex_arith.h", None,
-         "the complex types and their arithmetic, every family"),
+        ("complex_types.h", None, "the complex types, every family",
+         {"drop": ["big_functions.h", "circular.h", "elementary.h",
+                   "exponential.h", "float_order.h", "hyperbolic.h",
+                   "nearest_integer.h", "power.h", "scalar.h",
+                   "tangent.h"]}),
+        ("complex_arith_f.h", r"^// 2\.  THE ARITHMETIC",
+         "the arithmetic, the float family"),
+        ("complex_arith_dbl.h", r"^// 2\.2    ",
+         "the arithmetic, the double family"),
+        ("complex_arith_ldbl.h", r"^// 2\.3    ",
+         "the arithmetic, the long double family"),
+        ("complex_big.h", r"^// 2\.4    ",
+         "the functions in 256 bits, which settle a part that its pair of "
+         "long doubles leaves too near the middle between two values"),
         ("complex_kernels_pure.h", r"^// 3\.  THE KERNELS",
          "the functions' kernels in pure arithmetic, in pairs of long "
          "doubles: a part and its rounding, exp, log, sqrt and pow"),
@@ -201,6 +217,11 @@ SPLITS = {
     "quaternion.h": [
         ("quaternion_kernels.h", None,
          "the kernels every family shares"),
+        ("quaternion_functions.h", r"^// 1\.7    ",
+         "the kernels of slerp, exp, log, sqrt, powers and an axis and angle"),
+        ("quaternion_big.h", r"^// 1\.8    ",
+         "the functions in 256 bits, which settle a part that its pair leaves "
+         "in doubt"),
         ("quaternion_f.h", r"^// 2\.  THE FLOAT", "the float family"),
         ("quaternion_dbl.h", r"^// 3\.  THE DOUBLE", "the double family"),
         ("quaternion_ldbl.h", r"^// 4\.  THE LONG DOUBLE", "the long double family"),
@@ -231,7 +252,8 @@ SPLITS = {
     ],
     "exponential.h": [
         ("exponential_kernels.h", None,
-         "the long double kernels every family shares"),
+         "the long double kernels every family shares",
+         {"drop": ["big_functions.h"]}),
         ("exponential_f.h", r"^// 2\.  THE FLOAT", "the float family"),
         ("fixed_point.h", r"^// d_internal_math_exp_pow2_dbl$",
          "the double family's fixed point, 2^e exact and a double times "
@@ -240,7 +262,8 @@ SPLITS = {
          {"also": [r"^// d_internal_math_exp_times_pow2_dbl$",
                    r"^// D_INTERNAL_MATH_EXP_DIGITS_A_DBL, "
                    r"D_INTERNAL_MATH_EXP_DIGITS_B_DBL$"],
-          "drop": ["elementary.h", "exponential_kernels.h"]}),
+          "drop": ["elementary.h", "exponential_kernels.h",
+                   "big_functions.h"]}),
         ("exponential_dbl.h", r"^// 3\.  THE DOUBLE",
          "the double family's helpers and exponentials, its correctly "
          "rounded and fast exp among them, and exp2 and expm1 on exp's "
@@ -258,53 +281,63 @@ SPLITS = {
         ("exponential_ldbl.h", r"^// 4\.  THE LONG DOUBLE",
          "the long double family"),
         ("exponential_cpp.h", r"^// 5\.  ONE NAME",
-         "one name for every family (C++)"),
+         "one name for every family (C++)",
+         {"drop": ["big_functions.h"]}),
     ],
     "power.h": [
         ("power_kernels.h", None,
-         "the long double kernels every family shares"),
+         "the long double kernels every family shares",
+         {"drop": ["big_functions.h"]}),
         ("power_f.h", r"^// 2\.  THE FLOAT", "the float family"),
         ("power_dbl.h", r"^// 3\.  THE DOUBLE", "the double family"),
         ("power_ldbl.h", r"^// 4\.  THE LONG DOUBLE",
          "the long double family"),
         ("power_cpp.h", r"^// 5\.  ONE NAME",
-         "one name for every family (C++)"),
+         "one name for every family (C++)",
+         {"drop": ["big_functions.h"]}),
     ],
 }
 
 PART_CREATED = "2026.11.21"
 # a part made after PART_CREATED: its own date
-PART_CREATED_AT = {"exponential_dbl_log.h": "2026.11.25",
+PART_CREATED_AT = {"complex_types.h": "2026.12.26",
+                   "complex_arith_f.h": "2026.12.26",
+                   "complex_arith_dbl.h": "2026.12.26",
+                   "complex_arith_ldbl.h": "2026.12.26",
+                   "complex_big.h": "2026.12.25",
+                   "quaternion_functions.h": "2026.12.25",
+                   "quaternion_big.h": "2026.12.25",
+                   "exponential_dbl_log.h": "2026.11.25",
                    "power_kernels.h": "2026.12.25", "power_f.h": "2026.12.17",
                    "power_dbl.h": "2026.12.17", "power_ldbl.h": "2026.12.17",
                    "power_cpp.h": "2026.12.17"}
 PART_DATE = "2026.12.03"
 SPLIT_DATE = "2026.11.28"
 # a split header revised since SPLIT_DATE: its own date
-SPLIT_REVISED = {"exponential.h": "2026.12.11", "power.h": "2026.12.25",
-                 "circular.h": "2026.12.21", "elementary.h": "2026.12.25",
-                 "complex_number.h": "2026.12.25",
-                 "quaternion.h": "2026.12.25"}
+SPLIT_REVISED = {"exponential.h": "2026.12.26", "power.h": "2026.12.26",
+                 "circular.h": "2026.12.21", "elementary.h": "2026.12.26",
+                 "complex_number.h": "2026.12.26",
+                 "quaternion.h": "2026.12.26"}
 # a part revised since PART_DATE: its own date
 PART_REVISED = {"fixed_point.h": "2026.12.10", "reduction.h": "2026.12.22",
-                "exact_arithmetic.h": "2026.12.25",
-                "asin_acos.h": "2026.12.25",
-                "coord_cpp.h": "2026.12.18", "exponential_dbl.h": "2026.12.22",
-                "exponential_dbl_log.h": "2026.12.11",
+                "exact_arithmetic.h": "2026.12.26",
+                "asin_acos.h": "2026.12.26",
+                "coord_cpp.h": "2026.12.18", "exponential_dbl.h": "2026.12.26",
+                "exponential_dbl_log.h": "2026.12.26",
                 "sin_table.h": "2026.12.11", "sin_cos_dbl.h": "2026.12.11",
-                "tan_dbl.h": "2026.12.11", "power_kernels.h": "2026.12.25",
-                "power_f.h": "2026.12.17", "power_dbl.h": "2026.12.22",
-                "power_ldbl.h": "2026.12.17", "power_cpp.h": "2026.12.17",
-                "complex_arith.h": "2026.12.25", "complex_cpp.h": "2026.12.25",
-                "complex_functions_c99.h": "2026.12.25",
-                "complex_functions_dbl.h": "2026.12.25",
-                "complex_functions_f.h": "2026.12.25",
-                "complex_functions_ldbl.h": "2026.12.25",
-                "complex_kernels_lib_dbl.h": "2026.12.25",
-                "complex_kernels_lib_f.h": "2026.12.25",
-                "complex_kernels_lib_ldbl.h": "2026.12.25",
-                "complex_kernels_pure.h": "2026.12.25",
-                "complex_kernels_pure_functions.h": "2026.12.25",
+                "tan_dbl.h": "2026.12.11", "power_kernels.h": "2026.12.26",
+                "power_f.h": "2026.12.26", "power_dbl.h": "2026.12.26",
+                "power_ldbl.h": "2026.12.26", "power_cpp.h": "2026.12.17",
+                "complex_cpp.h": "2026.12.26",
+                "complex_functions_c99.h": "2026.12.26",
+                "complex_functions_dbl.h": "2026.12.26",
+                "complex_functions_f.h": "2026.12.26",
+                "complex_functions_ldbl.h": "2026.12.26",
+                "complex_kernels_lib_dbl.h": "2026.12.26",
+                "complex_kernels_lib_f.h": "2026.12.26",
+                "complex_kernels_lib_ldbl.h": "2026.12.26",
+                "complex_kernels_pure.h": "2026.12.26",
+                "complex_kernels_pure_functions.h": "2026.12.26",
                 "complex_matrix_dbl.h": "2026.12.24",
                 "complex_matrix_f.h": "2026.12.24",
                 "complex_matrix_ldbl.h": "2026.12.24",
@@ -324,12 +357,19 @@ PART_REVISED = {"fixed_point.h": "2026.12.10", "reduction.h": "2026.12.22",
                 "decomp_ldbl_hessenberg.h": "2026.12.22",
                 "decomp_ldbl_hessenberg_pure.h": "2026.12.22",
                 "vector_dbl.h": "2026.12.26", "vector_f.h": "2026.12.26",
-                "vector_ldbl.h": "2026.12.26", "quaternion_f.h": "2026.12.25",
-                "quaternion_dbl.h": "2026.12.25",
-                "quaternion_ldbl.h": "2026.12.25",
-                "quaternion_kernels.h": "2026.12.25",
-                "exponential_kernels.h": "2026.12.25",
-                "trigonometric_kernels.h": "2026.12.25"}
+                "vector_ldbl.h": "2026.12.26", "quaternion_f.h": "2026.12.26",
+                "quaternion_dbl.h": "2026.12.26",
+                "quaternion_ldbl.h": "2026.12.26",
+                "quaternion_kernels.h": "2026.12.26",
+                "exponential_kernels.h": "2026.12.26",
+                "trigonometric_kernels.h": "2026.12.26",
+                "complex_big.h": "2026.12.26",
+                "quaternion_big.h": "2026.12.26",
+                "quaternion_cpp.h": "2026.12.26",
+                "quaternion_functions.h": "2026.12.26",
+                "exponential_f.h": "2026.12.26",
+                "exponential_ldbl.h": "2026.12.26",
+                "sin_cos.h": "2026.12.26"}
 
 
 def strip_c_comments(text):
@@ -535,7 +575,8 @@ def split_header(name, text, spec):
         files[part] = (
             banner(part, textwrap.wrap(" ".join(l for l in lines_[:1]), 72)
                    + lines_[1:], PART_CREATED_AT.get(part, PART_CREATED),
-                   PART_REVISED.get(part, PART_DATE),
+                   PART_REVISED.get(part, max(
+                       PART_DATE, PART_CREATED_AT.get(part, PART_CREATED))),
                    tuple(t % {"header": name, "count": NUMBERS[len(spec)]}
                          for t in PART)) + "\n\n" + part_contents(piece) +
             "#ifndef %s\n#define %s 1\n\n" % (guard_p, guard_p) +

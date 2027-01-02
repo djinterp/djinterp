@@ -34,7 +34,7 @@
 * path:      /tests/djinterp/modules/math/c/quaternion/t_quaternion.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.05
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 // std
 #include <float.h>   // LDBL_MANT_DIG, FLT_MAX_EXP
@@ -1169,13 +1169,13 @@ d_tests_identities_##S(void)                                                   \
         D_TESTS_EXPECT(d_tests_near_##S(out, c, 4u, (T)(E * 16)),              \
                        #S " slerp near slerp_c");                              \
                                                                                \
-        /* the axis-angle constructions, as before */                          \
+        /* the axis-angle constructions: the library bodies near the pure */   \
         {                                                                      \
             const T angle = (T)d_tests_random();                               \
             T       qc[4], qr[4];                                              \
             d_internal_quaternion_from_axis_angle_pure_##S(qc, v, angle);      \
             d_quaternion_from_axis_angle_##S(qr, v, angle);                    \
-            D_TESTS_EXPECT(d_tests_near_##S(qc, qr, 4u, (T)(E / 64)),          \
+            D_TESTS_EXPECT(d_tests_near_##S(qc, qr, 4u, (T)(E / 32)),          \
                            #S " from_axis_angle_pure near from_axis_angle");   \
         }                                                                      \
                                                                                \

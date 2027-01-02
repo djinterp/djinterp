@@ -11,8 +11,8 @@
 *
 * HOW TO USE
 * ----------
-*   Include complex_number.h, which includes its eleven parts in order; or this
-* part alone, which includes the parts before it whose names it uses.
+*   Include complex_number.h, which includes its fifteen parts in order; or
+* this part alone, which includes the parts before it whose names it uses.
 *
 * OPTIONS
 * -------
@@ -26,7 +26,7 @@
 * path:      /inc/djinterp/modules/math/c/complex/complex_functions_ldbl.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #ifndef DJINTERP_C_MATH_COMPLEX_FUNCTIONS_LDBL_H
@@ -36,6 +36,7 @@
 #include <float.h>               // FLT_MAX ... LDBL_MAX, LDBL_MANT_DIG
 #include <string.h>              // memcpy, for _Complex's conversions
 // djinterp
+#include "../precision/big_functions.h"       // the functions in 256 bits
 #include "../real/trigonometric/circular.h"   // ours of double's sin and cos
 #include "../real/elementary.h"               // ours of sqrt, sin and asin; NaN
 #include "../real/exponential/exponential.h"  // ours of exp and log1p; the
@@ -50,7 +51,8 @@
 #include "../core/scalar.h"                   // ours of ldexp
 #include "../real/trigonometric/tangent.h"    // ours of atan2
 // the parts before this one whose names it uses
-#include "./complex_arith.h"
+#include "./complex_types.h"
+#include "./complex_arith_ldbl.h"
 #include "./complex_kernels_pure.h"
 #include "./complex_kernels_pure_functions.h"
 #include "./complex_kernels_lib_ldbl.h"
@@ -68,10 +70,11 @@
 //------------------------------------------------------------------------------
 // Each function has two bodies, as every real function in the core: the pure
 // body a constant expression from C++14, the kernel of pure arithmetic (section
-// 3.1), whose parts are pairs, each rounded once to the family: correctly but
-// where its value lies within the kernel's error of a midpoint, and so to the
-// same bits whatever the target's long double is; and on an axis, where a part
-// is a real function's, that function's own value. The library body is the
+// 3.1), whose parts are pairs, each rounded once to the family, and worked out
+// again in 256 bits (section 2.4) where its pair leaves a doubt: the part
+// correctly rounded, the same bits whatever the target's long double is (S816);
+// and on an axis, where a part is a real function's, that function's own value,
+// as near. The library body is the
 // family's own kernel on the C library's real functions (sections 3.2 to 3.4),
 // within a few ulps of each part and fast. abs and arg are hypot and atan2 of
 // the family themselves.
@@ -199,8 +202,15 @@ d_internal_complex_exp_pure_ldbl(
                                             d_internal_math_sin_pure_ldbl(y));
     }
 
-    return d_internal_complex_parts_rounded_ldbl(
-        d_internal_complex_exp_parts_ldbl(d_internal_complex_widen_ldbl(_z)));
+    {
+        const struct dj_complex_ldbl z = d_internal_complex_widen_ldbl(_z);
+        const struct dj_internal_complex_parts_ldbl p =
+            d_internal_complex_exp_parts_ldbl(z);
+
+        return d_internal_complex_parts_settled_ldbl(
+            p, d_internal_math_spare_ldbl(),
+            d_internal_math_spare_ldbl(), D_INTERNAL_COMPLEX_BIG_EXP, z, z);
+    }
 }
 
 D_INLINE struct dj_complex_ldbl
@@ -264,8 +274,15 @@ d_internal_complex_log_pure_ldbl(
             d_internal_math_atan2_pure_ldbl(y, x));
     }
 
-    return d_internal_complex_parts_rounded_ldbl(
-        d_internal_complex_log_parts_ldbl(d_internal_complex_widen_ldbl(_z)));
+    {
+        const struct dj_complex_ldbl z = d_internal_complex_widen_ldbl(_z);
+        const struct dj_internal_complex_parts_ldbl p =
+            d_internal_complex_log_parts_ldbl(z);
+
+        return d_internal_complex_parts_settled_ldbl(
+            p, d_internal_math_spare_ldbl(),
+            d_internal_math_spare_ldbl(), D_INTERNAL_COMPLEX_BIG_LOG, z, z);
+    }
 }
 
 D_INLINE struct dj_complex_ldbl
@@ -318,8 +335,15 @@ d_internal_complex_sqrt_pure_ldbl(
                                             y);
     }
 
-    return d_internal_complex_parts_rounded_ldbl(
-        d_internal_complex_sqrt_parts_ldbl(d_internal_complex_widen_ldbl(_z)));
+    {
+        const struct dj_complex_ldbl z = d_internal_complex_widen_ldbl(_z);
+        const struct dj_internal_complex_parts_ldbl p =
+            d_internal_complex_sqrt_parts_ldbl(z);
+
+        return d_internal_complex_parts_settled_ldbl(
+            p, d_internal_math_spare_ldbl(),
+            d_internal_math_spare_ldbl(), D_INTERNAL_COMPLEX_BIG_SQRT, z, z);
+    }
 }
 
 D_INLINE struct dj_complex_ldbl
@@ -378,8 +402,15 @@ d_internal_complex_sin_pure_ldbl(
                                             d_internal_math_sinh_pure_ldbl(y));
     }
 
-    return d_internal_complex_parts_rounded_ldbl(
-        d_internal_complex_sin_parts_ldbl(d_internal_complex_widen_ldbl(_z)));
+    {
+        const struct dj_complex_ldbl z = d_internal_complex_widen_ldbl(_z);
+        const struct dj_internal_complex_parts_ldbl p =
+            d_internal_complex_sin_parts_ldbl(z);
+
+        return d_internal_complex_parts_settled_ldbl(
+            p, d_internal_math_spare_ldbl(),
+            d_internal_math_spare_ldbl(), D_INTERNAL_COMPLEX_BIG_SIN, z, z);
+    }
 }
 
 D_INLINE struct dj_complex_ldbl
@@ -439,8 +470,15 @@ d_internal_complex_cos_pure_ldbl(
                                             -(x * y));
     }
 
-    return d_internal_complex_parts_rounded_ldbl(
-        d_internal_complex_cos_parts_ldbl(d_internal_complex_widen_ldbl(_z)));
+    {
+        const struct dj_complex_ldbl z = d_internal_complex_widen_ldbl(_z);
+        const struct dj_internal_complex_parts_ldbl p =
+            d_internal_complex_cos_parts_ldbl(z);
+
+        return d_internal_complex_parts_settled_ldbl(
+            p, d_internal_math_spare_ldbl(),
+            d_internal_math_spare_ldbl(), D_INTERNAL_COMPLEX_BIG_COS, z, z);
+    }
 }
 
 D_INLINE struct dj_complex_ldbl
@@ -499,8 +537,15 @@ d_internal_complex_tan_pure_ldbl(
                                             d_internal_math_tanh_pure_ldbl(y));
     }
 
-    return d_internal_complex_parts_rounded_ldbl(
-        d_internal_complex_tan_parts_ldbl(d_internal_complex_widen_ldbl(_z)));
+    {
+        const struct dj_complex_ldbl z = d_internal_complex_widen_ldbl(_z);
+        const struct dj_internal_complex_parts_ldbl p =
+            d_internal_complex_tan_parts_ldbl(z);
+
+        return d_internal_complex_parts_settled_ldbl(
+            p, d_internal_math_spare_ldbl(),
+            d_internal_math_spare_ldbl(), D_INTERNAL_COMPLEX_BIG_TAN, z, z);
+    }
 }
 
 D_INLINE struct dj_complex_ldbl
@@ -559,8 +604,15 @@ d_internal_complex_asin_pure_ldbl(
                                             d_internal_math_asinh_pure_ldbl(y));
     }
 
-    return d_internal_complex_parts_rounded_ldbl(
-        d_internal_complex_asin_parts_ldbl(d_internal_complex_widen_ldbl(_z)));
+    {
+        const struct dj_complex_ldbl z = d_internal_complex_widen_ldbl(_z);
+        const struct dj_internal_complex_parts_ldbl p =
+            d_internal_complex_asin_parts_ldbl(z);
+
+        return d_internal_complex_parts_settled_ldbl(
+            p, d_internal_math_spare_ldbl(),
+            d_internal_math_spare_ldbl(), D_INTERNAL_COMPLEX_BIG_ASIN, z, z);
+    }
 }
 
 D_INLINE struct dj_complex_ldbl
@@ -620,8 +672,15 @@ d_internal_complex_acos_pure_ldbl(
                                         -d_internal_math_asinh_pure_ldbl(y));
     }
 
-    return d_internal_complex_parts_rounded_ldbl(
-        d_internal_complex_acos_parts_ldbl(d_internal_complex_widen_ldbl(_z)));
+    {
+        const struct dj_complex_ldbl z = d_internal_complex_widen_ldbl(_z);
+        const struct dj_internal_complex_parts_ldbl p =
+            d_internal_complex_acos_parts_ldbl(z);
+
+        return d_internal_complex_parts_settled_ldbl(
+            p, d_internal_math_spare_ldbl(),
+            d_internal_math_spare_ldbl(), D_INTERNAL_COMPLEX_BIG_ACOS, z, z);
+    }
 }
 
 D_INLINE struct dj_complex_ldbl
@@ -680,8 +739,15 @@ d_internal_complex_atan_pure_ldbl(
                                             d_internal_math_atanh_pure_ldbl(y));
     }
 
-    return d_internal_complex_parts_rounded_ldbl(
-        d_internal_complex_atan_parts_ldbl(d_internal_complex_widen_ldbl(_z)));
+    {
+        const struct dj_complex_ldbl z = d_internal_complex_widen_ldbl(_z);
+        const struct dj_internal_complex_parts_ldbl p =
+            d_internal_complex_atan_parts_ldbl(z);
+
+        return d_internal_complex_parts_settled_ldbl(
+            p, d_internal_math_spare_ldbl(),
+            d_internal_math_spare_ldbl(), D_INTERNAL_COMPLEX_BIG_ATAN, z, z);
+    }
 }
 
 D_INLINE struct dj_complex_ldbl
@@ -741,8 +807,15 @@ d_internal_complex_sinh_pure_ldbl(
             d_internal_math_sin_pure_ldbl(y));
     }
 
-    return d_internal_complex_parts_rounded_ldbl(
-        d_internal_complex_sinh_parts_ldbl(d_internal_complex_widen_ldbl(_z)));
+    {
+        const struct dj_complex_ldbl z = d_internal_complex_widen_ldbl(_z);
+        const struct dj_internal_complex_parts_ldbl p =
+            d_internal_complex_sinh_parts_ldbl(z);
+
+        return d_internal_complex_parts_settled_ldbl(
+            p, d_internal_math_spare_ldbl(),
+            d_internal_math_spare_ldbl(), D_INTERNAL_COMPLEX_BIG_SINH, z, z);
+    }
 }
 
 D_INLINE struct dj_complex_ldbl
@@ -801,8 +874,15 @@ d_internal_complex_cosh_pure_ldbl(
                                         x * d_internal_math_sin_pure_ldbl(y));
     }
 
-    return d_internal_complex_parts_rounded_ldbl(
-        d_internal_complex_cosh_parts_ldbl(d_internal_complex_widen_ldbl(_z)));
+    {
+        const struct dj_complex_ldbl z = d_internal_complex_widen_ldbl(_z);
+        const struct dj_internal_complex_parts_ldbl p =
+            d_internal_complex_cosh_parts_ldbl(z);
+
+        return d_internal_complex_parts_settled_ldbl(
+            p, d_internal_math_spare_ldbl(),
+            d_internal_math_spare_ldbl(), D_INTERNAL_COMPLEX_BIG_COSH, z, z);
+    }
 }
 
 D_INLINE struct dj_complex_ldbl
@@ -861,8 +941,15 @@ d_internal_complex_tanh_pure_ldbl(
                                             d_internal_math_tan_pure_ldbl(y));
     }
 
-    return d_internal_complex_parts_rounded_ldbl(
-        d_internal_complex_tanh_parts_ldbl(d_internal_complex_widen_ldbl(_z)));
+    {
+        const struct dj_complex_ldbl z = d_internal_complex_widen_ldbl(_z);
+        const struct dj_internal_complex_parts_ldbl p =
+            d_internal_complex_tanh_parts_ldbl(z);
+
+        return d_internal_complex_parts_settled_ldbl(
+            p, d_internal_math_spare_ldbl(),
+            d_internal_math_spare_ldbl(), D_INTERNAL_COMPLEX_BIG_TANH, z, z);
+    }
 }
 
 D_INLINE struct dj_complex_ldbl
@@ -921,8 +1008,15 @@ d_internal_complex_asinh_pure_ldbl(
                                             d_internal_math_asin_pure_ldbl(y));
     }
 
-    return d_internal_complex_parts_rounded_ldbl(
-        d_internal_complex_asinh_parts_ldbl(d_internal_complex_widen_ldbl(_z)));
+    {
+        const struct dj_complex_ldbl z = d_internal_complex_widen_ldbl(_z);
+        const struct dj_internal_complex_parts_ldbl p =
+            d_internal_complex_asinh_parts_ldbl(z);
+
+        return d_internal_complex_parts_settled_ldbl(
+            p, d_internal_math_spare_ldbl(),
+            d_internal_math_spare_ldbl(), D_INTERNAL_COMPLEX_BIG_ASINH, z, z);
+    }
 }
 
 D_INLINE struct dj_complex_ldbl
@@ -985,8 +1079,15 @@ d_internal_complex_acosh_pure_ldbl(
             d_internal_math_atan2_pure_ldbl(y, (long double)0));
     }
 
-    return d_internal_complex_parts_rounded_ldbl(
-        d_internal_complex_acosh_parts_ldbl(d_internal_complex_widen_ldbl(_z)));
+    {
+        const struct dj_complex_ldbl z = d_internal_complex_widen_ldbl(_z);
+        const struct dj_internal_complex_parts_ldbl p =
+            d_internal_complex_acosh_parts_ldbl(z);
+
+        return d_internal_complex_parts_settled_ldbl(
+            p, d_internal_math_spare_ldbl(),
+            d_internal_math_spare_ldbl(), D_INTERNAL_COMPLEX_BIG_ACOSH, z, z);
+    }
 }
 
 D_INLINE struct dj_complex_ldbl
@@ -1045,8 +1146,15 @@ d_internal_complex_atanh_pure_ldbl(
                                             d_internal_math_atan_pure_ldbl(y));
     }
 
-    return d_internal_complex_parts_rounded_ldbl(
-        d_internal_complex_atanh_parts_ldbl(d_internal_complex_widen_ldbl(_z)));
+    {
+        const struct dj_complex_ldbl z = d_internal_complex_widen_ldbl(_z);
+        const struct dj_internal_complex_parts_ldbl p =
+            d_internal_complex_atanh_parts_ldbl(z);
+
+        return d_internal_complex_parts_settled_ldbl(
+            p, d_internal_math_spare_ldbl(),
+            d_internal_math_spare_ldbl(), D_INTERNAL_COMPLEX_BIG_ATANH, z, z);
+    }
 }
 
 D_INLINE struct dj_complex_ldbl
@@ -1101,8 +1209,15 @@ d_internal_complex_pow_pure_ldbl(
             _w.part[0] * _z.part[1]);
     }
 
-    return d_internal_complex_parts_rounded_ldbl(
-        d_internal_complex_pow_parts_ldbl(z, w));
+    {
+        const struct dj_internal_complex_parts_ldbl p =
+            d_internal_complex_pow_parts_ldbl(z, w);
+
+        return d_internal_complex_parts_settled_ldbl(
+            p, d_internal_complex_pow_spare_ldbl(p, 0, z, w),
+            d_internal_complex_pow_spare_ldbl(p, 1, z, w),
+            D_INTERNAL_COMPLEX_BIG_POW, z, w);
+    }
 }
 
 D_INLINE struct dj_complex_ldbl
@@ -1158,8 +1273,15 @@ d_internal_complex_exp2_pure_ldbl(
             d_internal_math_exp2_pure_ldbl(_z.part[0]), _z.part[1]);
     }
 
-    return d_internal_complex_parts_rounded_ldbl(
-        d_internal_complex_exp2_parts_ldbl(d_internal_complex_widen_ldbl(_z)));
+    {
+        const struct dj_complex_ldbl z = d_internal_complex_widen_ldbl(_z);
+        const struct dj_internal_complex_parts_ldbl p =
+            d_internal_complex_exp2_parts_ldbl(z);
+
+        return d_internal_complex_parts_settled_ldbl(
+            p, d_internal_math_spare_ldbl(),
+            d_internal_math_spare_ldbl(), D_INTERNAL_COMPLEX_BIG_EXP2, z, z);
+    }
 }
 
 D_INLINE struct dj_complex_ldbl
@@ -1174,8 +1296,15 @@ d_internal_complex_exp2_lib_ldbl(
                                             _z.part[1]);
     }
 
-    return d_internal_complex_parts_rounded_ldbl(
-        d_internal_complex_exp2_parts_ldbl(d_internal_complex_widen_ldbl(_z)));
+    {
+        const struct dj_complex_ldbl z = d_internal_complex_widen_ldbl(_z);
+        const struct dj_internal_complex_parts_ldbl p =
+            d_internal_complex_exp2_parts_ldbl(z);
+
+        return d_internal_complex_parts_settled_ldbl(
+            p, d_internal_math_spare_ldbl(),
+            d_internal_math_spare_ldbl(), D_INTERNAL_COMPLEX_BIG_EXP2, z, z);
+    }
 }
 
 // d_complex_exp2_ldbl
@@ -1218,8 +1347,15 @@ d_internal_complex_log2_pure_ldbl(
             d_internal_math_log2_pure_ldbl(_z.part[0]), _z.part[1]);
     }
 
-    return d_internal_complex_parts_rounded_ldbl(
-        d_internal_complex_log2_parts_ldbl(d_internal_complex_widen_ldbl(_z)));
+    {
+        const struct dj_complex_ldbl z = d_internal_complex_widen_ldbl(_z);
+        const struct dj_internal_complex_parts_ldbl p =
+            d_internal_complex_log2_parts_ldbl(z);
+
+        return d_internal_complex_parts_settled_ldbl(
+            p, d_internal_math_spare_ldbl(),
+            d_internal_math_spare_ldbl(), D_INTERNAL_COMPLEX_BIG_LOG2, z, z);
+    }
 }
 
 D_INLINE struct dj_complex_ldbl
@@ -1235,8 +1371,15 @@ d_internal_complex_log2_lib_ldbl(
                                             _z.part[1]);
     }
 
-    return d_internal_complex_parts_rounded_ldbl(
-        d_internal_complex_log2_parts_ldbl(d_internal_complex_widen_ldbl(_z)));
+    {
+        const struct dj_complex_ldbl z = d_internal_complex_widen_ldbl(_z);
+        const struct dj_internal_complex_parts_ldbl p =
+            d_internal_complex_log2_parts_ldbl(z);
+
+        return d_internal_complex_parts_settled_ldbl(
+            p, d_internal_math_spare_ldbl(),
+            d_internal_math_spare_ldbl(), D_INTERNAL_COMPLEX_BIG_LOG2, z, z);
+    }
 }
 
 // d_complex_log2_ldbl
@@ -1279,8 +1422,15 @@ d_internal_complex_log10_pure_ldbl(
             d_internal_math_log10_pure_ldbl(_z.part[0]), _z.part[1]);
     }
 
-    return d_internal_complex_parts_rounded_ldbl(
-        d_internal_complex_log10_parts_ldbl(d_internal_complex_widen_ldbl(_z)));
+    {
+        const struct dj_complex_ldbl z = d_internal_complex_widen_ldbl(_z);
+        const struct dj_internal_complex_parts_ldbl p =
+            d_internal_complex_log10_parts_ldbl(z);
+
+        return d_internal_complex_parts_settled_ldbl(
+            p, d_internal_math_spare_ldbl(),
+            d_internal_math_spare_ldbl(), D_INTERNAL_COMPLEX_BIG_LOG10, z, z);
+    }
 }
 
 D_INLINE struct dj_complex_ldbl
@@ -1296,8 +1446,15 @@ d_internal_complex_log10_lib_ldbl(
                                             _z.part[1]);
     }
 
-    return d_internal_complex_parts_rounded_ldbl(
-        d_internal_complex_log10_parts_ldbl(d_internal_complex_widen_ldbl(_z)));
+    {
+        const struct dj_complex_ldbl z = d_internal_complex_widen_ldbl(_z);
+        const struct dj_internal_complex_parts_ldbl p =
+            d_internal_complex_log10_parts_ldbl(z);
+
+        return d_internal_complex_parts_settled_ldbl(
+            p, d_internal_math_spare_ldbl(),
+            d_internal_math_spare_ldbl(), D_INTERNAL_COMPLEX_BIG_LOG10, z, z);
+    }
 }
 
 // d_complex_log10_ldbl
@@ -1340,8 +1497,15 @@ d_internal_complex_log1p_pure_ldbl(
             d_internal_math_log1p_pure_ldbl(_z.part[0]), _z.part[1]);
     }
 
-    return d_internal_complex_parts_rounded_ldbl(
-        d_internal_complex_log1p_parts_ldbl(d_internal_complex_widen_ldbl(_z)));
+    {
+        const struct dj_complex_ldbl z = d_internal_complex_widen_ldbl(_z);
+        const struct dj_internal_complex_parts_ldbl p =
+            d_internal_complex_log1p_parts_ldbl(z);
+
+        return d_internal_complex_parts_settled_ldbl(
+            p, d_internal_complex_log1p_spare_ldbl(p, z),
+            d_internal_math_spare_ldbl(), D_INTERNAL_COMPLEX_BIG_LOG1P, z, z);
+    }
 }
 
 D_INLINE struct dj_complex_ldbl
@@ -1357,8 +1521,15 @@ d_internal_complex_log1p_lib_ldbl(
                                             _z.part[1]);
     }
 
-    return d_internal_complex_parts_rounded_ldbl(
-        d_internal_complex_log1p_parts_ldbl(d_internal_complex_widen_ldbl(_z)));
+    {
+        const struct dj_complex_ldbl z = d_internal_complex_widen_ldbl(_z);
+        const struct dj_internal_complex_parts_ldbl p =
+            d_internal_complex_log1p_parts_ldbl(z);
+
+        return d_internal_complex_parts_settled_ldbl(
+            p, d_internal_complex_log1p_spare_ldbl(p, z),
+            d_internal_math_spare_ldbl(), D_INTERNAL_COMPLEX_BIG_LOG1P, z, z);
+    }
 }
 
 // d_complex_log1p_ldbl
@@ -1400,8 +1571,15 @@ d_internal_complex_expm1_pure_ldbl(
             d_internal_math_expm1_pure_ldbl(_z.part[0]), _z.part[1]);
     }
 
-    return d_internal_complex_parts_rounded_ldbl(
-        d_internal_complex_expm1_parts_ldbl(d_internal_complex_widen_ldbl(_z)));
+    {
+        const struct dj_complex_ldbl z = d_internal_complex_widen_ldbl(_z);
+        const struct dj_internal_complex_parts_ldbl p =
+            d_internal_complex_expm1_parts_ldbl(z);
+
+        return d_internal_complex_parts_settled_ldbl(
+            p, d_internal_complex_expm1_spare_ldbl(p, z),
+            d_internal_math_spare_ldbl(), D_INTERNAL_COMPLEX_BIG_EXPM1, z, z);
+    }
 }
 
 D_INLINE struct dj_complex_ldbl
@@ -1416,8 +1594,15 @@ d_internal_complex_expm1_lib_ldbl(
                                             _z.part[1]);
     }
 
-    return d_internal_complex_parts_rounded_ldbl(
-        d_internal_complex_expm1_parts_ldbl(d_internal_complex_widen_ldbl(_z)));
+    {
+        const struct dj_complex_ldbl z = d_internal_complex_widen_ldbl(_z);
+        const struct dj_internal_complex_parts_ldbl p =
+            d_internal_complex_expm1_parts_ldbl(z);
+
+        return d_internal_complex_parts_settled_ldbl(
+            p, d_internal_complex_expm1_spare_ldbl(p, z),
+            d_internal_math_spare_ldbl(), D_INTERNAL_COMPLEX_BIG_EXPM1, z, z);
+    }
 }
 
 // d_complex_expm1_ldbl

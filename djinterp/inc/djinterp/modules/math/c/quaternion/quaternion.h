@@ -17,38 +17,45 @@
 * quaternion of a rotation matrix (Shepperd's method) and of two vectors,
 * and nlerp are each one long double kernel, its parts carried as pairs
 * where they cancel - every product of two parts exact by Dekker's, every
-* sum of products Ogita, Rump and Oishi's Dot2 - and each family's part
-* the kernel's rounded once, each factor scaled by a power of 2 where
-* Dekker's products could overflow or lose their low parts, so that a
-* small part beside a large one keeps its bits (S812); float's and
-* double's product, inverse and quotients the same in double's pairs where
-* double is evaluated in its own type, as SSE evaluates it, some ten times
-* faster than the x87's long double. The product's parts are as accurate
-* as their sums computed in twice the pairs' precision and rounded once.
-* The rotation and its matrix take any q not 0, its norm cancelling, so
-* that a q a few steps from unit length names the rotation of q / |q|.
-* What takes a root and no other real function has two bodies, the pure
-* body a constant expression from C++14 and the library one on the C
-* library's root, the two giving the same bits.
+* sum of products Ogita, Rump and Oishi's Dot2, or exact where it loses
+* sixteen bits - and each family's part the kernel's rounded once, each
+* factor scaled by a power of 2 where Dekker's products could overflow or
+* lose their low parts, so that a small part beside a large one keeps its
+* bits (S812); float's and double's product, inverse and quotients the
+* same in double's pairs where double is evaluated in its own type, as SSE
+* evaluates it, some ten times faster than the x87's long double. Where a
+* pair leaves in doubt which of two values is the nearer, the part is
+* worked out again in 256 bits, and at a midpoint by the exact sign of
+* what its products leave there: so each part of the product, the inverse,
+* the quotients, the rotation, its matrix, the norm, normalization and
+* Shepperd's method is the exact one rounded once, whatever finite parts
+* it is of (S818). The rotation and its matrix take any q not 0, its norm
+* cancelling, so that a q a few steps from unit length names the rotation
+* of q / |q|. What takes a root and no other real function has two bodies,
+* the pure body a constant expression from C++14 and the library one on
+* the C library's root, the two giving the same bits.
 *
 *   slerp, exp, log, sqrt and real powers have two bodies, as the
 * elementary functions do: the pure body one long double kernel, each of
-* its parts a pair and a power of 2, rounded once to the family (S811);
-* the library body the same algorithm in the family's type on the C
-* library's. slerp along the shorter arc, its angle 2 atan2(|a - b|, |a +
-* b|), accurate near 0 where acos(a . b) is not, a at t = 0 and b at t = 1
-* exactly. exp, log, sqrt and pow are the complex functions in q's plane,
-* principal values (S275): f(q) = Re f(w + r i) + u Im f(w + r i), r =
-* |v|, u = v / r; for v along im alone, complex_number.h's function
-* itself, bit for bit, y and z as they are; log(-1) is pi im. In the pure
-* kernels r, u and the angle are pairs, and a whole power is q squared
-* again and again, no root taken (S370).
+* its parts a pair and a power of 2, rounded once to the family, or where
+* that leaves a doubt worked out in 256 bits (S811, S818); the library
+* body the same algorithm in the family's type on the C library's. slerp
+* along the shorter arc, its angle 2 atan2(|a - b|, |a + b|), accurate
+* near 0 where acos(a . b) is not, a at t = 0 and b at t = 1 exactly. exp,
+* log, sqrt and pow are the complex functions in q's plane, principal
+* values (S275): f(q) = Re f(w + r i) + u Im f(w + r i), r = |v|, u = v /
+* r; for v along im alone, complex_number.h's function itself, bit for
+* bit, y and z as they are; log(-1) is pi im. In the pure kernels r, u and
+* the angle are pairs, and a whole power is q squared again and again, no
+* root taken (S370).
 *
 *   The former formulas stay, in the family's type, as the _fast forms of
 * the product, the rotation, its matrices and normalization (by a
 * reciprocal square root), for a renderer's inner loops: their bits are
 * the earlier header's, each part's error unbounded where products cancel.
-* from_axis_angle and from_unit_axis_angle are as before.
+* from_axis_angle and from_unit_axis_angle have two bodies too: the pure
+* one's parts, a / |a| sin(t / 2) and cos(t / 2), are pairs rounded once
+* as those are, the library one's the formula in the family's type.
 *
 *   Where a part is infinite or a NaN: the product as written (the _fast
 * formula); the quotients a times b's inverse, which is the conjugate's
@@ -63,36 +70,37 @@
 * tests/djinterp/modules/math/c/quaternion/t_quaternion.c checks them at
 * the points of math_tests_quaternion_refs.h, computed by mpmath: points
 * exact in float, which every family takes, at the ends of each family's
-* range, and at double's and long double's full width. The product within
-* 1 but where its sum cancels, by u^2 times its terms' magnitudes
-* (measured 0, but 8 for double where a sum cancels to 2^-50 of its
-* terms); the inverse, the two quotients, the rotation and its matrix, the
-* norm, normalization, Shepperd's method, two vectors' quaternion, nlerp
-* and the pure bodies of slerp, exp, log, sqrt and pow within 1 in every
-* family, measured 0. slerp's library body within 4 steps of its largest
-* part (measured 2); the library bodies of exp, log, sqrt and pow, which
-* take |v| rounded once in the family's type, within 12, 4, 4 and 12 steps
-* of the largest part where |v| is below 16 and |p| below 8 (measured 8,
-* 3, 2 and 5): exp's and pow's grow with |v| and p, as the cosine of a
-* rounded |v| does.
+* range, and at double's and long double's full width. The product, the
+* inverse, the two quotients, the rotation and its matrix, the norm,
+* normalization, Shepperd's method, two vectors' quaternion, nlerp and the
+* pure bodies of slerp, exp, log, sqrt and pow 0 in every family. slerp's
+* library body within 4 steps of its largest part (measured 2); the
+* library bodies of exp, log, sqrt and pow, which take |v| rounded once in
+* the family's type, within 12, 4, 4 and 12 steps of the largest part
+* where |v| is below 16 and |p| below 8 (measured 8, 3, 2 and 5): exp's
+* and pow's grow with |v| and p, as the cosine of a rounded |v| does.
 *
-*   Each of these but the library bodies is good to some 2^-(P + 24) of
-* itself before its one rounding, P long double's precision, so that a
-* float's and a double's parts have the same bits whatever long double is
-* - MSVC's double, the x87's 64 bits, ARM64's 113 - but where the exact
-* part lies as near a midpoint: one double in some 2^23 where long double
-* is double (S811). tests/djinterp/modules/math/c/core/t_long_double.c
-* holds them to it. exp and pow keep it up to an angle of some 2^25
-* radians where long double is double and 2^45 on the x87 (S813), slerp
-* for unit quaternions, and Shepperd's method for a rotation's matrix, or
-* nearly one.
+*   So each part but the library bodies' is the exact one correctly
+* rounded, and has the same bits whatever long double is - MSVC's double,
+* the x87's 64 bits, ARM64's 113 - and with a fused multiply-add or
+* without (S811, S818): the algebra's always, and the others' but for a
+* chance of one in some 2^170, however far apart its parts lie: where a
+* first term is the middle between two values and the next is too little
+* for 256 bits, the side of the next one tells. An angle of |v| or of p
+* arg q past some 2^190 radians that those bits do not hold costs exp and
+* pow their last bits, and past 2^255 all of them. D_CFG_MATH_LAST_PHASE
+* (cfg_precision.h) turns the last phase off, or asks it for every part; a
+* constant expression that takes it takes clang some 800,000 of its
+* 1,048,576 steps for a slerp (-fconstexpr-steps).
+* tests/djinterp/modules/math/c/core/t_long_double.c and
+* precision/t_big_functions.c hold the parts to it.
 *
-*   Its text is in 5 parts, each a header that stands alone, included
+*   Its text is in 7 parts, each a header that stands alone, included
 * below in order (S436).
 *
 * HOW TO USE
 * ----------
-*   Include it from C or C++; it includes its five parts. A quaternion is the
+*   Include it from C or C++; it includes its seven parts. A quaternion is the
 * caller's array [x, y, z, w]: d_quaternion_multiply_dbl, _inverse,
 * _from_axis_angle, _rotate, _slerp, _exp, _log and the rest, with _f and _ld
 * beside them; quaternion.hpp is its C++ face.
@@ -105,22 +113,25 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no knob of its own changes it. The knob that reaches it is
-* math_common.h's D_CFG_MATH_LIBRARY, which picks for the whole program the
-* body each function's name calls: undefined, each as ruling 12 left it; 0, the
-* pure ones, the same bits on every platform; 1, the C library's wherever it
-* has the function; in C++ the pure one in a constant evaluation wherever the
-* compiler can tell one. It compiles as C, and as C++ from ISO strict C++98;
-* its pure bodies and kernels are constant expressions from C++14 (the root's
-* D_CONSTEXPR_CPP14_INLINE). Where double is evaluated wider than double, a
-* 32-bit x87, the double family's correctly rounded forms need -msse2
-* -mfpmath=sse (math_common.h's D_MATH_DBL_EVAL_WIDE).
+*   None: no knob of its own changes it. Two knobs reach it: cfg_precision.h's
+* D_CFG_MATH_LAST_PHASE, which says when a pure body works a value out again in
+* 256 bits: where its pair leaves the nearer of two values in doubt, the
+* default; never; or always; and math_common.h's D_CFG_MATH_LIBRARY, which
+* picks for the whole program the body each function's name calls: undefined,
+* each as ruling 12 left it; 0, the pure ones, the same bits on every platform;
+* 1, the C library's wherever it has the function; in C++ the pure one in a
+* constant evaluation wherever the compiler can tell one. It compiles as C, and
+* as C++ from ISO strict C++98; its pure bodies and kernels are constant
+* expressions from C++14 (the root's D_CONSTEXPR_CPP14_INLINE). Where double is
+* evaluated wider than double, a 32-bit x87, the double family's correctly
+* rounded forms need -msse2 -mfpmath=sse (math_common.h's
+* D_MATH_DBL_EVAL_WIDE).
 *
 *
 * path:      /inc/djinterp/modules/math/c/quaternion/quaternion.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -135,6 +146,7 @@ TABLE OF CONTENTS
     5.  Roots: the pure bodies'
     6.  Roots: the library bodies'
     7.  The pure bodies' functions
+    8.  The functions in 256 bits
 2.  THE FLOAT FAMILY (_f)
     ---------------------
     1.  Helpers
@@ -166,17 +178,23 @@ TABLE OF CONTENTS
 /*
 THE PARTS
 =========
-quaternion_kernels.h  the kernels every family shares
-quaternion_f.h        the float family
-quaternion_dbl.h      the double family
-quaternion_ldbl.h     the long double family
-quaternion_cpp.h      one name for every family (C++)
+quaternion_kernels.h    the kernels every family shares
+quaternion_functions.h  the kernels of slerp, exp, log, sqrt, powers and an
+                        axis and angle
+quaternion_big.h        the functions in 256 bits, which settle a part that its
+                        pair leaves in doubt
+quaternion_f.h          the float family
+quaternion_dbl.h        the double family
+quaternion_ldbl.h       the long double family
+quaternion_cpp.h        one name for every family (C++)
 */
 
 #ifndef DJINTERP_C_MATH_QUATERNION_H
 #define DJINTERP_C_MATH_QUATERNION_H 1
 
 #include "./quaternion_kernels.h"
+#include "./quaternion_functions.h"
+#include "./quaternion_big.h"
 #include "./quaternion_f.h"
 #include "./quaternion_dbl.h"
 #include "./quaternion_ldbl.h"

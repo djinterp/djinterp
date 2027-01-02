@@ -61,6 +61,20 @@ d_internal_math_tan_of_ldbl(
     return result;
 }
 
+// d_internal_math_tan_accurate_of_ldbl
+//   tan _x as a pair, _x finite and not 0: the quotient of the sine and the
+// cosine to the pairs' precision (elementary.h's section 1.4).
+D_MATH_FN_KERNEL struct dj_internal_math_pair_ldbl
+d_internal_math_tan_accurate_of_ldbl(
+    long double _x
+)
+{
+    const struct dj_internal_math_sin_cos_ldbl w =
+        d_internal_math_sin_cos_angle_ldbl(_x, 0.0L, 0);
+
+    return d_internal_math_pair_quotient_ldbl(w.sine, w.cosine);
+}
+
 // 1.2    The arc-tangent's core
 //------------------------------------------------------------------------------
 // atan(-x) = -atan x, and past 1 atan x = pi/2 - atan u, u = 1/x carried as
@@ -183,10 +197,25 @@ d_math_@S@_tan_c(
     }
 
     {
-        const struct dj_internal_math_pair_ldbl result =
-            d_internal_math_tan_of_ldbl((long double)_x);
+        const long double x = (long double)_x;
 
-        return d_internal_math_@S@_round_pair(result.high, result.low);
+        // the quick kernel's, to 2^-(P + 1), nearly always enough where the
+        // family is narrower than long double, and else the accurate one's
+        if ( (@P@ < LDBL_MANT_DIG) ||
+             (D_CFG_MATH_LAST_PHASE == D_CFG_MATH_LAST_PHASE_NEVER) )
+        {
+            const struct dj_internal_math_pair_ldbl quick =
+                d_internal_math_tan_of_ldbl(x);
+
+            if (d_internal_math_@S@_suffices(quick, 1.0L))
+            {
+                return d_internal_math_@S@_round_pair(quick.high, quick.low);
+            }
+        }
+
+        return d_internal_math_@S@_settled(
+            d_internal_math_tan_accurate_of_ldbl(x),
+            D_INTERNAL_MATH_BIG_TAN, x, 0.0L);
     }
 }
 
@@ -225,7 +254,15 @@ d_math_@S@_atan_c(
         const struct dj_internal_math_pair_ldbl result =
             d_internal_math_atan_of_ldbl((long double)_x);
 
-        return d_internal_math_@S@_round_pair(result.high, result.low);
+        // an infinity's pi/2, whose pair decides in every family
+        if ( (_x > @MAX@) ||
+             (_x < -@MAX@) )
+        {
+            return d_internal_math_@S@_round_pair(result.high, result.low);
+        }
+
+        return d_internal_math_@S@_settled(result, D_INTERNAL_MATH_BIG_ATAN,
+                                           (long double)_x, 0.0L);
     }
 }
 
@@ -337,7 +374,21 @@ d_math_@S@_atan2_c(
                 d_internal_math_atan2_of_ldbl((long double)_y,
                                             (long double)_x);
 
-            return d_internal_math_@S@_round_pair(result.high, result.low);
+            // so small that the low part, or the pair itself, lies below long
+            // double's normal numbers: as a big number, rounded once
+            if ( (D_CFG_MATH_LAST_PHASE != D_CFG_MATH_LAST_PHASE_NEVER) &&
+                 (result.high < (LDBL_MIN / (LDBL_EPSILON * LDBL_EPSILON))) &&
+                 (result.high > -(LDBL_MIN / (LDBL_EPSILON * LDBL_EPSILON))) )
+            {
+                return d_internal_math_@S@_big_rounded(
+                    d_internal_math_big_value_ldbl(D_INTERNAL_MATH_BIG_ATAN2,
+                                                   (long double)_y,
+                                                   (long double)_x));
+            }
+
+            return d_internal_math_@S@_settled(
+                result, D_INTERNAL_MATH_BIG_ATAN2, (long double)_y,
+                (long double)_x);
         }
     }
 }
@@ -394,6 +445,7 @@ TABLE OF CONTENTS
 #include <float.h>           // FLT_MAX ... LDBL_MAX, LDBL_MANT_DIG
 #include <math.h>            // tanf ... atan2l
 // djinterp
+#include "./big_functions.h" // d_internal_math_settled_*
 #include "./circular.h"      // d_math_tan_c_dbl, d_math_tan_dbl
 #include "./elementary.h"    // d_internal_math_sin_cos_of_ldbl, *_atan_reduced
 #include "./float_order.h"   // d_internal_math_pow2_ldbl, _negative_*
@@ -437,15 +489,17 @@ def tangent():
         "  Each function has one name and two bodies, as in elementary.h. The pure",
         "one is pure arithmetic, so the same text is a constant expression from",
         "C++14; the library one calls the C library (std:: in C++), fast at run",
-        "time. The pure bodies are computed once, in long double, as exact pairs,",
-        "and rounded once to the family: the correctly rounded value but where the",
-        "exact one lies within the kernel's error of a midpoint, and so within an",
-        "ulp of the library's. tan_c reduces its argument by pi/2 exactly at every",
+        "time. The pure bodies are computed in long double, as exact pairs, and",
+        "rounded once to the family, or where that leaves in doubt which of two",
+        "values is the nearer worked out again in 256 bits (precision/",
+        "big_functions.h): the correctly rounded value, the same bits whatever",
+        "long double is (S816), and so within an ulp of the library's. tan_c",
+        "reduces its argument by pi/2 exactly at every",
         "finite value, as elementary.h's sine and cosine do. The double family's",
         "tangent is circular.h's, which this header includes: correctly rounded",
         "in doubles on its reduction and the sine's table (chunk 78).",
     ]
-    text = banner("tangent.h", lines, "2026.10.09", "2026.12.25")
+    text = banner("tangent.h", lines, "2026.10.09", "2026.12.26")
     text += "\n" + TANGENT_HEAD
     text += TANGENT_KERNELS
     for i, (suffix, ctype, prefix, prose) in enumerate(FAMILIES):

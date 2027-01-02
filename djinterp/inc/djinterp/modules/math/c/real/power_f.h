@@ -25,7 +25,7 @@
 * path:      /inc/djinterp/modules/math/c/real/power_f.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.17
-*                                                            revised: 2026.12.17
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -49,13 +49,14 @@ TABLE OF CONTENTS
 #include <float.h>           // FLT_MAX ... LDBL_MAX, LDBL_EPSILON
 #include <math.h>            // cbrtf ... hypotl
 // djinterp
-#include "./elementary.h"               // d_internal_math_two_sum_ldbl,
-                                        // _product_exact_ldbl
-#include "./exponential/exponential.h"  // d_internal_math_exp_scale_*,
-                                        // _log_arg_of_*
-#include "../core/float_order.h"        // d_internal_math_binade_of_*,
-                                        // _negative_*, d_math_next_up_*
-#include "../core/math_common.h"        // D_CONSTEXPR_CPP14_INLINE
+#include "../precision/big_functions.h"  // D_INTERNAL_MATH_BIG_POW
+#include "./elementary.h"                // d_internal_math_two_sum_ldbl,
+                                         // _product_exact_ldbl
+#include "./exponential/exponential.h"   // d_internal_math_exp_scale_*,
+                                         // _log_arg_of_*
+#include "../core/float_order.h"         // d_internal_math_binade_of_*,
+                                         // _negative_*, d_math_next_up_*
+#include "../core/math_common.h"         // D_CONSTEXPR_CPP14_INLINE
 // the parts before this one whose names it uses
 #include "./power_kernels.h"
 
@@ -78,7 +79,7 @@ TABLE OF CONTENTS
 
 // d_internal_math_cbrt_unit_f
 //   the correctly rounded cube root of _m in [1, 8): Newton's, in long
-// double (section 1.3), rounded to the family, then the last bit settled -
+// double (section 1.2), rounded to the family, then the last bit settled -
 // up while the root lies past the midpoint above, down while it lies short of
 // the one below, the gap below a power of 2 being half the gap above.
 D_CONSTEXPR_CPP14_INLINE float
@@ -125,7 +126,7 @@ d_internal_math_cbrt_unit_f(
 // up while the root lies past the midpoint above t, down while it lies
 // short of the one below - half the family's last place at t, the
 // subnormals' spacing below the normal range, and below a power of 2 half
-// of it - and on a midpoint to the even neighbour (section 1.8). +inf on
+// of it - and on a midpoint to the even neighbour (section 1.4). +inf on
 // or past the largest finite value's midpoint above.
 D_CONSTEXPR_CPP14_INLINE float
 d_internal_math_hypot_settle_f(
@@ -298,20 +299,19 @@ d_math_cbrt_f(
 
 // 2.3    Power
 //------------------------------------------------------------------------------
-// pow_pure is x^y in pure arithmetic, a constant expression from C++14:
-// exp(y log x), the logarithm past long double's precision (section 1.5),
-// its product with y as a pair, and the pair's exponential (section 1.6)
-// rounded once to the family - correctly but where x^y lies within some
-// 2^-(P + 16) of a midpoint, P long double's precision. The results that
-// can lie on one are computed exactly (section 1.7): a power of 2 to any y,
-// as 2^(e y); and for y past 1, an integer power or a root's, as a pair.
-// x^1 is x, x^(1/2) sqrt_pure's, and x^-1 the quotient 1/m and its remainder,
-// both exact, scaled by 2^-e. The rest is C's (Annex F): x^+-0 = 1 and 1^y =
-// 1 for any x and y, NaN too; NaN otherwise gives NaN; a negative x has a
-// power only for an integer y, negative for an odd one, and NaN otherwise;
-// +-0 and +-inf go by y's sign, keeping their own only for an odd y; |x| = 1
-// to +-inf gives 1, and |x| below or past 1 to +-inf gives +0 or +inf. pow
-// is the C library's.
+// pow_pure is x^y in pure arithmetic, a constant expression from C++14,
+// correctly rounded: exp(y log x), the logarithm, its product with y and the
+// exponential as pairs (exponential.h's sections 1.6 and 1.7), and worked out
+// again in 256 bits where the pair cannot tell which of two values is the
+// nearer (S816). The results that can lie midway between two are computed
+// exactly (section 1.3): a power of 2 to any y, as 2^(e y); and for y past 1,
+// an integer power or a root's, as a pair. x^1 is x, x^(1/2) sqrt_pure's, and
+// x^-1 the quotient 1/m and its remainder, both exact, scaled by 2^-e. The rest
+// is C's (Annex F): x^+-0 = 1 and 1^y = 1 for any x and y, NaN too; NaN
+// otherwise gives NaN; a negative x has a power only for an integer y, negative
+// for an odd one, and NaN otherwise; +-0 and +-inf go by y's sign, keeping
+// their own only for an odd y; |x| = 1 to +-inf gives 1, and |x| below or past
+// 1 to +-inf gives +0 or +inf. pow is the C library's.
 
 D_CONSTEXPR_CPP14_INLINE float
 d_internal_math_pow_pure_f(
@@ -449,8 +449,9 @@ d_internal_math_pow_pure_f(
                 }
                 else
                 {
-                    r = d_internal_math_exp_scale_f(
-                        d_internal_math_exp2_pair_split_of_ldbl(v));
+                    r = d_internal_math_exp_settled_f(
+                        d_internal_math_exp2_pair_split_of_ldbl(v),
+                        D_INTERNAL_MATH_BIG_POW, a, y);
                 }
             }
         }
@@ -466,7 +467,8 @@ d_internal_math_pow_pure_f(
             split.y    = quotient;
             split.y_lo = ((1.0L - p.high) - p.low) / arg.m;
             split.k    = -arg.exponent;
-            r          = d_internal_math_exp_scale_f(split);
+            r          = d_internal_math_exp_settled_f(
+                split, D_INTERNAL_MATH_BIG_POW, a, y);
         }
         else
         {
@@ -510,8 +512,9 @@ d_internal_math_pow_pure_f(
                     }
                     else
                     {
-                        r = d_internal_math_exp_scale_f(
-                            d_internal_math_exp_pair_split_of_ldbl(w));
+                        r = d_internal_math_exp_settled_f(
+                            d_internal_math_exp_pair_split_of_ldbl(w),
+                            D_INTERNAL_MATH_BIG_POW, a, y);
                     }
                 }
             }

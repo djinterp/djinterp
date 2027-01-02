@@ -28,7 +28,7 @@
 * path:      /inc/djinterp/modules/math/c/real/trigonometric/trigonometric_kernels.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #ifndef DJINTERP_C_MATH_REAL_TRIGONOMETRIC_KERNELS_H
@@ -581,6 +581,184 @@ d_internal_math_trig_ldbl(
     return result;
 }
 
+// d_internal_math_sin_cos_series_ldbl
+//   sin _r and cos _r as pairs, |_r| <= pi/4 (a last place past it does no
+// harm), in the struct's sine and cosine, its quadrant 0: their Taylor series
+// in pairs, z = r^2 - sin r = r (1 + z (-1/6 + z (1/120 + ... + z (1/11! + z
+// q)))) and cos r = 1 + z (-1/2 + z (1/24 + ... + z (1/12! + z q'))), each
+// coefficient's head cut to 32 bits, exact as written, and the rest, q and q'
+// the series' remainders in long double - so that each value is good to
+// some 2^-(P + 28) of itself, past sin_cos_of's, whose terms round in long
+// double.
+D_MATH_FN_KERNEL struct dj_internal_math_sin_cos_ldbl
+d_internal_math_sin_cos_series_ldbl(
+    long double _r
+)
+{
+    // 1/3!, 1/5!, 1/7!, 1/9!, 1/11!: heads of 32 bits, exact as written
+    const struct dj_internal_math_pair_ldbl s3 = d_internal_math_pair_of_ldbl(
+        0.166666666627861559391021728515625L,
+        3.880510727564493815104166666666666666667e-11L);
+    const struct dj_internal_math_pair_ldbl s5 = d_internal_math_pair_of_ldbl(
+        0.00833333333139307796955108642578125L,
+        1.940255363782246907552083333333333333333e-12L);
+    const struct dj_internal_math_pair_ldbl s7 = d_internal_math_pair_of_ldbl(
+        0.0001984126984098111279308795928955078125L,
+        2.887284767533105517190600198412698412698e-15L);
+    const struct dj_internal_math_pair_ldbl s9 = d_internal_math_pair_of_ldbl(
+        0.0000027557319217663689414621330797672271728515625L,
+        6.322201237935988426313618924041694223986e-16L);
+    const struct dj_internal_math_pair_ldbl s11 = d_internal_math_pair_of_ldbl(
+        0.000000025052108380829718470295119914226233959197998046875L,
+        4.612000304756988471215484815854110338567e-18L);
+    // 1/4!, 1/6!, 1/8!, 1/10!, 1/12!: heads of 32 bits, exact as written
+    const struct dj_internal_math_pair_ldbl c4 = d_internal_math_pair_of_ldbl(
+        0.04166666665696538984775543212890625L,
+        9.701276818911234537760416666666666666667e-12L);
+    const struct dj_internal_math_pair_ldbl c6 = d_internal_math_pair_of_ldbl(
+        0.0013888888888686778955161571502685546875L,
+        2.021099337273173862033420138888888888889e-14L);
+    const struct dj_internal_math_pair_ldbl c8 = d_internal_math_pair_of_ldbl(
+        0.0000248015873012263909913599491119384765625L,
+        3.609105959416381896488250248015873015873e-16L);
+    const struct dj_internal_math_pair_ldbl c10 = d_internal_math_pair_of_ldbl(
+        0.00000027557319215443243365371017716825008392333984375L,
+        8.542647287186301507160882260223334848986e-17L);
+    const struct dj_internal_math_pair_ldbl c12 = d_internal_math_pair_of_ldbl(
+        0.000000002087675698113355959861792143783532083034515380859375L,
+        6.734539380592168883366111482198269845941e-19L);
+    const struct dj_internal_math_pair_ldbl r = d_internal_math_pair_of_ldbl(_r,
+                                                                         0.0L);
+    // z = r^2, exactly
+    const struct dj_internal_math_pair_ldbl z =
+        d_internal_math_product_exact_ldbl(_r, _r);
+    struct dj_internal_math_pair_ldbl    sine   = { 0.0L, 0.0L };
+    struct dj_internal_math_pair_ldbl    cosine = { 0.0L, 0.0L };
+    struct dj_internal_math_sin_cos_ldbl result =
+        { { 0.0L, 0.0L }, { 0.0L, 0.0L }, 0 };
+    const int                          last   = (LDBL_MANT_DIG > 64) ? 17 : 12;
+    long double                        q      = 1.0L;
+    long double                        qc     = 1.0L;
+    int                                k      = 0;
+
+    // the remainders: sin's from -1/13!, cos's from -1/14!, each by its
+    // terms' ratios, from the last term that counts in
+    for (k = last; k >= 6; --k)
+    {
+        q = 1.0L - ((z.high * q) /
+                    (long double)(((2 * k) + 2) * ((2 * k) + 3)));
+    }
+
+    for (k = last; k >= 7; --k)
+    {
+        qc = 1.0L - ((z.high * qc) /
+                     (long double)(((2 * k) + 1) * ((2 * k) + 2)));
+    }
+
+    q  = -q / 6227020800.0L;
+    qc = -qc / 87178291200.0L;
+
+    // sin r = r (1 - z (1/3! - z (1/5! - z (1/7! - z (1/9! - z (1/11! +
+    // z q)))))), in pairs
+    sine = d_internal_math_pair_sum_ldbl(
+        s11, d_internal_math_pair_product_ldbl(
+                 z, d_internal_math_pair_of_ldbl(q, 0.0L)));
+    sine = d_internal_math_pair_sum_ldbl(
+        s9, d_internal_math_pair_product_ldbl(
+                z, d_internal_math_pair_negated_ldbl(sine)));
+    sine = d_internal_math_pair_sum_ldbl(
+        s7, d_internal_math_pair_product_ldbl(
+                z, d_internal_math_pair_negated_ldbl(sine)));
+    sine = d_internal_math_pair_sum_ldbl(
+        s5, d_internal_math_pair_product_ldbl(
+                z, d_internal_math_pair_negated_ldbl(sine)));
+    sine = d_internal_math_pair_sum_ldbl(
+        s3, d_internal_math_pair_product_ldbl(
+                z, d_internal_math_pair_negated_ldbl(sine)));
+    sine = d_internal_math_pair_product_ldbl(
+        z, d_internal_math_pair_negated_ldbl(sine));
+    sine = d_internal_math_pair_sum_ldbl(
+        r, d_internal_math_pair_product_ldbl(r, sine));
+
+    // cos r = 1 - z (1/2 - z (1/4! - z (1/6! - z (1/8! - z (1/10! - z
+    // (1/12! + z q')))))), in pairs
+    cosine = d_internal_math_pair_sum_ldbl(
+        c12, d_internal_math_pair_product_ldbl(
+                 z, d_internal_math_pair_of_ldbl(qc, 0.0L)));
+    cosine = d_internal_math_pair_sum_ldbl(
+        c10, d_internal_math_pair_product_ldbl(
+                 z, d_internal_math_pair_negated_ldbl(cosine)));
+    cosine = d_internal_math_pair_sum_ldbl(
+        c8, d_internal_math_pair_product_ldbl(
+                z, d_internal_math_pair_negated_ldbl(cosine)));
+    cosine = d_internal_math_pair_sum_ldbl(
+        c6, d_internal_math_pair_product_ldbl(
+                z, d_internal_math_pair_negated_ldbl(cosine)));
+    cosine = d_internal_math_pair_sum_ldbl(
+        c4, d_internal_math_pair_product_ldbl(
+                z, d_internal_math_pair_negated_ldbl(cosine)));
+    cosine = d_internal_math_pair_sum_ldbl(
+        d_internal_math_pair_of_ldbl(0.5L, 0.0L),
+        d_internal_math_pair_product_ldbl(
+            z, d_internal_math_pair_negated_ldbl(cosine)));
+    cosine = d_internal_math_pair_sum_ldbl(
+        d_internal_math_pair_of_ldbl(1.0L, 0.0L),
+        d_internal_math_pair_product_ldbl(
+            z, d_internal_math_pair_negated_ldbl(cosine)));
+
+    result.sine   = sine;
+    result.cosine = cosine;
+
+    return result;
+}
+
+// d_internal_math_sin_cos_angle_ldbl
+//   cos and sin of _q pi/2 + _r + _r_lo as pairs, in the struct's cosine and
+// sine, its quadrant 0: _r finite, reduced by pi/2 (section 1.3) and the
+// remainder's sine and cosine taken by the series above, _q
+// quarter turns added to its quadrant, and _r_lo, below 2^-60 of 1, and the
+// reduction's own low part, to first order, their squares past the pairs'
+// precision.
+D_MATH_FN_KERNEL struct dj_internal_math_sin_cos_ldbl
+d_internal_math_sin_cos_angle_ldbl(
+    long double _r,
+    long double _r_lo,
+    int         _q
+)
+{
+    const struct dj_internal_math_reduced_ldbl reduced =
+        d_internal_math_reduce_ldbl(_r);
+    const struct dj_internal_math_sin_cos_ldbl sc =
+        d_internal_math_sin_cos_series_ldbl(reduced.r);
+    const long double low = reduced.r_lo + _r_lo;
+    const int q = (reduced.quadrant + _q) % 4;
+    // cos: c, -s, -c, s; sin: s, c, -s, -c, by quadrant
+    struct dj_internal_math_pair_ldbl c = ((q % 2) == 0) ? sc.cosine : sc.sine;
+    struct dj_internal_math_pair_ldbl s = ((q % 2) == 0) ? sc.sine : sc.cosine;
+    struct dj_internal_math_sin_cos_ldbl result =
+        { { 0.0L, 0.0L }, { 0.0L, 0.0L }, 0 };
+
+    if ( (q == 1) ||
+         (q == 2) )
+    {
+        c.high = -c.high;
+        c.low  = -c.low;
+    }
+
+    if (q >= 2)
+    {
+        s.high = -s.high;
+        s.low  = -s.low;
+    }
+
+    result.cosine = d_internal_math_two_sum_ldbl(c.high,
+                                                 c.low - (low * s.high));
+    result.sine   = d_internal_math_two_sum_ldbl(s.high,
+                                                 s.low + (low * c.high));
+
+    return result;
+}
+
 // 1.5    The arc-tangent of the unit interval
 //------------------------------------------------------------------------------
 // q pi/2 + atan u or q pi/2 - atan u, for u in [0, 1] given as a pair and q
@@ -596,8 +774,8 @@ d_internal_math_trig_ldbl(
 // below 2^-33 of t's last place. atan c and pi/2 are such heads and rests too,
 // and the heads are summed exactly, so that the angle is good to some
 // 2^-(P + 30) of itself, P long double's precision: a family's value is the
-// correctly rounded one, and so the same whatever long double is, but where
-// the angle lies as near a midpoint (S811).
+// correctly rounded one, and so the same whatever long double is, by the last
+// phase where the angle lies as near a midpoint (S811, S816).
 
 // d_internal_math_ratio_ldbl
 //   (_n_hi + _n_lo) / (_d_hi + _d_lo) as high + low, for 0 <= _n <= _d,

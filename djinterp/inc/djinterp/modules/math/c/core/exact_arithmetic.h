@@ -27,7 +27,7 @@
 * path:      /inc/djinterp/modules/math/c/core/exact_arithmetic.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -125,6 +125,20 @@ d_internal_math_two_sum_ldbl(
     return result;
 }
 
+// d_internal_math_nearest_int_ldbl
+//   the integer nearest _x, |_x| below 2^30, a half's away from 0, so that _x
+// less it is exact, by Sterbenz's lemma or as _x itself. What is added is 1/2
+// less its last place: 1/2 itself would round the value just below 1/2 up to 1.
+D_CONSTEXPR_CPP14_INLINE int
+d_internal_math_nearest_int_ldbl(
+    long double _x
+)
+{
+    const long double half = 0.5L - (LDBL_EPSILON / 4.0L);
+
+    return (int)((_x < 0.0L) ? (_x - half) : (_x + half));
+}
+
 // d_internal_math_product_exact_ldbl
 //   _a * _b exactly, as high + low: the low part by a fused multiply-add
 // where the target has one for long double, and otherwise by Dekker's
@@ -200,6 +214,16 @@ d_internal_math_pair_sum_ldbl(
         d_internal_math_two_sum_ldbl(_a.high, _b.high);
 
     return d_internal_math_two_sum_ldbl(s.high, s.low + (_a.low + _b.low));
+}
+
+// d_internal_math_pair_negated_ldbl
+//   -_p, exactly.
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_ldbl
+d_internal_math_pair_negated_ldbl(
+    struct dj_internal_math_pair_ldbl _p
+)
+{
+    return d_internal_math_pair_of_ldbl(-_p.high, -_p.low);
 }
 
 // d_internal_math_pair_product_ldbl
@@ -343,6 +367,104 @@ d_internal_math_pair_sum_settled_ldbl(
 
     return d_internal_math_two_sum_ldbl(
         s.high, d_internal_math_low_toward_ldbl(t.high, t.low + l.low));
+}
+
+// A sum of long doubles held exactly as an expansion: nonoverlapping parts,
+// the least first, each term added by Shewchuk's grow-expansion - the term
+// carried up through the parts by two-sums, what each leaves kept and its
+// zeros dropped. The sum's sign is its largest part's.
+
+// dj_internal_math_expansion_ldbl
+//   struct: an exact sum of up to 16 long doubles, as nonoverlapping parts,
+// the least first, and how many parts are in use.
+struct dj_internal_math_expansion_ldbl
+{
+    long double part[16];
+    int         count;
+};
+
+// d_internal_math_expansion_grow_ldbl
+//   _e + _b, exactly, as an expansion of at most one more part.
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_expansion_ldbl
+d_internal_math_expansion_grow_ldbl(
+    struct dj_internal_math_expansion_ldbl _e,
+    long double                            _b
+)
+{
+    struct dj_internal_math_expansion_ldbl result = { { 0.0L }, 0 };
+    long double                          carry  = _b;
+    int                                  i      = 0;
+
+    for (i = 0; i < _e.count; ++i)
+    {
+        const struct dj_internal_math_pair_ldbl s =
+            d_internal_math_two_sum_ldbl(carry, _e.part[i]);
+
+        carry = s.high;
+
+        if (s.low != 0.0L)
+        {
+            result.part[result.count] = s.low;
+            ++result.count;
+        }
+    }
+
+    if (carry != 0.0L)
+    {
+        result.part[result.count] = carry;
+        ++result.count;
+    }
+
+    return result;
+}
+
+// d_internal_math_expansion_rounded_ldbl
+//   the expansion _e as a pair: its sum rounded once to long double, ties to
+// even, and what that leaves, rounded, which is 0 only where nothing is left.
+// Its parts are added from the largest down until a sum leaves something; that
+// is half a gap where the sum fell midway, and then the next part's sign
+// decides, as Python's fsum has it.
+D_MATH_FN_KERNEL struct dj_internal_math_pair_ldbl
+d_internal_math_expansion_rounded_ldbl(
+    struct dj_internal_math_expansion_ldbl _e
+)
+{
+    struct dj_internal_math_pair_ldbl result = { 0.0L, 0.0L };
+    int i = _e.count - 1;
+
+    if (i < 0)
+    {
+        return result;
+    }
+
+    result.high = _e.part[i];
+
+    while ( (i > 0) &&
+            (result.low == 0.0L) )
+    {
+        --i;
+        result = d_internal_math_two_sum_ldbl(result.high, _e.part[i]);
+    }
+
+    if ( (i > 0) &&
+         (result.low != 0.0L) )
+    {
+        const long double rest  = _e.part[i - 1];
+        const long double twice = result.low + result.low;
+        const long double next  = result.high + twice;
+
+        // midway, and more on the side away from the even one
+        if ( ((result.low > 0.0L) == (rest > 0.0L)) &&
+             ((next - result.high) == twice) )
+        {
+            result.high = next;
+            result.low  = -result.low;
+        }
+
+        result.low = result.low + rest;
+    }
+
+    return result;
 }
 
 

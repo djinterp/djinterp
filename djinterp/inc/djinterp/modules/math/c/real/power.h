@@ -16,7 +16,9 @@
 * there cbrt's library body is cbrt_pure. The float and long double
 * families' pow_pure is exp(y log x) carried some 18 bits past long double,
 * the exact powers - integer powers, roots' powers, powers of 2 -
-* computed exactly: correctly rounded wherever it has been measured. The
+* computed exactly, and worked out again in 256 bits where that leaves in
+* doubt which of two values is the nearer (precision/big_functions.h,
+* S816): correctly rounded. The
 * double family's is correctly rounded in double arithmetic alone, on
 * log's and exp's phases, each with a proven bound, but for pow's
 * hardest cases, which no search has found (section 3.3, S638); its
@@ -50,20 +52,22 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no knob of its own changes it. The knob that reaches it is
-* math_common.h's D_CFG_MATH_LIBRARY, which picks for the whole program the
-* body each function's name calls: undefined, each as ruling 12 left it; 0, the
-* pure ones, the same bits on every platform; 1, the C library's wherever it
-* has the function; in C++ the pure one in a constant evaluation wherever the
-* compiler can tell one. It compiles as C, and as C++ from ISO strict C++98;
-* its pure bodies and kernels are constant expressions from C++14 (the root's
-* D_CONSTEXPR_CPP14_INLINE).
+*   None: no knob of its own changes it. Two knobs reach it: cfg_precision.h's
+* D_CFG_MATH_LAST_PHASE, which says when a pure body works a value out again in
+* 256 bits: where its pair leaves the nearer of two values in doubt, the
+* default; never; or always; and math_common.h's D_CFG_MATH_LIBRARY, which
+* picks for the whole program the body each function's name calls: undefined,
+* each as ruling 12 left it; 0, the pure ones, the same bits on every platform;
+* 1, the C library's wherever it has the function; in C++ the pure one in a
+* constant evaluation wherever the compiler can tell one. It compiles as C, and
+* as C++ from ISO strict C++98; its pure bodies and kernels are constant
+* expressions from C++14 (the root's D_CONSTEXPR_CPP14_INLINE).
 *
 *
 * path:      /inc/djinterp/modules/math/c/real/power.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -71,14 +75,10 @@ TABLE OF CONTENTS
 =================
 1.  THE KERNELS (long double)
     -------------------------
-    1.  Exact sums of many terms
-    2.  The sign of a cube about a midpoint
-    3.  The cube root's approximation
-    4.  The exponential, in pairs
-    5.  The logarithm, past long double's precision
-    6.  The exponential of a pair, past long double's precision
-    7.  Exact powers
-    8.  The root of a sum of two squares
+    1.  The sign of a cube about a midpoint
+    2.  The cube root's approximation
+    3.  Exact powers
+    4.  The root of a sum of two squares
 2.  THE FLOAT FAMILY (_f)
     ---------------------
     1.  Internal helpers

@@ -25,7 +25,7 @@
 * path:      /inc/djinterp/modules/math/c/real/power_dbl.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.17
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -49,13 +49,14 @@ TABLE OF CONTENTS
 #include <float.h>           // FLT_MAX ... LDBL_MAX, LDBL_EPSILON
 #include <math.h>            // cbrtf ... hypotl
 // djinterp
-#include "./elementary.h"               // d_internal_math_two_sum_ldbl,
-                                        // _product_exact_ldbl
-#include "./exponential/exponential.h"  // d_internal_math_exp_scale_*,
-                                        // _log_arg_of_*
-#include "../core/float_order.h"        // d_internal_math_binade_of_*,
-                                        // _negative_*, d_math_next_up_*
-#include "../core/math_common.h"        // D_CONSTEXPR_CPP14_INLINE
+#include "../precision/big_functions.h"  // D_INTERNAL_MATH_BIG_POW
+#include "./elementary.h"                // d_internal_math_two_sum_ldbl,
+                                         // _product_exact_ldbl
+#include "./exponential/exponential.h"   // d_internal_math_exp_scale_*,
+                                         // _log_arg_of_*
+#include "../core/float_order.h"         // d_internal_math_binade_of_*,
+                                         // _negative_*, d_math_next_up_*
+#include "../core/math_common.h"         // D_CONSTEXPR_CPP14_INLINE
 // the parts before this one whose names it uses
 #include "./power_kernels.h"
 
@@ -78,7 +79,7 @@ TABLE OF CONTENTS
 
 // d_internal_math_cbrt_unit_dbl
 //   the correctly rounded cube root of _m in [1, 8): Newton's, in long
-// double (section 1.3), rounded to the family, then the last bit settled -
+// double (section 1.2), rounded to the family, then the last bit settled -
 // up while the root lies past the midpoint above, down while it lies short of
 // the one below, the gap below a power of 2 being half the gap above.
 D_CONSTEXPR_CPP14_INLINE double
@@ -125,7 +126,7 @@ d_internal_math_cbrt_unit_dbl(
 // up while the root lies past the midpoint above t, down while it lies
 // short of the one below - half the family's last place at t, the
 // subnormals' spacing below the normal range, and below a power of 2 half
-// of it - and on a midpoint to the even neighbour (section 1.8). +inf on
+// of it - and on a midpoint to the even neighbour (section 1.4). +inf on
 // or past the largest finite value's midpoint above.
 D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_hypot_settle_dbl(
@@ -984,8 +985,9 @@ d_internal_math_pow_pure_dbl(
                 }
                 else
                 {
-                    r = d_internal_math_exp_scale_dbl(
-                        d_internal_math_exp2_pair_split_of_ldbl(v));
+                    r = d_internal_math_exp_settled_dbl(
+                        d_internal_math_exp2_pair_split_of_ldbl(v),
+                        D_INTERNAL_MATH_BIG_POW, a, y);
                 }
             }
         }
@@ -1001,7 +1003,8 @@ d_internal_math_pow_pure_dbl(
             split.y    = quotient;
             split.y_lo = ((1.0L - p.high) - p.low) / arg.m;
             split.k    = -arg.exponent;
-            r          = d_internal_math_exp_scale_dbl(split);
+            r          = d_internal_math_exp_settled_dbl(
+                split, D_INTERNAL_MATH_BIG_POW, a, y);
         }
         else
         {
@@ -1045,8 +1048,9 @@ d_internal_math_pow_pure_dbl(
                     }
                     else
                     {
-                        r = d_internal_math_exp_scale_dbl(
-                            d_internal_math_exp_pair_split_of_ldbl(w));
+                        r = d_internal_math_exp_settled_dbl(
+                            d_internal_math_exp_pair_split_of_ldbl(w),
+                            D_INTERNAL_MATH_BIG_POW, a, y);
                     }
                 }
             }

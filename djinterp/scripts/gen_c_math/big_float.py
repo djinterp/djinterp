@@ -77,7 +77,7 @@ d_internal_math_big_limb_dbl(
 //   the sum of _z[i] 2^(16 i), i below _n, each below 2^16, times
 // 2^_scale, of sign _negative, its top 256 bits kept: truncated, below the
 // exact magnitude by less than 2^-255 of it.
-D_MATH_FN_KERNEL struct dj_internal_math_big_dbl
+D_MATH_FN_COLD struct dj_internal_math_big_dbl
 d_internal_math_big_of_limbs_dbl(
     const unsigned long* _z,
     int                  _n,
@@ -135,7 +135,7 @@ d_internal_math_big_of_limbs_dbl(
 // d_internal_math_big_of_dbl
 //   _x exactly, _x finite: its integer significand m and binade e, m 2^(e -
 // 52), from float_order.h's binade, each step exact.
-D_MATH_FN_KERNEL struct dj_internal_math_big_dbl
+D_MATH_FN_COLD struct dj_internal_math_big_dbl
 d_internal_math_big_of_dbl(
     double _x
 )
@@ -242,7 +242,7 @@ d_internal_math_big_scale_dbl(
 // d_internal_math_big_mul_dbl
 //   _a _b: the 512-bit product of the significands, its top 256 bits kept;
 // below the exact product's magnitude by less than 2^-255 of it.
-D_MATH_FN_KERNEL struct dj_internal_math_big_dbl
+D_MATH_FN_COLD struct dj_internal_math_big_dbl
 d_internal_math_big_mul_dbl(
     struct dj_internal_math_big_dbl _a,
     struct dj_internal_math_big_dbl _b
@@ -321,7 +321,7 @@ d_internal_math_big_less_dbl(
 // difference of the magnitudes then exact, and its top 256 bits kept.
 // Within 2^-255 of the result's magnitude and one unit of the guard limb of
 // the larger's, 2^(e - 272), e the larger's exponent.
-D_MATH_FN_KERNEL struct dj_internal_math_big_dbl
+D_MATH_FN_COLD struct dj_internal_math_big_dbl
 d_internal_math_big_add_dbl(
     struct dj_internal_math_big_dbl _a,
     struct dj_internal_math_big_dbl _b
@@ -421,7 +421,7 @@ d_internal_math_big_sub_dbl(
 //   _a / _k, 2 <= _k <= 2^16: the significand, two zero limbs below it,
 // divided limb by limb from the top, each step's dividend below 2^32;
 // below the exact quotient's magnitude by less than 2^-255 of it.
-D_MATH_FN_KERNEL struct dj_internal_math_big_dbl
+D_MATH_FN_COLD struct dj_internal_math_big_dbl
 d_internal_math_big_div_small_dbl(
     struct dj_internal_math_big_dbl _a,
     unsigned long                    _k
@@ -453,7 +453,7 @@ d_internal_math_big_div_small_dbl(
 //   _a / _b, _b not 0: A 2^256 / B for the significands, bit by bit, the
 // quotient below 2^257; below the exact quotient's magnitude by less than
 // 2^-255 of it.
-D_MATH_FN_KERNEL struct dj_internal_math_big_dbl
+D_MATH_FN_COLD struct dj_internal_math_big_dbl
 d_internal_math_big_div_dbl(
     struct dj_internal_math_big_dbl _a,
     struct dj_internal_math_big_dbl _b
@@ -570,7 +570,7 @@ d_internal_math_big_bit_dbl(
 // infinity of its sign at 2^1024 and above. The kept bits are an integer
 // below 2^53, gathered exactly; the bit below and whether any lies under
 // it decide the rounding; the scaling is exact.
-D_MATH_FN_KERNEL double
+D_MATH_FN_COLD double
 d_internal_math_big_round_dbl(
     struct dj_internal_math_big_dbl _w
 )
@@ -667,7 +667,7 @@ def big_float():
         "expression from C++14. Its operations are kernels a translation unit",
         "compiles once (math_common.h's D_MATH_FN_KERNEL).",
     ]
-    text = banner("big_float.h", lines, "2026.12.05", "2026.12.22")
+    text = banner("big_float.h", lines, "2026.12.05", "2026.12.26")
     text += "\n" + BIG_FLOAT_HEAD
     text += BIG_FLOAT_BODY
     text += BIG_FLOAT_TAIL

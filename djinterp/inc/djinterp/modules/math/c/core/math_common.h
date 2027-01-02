@@ -41,7 +41,7 @@
 *                   phases are: constexpr from C++14, as
 *                   D_CONSTEXPR_CPP14_INLINE is, but kept out of line, so that
 *                   the common path that calls it, forced inline into its
-*                   callers, keeps a small frame.
+*                   callers, keeps a small frame, and small.
 *
 *   In C a header inline is the root's D_INLINE, which is a `static inline`:
 * every translation unit that uses a kernel gets its own copy, and no .c file
@@ -101,7 +101,7 @@
 * path:      /inc/djinterp/modules/math/c/core/math_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 /*
@@ -240,11 +240,19 @@ TABLE OF CONTENTS
 // frame it needs rather than the rare path's. In C a static function, which
 // gcc and clang are told may go unused: gcc warns of an inline function told
 // never to inline, and both of a static one a translation unit never calls.
-#if defined(__cplusplus)
+// They are told too that it is cold, so that they make it small, keep it apart
+// from what is called often and take a branch to it to be unlikely (S819).
+#if ( defined(__cplusplus) &&                                                  \
+      ( defined(D_ENV_COMPILER_GCC) ||                                         \
+        defined(D_ENV_COMPILER_CLANG) ) )
+    #define D_MATH_FN_COLD                                                     \
+        __attribute__((noinline, cold)) D_CONSTEXPR_CPP14 inline
+#elif defined(__cplusplus)
     #define D_MATH_FN_COLD          D_NOINLINE D_CONSTEXPR_CPP14 inline
 #elif ( defined(D_ENV_COMPILER_GCC) ||                                         \
         defined(D_ENV_COMPILER_CLANG) )
-    #define D_MATH_FN_COLD          __attribute__((noinline, unused)) static
+    #define D_MATH_FN_COLD                                                     \
+        __attribute__((noinline, cold, unused)) static
 #else
     #define D_MATH_FN_COLD          D_NOINLINE static D_ENV_COMPILER_INLINE
 #endif  // __cplusplus

@@ -21,10 +21,12 @@
 #            are constant expressions with the run time's bits) 4 ways more:
 #            g++ and clang++ at C++14 and C++20. A harness whose banner has
 #            it built with -mlong-double-64 2 more, by gcc at C99: long
-#            double as wide as double, and of 113 bits. Each face test 64
-#            ways: g++ and clang++, 64- and 32-bit, the C++ ladder's 8 rungs,
-#            plain and testing (-DD_TESTING=1). Needs gcc, g++, clang and
-#            clang++ and their 32-bit libraries.
+#            double as wide as double, and of 113 bits; and one whose banner
+#            has it built with -DD_CFG_MATH_LAST_PHASE 2 more: the last phase
+#            never, and always (cfg_precision.h). Each face test 64 ways: g++
+#            and clang++, 64- and 32-bit, the C++ ladder's 8 rungs, plain and
+#            testing (-DD_TESTING=1). Needs gcc, g++, clang and clang++ and
+#            their 32-bit libraries.
 #     fused  where the compiler fuses multiplies and adds: each harness by gcc
 #            and clang in GNU C11, and from C++14 by g++ and clang++ in GNU
 #            C++14 and C++20 too, and each face test by g++ and clang++ in GNU
@@ -68,7 +70,7 @@
 # path:      /scripts/ci/check_math_tests.sh
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.14
-#                                                            revised: 2026.12.25
+#                                                            revised: 2026.12.26
 #*******************************************************************************
 set -u
 export LC_ALL=C
@@ -317,6 +319,12 @@ while read -r src; do
             for width in 64 128; do
                 echo "$t|gcc-c99-long-double-$width|$src|gcc -std=c99 $warn_c" \
                      "-mlong-double-$width"
+            done
+        fi
+        if grep -q -e '-DD_CFG_MATH_LAST_PHASE=' "$src"; then
+            for phase in 1:never 3:always; do
+                echo "$t|gcc-c99-last-${phase#*:}|$src|gcc -std=c99 $warn_c" \
+                     "-DD_CFG_MATH_LAST_PHASE=${phase%:*}"
             done
         fi
     } >> "$tmp/jobs"

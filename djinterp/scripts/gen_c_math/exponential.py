@@ -275,8 +275,7 @@ d_internal_math_exp2_split_of_ldbl(
     // ln 2 = ln2_hi + ln2_lo, ln2_hi cut to 32 bits: exact as written
     const long double ln2_hi = 0.69314718036912381649017333984375L;
     const long double ln2_lo = 1.908214929270587816144265680755001344e-10L;
-    const int         k      = (int)((_x < 0.0L) ? (_x - 0.5L)
-                                                 : (_x + 0.5L));
+    const int         k      = d_internal_math_nearest_int_ldbl(_x);
     // r = x - k, exact: by Sterbenz's lemma, or x itself where k is 0
     const long double r      = _x - (long double)k;
     // r ln 2 = r ln2_hi + r ln2_lo, the first product exact
@@ -509,6 +508,353 @@ d_internal_math_expm1_of_ldbl(
         }
     }
 }
+
+// 1.6    The exponential, in pairs
+//------------------------------------------------------------------------------
+// e^x - 1 near 0 and e^x, each good to some 2^-(P + 28) of itself: past the
+// precision exponential.h's kernels carry, whose terms round in long double,
+// and the next section but one's, whose series is in pairs to r^5 alone. What
+// is made of them - the hyperbolic functions, the complex ones - then rounds
+// to the same float or double whatever long double's precision P is, by the last
+// phase where the value lies that near a midpoint (S816), and where two of them
+// are subtracted, as a complex e^z - 1 subtracts them, the difference keeps that
+// precision (S811).
+
+// d_internal_math_expm1_pair_ldbl
+//   e^_r - 1 as a pair, |_r| <= ln 2 / 2 (a last place past it does no
+// harm): the exponential's series in pairs to r^8 - r + r^2 (1/2 + r (1/3! + r
+// (1/4! + ... + r (1/8! + r g)))), the coefficients' heads of 32 bits, exact
+// as written, and g = (1/9!)(1 + r/10 (1 + r/11 (...))) in long double -
+// without its leading 1, so that the pair keeps its precision relative to e^r
+// - 1 itself.
+D_MATH_FN_KERNEL struct dj_internal_math_pair_ldbl
+d_internal_math_expm1_pair_ldbl(
+    long double _r
+)
+{
+    // 1/3! ... 1/8!: heads of 32 bits, exact as written
+    const struct dj_internal_math_pair_ldbl c[6] = {
+        { 0.166666666627861559391021728515625L,
+          3.880510727564493815104166666666666666667e-11L },
+        { 0.04166666665696538984775543212890625L,
+          9.701276818911234537760416666666666666667e-12L },
+        { 0.00833333333139307796955108642578125L,
+          1.940255363782246907552083333333333333333e-12L },
+        { 0.0013888888888686778955161571502685546875L,
+          2.021099337273173862033420138888888888889e-14L },
+        { 0.0001984126984098111279308795928955078125L,
+          2.887284767533105517190600198412698412698e-15L },
+        { 0.0000248015873012263909913599491119384765625L,
+          3.609105959416381896488250248015873015873e-16L } };
+    const struct dj_internal_math_pair_ldbl r =
+        d_internal_math_pair_of_ldbl(_r, 0.0L);
+    // r^2 as a pair: r r exactly
+    const struct dj_internal_math_pair_ldbl r2 =
+        d_internal_math_product_exact_ldbl(_r, _r);
+    struct dj_internal_math_pair_ldbl series = { 0.0L, 0.0L };
+    long double                     g      = 1.0L;
+    int                             n      = 0;
+
+    // 9! g = 1 + r/10 (1 + r/11 (...)), from the last term that counts in
+    for (n = (LDBL_MANT_DIG > 64) ? 28 : 21; n >= 10; --n)
+    {
+        g = 1.0L + ((_r / (long double)n) * g);
+    }
+
+    // 1/8! + r g, then 1/7! + r (...) down to 1/3!, in pairs
+    series = d_internal_math_pair_sum_ldbl(
+        c[5], d_internal_math_pair_product_ldbl(
+                  r, d_internal_math_pair_of_ldbl(g / 362880.0L, 0.0L)));
+
+    for (n = 4; n >= 0; --n)
+    {
+        series = d_internal_math_pair_sum_ldbl(
+            c[n], d_internal_math_pair_product_ldbl(r, series));
+    }
+
+    // 1/2 + r (...), then r + r^2 (...)
+    series = d_internal_math_pair_sum_ldbl(
+        d_internal_math_pair_of_ldbl(0.5L, 0.0L),
+        d_internal_math_pair_product_ldbl(r, series));
+
+    return d_internal_math_pair_sum_ldbl(
+        r, d_internal_math_pair_product_ldbl(r2, series));
+}
+
+// d_internal_math_exp_near_ldbl
+//   e^_r as (y + y_lo) 2^_k, |_r.high| <= ln 2 / 2 (a last place past it does no
+// harm) and _r.low at most its last place: 1 + e (1 + l) + l, e = e^_r.high - 1
+// by the series above and l the low part, whose square lies past the pair; y_lo
+// keeps the sign of what the sum with 1 loses.
+D_MATH_FN_KERNEL struct dj_internal_math_exp_split_ldbl
+d_internal_math_exp_near_ldbl(
+    struct dj_internal_math_pair_ldbl _r,
+    int                               _k
+)
+{
+    const struct dj_internal_math_pair_ldbl e =
+        d_internal_math_expm1_pair_ldbl(_r.high);
+    const struct dj_internal_math_pair_ldbl y =
+        d_internal_math_pair_sum_settled_ldbl(
+            d_internal_math_pair_of_ldbl(1.0L, 0.0L),
+            d_internal_math_pair_sum_ldbl(
+                e, d_internal_math_pair_of_ldbl(_r.low * (1.0L + e.high),
+                                                0.0L)));
+    struct dj_internal_math_exp_split_ldbl result = { 1.0L, 0.0L, 0 };
+
+    result.y    = y.high;
+    result.y_lo = y.low;
+    result.k    = _k;
+
+    return result;
+}
+
+// d_internal_math_exp_pair_split_of_ldbl
+//   e^_w as (y + y_lo) 2^k, for |_w.high| below 2^15: k the integer nearest w /
+// ln 2, r = w - k ln 2 with ln 2 in three parts - two heads of 32 bits and the
+// rest, so that k times either head is exact and r a pair to 2^-(2P - 15) of 1.
+D_MATH_FN_KERNEL struct dj_internal_math_exp_split_ldbl
+d_internal_math_exp_pair_split_of_ldbl(
+    struct dj_internal_math_pair_ldbl _w
+)
+{
+    const long double log2e = 1.442695040888963407359924681001892137L;
+    // ln 2 = l1 + l2 + l3, l1 and l2 of 32 bits each: exact as written
+    const long double l1 = 0.69314718036912381649017333984375L;
+    const long double l2 =
+        0.0000000001908214928843070257169500791860627941787242889404296875L;
+    const long double l3 = 4.275175589747648888943734018153096518025e-20L;
+    const long double t  = _w.high * log2e;
+    const int         k  = (int)((t < 0.0L) ? (t - 0.5L) : (t + 0.5L));
+    const long double kk = (long double)k;
+    // w - k l1 exact (Sterbenz's lemma), k l2 exact, k l3 by Dekker's
+    // product, every error kept
+    const struct dj_internal_math_pair_ldbl a =
+        d_internal_math_two_sum_ldbl(_w.high - (kk * l1), -(kk * l2));
+    const struct dj_internal_math_pair_ldbl b =
+        d_internal_math_product_exact_ldbl(kk, l3);
+    const struct dj_internal_math_pair_ldbl r =
+        d_internal_math_pair_sum_ldbl(
+            a, d_internal_math_pair_of_ldbl(-b.high, -b.low));
+
+    return d_internal_math_exp_near_ldbl(
+        (_w.low == 0.0L)
+            ? r
+            : d_internal_math_pair_sum_ldbl(
+                  r, d_internal_math_pair_of_ldbl(_w.low, 0.0L)), k);
+}
+
+// d_internal_math_exp_split_accurate_of_ldbl
+//   e^_x as (y + y_lo) 2^k, for |_x| below 2^15.
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_exp_split_ldbl
+d_internal_math_exp_split_accurate_of_ldbl(
+    long double _x
+)
+{
+    return d_internal_math_exp_pair_split_of_ldbl(
+        d_internal_math_pair_of_ldbl(_x, 0.0L));
+}
+
+// d_internal_math_exp2_pair_split_of_ldbl
+//   2^_v as (y + y_lo) 2^k, for |_v.high| below 2^15: k the integer nearest v,
+// and e^((v - k) ln 2), v - k exact.
+D_MATH_FN_KERNEL struct dj_internal_math_exp_split_ldbl
+d_internal_math_exp2_pair_split_of_ldbl(
+    struct dj_internal_math_pair_ldbl _v
+)
+{
+    // ln 2 in two parts, the first cut to 32 bits: exact as written
+    const struct dj_internal_math_pair_ldbl ln2 = d_internal_math_pair_of_ldbl(
+        0.69314718036912381649017333984375L,
+        1.908214929270587816144265680755001344e-10L);
+    const int k = d_internal_math_nearest_int_ldbl(_v.high);
+
+    return d_internal_math_exp_near_ldbl(
+        d_internal_math_pair_product_ldbl(
+            d_internal_math_two_sum_ldbl(_v.high - (long double)k, _v.low),
+            ln2), k);
+}
+
+// d_internal_math_expm1_accurate_of_ldbl
+//   e^_x - 1 as a pair, _x from -(P + 4) ln 2 to (P + 4) ln 2: the series alone
+// near 0, where the 1 would cancel, and e^_x less 1 further out.
+D_MATH_FN_KERNEL struct dj_internal_math_pair_ldbl
+d_internal_math_expm1_accurate_of_ldbl(
+    long double _x
+)
+{
+    if ( (_x < 0.3465L) &&
+         (_x > -0.3465L) )
+    {
+        return d_internal_math_expm1_pair_ldbl(_x);
+    }
+
+    {
+        const struct dj_internal_math_exp_split_ldbl e =
+            d_internal_math_exp_split_accurate_of_ldbl(_x);
+        const long double s = d_internal_math_pow2_ldbl(e.k);
+
+        return d_internal_math_pair_sum_ldbl(
+            d_internal_math_pair_of_ldbl(e.y * s, e.y_lo * s),
+            d_internal_math_pair_of_ldbl(-1.0L, 0.0L));
+    }
+}
+
+// 1.7    The logarithm, in pairs
+//------------------------------------------------------------------------------
+// x^y = exp(y log x) magnifies log x's relative error by y log x, up to
+// 2^14: the power needs the logarithm to some 30 bits past long double's
+// precision. log(m 2^e) = e ln 2 + 2 atanh(s), s = (m - 1) / (m + 1) carried
+// as s + s_lo, as exponential.h's section 1.2 has it, but atanh's series in
+// pairs: 2s (1 + z (1/3 + z (1/5 + z (1/7 + z (1/9 + z (1/11 + z q)))))),
+// z = s^2 below 0.03, each coefficient held as ln 2 is - a head cut to 32
+// bits, exact as written, and the rest - and q, the series from 1/13, in
+// long double: z^6 times its error lies past 2^-30 of the value. e ln 2 is
+// e ln2_hi, exact, and e ln2_lo by Dekker's product, the sum of the heads
+// exact; ln 2's two parts carry it to 2^-(P + 32) for every exponent.
+
+// d_internal_math_log_accurate_of_ldbl
+//   log(_m 2^_exponent), _m in [1/sqrt(2), sqrt(2)], as a pair, to about
+// 2^-(P + 30) of the value.
+D_MATH_FN_KERNEL struct dj_internal_math_pair_ldbl
+d_internal_math_log_accurate_of_ldbl(
+    int         _exponent,
+    long double _m
+)
+{
+    const long double ln2_hi = 0.69314718036912381649017333984375L;
+    const long double ln2_lo = 1.908214929270587816144265680755001344e-10L;
+    // 1/3, 1/5, 1/7, 1/9 and 1/11: heads of 32 bits, exact as written
+    const struct dj_internal_math_pair_ldbl c3 = d_internal_math_pair_of_ldbl(
+        0.33333333325572311878204345703125L,
+        7.761021455128987630208333333333333333333e-11L);
+    const struct dj_internal_math_pair_ldbl c5 = d_internal_math_pair_of_ldbl(
+        0.19999999995343387126922607421875L,
+        4.656612873077392578125e-11L);
+    const struct dj_internal_math_pair_ldbl c7 = d_internal_math_pair_of_ldbl(
+        0.142857142840512096881866455078125L,
+        1.663076026099068777901785714285714285714e-11L);
+    const struct dj_internal_math_pair_ldbl c9 = d_internal_math_pair_of_ldbl(
+        0.11111111109494231641292572021484375L,
+        1.616879469818539089626736111111111111111e-11L);
+    const struct dj_internal_math_pair_ldbl c11 = d_internal_math_pair_of_ldbl(
+        0.0909090908826328814029693603515625L,
+        2.645802768793973055752840909090909090909e-11L);
+    // f = m - 1, exact; 2 + f as u + u_lo; s = f / (2 + f) as s + s_lo
+    const long double f    = _m - 1.0L;
+    const long double u    = 2.0L + f;
+    const long double u_lo = f - (u - 2.0L);
+    const long double s    = f / u;
+    const struct dj_internal_math_pair_ldbl su =
+        d_internal_math_product_exact_ldbl(s, u);
+    const long double s_lo = (((f - su.high) - su.low) - (s * u_lo)) / u;
+    const struct dj_internal_math_pair_ldbl two_s =
+        d_internal_math_pair_of_ldbl(2.0L * s, 2.0L * s_lo);
+    // z = s^2 as a pair: s s exactly, and 2 s s_lo below it
+    const struct dj_internal_math_pair_ldbl ss =
+        d_internal_math_product_exact_ldbl(s, s);
+    const struct dj_internal_math_pair_ldbl z =
+        d_internal_math_two_sum_ldbl(ss.high, ss.low + ((2.0L * s) * s_lo));
+    struct dj_internal_math_pair_ldbl series = { 0.0L, 0.0L };
+    long double                     q      = 0.0L;
+    int                             j      = 0;
+
+    // 1/13 + z/15 + z^2/17 + ..., from its 19th term in
+    for (j = 24; j >= 6; --j)
+    {
+        q = (1.0L / (long double)((2 * j) + 1)) + (z.high * q);
+    }
+
+    // 1/3 + z (1/5 + z (1/7 + z (1/9 + z (1/11 + z q)))), in pairs
+    series = d_internal_math_pair_sum_ldbl(
+        c11, d_internal_math_pair_product_ldbl(
+                 z, d_internal_math_pair_of_ldbl(q, 0.0L)));
+    series = d_internal_math_pair_sum_ldbl(
+        c9, d_internal_math_pair_product_ldbl(z, series));
+    series = d_internal_math_pair_sum_ldbl(
+        c7, d_internal_math_pair_product_ldbl(z, series));
+    series = d_internal_math_pair_sum_ldbl(
+        c5, d_internal_math_pair_product_ldbl(z, series));
+    series = d_internal_math_pair_sum_ldbl(
+        c3, d_internal_math_pair_product_ldbl(z, series));
+
+    {
+        // log(m) = 2s + 2s z series
+        const struct dj_internal_math_pair_ldbl log_m =
+            d_internal_math_pair_sum_ldbl(
+                two_s,
+                d_internal_math_pair_product_ldbl(
+                    two_s, d_internal_math_pair_product_ldbl(z, series)));
+        // e ln2_hi (at most 15 bits by 32) and log m's head, exactly; then
+        // e ln2_lo's head, exactly, by Dekker's product
+        const long double e = (long double)_exponent;
+        const struct dj_internal_math_pair_ldbl el =
+            d_internal_math_product_exact_ldbl(e, ln2_lo);
+        const struct dj_internal_math_pair_ldbl head =
+            d_internal_math_two_sum_ldbl(e * ln2_hi, log_m.high);
+        const struct dj_internal_math_pair_ldbl top =
+            d_internal_math_two_sum_ldbl(head.high, el.high);
+
+        return d_internal_math_two_sum_ldbl(
+            top.high, top.low + (head.low + (el.low + log_m.low)));
+    }
+}
+
+// d_internal_math_log_accurate_of_pair_ldbl
+//   log((_high + _low) 2^_e), _high normal and positive and _low a pair at
+// most its last place, as a pair: the logarithm of _high, and log(1 + t) = t -
+// t^2 / 2 of t = _low / _high, so that a value beside 1 keeps the precision of
+// what it is from 1.
+D_MATH_FN_KERNEL struct dj_internal_math_pair_ldbl
+d_internal_math_log_accurate_of_pair_ldbl(
+    long double                       _high,
+    struct dj_internal_math_pair_ldbl _low,
+    int                               _e
+)
+{
+    const struct dj_internal_math_log_arg_ldbl a =
+        d_internal_math_log_arg_normal_ldbl(_high);
+    const struct dj_internal_math_pair_ldbl t =
+        d_internal_math_pair_quotient_ldbl(
+            _low, d_internal_math_pair_of_ldbl(_high, 0.0L));
+
+    return d_internal_math_pair_sum_ldbl(
+        d_internal_math_log_accurate_of_ldbl(a.exponent + _e, a.m),
+        d_internal_math_two_sum_ldbl(
+            t.high, t.low - ((t.high * t.high) / 2.0L)));
+}
+
+// d_internal_math_log1p_accurate_of_pair_ldbl
+//   log(1 + _t), _t a pair, above -1/2 and below 2^(EMAX - 1), as a pair.
+D_MATH_FN_KERNEL struct dj_internal_math_pair_ldbl
+d_internal_math_log1p_accurate_of_pair_ldbl(
+    struct dj_internal_math_pair_ldbl _t
+)
+{
+    const struct dj_internal_math_pair_ldbl s =
+        d_internal_math_two_sum_ldbl(1.0L, _t.high);
+
+    return d_internal_math_log_accurate_of_pair_ldbl(
+        s.high, d_internal_math_two_sum_ldbl(s.low, _t.low), 0);
+}
+
+// d_internal_math_log_in_ldbl
+//   _l / ln 2, or _l / ln 10 where _ten, _l a logarithm as a pair: times 1/ln b,
+// a head of 32 bits, exact as written, and the rest.
+D_MATH_FN_KERNEL struct dj_internal_math_pair_ldbl
+d_internal_math_log_in_ldbl(
+    struct dj_internal_math_pair_ldbl _l,
+    bool                              _ten
+)
+{
+    return d_internal_math_pair_product_ldbl(
+        _l, _ten ? d_internal_math_pair_of_ldbl(
+                       0.434294481878168880939483642578125L,
+                       2.508294671164527633848008229439700580367e-11L)
+                 : d_internal_math_pair_of_ldbl(
+                       1.4426950407214462757110595703125L,
+                       1.67517131648865110689392137426645954153e-10L));
+}
 """
 
 EXPONENTIAL_TEMPLATE = r"""
@@ -580,9 +926,10 @@ d_internal_math_@S@_exp_scale(
         const long double lo   = (_split.y_lo * a) * b;
         long double       hi   = half * b;
 
-        // in long double's subnormals, y rounded onto a midpoint between two
-        // of them: y_lo's sign decides, as round_pair's does
-        if ( (hi < LDBL_MIN) &&
+        // in long double's subnormals, or up to the least normal value beside
+        // them, y rounded from a midpoint between two of them: y_lo's sign
+        // decides, as round_pair's does
+        if ( (hi <= LDBL_MIN) &&
              (_split.y_lo != 0.0L) )
         {
             // what the rounding moved, exactly, at half's scale
@@ -603,6 +950,57 @@ d_internal_math_@S@_exp_scale(
 
         return d_internal_math_@S@_round_pair(hi, lo);
     }
+}
+
+// d_internal_math_@S@_exp_suffices
+//   whether _split, off by less than 2^-(P + 1) _spare of itself, may be scaled
+// and rounded as it is (d_internal_math_@S@_suffices, precision/
+// big_functions.h): below the family's normal range, where the sums as far off
+// on either side round alike.
+D_CONSTEXPR_CPP14_INLINE bool
+d_internal_math_@S@_exp_suffices(
+    struct dj_internal_math_exp_split_ldbl _split,
+    long double                            _spare
+)
+{
+    const long double margin = _split.y * ((LDBL_EPSILON * 0.5L) * _spare);
+    struct dj_internal_math_exp_split_ldbl under = _split;
+    struct dj_internal_math_exp_split_ldbl over  = _split;
+
+    // in the normal range, and where the knob leaves nothing to ask
+    if ( (_split.k >= @EMIN@) ||
+         (D_CFG_MATH_LAST_PHASE != D_CFG_MATH_LAST_PHASE_NEEDED) )
+    {
+        return d_internal_math_@S@_suffices(
+            d_internal_math_pair_of_ldbl(_split.y, _split.y_lo), _spare);
+    }
+
+    under.y_lo = _split.y_lo - margin;
+    over.y_lo  = _split.y_lo + margin;
+
+    return (d_internal_math_@S@_exp_scale(under) ==
+            d_internal_math_@S@_exp_scale(over));
+}
+
+// d_internal_math_@S@_exp_settled
+//   _split, the function _which of _x, or of _x and _y, good to 2^-(P + 17) of
+// itself, scaled and rounded once: as exp_scale does where that suffices, and
+// otherwise worked out again in 256 bits (precision/big_functions.h, S816).
+D_MATH_FN_KERNEL @T@
+d_internal_math_@S@_exp_settled(
+    struct dj_internal_math_exp_split_ldbl _split,
+    enum dj_internal_math_big_function     _which,
+    long double                            _x,
+    long double                            _y
+)
+{
+    if (d_internal_math_@S@_exp_suffices(_split, d_internal_math_spare_ldbl()))
+    {
+        return d_internal_math_@S@_exp_scale(_split);
+    }
+
+    return d_internal_math_@S@_big_rounded(
+        d_internal_math_big_value_ldbl(_which, _x, _y));
 }
 
 // d_internal_math_@S@_log_arg_of
@@ -664,7 +1062,20 @@ d_math_@S@_exp_c(
         return (@T@)0;
     }
 
-    return d_internal_math_@S@_exp_scale(d_internal_math_exp_split_of_ldbl(x));
+    {
+        // the quick kernel's, to 2^-(P + 8), or the accurate one's
+        const struct dj_internal_math_exp_split_ldbl quick =
+            d_internal_math_exp_split_of_ldbl(x);
+
+        if (d_internal_math_@S@_exp_suffices(quick, 0.015625L))
+        {
+            return d_internal_math_@S@_exp_scale(quick);
+        }
+
+        return d_internal_math_@S@_exp_settled(
+            d_internal_math_exp_split_accurate_of_ldbl(x),
+            D_INTERNAL_MATH_BIG_EXP, x, 0.0L);
+    }
 }
 
 D_INLINE @T@
@@ -714,10 +1125,18 @@ d_math_@S@_log_c(
     {
         const struct dj_internal_math_log_arg_ldbl arg =
             d_internal_math_@S@_log_arg_of(_x);
-        const struct dj_internal_math_pair_ldbl result =
+        // the quick kernel's, to 2^-(P + 3), or the accurate one's
+        const struct dj_internal_math_pair_ldbl quick =
             d_internal_math_log_of_ldbl(arg.exponent, arg.m);
 
-        return d_internal_math_@S@_round_pair(result.high, result.low);
+        if (d_internal_math_@S@_suffices(quick, 0.25L))
+        {
+            return d_internal_math_@S@_round_pair(quick.high, quick.low);
+        }
+
+        return d_internal_math_@S@_settled(
+            d_internal_math_log_accurate_of_ldbl(arg.exponent, arg.m),
+            D_INTERNAL_MATH_BIG_LOG, (long double)_x, 0.0L);
     }
 }
 
@@ -768,8 +1187,21 @@ d_math_@S@_exp2_c(
         return (@T@)0;
     }
 
-    return d_internal_math_@S@_exp_scale(
-        d_internal_math_exp2_split_of_ldbl(x));
+    {
+        // the quick kernel's, to 2^-(P + 8), or the accurate one's
+        const struct dj_internal_math_exp_split_ldbl quick =
+            d_internal_math_exp2_split_of_ldbl(x);
+
+        if (d_internal_math_@S@_exp_suffices(quick, 0.015625L))
+        {
+            return d_internal_math_@S@_exp_scale(quick);
+        }
+
+        return d_internal_math_@S@_exp_settled(
+            d_internal_math_exp2_pair_split_of_ldbl(
+                d_internal_math_pair_of_ldbl(x, 0.0L)),
+            D_INTERNAL_MATH_BIG_EXP2, x, 0.0L);
+    }
 }
 
 D_INLINE @T@
@@ -824,10 +1256,20 @@ d_math_@S@_log2_c(
     {
         const struct dj_internal_math_log_arg_ldbl arg =
             d_internal_math_@S@_log_arg_of(_x);
-        const struct dj_internal_math_pair_ldbl result =
+        // the quick kernel's, to 2^-(P + 3), or the accurate one's
+        const struct dj_internal_math_pair_ldbl quick =
             d_internal_math_log2_of_ldbl(arg.exponent, arg.m);
 
-        return d_internal_math_@S@_round_pair(result.high, result.low);
+        if (d_internal_math_@S@_suffices(quick, 0.25L))
+        {
+            return d_internal_math_@S@_round_pair(quick.high, quick.low);
+        }
+
+        return d_internal_math_@S@_settled(
+            d_internal_math_log_in_ldbl(
+                d_internal_math_log_accurate_of_ldbl(arg.exponent, arg.m),
+                false),
+            D_INTERNAL_MATH_BIG_LOG2, (long double)_x, 0.0L);
     }
 }
 
@@ -873,10 +1315,20 @@ d_math_@S@_log10_c(
     {
         const struct dj_internal_math_log_arg_ldbl arg =
             d_internal_math_@S@_log_arg_of(_x);
-        const struct dj_internal_math_pair_ldbl result =
+        // the quick kernel's, to 2^-(P + 3), or the accurate one's
+        const struct dj_internal_math_pair_ldbl quick =
             d_internal_math_log10_of_ldbl(arg.exponent, arg.m);
 
-        return d_internal_math_@S@_round_pair(result.high, result.low);
+        if (d_internal_math_@S@_suffices(quick, 0.25L))
+        {
+            return d_internal_math_@S@_round_pair(quick.high, quick.low);
+        }
+
+        return d_internal_math_@S@_settled(
+            d_internal_math_log_in_ldbl(
+                d_internal_math_log_accurate_of_ldbl(arg.exponent, arg.m),
+                true),
+            D_INTERNAL_MATH_BIG_LOG10, (long double)_x, 0.0L);
     }
 }
 
@@ -925,10 +1377,19 @@ d_math_@S@_log1p_c(
     }
 
     {
-        const struct dj_internal_math_pair_ldbl result =
+        // the quick kernel's, to 2^-(P + 3), or the accurate one's
+        const struct dj_internal_math_pair_ldbl quick =
             d_internal_math_log1p_of_ldbl((long double)_x);
 
-        return d_internal_math_@S@_round_pair(result.high, result.low);
+        if (d_internal_math_@S@_suffices(quick, 0.25L))
+        {
+            return d_internal_math_@S@_round_pair(quick.high, quick.low);
+        }
+
+        return d_internal_math_@S@_settled(
+            d_internal_math_log1p_accurate_of_pair_ldbl(
+                d_internal_math_pair_of_ldbl((long double)_x, 0.0L)),
+            D_INTERNAL_MATH_BIG_LOG1P, (long double)_x, 0.0L);
     }
 }
 
@@ -985,10 +1446,18 @@ d_math_@S@_expm1_c(
     }
 
     {
-        const struct dj_internal_math_pair_ldbl result =
+        // the quick kernel's, to 2^-(P + 6), or the accurate one's
+        const struct dj_internal_math_pair_ldbl quick =
             d_internal_math_expm1_of_ldbl(x);
 
-        return d_internal_math_@S@_round_pair(result.high, result.low);
+        if (d_internal_math_@S@_suffices(quick, 0.03125L))
+        {
+            return d_internal_math_@S@_round_pair(quick.high, quick.low);
+        }
+
+        return d_internal_math_@S@_settled(
+            d_internal_math_expm1_accurate_of_ldbl(x),
+            D_INTERNAL_MATH_BIG_EXPM1, x, 0.0L);
     }
 }
 
@@ -1019,6 +1488,8 @@ TABLE OF CONTENTS
     3.  The base-2 exponential's core
     4.  The base-2 and base-10 logarithms' cores
     5.  The logarithm of 1 + x and the exponential less 1
+    6.  The exponential, in pairs
+    7.  The logarithm, in pairs
 2.  THE FLOAT FAMILY (_f)
     ---------------------
     1.  Internal helpers
@@ -1060,6 +1531,7 @@ TABLE OF CONTENTS
 #include <float.h>           // LDBL_MANT_DIG
 #include <math.h>            // expf ... expm1l, HUGE_VAL
 // djinterp
+#include "./big_functions.h" // d_internal_math_settled_*
 #include "./dd.h"            // dj_math_dd, d_math_dd_two_sum, ...
 #include "./elementary.h"    // d_internal_math_two_sum_ldbl,
                              // _round_pair_*
@@ -1114,12 +1586,13 @@ def exponential():
         "0.53 of one, at the C library's time, for a caller who wants that",
         "time rather than the correct rounding (S490, S500), or the C",
         "library's exp and log, as a knob of the build or an argument at run",
-        "time chooses (S505, S506). The other pure bodies are computed once,",
-        "in long double, by kernels that carry their reduced argument and last",
-        "sum as exact pairs, and rounded once to the family: a long double",
-        "result is within an ulp of the exact one, exp's, log1p's and expm1's",
-        "within 0.53 of one, a float or double result correctly rounded but",
-        "where the exact value lies within the kernel's error of a midpoint.",
+        "time chooses (S505, S506). The other pure bodies are computed in long",
+        "double, by kernels that carry their reduced argument and last sum as",
+        "exact pairs, and rounded once to the family where that tells which of",
+        "two values is the nearer; where it does not, by a pair good to some",
+        "2^-(P + 28) of itself, P long double's precision, and where that does not",
+        "either, in 256 bits (precision/big_functions.h): so they too are",
+        "correctly rounded, the same bits whatever long double is (S816).",
         "C++ before C++11 has no exp2, log2, log1p or expm1, and there their",
         "library bodies are the pure ones. No overflow is evaluated, as a",
         "constant expression forbids: an infinity is HUGE_VAL, a NaN NAN.",

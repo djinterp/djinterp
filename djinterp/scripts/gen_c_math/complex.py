@@ -4,6 +4,7 @@ One module of scripts/gen_c_math_float.py, which runs them all; see it."""
 
 from .common import (FAMILIES, banner, instantiate, overload_section, re)
 from .elementary import (TWO_OVER_PI_DIGITS)
+from .complex_big import CPLX_BIG
 from .complex_pairs import (CPLX_PARTS, CPLX_PARTS_BASE, CPLX_PARTS_FIVE,
                             CPLX_PARTS_FUNCTIONS, CPLX_PARTS_POWERS,
                             CPLX_PARTS_PURE, CPLX_PARTS_ROUNDED)
@@ -18,10 +19,11 @@ CPLX_FUNCTIONS_HEAD = r"""
 //------------------------------------------------------------------------------
 // Each function has two bodies, as every real function in the core: the pure
 // body a constant expression from C++14, the kernel of pure arithmetic (section
-// 3.1), whose parts are pairs, each rounded once to the family: correctly but
-// where its value lies within the kernel's error of a midpoint, and so to the
-// same bits whatever the target's long double is; and on an axis, where a part
-// is a real function's, that function's own value. The library body is the
+// 3.1), whose parts are pairs, each rounded once to the family, and worked out
+// again in 256 bits (section 2.4) where its pair leaves a doubt: the part
+// correctly rounded, the same bits whatever the target's long double is (S816);
+// and on an axis, where a part is a real function's, that function's own value,
+// as near. The library body is the
 // family's own kernel on the C library's real functions (sections 3.2 to 3.4),
 // within a few ulps of each part and fast. abs and arg are hypot and atan2 of
 // the family themselves.
@@ -175,8 +177,15 @@ d_cplx_@S@_@F@_c(
 )
 {
 @AXES@
-    return d_internal_complex_parts_rounded_@TAG@(
-        d_internal_complex_@F@_parts_ldbl(d_internal_cplx_@S@_widen(_z)));
+    {
+        const struct dj_complex_ldbl z = d_internal_cplx_@S@_widen(_z);
+        const struct dj_internal_complex_parts_ldbl p =
+            d_internal_complex_@F@_parts_ldbl(z);
+
+        return d_internal_complex_parts_settled_@TAG@(
+            p, @SPARE@,
+            d_internal_math_spare_ldbl(), D_INTERNAL_COMPLEX_BIG_@BIG@, z, z);
+    }
 }
 
 D_INLINE struct dj_cplx_@S@
@@ -210,8 +219,15 @@ d_cplx_@S@_pow_c(
                                         _w.part[0] * _z.part[1]);
     }
 
-    return d_internal_complex_parts_rounded_@TAG@(
-        d_internal_complex_pow_parts_ldbl(z, w));
+    {
+        const struct dj_internal_complex_parts_ldbl p =
+            d_internal_complex_pow_parts_ldbl(z, w);
+
+        return d_internal_complex_parts_settled_@TAG@(
+            p, d_internal_complex_pow_spare_ldbl(p, 0, z, w),
+            d_internal_complex_pow_spare_ldbl(p, 1, z, w),
+            D_INTERNAL_COMPLEX_BIG_POW, z, w);
+    }
 }
 
 D_INLINE struct dj_cplx_@S@
@@ -314,8 +330,15 @@ d_cplx_@S@_@F@_c(
                                         _z.part[1]);
     }
 
-    return d_internal_complex_parts_rounded_@TAG@(
-        d_internal_complex_@F@_parts_ldbl(d_internal_cplx_@S@_widen(_z)));
+    {
+        const struct dj_complex_ldbl z = d_internal_cplx_@S@_widen(_z);
+        const struct dj_internal_complex_parts_ldbl p =
+            d_internal_complex_@F@_parts_ldbl(z);
+
+        return d_internal_complex_parts_settled_@TAG@(
+            p, @SPARE@,
+            d_internal_math_spare_ldbl(), D_INTERNAL_COMPLEX_BIG_@BIG@, z, z);
+    }
 }
 
 D_INLINE struct dj_cplx_@S@
@@ -330,8 +353,15 @@ d_cplx_@S@_@F@(
                                         _z.part[1]);
     }
 
-    return d_internal_complex_parts_rounded_@TAG@(
-        d_internal_complex_@F@_parts_ldbl(d_internal_cplx_@S@_widen(_z)));
+    {
+        const struct dj_complex_ldbl z = d_internal_cplx_@S@_widen(_z);
+        const struct dj_internal_complex_parts_ldbl p =
+            d_internal_complex_@F@_parts_ldbl(z);
+
+        return d_internal_complex_parts_settled_@TAG@(
+            p, @SPARE@,
+            d_internal_math_spare_ldbl(), D_INTERNAL_COMPLEX_BIG_@BIG@, z, z);
+    }
 }
 """
 
@@ -350,6 +380,7 @@ TABLE OF CONTENTS
     1.  The float family (_f)
     2.  The double family (_dbl)
     3.  The long double family (_ldbl)
+    4.  The functions in 256 bits
 3.  THE KERNELS
     -----------
     1.  Pure arithmetic, in pairs of long doubles
@@ -377,6 +408,7 @@ TABLE OF CONTENTS
 #include <float.h>               // FLT_MAX ... LDBL_MAX, LDBL_MANT_DIG
 #include <string.h>              // memcpy, for _Complex's conversions
 // djinterp
+#include "./big_functions.h"     // the functions in 256 bits
 #include "./circular.h"          // ours of double's sin and cos
 #include "./elementary.h"        // ours of sqrt, sin and asin; NaN
 #include "./exponential.h"       // ours of exp and log1p; the infinities
@@ -454,12 +486,17 @@ d_internal_cplx_@S@_pow_general@KS@(
     struct dj_cplx_@S@ _w
 )
 {
-    return d_internal_complex_parts_rounded_@TAG@(
-        d_internal_complex_pow_general_parts_ldbl(
-            d_internal_complex_make_ldbl((long double)_z.part[0],
-                                         (long double)_z.part[1]),
-            d_internal_complex_make_ldbl((long double)_w.part[0],
-                                         (long double)_w.part[1])));
+    const struct dj_complex_ldbl z = d_internal_complex_make_ldbl(
+        (long double)_z.part[0], (long double)_z.part[1]);
+    const struct dj_complex_ldbl w = d_internal_complex_make_ldbl(
+        (long double)_w.part[0], (long double)_w.part[1]);
+    const struct dj_internal_complex_parts_ldbl p =
+        d_internal_complex_pow_general_parts_ldbl(z, w);
+
+    return d_internal_complex_parts_settled_@TAG@(
+        p, d_internal_complex_pow_spare_ldbl(p, 0, z, w),
+        d_internal_complex_pow_spare_ldbl(p, 1, z, w),
+        D_INTERNAL_COMPLEX_BIG_POW, z, w);
 }
 
 """
@@ -476,11 +513,17 @@ d_internal_cplx_@S@_pow_int@KS@(
     int                _n
 )
 {
-    return d_internal_complex_parts_rounded_@TAG@(
-        d_internal_complex_pow_int_parts_ldbl(
-            d_internal_complex_make_ldbl((long double)_z.part[0],
-                                         (long double)_z.part[1]),
-            _n));
+    const struct dj_complex_ldbl z = d_internal_complex_make_ldbl(
+        (long double)_z.part[0], (long double)_z.part[1]);
+    const struct dj_complex_ldbl w = d_internal_complex_make_ldbl(
+        (long double)_n, 0.0L);
+    const struct dj_internal_complex_parts_ldbl p =
+        d_internal_complex_pow_int_parts_ldbl(z, _n);
+
+    return d_internal_complex_parts_settled_@TAG@(
+        p, d_internal_complex_pow_spare_ldbl(p, 0, z, w),
+        d_internal_complex_pow_spare_ldbl(p, 1, z, w),
+        D_INTERNAL_COMPLEX_BIG_POW, z, w);
 }
 
 """
@@ -582,12 +625,12 @@ def cplx_wide(text, suffix, keep):
 CPLX_PARTS_INTRO = r"""// Each function once, in long double, whose precision is P bits: each of its
 // parts a pair of long doubles and a power of 2, which a family rounds once,
 // into the subnormals and past its largest finite value too. The real functions
-// the parts are made of are pairs good to some 2^-(P + 26) of themselves, so
-// that a float or double part is the value correctly rounded but where that
-// lies as near a midpoint - one double in some 2^25 where long double is
-// double, as with MSVC, and fewer where it is wider - and so has the same bits
-// whatever long double is (S811). Annex G's values at the zeros, infinities and
-// NaNs (G.6).
+// the parts are made of are pairs good to some 2^-(P + 26) of themselves; where
+// that does not tell which of two values is the nearer - one part in some 2^15
+// where the family is as wide as long double, and far fewer where it is narrower
+// - section 2.4's 256 bits do, so that each part is the value correctly rounded,
+// and has the same bits whatever long double is (S811, S816). Annex G's values at
+// the zeros, infinities and NaNs (G.6).
 
 """
 
@@ -604,8 +647,7 @@ def cplx_pure_kernels(section, sub, title):
         text += instantiate(CPLX_PARTS_ROUNDED.replace("_@S@", "_@TAG@"),
                             *fam)
     text += CPLX_PARTS_POWERS + CPLX_PARTS_PURE + CPLX_PARTS_FUNCTIONS
-    text += CPLX_PARTS_FIVE.replace("@LN2_TURNS@", ln2_turns_literal())
-    return text
+    return text + CPLX_PARTS_FIVE
 
 
 def cplx_kernels(suffix, ctype, prefix, prose, section, sub, title):
@@ -650,7 +692,8 @@ def complex_number():
         "core: the pure body a constant expression from C++14, one long double",
         "kernel of pure arithmetic shared by the three families",
         "(D_MATH_FN_KERNEL), each of its parts a pair of long doubles and a power",
-        "of 2, rounded once to the family (S811) - or, where the argument lies on",
+        "of 2, rounded once to the family, or where that leaves a doubt worked out",
+        "in 256 bits (S811, S816) - or, where the argument lies on",
         "an axis and a part of the value is a real function's, the family's own",
         "real function; the library body the same algorithms in the family's own",
         "type on the C library's real functions, fast. The algorithms are the",
@@ -686,9 +729,8 @@ def complex_number():
         "checks them at the points of math_tests_complex_refs.h and, for the",
         "five, math_tests_complex_five_refs.h, computed by mpmath: points exact",
         "in float, each family's at the ends of its range, and double's and long",
-        "double's at their full width. The product, the quotient, the modulus and",
-        "the argument within 1, the product and the quotient measured 0; the pure",
-        "bodies, the five's among them, within 1 in every family, measured 0; the",
+        "double's at their full width. The product, the quotient, the modulus, the",
+        "argument and the pure bodies, the five's among them, 0 in every family; the",
         "library bodies within 4, 3 for log and sqrt, 2 for the modulus and the",
         "argument and 5 for tan and tanh (6 for long double's), the C library's",
         "own errors among them; the library pow's as the pure body's, its general",
@@ -696,27 +738,32 @@ def complex_number():
         "type would carry |w log z| times log's error; and the library bodies of",
         "the five the pure ones.",
         "",
-        "  A pure body's part is good to some 2^-(P + 26) of itself before its",
-        "one rounding, P long double's precision, so that a float's and a",
-        "double's have the same bits whatever long double is - MSVC's double, the",
-        "x87's 64 bits, ARM64's 113 - but where the exact part lies as near a",
-        "midpoint: one double in some 2^25 where long double is double (S811).",
-        "tests/djinterp/modules/math/c/core/t_long_double.c holds each to it. A",
-        "power magnifies the error by |w log z|, and carries its logarithm further",
-        "past |w| = 2^(P - 47): a double's, to a real w, is good to some 2^-69 of",
-        "itself up to an angle of 2^25 where long double is double, and of 2^45 on",
-        "the x87 (S813).",
+        "  A product's and a quotient's parts are the exact ones rounded once,",
+        "whatever finite numbers they are of: where a pair leaves a doubt, by the",
+        "four products themselves, whose sum is taken exactly, and for a quotient",
+        "by the exact sign of what those leave at a midpoint (S817). A pure body's",
+        "part is a pair good to some 2^-(P + 26) of itself, P long double's",
+        "precision, and where that does not tell which of two values is the nearer",
+        "the function is worked out again in 256 bits (section 2.4): so it is the",
+        "exact part correctly rounded, the same bits whatever long double is -",
+        "MSVC's double, the x87's 64 bits, ARM64's 113 - and with a fused multiply-",
+        "add or without (S811, S816), but for a chance of one in some 2^170.",
+        "Where its first term lies on the middle between two values and the next is",
+        "too little for those bits, as a part some 2^100 times the other can put",
+        "it, the side of the next one tells; of a power to a complex exponent",
+        "nothing does, and there it is rounded as if on the middle. And an angle",
+        "of w log z past some 2^190 costs a power its last bits, past 2^255 all.",
+        "D_CFG_MATH_LAST_PHASE (cfg_precision.h) turns the last phase off, or",
+        "asks it for every part.",
+        "tests/djinterp/modules/math/c/core/t_long_double.c and",
+        "precision/t_big_functions.c hold each function to it.",
         "",
         "  A whole power, z^n for n from -2^30 to 2^30, is repeated squaring",
         "carried in long double's pairs, each part rounded once, in both bodies",
-        "(S370): exact where the power is exact in twice long double's precision;",
-        "each part within a step of the part correctly rounded where it is at",
-        "least |n| 2^(4 - P) of the larger part, P long double's precision, as",
-        "t_complex.c checks it at the points of math_tests_complex_pow_refs.h,",
-        "where a part cancels (measured 0 in every family); and a part below",
-        "that, which may cancel past what the pairs carry, within |n| 2^(3 - 2P)",
-        "of the larger part (measured 0.031 of it). The library body's whole",
-        "power is the pure body's, bit for bit.",
+        "(S370), and where a part cancels past what those carry squared again in",
+        "256 bits: each part correctly rounded, as t_complex.c checks it at the",
+        "points of math_tests_complex_pow_refs.h, where a part cancels (0 in every",
+        "family). The library body's whole power is the pure body's, bit for bit.",
     ]
     text = banner("complex_number.h", lines, "2026.10.27", "2026.12.25")
     text += "\n" + CPLX_HEAD
@@ -732,6 +779,8 @@ def complex_number():
         body = (CPLX_ARITH + CPLX_TURNS).replace("@SECTION@", "2").replace("@SUB@", str(n))
         text += cplx_wide(instantiate(body, suffix, ctype, prefix, prose),
                           suffix, True)
+    text += "\n" + (CPLX_BIG.replace("@SECTION@", "2")
+                    .replace("@LN2_TURNS@", ln2_turns_literal()))
     text += "\n\n//" + "=" * 78 + "\n// 3.  THE KERNELS\n//" + "=" * 78 + "\n"
     text += ("// C99's functions, once in pure arithmetic in long double, the pure bodies'\n"
              "// kernels, and once in each family's type on the C library's real\n"
@@ -747,6 +796,8 @@ def complex_number():
         for f in CPLX_UNARIES:
             doc = CPLX_UNARY_DOC[f][0]
             body += (CPLX_UNARY.replace("@F@", f).replace("@DOC@", doc)
+                     .replace("@BIG@", f.upper())
+                     .replace("@SPARE@", "d_internal_math_spare_ldbl()")
                      .replace("@AXES@", cplx_axes(f, suffix)))
         body += CPLX_POW
         body += ("\n// The five C99 has only for real arguments, of a complex "
@@ -765,7 +816,12 @@ def complex_number():
                 axis = "(_z.part[1] == (@T@)0)"
                 where_text = ""
             body += (CPLX_FIVE.replace("@F@", f).replace("@DOC@", doc)
-                     .replace("@AXIS@", axis).replace("@WHERE@", where_text))
+                     .replace("@AXIS@", axis).replace("@WHERE@", where_text)
+                     .replace("@BIG@", f.upper())
+                     .replace("@SPARE@",
+                              "d_internal_complex_%s_spare_ldbl(p, z)" % f
+                              if f in ("log1p", "expm1") else
+                              "d_internal_math_spare_ldbl()"))
         text += instantiate(body, suffix, ctype, prefix, prose)
     text += "\n\n//" + "=" * 78 + "\n// 5.  C99'S _Complex (C ONLY)\n//" + "=" * 78 + "\n"
     text += ("// Where the C compiler has C99's complex types - C, from C99, but for\n"

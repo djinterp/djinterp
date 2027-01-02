@@ -22,12 +22,13 @@
 * 0.53 of one, at the C library's time, for a caller who wants that
 * time rather than the correct rounding (S490, S500), or the C
 * library's exp and log, as a knob of the build or an argument at run
-* time chooses (S505, S506). The other pure bodies are computed once,
-* in long double, by kernels that carry their reduced argument and last
-* sum as exact pairs, and rounded once to the family: a long double
-* result is within an ulp of the exact one, exp's, log1p's and expm1's
-* within 0.53 of one, a float or double result correctly rounded but
-* where the exact value lies within the kernel's error of a midpoint.
+* time chooses (S505, S506). The other pure bodies are computed in long
+* double, by kernels that carry their reduced argument and last sum as
+* exact pairs, and rounded once to the family where that tells which of
+* two values is the nearer; where it does not, by a pair good to some
+* 2^-(P + 28) of itself, P long double's precision, and where that does not
+* either, in 256 bits (precision/big_functions.h): so they too are
+* correctly rounded, the same bits whatever long double is (S816).
 * C++ before C++11 has no exp2, log2, log1p or expm1, and there their
 * library bodies are the pure ones. No overflow is evaluated, as a
 * constant expression forbids: an infinity is HUGE_VAL, a NaN NAN.
@@ -63,22 +64,25 @@
 *   Three knobs (modules/math/config/c/cfg_exponential.h): D_CFG_MATH_EXP_FAST
 * and D_CFG_MATH_LOG_FAST, whether d_math_exp_fast_dbl and d_math_log_fast_dbl
 * are djinterp's own formulas, the default, or the C library's exp and log, and
-* D_CFG_MATH_FAST, both at once (S505); and math_common.h's D_CFG_MATH_LIBRARY,
-* which picks for the whole program the body each function's name calls:
-* undefined, each as ruling 12 left it; 0, the pure ones, the same bits on
-* every platform; 1, the C library's wherever it has the function; in C++ the
-* pure one in a constant evaluation wherever the compiler can tell one. The
-* header compiles as C, and as C++ from ISO strict C++98; its pure bodies and
-* kernels are constant expressions from C++14 (the root's
-* D_CONSTEXPR_CPP14_INLINE). Where double is evaluated wider than double, a
-* 32-bit x87, the double family's correctly rounded forms need -msse2
-* -mfpmath=sse (math_common.h's D_MATH_DBL_EVAL_WIDE).
+* D_CFG_MATH_FAST, both at once (S505); cfg_precision.h's
+* D_CFG_MATH_LAST_PHASE, which says when a pure body works a value out again in
+* 256 bits: where its pair leaves the nearer of two values in doubt, the
+* default; never; or always; and math_common.h's D_CFG_MATH_LIBRARY, which
+* picks for the whole program the body each function's name calls: undefined,
+* each as ruling 12 left it; 0, the pure ones, the same bits on every platform;
+* 1, the C library's wherever it has the function; in C++ the pure one in a
+* constant evaluation wherever the compiler can tell one. The header compiles
+* as C, and as C++ from ISO strict C++98; its pure bodies and kernels are
+* constant expressions from C++14 (the root's D_CONSTEXPR_CPP14_INLINE). Where
+* double is evaluated wider than double, a 32-bit x87, the double family's
+* correctly rounded forms need -msse2 -mfpmath=sse (math_common.h's
+* D_MATH_DBL_EVAL_WIDE).
 *
 *
 * path:      /inc/djinterp/modules/math/c/real/exponential/exponential.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.08
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -91,6 +95,8 @@ TABLE OF CONTENTS
     3.  The base-2 exponential's core
     4.  The base-2 and base-10 logarithms' cores
     5.  The logarithm of 1 + x and the exponential less 1
+    6.  The exponential, in pairs
+    7.  The logarithm, in pairs
 2.  THE FLOAT FAMILY (_f)
     ---------------------
     1.  Internal helpers
