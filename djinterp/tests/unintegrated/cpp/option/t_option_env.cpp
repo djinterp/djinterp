@@ -7,7 +7,8 @@
 * did you mean, the status of a failure - DOptionEnv as a root and as a
 * child, which lets go of its parent when it goes, and DOptionEnvOverride:
 * forced over every other source, given back in order, the frame's own
-* OVERRIDE binding restored, a scoped one, one that fails changing nothing.
+* OVERRIDE binding restored, a text it was lent or holds, a scoped one, one
+* that fails changing nothing.
 * And a module's djin declared from its tables, with a capped bool's row, as
 * a C++ unit that includes the module's header sees them.
 * A standalone program, as the other tests not yet in DTest are: it prints a
@@ -19,7 +20,7 @@
 * path:      /tests/unintegrated/cpp/option/t_option_env.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 // std
 #include <cstdio>   // std::printf
@@ -247,6 +248,76 @@ void owned()
     D_TESTS_OPTION_ENV_CHECK(root.get()->child_count == 0u);
     root.clear();
     D_TESTS_OPTION_ENV_CHECK(root.integer(0u) == 80);
+
+    return;
+}
+
+// overrides_of_texts
+//   test: an override of a text gives back the binding it covered as it was:
+// a text the frame was lent, though it is longer than the frame's room for
+// copies; a null one; and one the frame holds a copy of, unless that room is
+// taken by then, when the variable is left with none.
+void overrides_of_texts()
+{
+    static const struct dj_option_env_var schema[] =
+    {
+        D_OPTION_ENV_TEXT("title", "none", "a title"),
+        D_OPTION_ENV_TEXT("note", "", "a note")
+    };
+    static const char lent[] = "a text of the program's, longer than the room";
+
+    const int32_t               forced =
+        static_cast<int32_t>(D_OPTION_ENV_SOURCE_OVERRIDE);
+    djinterp::DOptionEnv<8, 2, 24> env;
+    struct dj_option_env_value     value;
+
+    std::memset(&value,
+                0,
+                sizeof(value));
+    (void)env.declare_all(schema, 2u);
+    value.kind = static_cast<int32_t>(D_OPTION_ENV_KIND_TEXT);
+    value.text = lent;
+    (void)d_option_env_set_value(env.get(), D_OPTION_ENV_GLOBAL, 0u, forced,
+                                 &value);
+
+    {
+        djinterp::DOptionEnvOverride title(*env.get(), "title", "short");
+
+        D_TESTS_OPTION_ENV_CHECK(std::strcmp(env.text(0u), "short") == 0);
+    }
+
+    // the same text, not a copy of it
+    D_TESTS_OPTION_ENV_CHECK( (env.text(0u) == lent) &&
+                              (env.source(0u) == forced) );
+
+    value.text = D_NULLPTR;
+    (void)d_option_env_set_value(env.get(), D_OPTION_ENV_GLOBAL, 0u, forced,
+                                 &value);
+
+    {
+        djinterp::DOptionEnvOverride title(*env.get(), "title", "short");
+
+        D_TESTS_OPTION_ENV_CHECK(title.ok());
+    }
+
+    D_TESTS_OPTION_ENV_CHECK( (env.text(0u) == D_NULLPTR) &&
+                              (env.source(0u) == forced) );
+
+    // a copy of the frame's, and its room taken meanwhile
+    D_TESTS_OPTION_ENV_CHECK(env.set("title", "0123456789",
+                                     D_OPTION_ENV_SOURCE_OVERRIDE));
+
+    {
+        djinterp::DOptionEnvOverride title(*env.get(), "title", "s");
+
+        D_TESTS_OPTION_ENV_CHECK( (title.ok()) &&
+                                  (env.set("note", "a note of 19 bytes")) );
+    }
+
+    D_TESTS_OPTION_ENV_CHECK( (std::strcmp(env.text(0u), "none") == 0) &&
+                              (env.source(0u) ==
+                               static_cast<int32_t>(
+                                   D_OPTION_ENV_SOURCE_DEFAULT)) );
 
     return;
 }
@@ -504,6 +575,7 @@ int main()
     view();
     owned();
     overrides();
+    overrides_of_texts();
     named();
     quoted();
     checked();

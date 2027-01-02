@@ -44,7 +44,7 @@
 * path:      /inc/djinterp/cpp/option/option_env.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -76,9 +76,10 @@ TABLE OF CONTENTS
 #define DJINTERP_OPTION_ENV_HPP 1
 
 // std
-#include <cstddef>  // std::size_t
-#include <cstring>  // std::strlen, std::memset
-#include <string>   // std::string
+#include <cstddef>     // std::size_t
+#include <cstring>     // std::strlen, std::memset
+#include <functional>  // std::less
+#include <string>      // std::string
 // djinterp
 #include "../djinterp.hpp"                 // framework root
 #include "../../c/option/option_common.h"  // d_option_result_status
@@ -906,8 +907,11 @@ private:
 //   class: a variable forced from the OVERRIDE source, by name and from text,
 // for the object's life - nothing a file, the environment or the command
 // line says outranks it - and given back when it ends: the OVERRIDE binding
-// the frame had in that scope before, restored as text, or none. Overrides of
-// one variable end in the reverse order they began, as scopes do. ok() says
+// the frame had in that scope before, or none. That binding comes back as it
+// was: a text the program lent is lent again, and one the frame had copied is
+// copied again. Where the frame's text has no room for the copy any more, the
+// variable is left with no OVERRIDE binding, never with this one's. Overrides
+// of one variable end in the reverse order they began, as scopes do. ok() says
 // whether the override holds; one that failed changes nothing.
 class DOptionEnvOverride
 {
@@ -928,10 +932,12 @@ public:
         : m_env(&_env),
           m_name((_name != D_NULLPTR) ? _name : ""),
           m_before(),
+          m_value(),
           m_var(D_OPTION_ENV_NONE),
           m_scope(D_OPTION_ENV_GLOBAL),
           m_status(static_cast<int32_t>(D_OPTION_STATUS_INVALID_ARGUMENT)),
-          m_had(false)
+          m_had(false),
+          m_copied(false)
     {
         // a name and a value are both needed
         if ( (_name == D_NULLPTR) ||
@@ -971,11 +977,18 @@ public:
                   (first.value.source ==
                    static_cast<int32_t>(D_OPTION_ENV_SOURCE_OVERRIDE)) );
 
-        // a variable already set keeps its old text for the restore
+        // what the frame had is kept for the restore: its value, and a text
+        // that is the frame's own copy, which the override may take the room
+        // of
         if (m_had)
         {
-            m_before = DOptionEnvView(m_env).format(var,
-                                                    m_scope);
+            m_value  = first.value;
+            m_copied = m_in_frame(first.value);
+        }
+
+        if (m_copied)
+        {
+            m_before = first.value.text;
         }
 
         result   = d_option_env_assign_from(m_env,
@@ -993,28 +1006,18 @@ public:
      */
     ~DOptionEnvOverride()
     {
-        // nothing was overridden, so nothing is restored
-        if (m_var == D_OPTION_ENV_NONE)
+        // nothing was overridden, or what was is back
+        if ( (m_var == D_OPTION_ENV_NONE) ||
+             ( (m_had) &&
+               (m_restore()) ) )
         {
             return;
         }
 
-        if (m_had)
-        {
-            (void)d_option_env_assign_from(m_env,
-                                           m_name.data(),
-                                           m_name.size(),
-                                           m_before.data(),
-                                           m_before.size(),
-                                           D_OPTION_ENV_SOURCE_OVERRIDE);
-        }
-        else
-        {
-            (void)d_option_env_unset_from(m_env,
-                                          m_scope,
-                                          m_var,
-                                          D_OPTION_ENV_SOURCE_OVERRIDE);
-        }
+        (void)d_option_env_unset_from(m_env,
+                                      m_scope,
+                                      m_var,
+                                      D_OPTION_ENV_SOURCE_OVERRIDE);
     }
 
     /**
@@ -1046,15 +1049,62 @@ private:
     D_DELETED_FN(DOptionEnvOverride& operator=(
                      const DOptionEnvOverride& _other))
 
-    struct dj_option_env* m_env;
-    std::string           m_name;
-    std::string           m_before;  // the OVERRIDE binding's text, when
-                                     // m_had
-    uint32_t              m_var;     // D_OPTION_ENV_NONE: nothing to give
-                                     // back
-    uint32_t              m_scope;
-    int32_t               m_status;
-    bool                  m_had;     // the frame had its own before
+    /**
+     * @brief Whether a value is a text the frame holds a copy of, rather than
+     *        one it was lent.
+     *
+     * @param[in] _value  the value, one of the frame's bindings.
+     * @return true when it is.
+     */
+    bool m_in_frame(
+        const struct dj_option_env_value& _value
+    ) const
+    {
+        const std::less<const char*> before;
+
+        return ( (_value.kind ==
+                  static_cast<int32_t>(D_OPTION_ENV_KIND_TEXT))  &&
+                 (_value.text != D_NULLPTR)                      &&
+                 (m_env->text != D_NULLPTR)                      &&
+                 (!before(_value.text,
+                          m_env->text))                          &&
+                 (before(_value.text,
+                         m_env->text + m_env->text_capacity)) );
+    }
+
+    /**
+     * @brief Binds what the frame had before the override again.
+     *
+     * @return true when it was bound; false when its text has no room.
+     */
+    bool m_restore()
+    {
+        const struct dj_option_result result = m_copied
+            ? d_option_env_assign_from(m_env,
+                                       m_name.data(),
+                                       m_name.size(),
+                                       m_before.data(),
+                                       m_before.size(),
+                                       D_OPTION_ENV_SOURCE_OVERRIDE)
+            : d_option_env_set_value(m_env,
+                                     m_scope,
+                                     m_var,
+                                     D_OPTION_ENV_SOURCE_OVERRIDE,
+                                     &m_value);
+
+        return result.is_ok;
+    }
+
+    struct dj_option_env*      m_env;
+    std::string                m_name;
+    std::string                m_before;  // the text, when m_copied
+    struct dj_option_env_value m_value;   // the binding's value, when m_had
+    uint32_t                   m_var;     // D_OPTION_ENV_NONE: nothing to give
+                                          // back
+    uint32_t                   m_scope;
+    int32_t                    m_status;
+    bool                       m_had;     // the frame had its own before
+    bool                       m_copied;  // and it was a text of the frame's
 };
 
 NS_END  // djinterp
