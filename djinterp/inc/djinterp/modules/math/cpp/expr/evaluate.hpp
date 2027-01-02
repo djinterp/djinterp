@@ -197,7 +197,8 @@
 * (expr/program.hpp, S395). Step 27 (4c), its second part, added the calls
 * that bind a variable, and the fold that meets them whole (binder.hpp); its
 * fourth, limits by the rules, and piecewise's branch taken alone. Step 28 (4d)
-* made an integral that is rational exact.
+* made an integral that is rational exact. Chunk 114 has a term computed in a
+* finer precision where its context asks for one (program_precision.hpp).
 *
 * HOW TO USE
 * ----------
@@ -208,11 +209,12 @@
 * OPTIONS
 * -------
 *   The bindings give the variables' values, and an expr_context whether
-* results stay real (real_results, off by default) and how the calls that
-* bind compute: sums, series and limits, summation_options.hpp's; integrals,
-* numeric_options.hpp's; most_terms, the most a finite sum or product reads, 0
-* for any number; and failures, whether one that has no value gives one or an
-* error.
+* results stay real (real_results, off by default); what a term is computed in,
+* precision, its own type by default, and precision_units; and how the calls
+* that bind compute: sums, series and limits, summation_options.hpp's;
+* integrals, numeric_options.hpp's; most_terms, the most a finite sum or product
+* reads, 0 for any number; and failures, whether one that has no value gives one
+* or an error.
 *
 * CONFIGURATION
 * -------------
@@ -226,7 +228,7 @@
 * path:      /inc/djinterp/modules/math/cpp/expr/evaluate.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -270,14 +272,18 @@ TABLE OF CONTENTS
          4.  expr_no_value
          5.  expr_series_exact
              expr_integral_exact
+             expr_folded_value
          6.  expr_value_branches
          7.  expr_bound_value
 3.  THE FOLDS
     ---------
     1.  In a floating-point type
-         1.  expr_evaluate_as
+         1.  expr_finer_in
+             expr_evaluate_as
     2.  As a value
-         1.  expr_evaluate
+         1.  expr_finer_value
+         2.  expr_evaluate
+             expr_folded_value
 */
 
 #ifndef DJINTERP_MATH_EXPR_EVALUATE_HPP
@@ -1277,7 +1283,8 @@ NS_INTERNAL
     // real arguments is its real evaluator's, but where that gives a NaN of
     // arguments that are not, its principal complex value at x + 0i (S272);
     // where the context asks real results, that NaN, and a real power's, stays
-    // (S340); of a complex argument its complex evaluator's, or a NaN where it
+    // (S340); of a complex argument its complex evaluator's, a real number
+    // where the function's values are, as abs's and imag's, or a NaN where it
     // has none, exp2, log2, log10, log1p and expm1 among them (S342); and a
     // function of linear algebra of a number the scalar's (S351).
     template<typename Type>
@@ -1318,7 +1325,11 @@ NS_INTERNAL
             const expr_atom& _atom
         )
         {
-            return of_real(expr_number_in<Type>(_atom));
+            // one that is not real, as simplification writes sqrt(-4)
+            return ( ( (expr_is_complex(_atom.number)) ||
+                       (expr_is_quaternion(_atom.number)) )
+                         ? bound(_atom.number)
+                         : of_real(expr_number_in<Type>(_atom)) );
         }
 
         static carrier
@@ -1648,7 +1659,11 @@ NS_INTERNAL
 
             complexes_of(_x, _n, complexes.data());
 
-            return of_complex(evaluator(complexes.data(), _n, _context));
+            const number_type found = evaluator(complexes.data(), _n,
+                                                _context);
+
+            return ( (_function.real_valued) ? of_real(found.real())
+                                             : of_complex(found) );
         }
 
         static carrier
@@ -1920,6 +1935,16 @@ NS_INTERNAL
         const expr_term&                   _to,
         const expr_declarations&           _declared,
         const expr_antiderivative_options& _options
+    );
+
+    // expr_folded_value
+    //   function: _term's value by the fold, each operation a value's, whatever
+    // precision _context asks for: what a value is made of.
+    D_MATH_EXPR_FN expr_result<value>
+    expr_folded_value(
+        const expr_term&     _term,
+        const expr_bindings& _bindings,
+        const expr_context&  _context
     );
 
     // 2.5.6
@@ -2302,6 +2327,17 @@ NS_INTERNAL
         return answer;
     }
 
+    // expr_finer_in
+    //   function: _term's value in Type, computed in the precision _context
+    // asks for: compiled and run once, by program_precision.hpp.
+    template<typename Type>
+    expr_result<Type>
+    expr_finer_in(
+        const expr_term&     _term,
+        const expr_bindings& _bindings,
+        const expr_context&  _context
+    );
+
     // 3.1.1
     // expr_evaluate_as
     //   function: 1.2.3's, defined.
@@ -2317,6 +2353,11 @@ NS_INTERNAL
         if (_term.empty())
         {
             return err<Type, expr_error>(expr_no_term());
+        }
+
+        if (_context.precision != expr_working_precision::own)
+        {
+            return expr_finer_in<Type>(_term, _bindings, _context);
         }
 
         return expr_typed<Type>::result(
@@ -2376,7 +2417,25 @@ NS_END  // internal
 
 // 3.2    As a value
 //------------------------------------------------------------------------------
-// 3.2.1
+NS_INTERNAL
+
+    // 3.2.1
+    // expr_finer_value
+    //   function: _found, _term's value, a real number rounded in Type,
+    // computed again in the precision _context asks for, where that has a
+    // finite one (program_precision.hpp).
+    template<typename Type>
+    expr_result<value>
+    expr_finer_value(
+        const expr_term&     _term,
+        const expr_bindings& _bindings,
+        const expr_context&  _context,
+        const value&         _found
+    );
+
+NS_END  // internal
+
+// 3.2.2
 // expr_evaluate
 //   function: 1.3.1's, defined.
 D_NODISCARD D_MATH_EXPR_FN expr_result<value>
@@ -2386,92 +2445,129 @@ expr_evaluate(
     const expr_context&  _context
 )
 {
-    using answer = expr_result<value>;
+    const expr_result<value> found = internal::expr_folded_value(
+        _term, _bindings, _context);
 
-    // no term: a term made by default
-    if (_term.empty())
+    if ( (found.is_err()) ||
+         (_context.precision == expr_working_precision::own) )
     {
-        return err<value, expr_error>(internal::expr_no_term());
+        return found;
     }
 
-    return expr_fold<answer>(
-        _term,
-        // a leaf: a number, a constant, or a bound variable
-        [&_bindings](const expr_atom& _atom) -> answer
-        {
-            // by kind
-            if (_atom.kind == expr_atom_kind::number)
-            {
-                return ok<value, expr_error>(_atom.number);
-            }
+    // a real number that is rounded: again, in the type it is in
+    switch (found.value().kind())
+    {
+        case D_MATH_VALUE_FLOAT:
+            return internal::expr_finer_value<float>(
+                _term, _bindings, _context, found.value());
+        case D_MATH_VALUE_DOUBLE:
+            return internal::expr_finer_value<double>(
+                _term, _bindings, _context, found.value());
+        case D_MATH_VALUE_LONG_DOUBLE:
+            return internal::expr_finer_value<long double>(
+                _term, _bindings, _context, found.value());
+        default:
+            break;
+    }
 
-            if (_atom.kind == expr_atom_kind::constant)
-            {
-                const expr_result<const expr_named_constant*> constant =
-                    internal::expr_constant_of(_atom.text);
-
-                // a name of no constant
-                if (constant.is_err())
-                {
-                    return err<value, expr_error>(constant.error());
-                }
-
-                return ok<value, expr_error>(constant.value()->as_value);
-            }
-
-            const value* bound = _bindings.find(_atom.text);
-
-            // a variable no binding gives a value
-            if (bound == D_NULLPTR)
-            {
-                return err<value, expr_error>(
-                    internal::expr_unbound(_atom.text));
-            }
-
-            return ok<value, expr_error>(*bound);
-        },
-        // an application: its operands' first error, or the operation
-        [&_context](const expr_op&             _op,
-                    const std::vector<answer>& _operands) -> answer
-        {
-            std::vector<value> values;
-
-            // an operand's error passes
-            for (std::size_t i = 0; i < _operands.size(); ++i)
-            {
-                if (_operands[i].is_err())
-                {
-                    return _operands[i];
-                }
-
-                values.push_back(_operands[i].value());
-            }
-
-            return internal::expr_value_application(_context,
-                                                    _op,
-                                                    values);
-        },
-        // a call that binds a variable
-        [&_bindings, &_context](const expr_term&               _call,
-                                const expr_result<expr_bound>& _bound)
-            -> answer
-        {
-            static_cast<void>(_call);
-
-            return internal::expr_bound_value(_bound,
-                                              _bindings,
-                                              _context);
-        },
-        // piecewise: the branch taken
-        [&_bindings, &_context](const std::vector<expr_term>& _x) -> answer
-        {
-            return internal::expr_value_branches(_x,
-                                                 _bindings,
-                                                 _context);
-        });
+    return found;
 }
 
 NS_INTERNAL
+
+    // expr_folded_value
+    //   function: 2.5.5's, defined.
+    D_MATH_EXPR_FN expr_result<value>
+    expr_folded_value(
+        const expr_term&     _term,
+        const expr_bindings& _bindings,
+        const expr_context&  _context
+    )
+    {
+        using answer = expr_result<value>;
+
+        // no term: a term made by default
+        if (_term.empty())
+        {
+            return err<value, expr_error>(expr_no_term());
+        }
+
+        return expr_fold<answer>(
+            _term,
+            // a leaf: a number, a constant, or a bound variable
+            [&_bindings](const expr_atom& _atom) -> answer
+            {
+                // by kind
+                if (_atom.kind == expr_atom_kind::number)
+                {
+                    return ok<value, expr_error>(_atom.number);
+                }
+
+                if (_atom.kind == expr_atom_kind::constant)
+                {
+                    const expr_result<const expr_named_constant*> constant =
+                        expr_constant_of(_atom.text);
+
+                    // a name of no constant
+                    if (constant.is_err())
+                    {
+                        return err<value, expr_error>(constant.error());
+                    }
+
+                    return ok<value, expr_error>(constant.value()->as_value);
+                }
+
+                const value* bound = _bindings.find(_atom.text);
+
+                // a variable no binding gives a value
+                if (bound == D_NULLPTR)
+                {
+                    return err<value, expr_error>(
+                        expr_unbound(_atom.text));
+                }
+
+                return ok<value, expr_error>(*bound);
+            },
+            // an application: its operands' first error, or the operation
+            [&_context](const expr_op&             _op,
+                        const std::vector<answer>& _operands) -> answer
+            {
+                std::vector<value> values;
+
+                // an operand's error passes
+                for (std::size_t i = 0; i < _operands.size(); ++i)
+                {
+                    if (_operands[i].is_err())
+                    {
+                        return _operands[i];
+                    }
+
+                    values.push_back(_operands[i].value());
+                }
+
+                return expr_value_application(_context,
+                                                        _op,
+                                                        values);
+            },
+            // a call that binds a variable
+            [&_bindings, &_context](const expr_term&               _call,
+                                    const expr_result<expr_bound>& _bound)
+                -> answer
+            {
+                static_cast<void>(_call);
+
+                return expr_bound_value(_bound,
+                                                  _bindings,
+                                                  _context);
+            },
+            // piecewise: the branch taken
+            [&_bindings, &_context](const std::vector<expr_term>& _x) -> answer
+            {
+                return expr_value_branches(_x,
+                                                     _bindings,
+                                                     _context);
+            });
+    }
 
     // expr_value_branches
     //   function: 2.5.6's, defined once the fold it calls is.
@@ -2502,8 +2598,8 @@ NS_INTERNAL
                 continue;
             }
 
-            const expr_result<value> found = expr_evaluate(_x[i], _bindings,
-                                                           _context);
+            const expr_result<value> found = expr_folded_value(_x[i], _bindings,
+                                                               _context);
 
             if (found.is_err())
             {
@@ -2574,9 +2670,9 @@ NS_INTERNAL
         }
 
         const expr_bound&        bound = _bound.value();
-        const expr_result<value> from  = expr_evaluate(bound.bounds[0],
-                                                       _bindings,
-                                                       _context);
+        const expr_result<value> from  = expr_folded_value(bound.bounds[0],
+                                                           _bindings,
+                                                           _context);
 
         return ( (from.is_ok())                           &&
                  (expr_index_value(from.value(), first))  &&
@@ -2602,8 +2698,8 @@ NS_INTERNAL
     {
         typedef math::complex<long double> number;
 
-        const expr_result<value> found = expr_evaluate(_term, _bindings,
-                                                       _context);
+        const expr_result<value> found = expr_folded_value(_term, _bindings,
+                                                           _context);
         long double              x     = 0.0L;
 
         if ( (found.is_err())                     ||
@@ -2786,7 +2882,7 @@ NS_INTERNAL
                                                  _bound.bounds[1] };
         expr_antiderivative_options rules;
 
-        rules.generic = false;
+        rules.generic = expr_generic::refused;
         rules.steps   = _context.integrals.exact_steps;
 
         if (!expr_is_near_ratio(_x))
@@ -2965,9 +3061,9 @@ NS_INTERNAL
         {
             inside.at(_bound.variable, value(k));
 
-            const expr_result<value> found = expr_evaluate(_bound.body,
-                                                           inside,
-                                                           _context);
+            const expr_result<value> found = expr_folded_value(_bound.body,
+                                                               inside,
+                                                               _context);
 
             if (found.is_err())
             {
@@ -3038,9 +3134,9 @@ NS_INTERNAL
         inside.at(bound.variable, value(0));
         quiet.failures = expr_failure::value;
 
-        const expr_result<value> body = expr_evaluate(bound.body,
-                                                      inside,
-                                                      quiet);
+        const expr_result<value> body = expr_folded_value(bound.body,
+                                                          inside,
+                                                          quiet);
 
         if (body.is_err())
         {
@@ -3050,9 +3146,9 @@ NS_INTERNAL
         // the bounds'
         for (std::size_t i = 0; i < 2; ++i)
         {
-            const expr_result<value> found = expr_evaluate(bound.bounds[i],
-                                                           _bindings,
-                                                           _context);
+            const expr_result<value> found = expr_folded_value(bound.bounds[i],
+                                                               _bindings,
+                                                               _context);
 
             if (found.is_err())
             {

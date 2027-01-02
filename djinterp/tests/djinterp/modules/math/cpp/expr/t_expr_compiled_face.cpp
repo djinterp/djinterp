@@ -35,7 +35,7 @@
 * path:      /tests/djinterp/modules/math/cpp/expr/t_expr_compiled_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 // the knob
@@ -262,6 +262,9 @@ namespace
         typedef const m::expr_declarations&  declared;
         typedef const std::string&           text;
         typedef const m::expr_syntax&        syntax;
+        typedef const m::expr_derivative_options&     slope;
+        typedef const m::expr_antiderivative_options& rules;
+        typedef m::expr_antiderivative_report*        report;
 
         D_TESTS_EXPECT( (d_tests_defined<made(const std::vector<
                                                   m::expr_token>&,
@@ -296,36 +299,36 @@ namespace
                              &m::expr_known_integer)),
                         "simplification, and what a term is known to be, "
                         "defined");
-        D_TESTS_EXPECT( (d_tests_defined<made(term, text, declared)>(
+        D_TESTS_EXPECT( (d_tests_defined<made(term, text, declared, slope)>(
                              &m::expr_derivative))  &&
                         (d_tests_defined<made(term,
                                               text,
                                               unsigned,
-                                              declared)>(
+                                              declared,
+                                              slope)>(
                              &m::expr_derivative))  &&
                         (d_tests_defined<m::expr_result<
                                              std::vector<m::expr_term> >(
                                              term,
                                              const std::vector<
                                                  std::string>&,
-                                             declared)>(
+                                             declared,
+                                             slope)>(
                              &m::expr_gradient)),
                         "the derivative's and the gradient's defined");
-        D_TESTS_EXPECT( (d_tests_defined<made(
-                                             term,
-                                             text,
-                                             declared,
-                                             const
-                                             m::expr_antiderivative_options&)>(
+        D_TESTS_EXPECT( (d_tests_defined<made(term,
+                                              text,
+                                              declared,
+                                              rules,
+                                              report)>(
                              &m::expr_antiderivative))  &&
-                        (d_tests_defined<made(
-                                             term,
-                                             text,
-                                             term,
-                                             term,
-                                             declared,
-                                             const
-                                             m::expr_antiderivative_options&)>(
+                        (d_tests_defined<made(term,
+                                              text,
+                                              term,
+                                              term,
+                                              declared,
+                                              rules,
+                                              report)>(
                              &m::expr_integral)),
                         "the antiderivative's and the integral's defined");
         D_TESTS_EXPECT( (d_tests_defined<made(term,
@@ -461,6 +464,53 @@ namespace
                       term, std::vector<std::string>()).is_err()) );
     }
 
+    // d_tests_finer_in
+    //   whether x ^ 2 * sin(x) at 2 is the same number folded and run in Type,
+    // in each precision a context may ask for, and near _want, its value.
+    template<typename Type>
+    bool
+    d_tests_finer_in(
+        const Type& _want
+    )
+    {
+        const m::expr_term                           term    =
+            d_tests_term("x ^ 2 * sin(x)");
+        const m::expr_bindings                       at      = m::at("x", 2);
+        const m::expr_result<m::expr_program<Type> > program =
+            m::expr_compile<Type>(term);
+        bool                                         same    =
+            program.is_ok();
+
+        for (int i = 1; ( (same) && (i <= 4) ); ++i)
+        {
+            m::expr_context context;
+
+            context.precision       =
+                static_cast<m::expr_working_precision>(i);
+            context.precision_units = 0u;
+
+            const m::expr_result<Type> folded =
+                m::expr_evaluate<Type>(term, at, context);
+            const m::expr_result<Type> run    =
+                program.value().run(at, context);
+
+            if ( (folded.is_err()) || (run.is_err()) )
+            {
+                return false;
+            }
+
+            const m::complex<long double> off =
+                m::complex<long double>(run.value()) -
+                m::complex<long double>(_want);
+
+            same = ( (folded.value() == run.value())  &&
+                     (std::fabs(off.real()) < 1e-5L)  &&
+                     (std::fabs(off.imag()) < 1e-5L) );
+        }
+
+        return same;
+    }
+
     // d_tests_real
     //   the entries in float, double or long double.
     template<typename Type>
@@ -487,6 +537,9 @@ namespace
         D_TESTS_EXPECT( (program.is_ok()) &&
                         (program.value().run(&x) == folded),
                         "a compiled term run at the type's own number");
+
+        D_TESTS_EXPECT( (d_tests_finer_in<Type>(folded)),
+                        "a term folded and run in each finer precision");
 
         const m::expr_term square = d_tests_term("3 * x ^ 2");
         const m::expr_term power  = d_tests_term("1 / 2 ^ k");
@@ -581,6 +634,8 @@ namespace
                         (folded == run)                          &&
                         (d_tests_near(bound, euler, 0.0L)),
                         "a real term folded and run in a complex type");
+        D_TESTS_EXPECT( (d_tests_finer_in<complex_type>(folded)),
+                        "and in each finer precision");
 
         const m::expr_result<complex_type> root =
             m::expr_evaluate<complex_type>(d_tests_term("sqrt(x)"),
@@ -804,6 +859,29 @@ namespace
             m::parse("sum(k, k, 0, inf)").eval<double>(m::expr_bindings(),
                                                        strict);
         const m::expr broken = m::parse("2 +").diff("x").simplify();
+        const m::expr_memory_reserve   kept(1000u);
+        m::expr_antiderivative_report  report;
+        m::expr_antiderivative_options cases;
+        m::expr_derivative_options     square;
+
+        cases.generic = m::expr_generic::cases;
+        square.form   = m::expr_derivative_form::square;
+        D_TESTS_EXPECT( (m::parse("x ^ n").antiderivative(
+                             "x", m::expr_declarations(),
+                             m::expr_antiderivative_options(), &report)
+                             .str() == "x ^ (n + 1) / (n + 1)")          &&
+                        (report.assumed.size() == 1)                     &&
+                        (m::parse("exp(a * x)").antiderivative(
+                             "x", m::expr_declarations(), cases).str() ==
+                             "piecewise(when(a = 0, x), otherwise(exp(a * x) "
+                             "/ a))")                                    &&
+                        (m::parse("exp(x) / x").diff(
+                             "x", 1u, m::expr_declarations(), square)
+                             .str() == "(exp(x) * x - exp(x)) / x ^ 2")  &&
+                        (!kept.ran_out())                                &&
+                        (!m::expr_memory_reserve::is_short()),
+                        "what an antiderivative reports, its cases, a "
+                        "quotient's form, and memory kept back");
 
         D_TESTS_EXPECT( (none.is_err())             &&
                         (std::isnan(m::parse("0 / 0").eval<double>()

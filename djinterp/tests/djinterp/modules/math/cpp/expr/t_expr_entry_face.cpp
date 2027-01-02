@@ -40,7 +40,7 @@
 * path:      /tests/djinterp/modules/math/cpp/expr/t_expr_entry_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "../../../../../../inc/djinterp/modules/math/c/expr/expr.h"  // the entry
@@ -92,6 +92,7 @@ namespace
 
 // djinterp
 #include "../../../../../../inc/djinterp/modules/math/cpp/expr/antiderivative_options.hpp"  // C++'s
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/derivative_options.hpp"  // C++'s
 #include "../../../../../../inc/djinterp/modules/math/cpp/expr/expr_common_options.hpp"  // C++'s
 
 namespace m = djinterp::math;
@@ -135,6 +136,10 @@ namespace
                              D_MATH_EXPR_DECLARE_EVERY),
                         "the places a text declares in, C++'s by number");
         D_TESTS_EXPECT( (context.real_results == under.real_results)  &&
+                        (context.precision ==
+                             static_cast<int>(under.precision))       &&
+                        (context.precision_units ==
+                             under.precision_units)                   &&
                         (context.summation ==
                              static_cast<int>(under.sums.summation))  &&
                         (context.most_terms == under.most_terms)      &&
@@ -204,9 +209,14 @@ namespace
             d_math_expr_antiderivative_options_default();
         const m::expr_antiderivative_options             rules;
 
+        D_TESTS_EXPECT( (d_math_expr_derivative_options_default().form ==
+                             static_cast<int>(
+                                 m::expr_derivative_options().form)),
+                        "a derivative's, C++'s");
         D_TESTS_EXPECT( (found.logarithm ==
                              static_cast<int>(rules.logarithm))  &&
-                        (found.generic == rules.generic)         &&
+                        (found.generic ==
+                             static_cast<int>(rules.generic))    &&
                         (found.proved == rules.proved)           &&
                         (found.steps == rules.steps),
                         "an antiderivative's, C++'s");
@@ -790,24 +800,28 @@ namespace
         D_TESTS_EXPECT( (d_math_expr_derivative(cube.expr,
                                                 "x",
                                                 1u,
+                                                D_NULLPTR,
                                                 &made[1].expr,
                                                 &error) ==
                              D_MATH_EXPR_STATUS_OK)                      &&
                         (d_math_expr_derivative(cube.expr,
                                                 "x",
                                                 3u,
+                                                D_NULLPTR,
                                                 &made[2].expr,
                                                 &error) ==
                              D_MATH_EXPR_STATUS_OK)                      &&
                         (d_math_expr_derivative(cube.expr,
                                                 "z",
                                                 1u,
+                                                D_NULLPTR,
                                                 &made[3].expr,
                                                 &error) ==
                              D_MATH_EXPR_STATUS_OK)                      &&
                         (d_math_expr_derivative(cube.expr,
                                                 "x",
                                                 0u,
+                                                D_NULLPTR,
                                                 &made[4].expr,
                                                 &error) ==
                              D_MATH_EXPR_STATUS_OK)                      &&
@@ -818,11 +832,35 @@ namespace
                         "derivatives: the first, the third, by a variable it "
                         "does not hold, and none");
 
+        const d_tests_held                     over("sin(x) / x");
+        d_tests_held                           other[2];
+        struct dj_math_expr_derivative_options form =
+            d_math_expr_derivative_options_default();
+
+        form.form = D_CFG_MATH_EXPR_DERIVATIVE_FRACTION;
+
+        const enum dj_math_expr_status fraction =
+            d_math_expr_derivative(over.expr, "x", 1u, &form, &other[0].expr,
+                                   &error);
+
+        form.form = 4;
+
+        D_TESTS_EXPECT( (fraction == D_MATH_EXPR_STATUS_OK)        &&
+                        (d_tests_text(other[0].expr) ==
+                             "(x * cos(x) - sin(x)) / x ^ 2")      &&
+                        (d_math_expr_derivative(over.expr, "x", 1u, &form,
+                                                &other[1].expr, &error) ==
+                             D_MATH_EXPR_STATUS_INVALID_ARGUMENT)  &&
+                        (other[1].expr == D_NULLPTR),
+                        "a quotient's as one fraction, by the options, and a "
+                        "form there is not");
+
         struct dj_math_expr* none = D_NULLPTR;
 
         D_TESTS_EXPECT( (d_math_expr_derivative(size.expr,
                                                 "x",
                                                 1u,
+                                                D_NULLPTR,
                                                 &none,
                                                 &error) ==
                              D_MATH_EXPR_STATUS_NOT_DIFFERENTIABLE)  &&
@@ -846,18 +884,21 @@ namespace
                         (d_math_expr_derivative(D_NULLPTR,
                                                 "x",
                                                 1u,
+                                                D_NULLPTR,
                                                 &none,
                                                 &error) ==
                              D_MATH_EXPR_STATUS_INVALID_ARGUMENT)  &&
                         (d_math_expr_derivative(size.expr,
                                                 D_NULLPTR,
                                                 1u,
+                                                D_NULLPTR,
                                                 &none,
                                                 &error) ==
                              D_MATH_EXPR_STATUS_INVALID_ARGUMENT)  &&
                         (d_math_expr_derivative(size.expr,
                                                 "x",
                                                 1u,
+                                                D_NULLPTR,
                                                 D_NULLPTR,
                                                 &error) ==
                              D_MATH_EXPR_STATUS_INVALID_ARGUMENT),
@@ -869,7 +910,8 @@ namespace
     // d_tests_integrated
     //   the text of the antiderivative of the text _text in x, by _options; or
     // with bounds of its integral between them; or its error's status, by
-    // number.
+    // number; and after a colon what it took not to be 0, or is refused for,
+    // where there is any.
     std::string
     d_tests_integrated(
         const char*                                       _text,
@@ -883,13 +925,15 @@ namespace
                                                                   : "0" );
         const d_tests_held             to( (_to != D_NULLPTR) ? _to : "0" );
         d_tests_held                   made;
+        d_tests_held                   taken;
         struct dj_math_expr_error      error;
         const enum dj_math_expr_status status =
             ( (_from == D_NULLPTR)
                   ? d_math_expr_antiderivative(held.expr, "x", _options,
-                                               &made.expr, &error)
+                                               &made.expr, &taken.expr, &error)
                   : d_math_expr_integral(held.expr, "x", from.expr, to.expr,
-                                         _options, &made.expr, &error) );
+                                         _options, &made.expr, &taken.expr,
+                                         &error) );
 
         // nothing given beside an error, and it said
         if ( (status != D_MATH_EXPR_STATUS_OK) &&
@@ -902,7 +946,9 @@ namespace
 
         return ( (status == D_MATH_EXPR_STATUS_OK)
                      ? d_tests_text(made.expr)
-                     : "error " + std::to_string(static_cast<int>(status)) );
+                     : "error " + std::to_string(static_cast<int>(status)) ) +
+               ( (taken.expr == D_NULLPTR) ? std::string()
+                                           : ": " + d_tests_text(taken.expr) );
     }
 
     // d_tests_antiderivatives
@@ -942,11 +988,28 @@ namespace
                              "log(abs(x))"),
                         "a logarithm as the options have it");
         options         = d_math_expr_antiderivative_options_default();
-        options.generic = false;
-        D_TESTS_EXPECT( (d_tests_integrated("x ^ n", &options) == none)  &&
+        options.generic = D_CFG_MATH_EXPR_GENERIC_REFUSED;
+        D_TESTS_EXPECT( (d_tests_integrated("x ^ n", &options) == none +
+                             ": [n + 1]")                           &&
+                        (d_tests_integrated("x ^ n; n: positive",
+                                            &options) ==
+                             "x ^ (n + 1) / (n + 1); n: positive")  &&
                         (d_tests_integrated("x ^ n") ==
-                             "x ^ (n + 1) / (n + 1)"),
-                        "nothing taken for granted, or n not -1");
+                             "x ^ (n + 1) / (n + 1): [n + 1]")      &&
+                        (d_tests_integrated("1 / ((x + a) * (x + b)); "
+                                            "a: positive; b: positive") ==
+                             "log(x + b) / (a - b) - log(x + a) / (a - b); "
+                             "a: positive; b: positive: "
+                             "[a - b]; a: positive; b: positive"),
+                        "nothing taken for granted; or n not -1, and said");
+        options.generic = D_CFG_MATH_EXPR_GENERIC_CASES;
+        D_TESTS_EXPECT( (d_tests_integrated("x ^ n", &options) ==
+                             "piecewise(when(n = (-1), log(x)), otherwise("
+                             "x ^ (n + 1) / (n + 1)))")            &&
+                        (d_tests_integrated("x ^ n", &options, "1", "2") ==
+                             "piecewise(when(n = (-1), log(2)), otherwise("
+                             "2 ^ (n + 1) / (n + 1) - 1 / (n + 1)))"),
+                        "or by cases, with nothing to say");
         options        = d_math_expr_antiderivative_options_default();
         options.proved = false;
         D_TESTS_EXPECT( (d_tests_integrated("x * exp(x)", &options) ==
@@ -962,43 +1025,50 @@ namespace
                         (d_tests_integrated("x", &options, "0", "1") ==
                              wrong),
                         "an option out of its range");
+        options         = d_math_expr_antiderivative_options_default();
+        options.generic = 0;
+        D_TESTS_EXPECT( (d_tests_integrated("x", &options) == wrong),
+                        "and one that names no choice");
 
         const d_tests_held             held("x");
         struct dj_math_expr*           nothing = D_NULLPTR;
+        struct dj_math_expr*           none_   = held.expr;
         const enum dj_math_expr_status bad     =
             D_MATH_EXPR_STATUS_INVALID_ARGUMENT;
 
         D_TESTS_EXPECT( (d_math_expr_antiderivative(D_NULLPTR, "x", D_NULLPTR,
-                                                    &nothing, D_NULLPTR) ==
-                             bad)                                       &&
+                                                    &nothing, &none_,
+                                                    D_NULLPTR) == bad)  &&
+                        (none_ == D_NULLPTR)                            &&
                         (d_math_expr_antiderivative(held.expr, D_NULLPTR,
                                                     D_NULLPTR, &nothing,
-                                                    D_NULLPTR) == bad)  &&
-                        (d_math_expr_antiderivative(held.expr, "x", D_NULLPTR,
                                                     D_NULLPTR, D_NULLPTR) ==
                              bad)                                       &&
+                        (d_math_expr_antiderivative(held.expr, "x", D_NULLPTR,
+                                                    D_NULLPTR, D_NULLPTR,
+                                                    D_NULLPTR) == bad)  &&
                         (nothing == D_NULLPTR),
                         "an antiderivative of no expression, by no variable, "
                         "and nowhere to give it");
         D_TESTS_EXPECT( (d_math_expr_integral(D_NULLPTR, "x", held.expr,
                                               held.expr, D_NULLPTR, &nothing,
-                                              D_NULLPTR) == bad)  &&
+                                              D_NULLPTR, D_NULLPTR) == bad)  &&
                         (d_math_expr_integral(held.expr, D_NULLPTR, held.expr,
                                               held.expr, D_NULLPTR, &nothing,
-                                              D_NULLPTR) == bad)  &&
+                                              D_NULLPTR, D_NULLPTR) == bad)  &&
                         (d_math_expr_integral(held.expr, "x", D_NULLPTR,
                                               held.expr, D_NULLPTR, &nothing,
-                                              D_NULLPTR) == bad)  &&
+                                              D_NULLPTR, D_NULLPTR) == bad)  &&
                         (d_math_expr_integral(held.expr, "x", held.expr,
                                               D_NULLPTR, D_NULLPTR, &nothing,
-                                              D_NULLPTR) == bad)  &&
+                                              D_NULLPTR, D_NULLPTR) == bad)  &&
                         (d_math_expr_integral(held.expr, "x", held.expr,
                                               held.expr, D_NULLPTR, D_NULLPTR,
-                                              D_NULLPTR) == bad)  &&
+                                              D_NULLPTR, D_NULLPTR) == bad)  &&
                         (d_math_expr_integral(held.expr, "x", held.expr,
                                               held.expr, D_NULLPTR, &nothing,
-                                              D_NULLPTR) ==
-                             D_MATH_EXPR_STATUS_BAD_BINDING)      &&
+                                              D_NULLPTR, D_NULLPTR) ==
+                             D_MATH_EXPR_STATUS_BAD_BINDING)                 &&
                         (nothing == D_NULLPTR),
                         "an integral of no expression, by no variable, from no "
                         "bound, to none, nowhere to give it, and between "
@@ -1139,6 +1209,20 @@ namespace
                                            D_MATH_EXPR_TYPE_VALUE,
                                            &context) == "domain_error"),
                         "real results: no complex one");
+        context           = d_math_expr_context_default();
+        context.precision = D_CFG_MATH_EXPR_PRECISION_NEEDED;
+        D_TESTS_EXPECT( (d_tests_evaluated("(1 + 1e-9) ^ 2 - 1 - 2e-9",
+                                           D_MATH_EXPR_TYPE_DOUBLE,
+                                           &context) !=
+                             d_tests_evaluated("(1 + 1e-9) ^ 2 - 1 - 2e-9",
+                                               D_MATH_EXPR_TYPE_DOUBLE))  &&
+                        (d_tests_evaluated("1 / 3 + 1",
+                                           D_MATH_EXPR_TYPE_DOUBLE,
+                                           &context) ==
+                             d_tests_evaluated("1 / 3 + 1",
+                                               D_MATH_EXPR_TYPE_DOUBLE)),
+                        "more digits where a term's parts cancel, and there "
+                        "alone");
         context            = d_math_expr_context_default();
         context.most_terms = 10u;
         D_TESTS_EXPECT( (d_tests_evaluated("sum(k, k, 1, 11)",
@@ -1194,12 +1278,12 @@ namespace
                         "asks for it");
 
         // each member out of its range, alone
-        struct dj_math_expr_context wrong[16];
+        struct dj_math_expr_context wrong[18];
         const long double           nan     =
             std::numeric_limits<long double>::quiet_NaN();
         bool                        refused = true;
 
-        for (std::size_t i = 0u; i < 16u; ++i)
+        for (std::size_t i = 0u; i < 18u; ++i)
         {
             wrong[i] = d_math_expr_context_default();
         }
@@ -1220,8 +1304,10 @@ namespace
         wrong[13].limits.step        = -1.0L;
         wrong[14].integrals.rule     = 9;
         wrong[15].integrals.points   = 0u;
+        wrong[16].precision          = 0;
+        wrong[17].precision          = 5;
 
-        for (std::size_t i = 0u; i < 16u; ++i)
+        for (std::size_t i = 0u; i < 18u; ++i)
         {
             refused = ( (d_tests_evaluated("x",
                                            D_MATH_EXPR_TYPE_VALUE,
@@ -1613,6 +1699,7 @@ namespace
             status = d_math_expr_derivative(made[1],
                                             "x",
                                             1u,
+                                            D_NULLPTR,
                                             &made[2],
                                             D_NULLPTR);
             told   = ( ( (status == D_MATH_EXPR_STATUS_OK) ==
@@ -1626,6 +1713,7 @@ namespace
                                                 "x",
                                                 D_NULLPTR,
                                                 &made[3],
+                                                D_NULLPTR,
                                                 D_NULLPTR);
             told   = ( ( (status == D_MATH_EXPR_STATUS_OK) ==
                              (made[3] != D_NULLPTR) ) &&

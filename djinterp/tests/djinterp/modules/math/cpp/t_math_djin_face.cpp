@@ -33,7 +33,7 @@
 * path:      /tests/djinterp/modules/math/cpp/t_math_djin_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 #include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "../../../../../inc/djinterp/modules/math/c/settings.h"  // the settings
@@ -44,13 +44,17 @@
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // RE_STD_HAS_INT64
 
 
+// D_TESTS_KNOWN
+//   constant: how many settings this test knows.
+#define D_TESTS_KNOWN 46
+
 // D_TESTS_SETTINGS
-//   constant: how many settings the module has, 0 where the option core has
+//   constant: how many the module has; or those known, where the option core has
 // none, for want of a 64-bit integer.
 #if RE_STD_HAS_INT64
     #define D_TESTS_SETTINGS static_cast<int>(d_math_settings)
 #else
-    #define D_TESTS_SETTINGS 42
+    #define D_TESTS_SETTINGS D_TESTS_KNOWN
 #endif  // RE_STD_HAS_INT64
 
 namespace
@@ -96,7 +100,7 @@ namespace
     void
     d_tests_count()
     {
-        D_TESTS_EXPECT( (D_TESTS_SETTINGS == 43),
+        D_TESTS_EXPECT( (D_TESTS_SETTINGS == D_TESTS_KNOWN),
                         "the settings, as many as the test knows");
 
         return;
@@ -164,6 +168,8 @@ namespace
         { "expr_declare_word",            "given",     "given" },
         { "expr_redeclare",               "keep_last", "2" },
         { "expr_real_results",            "true",      "1" },
+        { "expr_precision",               "needed",    "4" },
+        { "expr_precision_units",         "11",        "11" },
         { "expr_summation",               "pairs",     "3" },
         { "expr_sum_terms",               "12",        "12" },
         { "expr_failure",                 "error",     "2" },
@@ -193,8 +199,9 @@ namespace
         { "expr_quadrature_scale",        "answer",    "1" },
         { "expr_quadrature_exact",        "false",     "0" },
         { "expr_quadrature_exact_steps",  "23",        "23" },
+        { "expr_derivative_form",         "fraction",  "3" },
         { "expr_antiderivative_logarithm", "plain",    "2" },
-        { "expr_antiderivative_generic",  "false",     "0" },
+        { "expr_antiderivative_generic",  "cases",     "3" },
         { "expr_antiderivative_proved",   "false",     "0" },
         { "expr_antiderivative_steps",    "24",        "24" },
         { "eval_type",                    "double",    "3" }
@@ -213,13 +220,14 @@ namespace
 
     // d_tests_read
     //   what a setting is in the language's options: a syntax's member, a
-    // context's, an antiderivative's or eval's type, as text; "?" for a name
-    // there is not.
+    // context's, a derivative's, an antiderivative's or eval's type, as text;
+    // "?" for a name there is not.
     std::string
     d_tests_read(
         const std::string&                                _name,
         const struct dj_math_expr_syntax&                 _syntax,
         const struct dj_math_expr_context&                _context,
+        const struct dj_math_expr_derivative_options&     _slope,
         const struct dj_math_expr_antiderivative_options& _found,
         enum dj_math_expr_type                            _type
     )
@@ -255,6 +263,9 @@ namespace
             { "expr_redeclare",        d_tests_number(_syntax.redeclaration) },
             { "expr_real_results",
               d_tests_number(static_cast<int>(_context.real_results)) },
+            { "expr_precision",        d_tests_number(_context.precision) },
+            { "expr_precision_units",
+              d_tests_number(_context.precision_units) },
             { "expr_summation",        d_tests_number(_context.summation) },
             { "expr_sum_terms",        d_tests_number(_context.most_terms) },
             { "expr_failure",          d_tests_number(_context.failures) },
@@ -296,10 +307,11 @@ namespace
               d_tests_number(static_cast<int>(integral.exact)) },
             { "expr_quadrature_exact_steps",
               d_tests_number(integral.exact_steps) },
+            { "expr_derivative_form",  d_tests_number(_slope.form) },
             { "expr_antiderivative_logarithm",
               d_tests_number(_found.logarithm) },
             { "expr_antiderivative_generic",
-              d_tests_number(static_cast<int>(_found.generic)) },
+              d_tests_number(_found.generic) },
             { "expr_antiderivative_proved",
               d_tests_number(static_cast<int>(_found.proved)) },
             { "expr_antiderivative_steps",
@@ -330,6 +342,7 @@ namespace
         return d_tests_read(_name,
                             d_math_settings_syntax(),
                             d_math_settings_context(),
+                            d_math_settings_derivative(),
                             d_math_settings_antiderivative(),
                             d_math_settings_eval_type());
     }
@@ -386,6 +399,7 @@ namespace
                 d_tests_read(name,
                              d_math_expr_syntax_default(),
                              d_math_expr_context_default(),
+                             d_math_expr_derivative_options_default(),
                              d_math_expr_antiderivative_options_default(),
                              D_MATH_EXPR_TYPE_VALUE);
 
@@ -424,6 +438,7 @@ namespace
                     d_tests_read(beside,
                                  d_math_expr_syntax_default(),
                                  d_math_expr_context_default(),
+                                 d_math_expr_derivative_options_default(),
                                  d_math_expr_antiderivative_options_default(),
                                  D_MATH_EXPR_TYPE_VALUE);
 
@@ -437,7 +452,7 @@ namespace
         }
 
         D_TESTS_EXPECT( (unnamed.empty()), unnamed.c_str());
-        D_TESTS_EXPECT( (knobs == 38u),
+        D_TESTS_EXPECT( (knobs == 41u),
                         "each row its knob's, but for the five with none");
         D_TESTS_EXPECT( (unset.empty()), unset.c_str());
         D_TESTS_EXPECT( (unread.empty()), unread.c_str());
@@ -585,17 +600,19 @@ namespace
     }
 
     // d_tests_came
-    //   whether an outcome is a value, with its status, and with nothing said.
+    //   whether an outcome is a value, with its status, and with _said said,
+    // or nothing.
     bool
     d_tests_came(
         const i::DOutcome& _outcome,
         const i::DValue&   _value,
-        int                _status = 0
+        int                _status = 0,
+        const std::string& _said   = std::string()
     )
     {
         const bool came = ( (_outcome.result == _value)   &&
                             (_outcome.status == _status)  &&
-                            (_outcome.message.empty()) );
+                            (_outcome.message == _said) );
 
         if (!came)
         {
@@ -891,6 +908,22 @@ namespace
                                         "1 / x" }).status == 2),
                         "one bound alone, no variable named, a bound that is "
                         "no term, and none the rules find");
+        D_TESTS_EXPECT( (d_tests_came(d_tests_call({ "integrate", "x ^ n",
+                                                     "x" }),
+                                      value::of_text("x ^ (n + 1) / (n + 1)"),
+                                      0,
+                                      "math integrate: taken not to be 0: "
+                                      "n + 1"))                            &&
+                        (d_tests_came(d_tests_call({ "integrate", "--from=1",
+                                                     "--to=2", "-v", "x",
+                                                     "x ^ n + exp(a * x)" }),
+                                      value::of_text(
+                                          "2 ^ (n + 1) / (n + 1) + exp(a * 2) "
+                                          "/ a - (1 / (n + 1) + exp(a) / a)"),
+                                      0,
+                                      "math integrate: taken not to be 0: "
+                                      "n + 1, a")),
+                        "what an answer took not to be 0, said beside it");
 
         return;
     }
@@ -1044,6 +1077,35 @@ namespace
                                       value::of_text("log(abs(x))"))),
                         "an antiderivative's logarithm as the settings have "
                         "it");
+        d_option_env_clear(frame);
+        static_cast<void>(d_option_env_put(
+            frame, "expr_antiderivative_generic=cases"));
+        D_TESTS_EXPECT( (d_tests_came(d_tests_call({ "integrate", "x ^ n",
+                                                     "x" }),
+                                      value::of_text(
+                                          "piecewise(when(n = (-1), log(x)), "
+                                          "otherwise(x ^ (n + 1) / (n + "
+                                          "1)))"))),
+                        "by cases, with nothing to say");
+        d_option_env_clear(frame);
+        static_cast<void>(d_option_env_put(
+            frame, "expr_antiderivative_generic=refused"));
+        D_TESTS_EXPECT( (d_tests_said(d_tests_call({ "integrate",
+                                                     "1 / (x ^ 2 - a ^ 2)",
+                                                     "x" }),
+                                      "math integrate: expr_antiderivative: "
+                                      "no antiderivative by the rules but one "
+                                      "that divides by what may be 0\n"
+                                      "math integrate: may be 0: a")),
+                        "refused, and what for");
+        d_option_env_clear(frame);
+        static_cast<void>(d_option_env_put(frame,
+                                           "expr_derivative_form=fraction"));
+        D_TESTS_EXPECT( (d_tests_came(d_tests_call({ "diff",
+                                                     "sin(x) / x" }),
+                                      value::of_text("(x * cos(x) - sin(x)) / "
+                                                     "x ^ 2"))),
+                        "a derivative's form as the settings have it");
         d_option_env_clear(frame);
 
         return;

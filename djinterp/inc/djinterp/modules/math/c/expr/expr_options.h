@@ -4,12 +4,12 @@
 * The options of the run-time expression language for C (expr.h): the syntax a
 * text is read and written by, the context a value is computed under, with the
 * options of its sums, series, limits and integrals, and those of a derivative
-* at a point and of an antiderivative. They are C++'s expr_syntax, expr_context
-* and the rest (math/cpp/expr/expr_common_options.hpp, summation_options.hpp,
-* numeric_options.hpp, antiderivative_options.hpp), member for member, in a file
-* of their own, as the guides' rule of 2026.12.20 has options another header
-* reads: expr.h's calls take them, and settings.h gives them from a program's
-* settings.
+* at a point, of a derivative and of an antiderivative. They are C++'s
+* expr_syntax, expr_context and the rest (math/cpp/expr/expr_common_options.hpp,
+* summation_options.hpp, numeric_options.hpp, derivative_options.hpp,
+* antiderivative_options.hpp), member for member, in a file of their own, as the
+* guides' rule of 2026.12.20 has options another header reads: expr.h's calls
+* take them, and settings.h gives them from a program's settings.
 *
 * HOW TO USE
 * ----------
@@ -32,8 +32,9 @@
 * sum, and what a call with no value gives.
 * dj_math_expr_difference_options: a derivative at a point's difference, and
 * its step.
+* dj_math_expr_derivative_options: how a quotient's derivative is written.
 * dj_math_expr_antiderivative_options: how an antiderivative's logarithms are
-* written, what it takes for granted, and how long it is sought.
+* written, what becomes of what may be 0, and how long it is sought.
 *
 * CONFIGURATION
 * -------------
@@ -46,7 +47,7 @@
 * path:      /inc/djinterp/modules/math/c/expr/expr_options.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -69,7 +70,11 @@ TABLE OF CONTENTS
     -----------------------
     1.  dj_math_expr_difference_options
     2.  d_math_expr_difference_options_default
-4.  AN ANTIDERIVATIVE
+4.  A DERIVATIVE
+    ------------
+    1.  dj_math_expr_derivative_options
+    2.  d_math_expr_derivative_options_default
+5.  AN ANTIDERIVATIVE
     -----------------
     1.  dj_math_expr_antiderivative_options
     2.  d_math_expr_antiderivative_options_default
@@ -253,7 +258,10 @@ d_math_expr_quadrature_options_default(void)
 // dj_math_expr_context
 //   struct: what a value is computed under, C++'s expr_context: whether a
 // function of real numbers whose value is complex alone is a domain error
-// instead; how sum adds, a D_CFG_MATH_EXPR_SUMMATION_ value; how series is
+// instead; what a term is computed in, a D_CFG_MATH_EXPR_PRECISION_ value, and
+// for D_CFG_MATH_EXPR_PRECISION_NEEDED how many units in the answer's last
+// place its rounding errors may come to before it is computed again in pairs of
+// doubles; how sum adds, a D_CFG_MATH_EXPR_SUMMATION_ value; how series is
 // summed, limit found and integral computed; the most terms a call of sum or
 // product takes, 0 for no limit; and what a call of sum, product, series, limit
 // or integral with no value gives, a D_CFG_MATH_EXPR_FAILURE_ value: a value,
@@ -261,6 +269,8 @@ d_math_expr_quadrature_options_default(void)
 struct dj_math_expr_context
 {
     bool                                   real_results;
+    int                                    precision;
+    size_t                                 precision_units;  // from 0
     int                                    summation;
     struct dj_math_expr_series_options     series;
     struct dj_math_expr_limit_options      limits;
@@ -284,6 +294,8 @@ d_math_expr_context_default(void)
     struct dj_math_expr_context context;  // each member set below
 
     context.real_results       = false;
+    context.precision          = D_CFG_MATH_EXPR_PRECISION;
+    context.precision_units    = (size_t)(D_CFG_MATH_EXPR_PRECISION_UNITS);
     context.summation          = D_CFG_MATH_EXPR_SUMMATION;
     context.series.method      = D_CFG_MATH_EXPR_SERIES;
     context.series.terms       = (size_t)(D_CFG_MATH_EXPR_SERIES_TERMS);
@@ -344,25 +356,58 @@ d_math_expr_difference_options_default(void)
 
 
 //==============================================================================
-// 4.  AN ANTIDERIVATIVE
+// 4.  A DERIVATIVE
 //==============================================================================
 
 // 4.1
+// dj_math_expr_derivative_options
+//   struct: how a derivative is written, C++'s expr_derivative_options: the
+// form of a quotient's, a D_CFG_MATH_EXPR_DERIVATIVE_ value.
+struct dj_math_expr_derivative_options
+{
+    int form;
+};
+
+// 4.2
+/**
+ * @brief A derivative's options as cfg_expr.h's knob gives them, as C++'s
+ *        expr_derivative_options made by default are.
+ *
+ * @return the options.
+ */
+D_NODISCARD D_INLINE
+struct dj_math_expr_derivative_options
+d_math_expr_derivative_options_default(void)
+{
+    struct dj_math_expr_derivative_options options;  // each member set below
+
+    options.form = D_CFG_MATH_EXPR_DERIVATIVE_FORM;
+
+    return options;
+}
+
+
+//==============================================================================
+// 5.  AN ANTIDERIVATIVE
+//==============================================================================
+
+// 5.1
 // dj_math_expr_antiderivative_options
 //   struct: how an antiderivative is found, C++'s expr_antiderivative_options:
 // how a logarithm it makes is written, a D_CFG_MATH_EXPR_LOGARITHM_ value;
-// whether what does not hold the variable, and is not known to be 0, is taken
-// not to be; whether it is given only once its derivative is known to be the
-// term; and the most steps it is sought in, 0 for any number.
+// what becomes of what does not hold the variable and may be 0, where it would
+// divide, a D_CFG_MATH_EXPR_GENERIC_ value; whether it is given only once its
+// derivative is known to be the term; and the most steps it is sought in, 0 for
+// any number.
 struct dj_math_expr_antiderivative_options
 {
     int    logarithm;
-    bool   generic;
+    int    generic;
     bool   proved;
     size_t steps;  // from 0
 };
 
-// 4.2
+// 5.2
 /**
  * @brief An antiderivative's options as cfg_expr.h's knobs give them, as C++'s
  *        expr_antiderivative_options made by default are.
@@ -377,7 +422,7 @@ d_math_expr_antiderivative_options_default(void)
     struct dj_math_expr_antiderivative_options options;
 
     options.logarithm = D_CFG_MATH_EXPR_ANTIDERIVATIVE_LOGARITHM;
-    options.generic   = (D_CFG_MATH_EXPR_ANTIDERIVATIVE_GENERIC != 0);
+    options.generic   = D_CFG_MATH_EXPR_ANTIDERIVATIVE_GENERIC;
     options.proved    = (D_CFG_MATH_EXPR_ANTIDERIVATIVE_PROVED != 0);
     options.steps     = (size_t)(D_CFG_MATH_EXPR_ANTIDERIVATIVE_STEPS);
 

@@ -41,7 +41,9 @@
 * declarations after it; and redeclaration, what a name declared twice does,
 * an expr_redeclaration. expr_context: real_results, off by default, where a
 * real function outside its real domain gives its principal complex value;
-* on, a domain error (S272, S340); sums, series, limits and integrals, the
+* on, a domain error (S272, S340); precision, what a term is computed in, and
+* precision_units, how far off it may be for its own type to be enough
+* (program_precision.hpp); sums, series, limits and integrals, the
 * expr_sum_options, expr_series_options, expr_limit_options and
 * expr_quadrature_options of a text's own; most_terms, the most terms of a
 * text's finite sum or product, 0 for any number; and failures, what one of its
@@ -51,17 +53,19 @@
 * -------------
 *   cfg_expr.h's D_CFG_MATH_EXPR_DECLARE_* and D_CFG_MATH_EXPR_REDECLARE give
 * an expr_syntax's declarations, declaration_word and redeclaration made by
-* default: after the term alone, "where", and refused; and
-* D_CFG_MATH_EXPR_SUM_TERMS and D_CFG_MATH_EXPR_FAILURE an expr_context's
-* most_terms, 2^24, and failures, a value. It compiles from C++11, as the
-* run-time language does, and is empty below it.
+* default: after the term alone, "where", and refused; and an expr_context's
+* D_CFG_MATH_EXPR_PRECISION its precision, the type's own,
+* D_CFG_MATH_EXPR_PRECISION_UNITS its precision_units, 8,
+* D_CFG_MATH_EXPR_SUM_TERMS its most_terms, 2^24, and D_CFG_MATH_EXPR_FAILURE
+* its failures, a value. It compiles from C++11, as the run-time language does,
+* and is empty below it.
 *
 *
 * requires:  C++11 <--> C++26
 * path:      /inc/djinterp/modules/math/cpp/expr/expr_common_options.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.21
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -229,9 +233,16 @@ enum class expr_failure
 // does; and the most terms a call of sum or product takes, 0 for no limit, so
 // that a text from outside cannot ask for a sum without end; and what one that
 // has no value gives. Made by default, each is cfg_expr.h's knob's.
+//   And what a term itself is computed in (program_precision.hpp): its own
+// type, by default; a wider one, long double, or pairs of doubles, rounded once
+// at the end; or its own with a bound on its rounding errors beside it, and
+// pairs where that is more than precision_units units in the answer's last
+// place.
 struct expr_context
 {
     bool                    real_results;
+    expr_working_precision  precision;
+    std::size_t             precision_units;
     expr_sum_options        sums;
     expr_series_options     series;
     expr_limit_options      limits;
@@ -242,6 +253,9 @@ struct expr_context
     // complex results where no real one is; the calls' options the knobs'.
     expr_context() D_NOEXCEPT
         : real_results(false),
+          precision(static_cast<expr_working_precision>(
+              D_CFG_MATH_EXPR_PRECISION)),
+          precision_units(D_CFG_MATH_EXPR_PRECISION_UNITS),
           sums(),
           series(),
           limits(),
@@ -256,6 +270,9 @@ struct expr_context
         bool _real_results
     ) D_NOEXCEPT
         : real_results(_real_results),
+          precision(static_cast<expr_working_precision>(
+              D_CFG_MATH_EXPR_PRECISION)),
+          precision_units(D_CFG_MATH_EXPR_PRECISION_UNITS),
           sums(),
           series(),
           limits(),

@@ -499,7 +499,10 @@ and hypot not promised</td>
 <td>Correctly rounded exp, log, sin, cos, tan, atan, pow,
 hyperbolic</td>
 <td>binary64 exp and log (chunks 51 and 52), sin and cos (chunk 71), tan
-(chunk 78), each the plain form too; the rest from step 36 on</td>
+(chunk 78), each the plain form too; every pure body,
+<code>float</code>, <code>double</code> and <code>long double</code>,
+real, complex and quaternion (chunk 113, S816); the plain ones the C
+library's, unless a knob asks for ours</td>
 <td>yes, binary32 and binary64</td>
 <td>being taken from CORE-MATH function by function since 2025, binary32
 first (<code>cosf</code>, <code>sincosf</code>: patches of 2026-03)</td>
@@ -515,7 +518,7 @@ at run time</td>
 <td>done for the correctly rounded functions; all of them from step 36,
 as the roadmap's row G6 has it; under <code>D_CFG_MATH_LIBRARY</code> 0
 every function ours, the same bits wherever its type has the same format
-(chunk 73)</td>
+(chunk 73), whatever <code>long double</code> is (chunk 112)</td>
 <td>the same bits on every platform at run time; constant evaluation
 through the compilers adopting it</td>
 <td>no promise</td>
@@ -892,7 +895,9 @@ S352)</td>
 </tr>
 <tr class="odd">
 <td>Evaluation at any precision</td>
-<td>step 49</td>
+<td>in pairs of doubles, 106 bits, always or where a bound on the
+rounding errors asks for them (chunk 114, S825); any other precision
+step 49</td>
 <td>yes</td>
 <td>yes (MPFR)</td>
 <td>yes</td>
@@ -1056,9 +1061,10 @@ S746, S753)</td>
 </tr>
 <tr class="odd">
 <td>Antiderivatives</td>
-<td>done, by rules, each answer proved by its derivative; no decision
-procedure, and none in special functions (step 28, chunk 110, S795,
-S796)</td>
+<td>done, by rules, each answer proved by its derivative, by cases where
+asked, and with what was taken for granted said; no decision procedure,
+and none in special functions (step 28, chunks 110 and 114, S795, S796,
+S826, S827)</td>
 <td>yes (Risch in part, heuristics; special functions)</td>
 <td>no</td>
 <td>no</td>

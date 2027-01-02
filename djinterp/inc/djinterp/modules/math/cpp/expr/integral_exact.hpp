@@ -8,6 +8,9 @@
 * integrated by its parts, where it is a sum, a literal of a vector or a matrix,
 * a multiple of what holds the variable, piecewise, or a finite sum or an
 * integral over another variable; antiderivative.hpp says which.
+*   WHAT IS TAKEN not to be 0 is kept on the way (antiderivative_case.hpp's
+* tally) where anyone asks: an answer by cases, or a report. What reads the name
+* that a sum or an integral binds is seen to inside it.
 *   FROM ONE BOUND TO ANOTHER. The variable is a real number, or one above 0
 * where both bounds are. An antiderivative is not continuous everywhere: that of
 * 1 / (2 + cos(x)), 2 atan(tan(x / 2) / sqrt(3)) / sqrt(3), jumps at each odd
@@ -40,7 +43,7 @@
 * path:      /inc/djinterp/modules/math/cpp/expr/integral_exact.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -52,17 +55,22 @@ TABLE OF CONTENTS
          1.  expr_antiderive
          2.  expr_antiderive_each
              expr_threshold
+             expr_limit_from
              expr_antiderive_branches
+             expr_antiderive_within
              expr_antiderive_bound
+         3.  expr_slope_finder
     2.  An integral between two terms
          1.  expr_is_continuous
          2.  expr_break_finder
          3.  expr_value_from
              expr_agreement
-             expr_calls_of
-             expr_plainest
          4.  expr_integral_error
              expr_not_below
+             expr_integral_found
+         5.  expr_integral_finder
+    3.  What an entry gives
+         1.  expr_answered
              expr_integral_exact
 2.  THE ENTRIES, DEFINED
     --------------------
@@ -103,7 +111,9 @@ TABLE OF CONTENTS
       ( defined(DJINTERP_MATH_EXPR_ANTIDERIVATIVE_WRITER_HPP) &&              \
         !defined(D_INTERNAL_MATH_EXPR_READ_ANTIDERIVATIVE_WRITER) )    ||     \
       ( defined(DJINTERP_MATH_EXPR_ANTIDERIVATIVE_RULE_HPP) &&                \
-        !defined(D_INTERNAL_MATH_EXPR_READ_ANTIDERIVATIVE_RULE) ) ) )
+        !defined(D_INTERNAL_MATH_EXPR_READ_ANTIDERIVATIVE_RULE) )      ||     \
+      ( defined(DJINTERP_MATH_EXPR_ANTIDERIVATIVE_CASE_HPP) &&                \
+        !defined(D_INTERNAL_MATH_EXPR_READ_ANTIDERIVATIVE_CASE) ) ) )
     // not yet: that header includes this one again at its end
     #undef DJINTERP_MATH_EXPR_INTEGRAL_EXACT_HPP
 #endif
@@ -123,6 +133,7 @@ TABLE OF CONTENTS
 #include "../math_common.hpp"           // NS_MATH
 #include "../value.hpp"                 // value
 #include "./antiderivative.hpp"         // expr_antiderivative, expr_integral
+#include "./antiderivative_case.hpp"    // expr_by_cases, expr_cases_of
 #include "./antiderivative_options.hpp" // expr_antiderivative_options
 #include "./antiderivative_rule.hpp"    // expr_antiderivative_solver
 #include "./binder.hpp"                 // expr_bound, expr_bound_of
@@ -130,7 +141,8 @@ TABLE OF CONTENTS
 #include "./domain.hpp"                 // expr_declarations
 #include "./evaluate.hpp"               // expr_evaluate
 #include "./expr_common.hpp"            // expr_result
-#include "./limit_exact.hpp"            // expr_limit_term
+#include "./limit_exact.hpp"            // expr_limit_exact
+#include "./memory_reserve.hpp"         // expr_memory_reserve
 #include "./numeric.hpp"                // expr_integrate
 #include "./numeric_options.hpp"        // expr_quadrature_options
 #include "./operator.hpp"               // expr_op, expr_op_kind
@@ -155,15 +167,15 @@ NS_INTERNAL
     //   function: whether an antiderivative of _term by _variable is found, and
     // it, not simplified, to _out: by the rules where they read it; or of its
     // parts, where it is a sum, a literal, a multiple of what holds the
-    // variable, piecewise, or a call that binds another. _steps counts what the
-    // rules made.
+    // variable, piecewise, or a call that binds another. _tally counts what the
+    // rules made, and has what they took not to be 0.
     inline bool
     expr_antiderive(
         const expr_term&                   _term,
         const std::string&                 _variable,
         const expr_declarations&           _declared,
         const expr_antiderivative_options& _options,
-        std::size_t&                       _steps,
+        expr_antiderive_tally&             _tally,
         expr_term&                         _out
     );
 
@@ -183,7 +195,7 @@ NS_INTERNAL
         const std::string&                 _variable,
         const expr_declarations&           _declared,
         const expr_antiderivative_options& _options,
-        std::size_t&                       _steps,
+        expr_antiderive_tally&             _tally,
         expr_term&                         _out
     )
     {
@@ -193,7 +205,7 @@ NS_INTERNAL
         {
             const expr_term part = parts[i];
 
-            if (!expr_antiderive(part, _variable, _declared, _options, _steps,
+            if (!expr_antiderive(part, _variable, _declared, _options, _tally,
                                  parts[i]))
             {
                 return false;
@@ -245,6 +257,36 @@ NS_INTERNAL
         return true;
     }
 
+    // expr_limit_from
+    //   function: the limit of _term as _variable nears _point from below it,
+    // or with _above from above; and it, where it is finite, to _out; and what
+    // it took not to be 0 to _tally.
+    inline expr_limit_reached
+    expr_limit_from(
+        const expr_term&         _term,
+        const std::string&       _variable,
+        const expr_term&         _point,
+        bool                     _above,
+        const expr_declarations& _declared,
+        expr_antiderive_tally&   _tally,
+        expr_term&               _out
+    )
+    {
+        expr_limit_options options;
+
+        options.side    = ( (_above) ? expr_limit_side::right
+                                     : expr_limit_side::left );
+        options.generic = true;
+
+        const expr_limit_found found = expr_limit_exact(
+            _term, _variable, _point, options, _declared);
+
+        _tally.assumed.insert(_tally.assumed.end(), found.assumed.begin(),
+                              found.assumed.end());
+
+        return expr_limit_written(found, _out);
+    }
+
     // expr_antiderive_branches
     //   function: of piecewise's arguments: each branch by its own, where no
     // condition reads the variable; or where each is that it is below a number,
@@ -256,7 +298,7 @@ NS_INTERNAL
         const std::string&                 _variable,
         const expr_declarations&           _declared,
         const expr_antiderivative_options& _options,
-        std::size_t&                       _steps,
+        expr_antiderive_tally&             _tally,
         expr_term&                         _out
     )
     {
@@ -293,7 +335,7 @@ NS_INTERNAL
             const std::size_t j    = ( (i < parts.size()) ? i : i - 1 );
             const expr_term   part = parts[j];
 
-            if (!expr_antiderive(part, _variable, _declared, _options, _steps,
+            if (!expr_antiderive(part, _variable, _declared, _options, _tally,
                                  parts[j]))
             {
                 return false;
@@ -307,7 +349,6 @@ NS_INTERNAL
                                             ? 2 * i + 3
                                             : 2 * i + 2 );
             const expr_term    here = expr_number(at[i]);
-            expr_limit_options side;
             expr_term          ends[2];
 
             if (next >= parts.size())
@@ -315,21 +356,12 @@ NS_INTERNAL
                 break;
             }
 
-            side.side = ( (above) ? expr_limit_side::right
-                                  : expr_limit_side::left );
-
-            const bool before =
-                (expr_limit_term(parts[2 * i + 1], _variable, here, side,
-                                 _declared, ends[0]) ==
-                     expr_limit_reached::finite);
-
-            side.side = ( (above) ? expr_limit_side::left
-                                  : expr_limit_side::right );
-
             // one that does not end there: no number would do
-            if ( (!before) ||
-                 (expr_limit_term(parts[next], _variable, here, side,
-                                  _declared, ends[1]) !=
+            if ( (expr_limit_from(parts[2 * i + 1], _variable, here, above,
+                                  _declared, _tally, ends[0]) !=
+                      expr_limit_reached::finite)  ||
+                 (expr_limit_from(parts[next], _variable, here, !above,
+                                  _declared, _tally, ends[1]) !=
                       expr_limit_reached::finite) )
             {
                 continue;
@@ -340,8 +372,10 @@ NS_INTERNAL
                 _declared);
             value           none(0);
 
-            parts[next] = ( ( (expr_exact_number(gap, none)) &&
-                              (expr_is_exactly(none, 0)) )
+            // nor one that has no value
+            parts[next] = ( ( ( (expr_exact_number(gap, none)) &&
+                                (expr_is_exactly(none, 0)) ) ||
+                              (expr_lacks_value(gap)) )
                                 ? parts[next]
                                 : expr_application(expr_op(expr_op_kind::add),
                                                    parts[next], gap) );
@@ -352,6 +386,23 @@ NS_INTERNAL
         return true;
     }
 
+    // expr_antiderive_within
+    //   function: of _bound's body's antiderivative, _out, those parts that are
+    // taken not to be 0 (antiderivative_case.hpp) and read the name bound: each
+    // is seen to here, for that name's values, as the options ask: by the
+    // body's cases, or told to _tally, or false, _out refused. _within is what
+    // the body's own search kept.
+    inline bool
+    expr_antiderive_within(
+        const expr_bound&                  _bound,
+        const std::string&                 _variable,
+        const expr_declarations&           _declared,
+        const expr_antiderivative_options& _options,
+        const expr_antiderive_tally&       _within,
+        expr_antiderive_tally&             _tally,
+        expr_term&                         _out
+    );
+
     // expr_antiderive_bound
     //   function: of a finite sum, or an integral, whose bounds do not read the
     // variable: the same of its body's.
@@ -361,7 +412,7 @@ NS_INTERNAL
         const std::string&                 _variable,
         const expr_declarations&           _declared,
         const expr_antiderivative_options& _options,
-        std::size_t&                       _steps,
+        expr_antiderive_tally&             _tally,
         expr_term&                         _out
     )
     {
@@ -374,8 +425,10 @@ NS_INTERNAL
             return false;
         }
 
-        expr_bound bound = read.value();
-        expr_term  body;
+        expr_bound              bound = read.value();
+        const expr_declarations inside = expr_declared_inside(bound, _declared);
+        expr_antiderive_tally   within(_tally.asked);
+        expr_term               body;
 
         for (std::size_t i = 0; i < bound.bounds.size(); ++i)
         {
@@ -388,9 +441,15 @@ NS_INTERNAL
             }
         }
 
-        if (!expr_antiderive(bound.body, _variable,
-                             expr_declared_inside(bound, _declared), _options,
-                             _steps, body))
+        const bool found = expr_antiderive(bound.body, _variable, inside,
+                                           _options, within, body);
+
+        _tally.steps += within.steps;
+
+        if ( (!found) ||
+             ( (_tally.asked) &&
+               (!expr_antiderive_within(bound, _variable, inside, _options,
+                                        within, _tally, body)) ) )
         {
             return false;
         }
@@ -407,7 +466,7 @@ NS_INTERNAL
         const std::string&                 _variable,
         const expr_declarations&           _declared,
         const expr_antiderivative_options& _options,
-        std::size_t&                       _steps,
+        expr_antiderive_tally&             _tally,
         expr_term&                         _out
     )
     {
@@ -429,10 +488,18 @@ NS_INTERNAL
             const bool                 found =
                 solver.solved(expr_simplify(_term, _declared), _out);
 
-            _steps += solver.steps();
+            _tally.steps += solver.steps();
 
             if (found)
             {
+                if (_tally.asked)
+                {
+                    const std::vector<expr_term> taken = solver.assumed();
+
+                    _tally.assumed.insert(_tally.assumed.end(), taken.begin(),
+                                          taken.end());
+                }
+
                 return true;
             }
         }
@@ -450,7 +517,7 @@ NS_INTERNAL
         if (expr_binding_of(expr_op_of(_term)) != expr_binding::none)
         {
             return expr_antiderive_bound(_term, _variable, _declared, _options,
-                                         _steps, _out);
+                                         _tally, _out);
         }
 
         // by kind
@@ -464,36 +531,233 @@ NS_INTERNAL
             case expr_op_kind::matrix:
             case expr_op_kind::row:
                 return expr_antiderive_each(_term, 0, n, _variable, _declared,
-                                            _options, _steps, _out);
+                                            _options, _tally, _out);
             case expr_op_kind::mul:
                 // a factor that does not read it, on its own side
                 if ( (n == 2) && (!expr_holds_variable(operands[0],
                                                        _variable)) )
                 {
                     return expr_antiderive_each(_term, 1, 2, _variable,
-                                                _declared, _options, _steps,
+                                                _declared, _options, _tally,
                                                 _out);
                 }
 
                 return ( (n == 2)                                        &&
                          (!expr_holds_variable(operands[1], _variable))  &&
                          (expr_antiderive_each(_term, 0, 1, _variable,
-                                               _declared, _options, _steps,
+                                               _declared, _options, _tally,
                                                _out)) );
             case expr_op_kind::div:
                 return ( (!expr_holds_variable(operands[1], _variable)) &&
                          (expr_antiderive_each(_term, 0, 1, _variable,
-                                               _declared, _options, _steps,
+                                               _declared, _options, _tally,
                                                _out)) );
             case expr_op_kind::call:
                 return ( (expr_op_of(_term).function == "piecewise") &&
                          (expr_antiderive_branches(_term, _variable, _declared,
-                                                   _options, _steps, _out)) );
+                                                   _options, _tally, _out)) );
             default:
                 break;
         }
 
         return false;
+    }
+
+    // 1.1.3
+    // expr_slope_finder
+    //   class: what finds an antiderivative by _variable, for its cases
+    // (antiderivative_case.hpp): of one term, the integrand; and within a call
+    // that binds another variable, _bound's, which that may be.
+    class expr_slope_finder
+        : public expr_case_finder
+    {
+    public:
+        expr_slope_finder(
+            const std::string&                 _variable,
+            const expr_declarations&           _declared,
+            const expr_antiderivative_options& _options,
+            const expr_bound*                  _bound
+        )
+            : expr_case_finder(),
+              m_variable(_variable),
+              m_declared(_declared),
+              m_options(_options),
+              m_bound(_bound)
+        {}
+
+        expr_result<expr_term>
+        found(
+            const std::vector<expr_term>& _terms,
+            expr_antiderive_tally&        _tally
+        ) D_OVERRIDE
+        {
+            expr_term made;
+
+            if (expr_antiderive(_terms[0], m_variable, m_declared, m_options,
+                                _tally, made))
+            {
+                return ok<expr_term, expr_error>(expr_simplify(made,
+                                                               m_declared));
+            }
+
+            const bool spent = ( (m_options.steps != 0) &&
+                                 (_tally.steps > m_options.steps) );
+
+            return err<expr_term, expr_error>(
+                expr_error(expr_status::no_closed_form,
+                           expr_no_offset,
+                           std::string("expr_antiderivative: no antiderivative "
+                                       "by the rules") +
+                               ( (spent) ? " in the steps allowed" : "" )));
+        }
+
+        bool
+        is_answer(
+            const expr_term&              _answer,
+            const std::vector<expr_term>& _terms
+        ) D_OVERRIDE
+        {
+            const expr_result<expr_term> slope =
+                expr_derivative(_answer, m_variable, m_declared);
+
+            return ( (slope.is_ok()) &&
+                     (expr_is_same(slope.value(), _terms[0], _answer,
+                                   m_declared)) );
+        }
+
+        const std::string&
+        variable() const D_OVERRIDE
+        {
+            return m_variable;
+        }
+
+        // parts_of
+        //   within a call that binds a name, those that read it.
+        std::vector<expr_term>
+        parts_of(
+            const expr_term&         _answer,
+            const expr_declarations& _declared
+        ) D_OVERRIDE
+        {
+            std::vector<expr_term> all;
+            std::vector<expr_term> made;
+
+            expr_divided_by(_answer, m_variable, _declared, false, all);
+
+            for (std::size_t i = 0; i < all.size(); ++i)
+            {
+                if ( (m_bound == D_NULLPTR) ||
+                     (expr_holds_variable(all[i], m_bound->variable)) )
+                {
+                    made.push_back(all[i]);
+                }
+            }
+
+            return made;
+        }
+
+        // is_met
+        //   whether the variable _bound binds goes there too: a number between
+        // its bounds, where those are numbers.
+        bool
+        is_met(
+            const expr_zero&         _zero,
+            const expr_declarations& _declared
+        ) D_OVERRIDE
+        {
+            value at(0);
+            value ends[2];
+
+            if ( (m_bound == D_NULLPTR)                 ||
+                 (_zero.variable != m_bound->variable)  ||
+                 (!expr_exact_number(_zero.at, at))     ||
+                 (!expr_complex_real_number(at))        ||
+                 (m_bound->bounds.size() != 2) )
+            {
+                return expr_zero_allowed(_zero, _declared);
+            }
+
+            for (int i = 0; i < 2; ++i)
+            {
+                if ( (!expr_exact_number(expr_simplify(m_bound->bounds[i],
+                                                       _declared),
+                                         ends[i])) ||
+                     (!expr_complex_real_number(ends[i])) )
+                {
+                    return expr_zero_allowed(_zero, _declared);
+                }
+            }
+
+            const int lower = ( (ends[1] < ends[0]) ? 1 : 0 );
+
+            return ( (!(at < ends[lower]))      &&
+                     (!(ends[1 - lower] < at))  &&
+                     (expr_zero_allowed(_zero, _declared)) );
+        }
+
+    private:
+        std::string                 m_variable;
+        expr_declarations           m_declared;
+        expr_antiderivative_options m_options;
+        const expr_bound*           m_bound;
+    };
+
+    inline bool
+    expr_antiderive_within(
+        const expr_bound&                  _bound,
+        const std::string&                 _variable,
+        const expr_declarations&           _declared,
+        const expr_antiderivative_options& _options,
+        const expr_antiderive_tally&       _within,
+        expr_antiderive_tally&             _tally,
+        expr_term&                         _out
+    )
+    {
+        const std::vector<expr_term> terms(1, _bound.body);
+        std::vector<expr_term>       own;
+        expr_slope_finder            finder(_variable, _declared, _options,
+                                            &_bound);
+
+        _tally.told.insert(_tally.told.end(), _within.told.begin(),
+                           _within.told.end());
+
+        // its own, or the whole's
+        for (std::size_t i = 0; i < _within.assumed.size(); ++i)
+        {
+            const expr_term& part = _within.assumed[i];
+
+            ( (expr_holds_variable(part, _bound.variable)) ? own
+                                                           : _tally.assumed )
+                .push_back(part);
+        }
+
+        const std::vector<expr_case> cases = expr_cases_of(
+            finder, terms, expr_simplify(_out, _declared), own,
+            std::vector<expr_term>(), _declared,
+            (_options.generic == expr_generic::refused));
+
+        if ( (cases.empty()) ||
+             (_options.generic != expr_generic::cases) )
+        {
+            for (std::size_t i = 0; i < cases.size(); ++i)
+            {
+                _tally.told.push_back(cases[i].part);
+            }
+
+            return ( (cases.empty()) ||
+                     (_options.generic == expr_generic::assumed) );
+        }
+
+        const expr_result<expr_term> made = expr_by_cases(
+            finder, terms, _declared, std::vector<expr_term>(), _options.steps,
+            _tally);
+
+        if (made.is_ok())
+        {
+            _out = made.value();
+        }
+
+        return made.is_ok();
     }
 
 NS_END  // internal
@@ -998,12 +1262,13 @@ NS_INTERNAL
             expr_term      (&_out)[3]
         ) const
         {
-            const expr_term              zero   = expr_number(value(0));
-            const expr_result<expr_term> first  = expr_derivative(
-                _u, m_variable, m_declared);
-            const expr_result<expr_term> second =
+            const expr_derivative_options brief(expr_derivative_form::powers);
+            const expr_term               zero   = expr_number(value(0));
+            const expr_result<expr_term>  first  = expr_derivative(
+                _u, m_variable, m_declared, brief);
+            const expr_result<expr_term>  second =
                 ( (first.is_ok()) ? expr_derivative(first.value(), m_variable,
-                                                    m_declared)
+                                                    m_declared, brief)
                                   : first );
 
             if ( (second.is_err()) ||
@@ -1111,25 +1376,18 @@ NS_INTERNAL
 
     // 1.2.3
     // expr_value_from
-    //   function: the limit of _term as _variable nears _point from below it,
-    // or with _above from above; and it, where it is finite, to _out.
+    //   function: expr_limit_from's; but its value where _term is continuous.
     inline expr_limit_reached
     expr_value_from(
         const expr_term&         _term,
         const std::string&       _variable,
         const expr_term&         _point,
         bool                     _above,
-        bool                     _generic,
         const expr_declarations& _declared,
+        expr_antiderive_tally&   _tally,
         expr_term&               _out
     )
     {
-        expr_limit_options options;
-
-        options.side    = ( (_above) ? expr_limit_side::right
-                                     : expr_limit_side::left );
-        options.generic = _generic;
-
         // at a bound not known above 0 the variable is a real number alone
         expr_declarations there = _declared;
 
@@ -1147,8 +1405,8 @@ NS_INTERNAL
             return expr_limit_reached::finite;
         }
 
-        return expr_limit_term(_term, _variable, _point, options, _declared,
-                               _out);
+        return expr_limit_from(_term, _variable, _point, _above, _declared,
+                               _tally, _out);
     }
 
     // expr_agreement
@@ -1190,67 +1448,6 @@ NS_INTERNAL
                                                                          : -1 );
     }
 
-    // expr_calls_of
-    //   function: how many functions _term calls, but for roots.
-    inline std::size_t
-    expr_calls_of(
-        const expr_term& _term
-    )
-    {
-        if (!expr_is_application(_term))
-        {
-            return 0;
-        }
-
-        const expr_op&                op = expr_op_of(_term);
-        const std::vector<expr_term>& x  = expr_operands_of(_term);
-        std::size_t                   n  =
-            ( ( (op.kind == expr_op_kind::call) && (op.function != "sqrt") &&
-                (op.function != "cbrt") )
-                  ? 1
-                  : 0 );
-
-        for (std::size_t i = 0; i < x.size(); ++i)
-        {
-            n += expr_calls_of(x[i]);
-        }
-
-        return n;
-    }
-
-    // expr_plainest
-    //   function: _term, which does not read _variable, simplified, and as the
-    // forms write it, its functions' values those they know: the one that calls
-    // fewer functions, or the smaller.
-    inline expr_term
-    expr_plainest(
-        const expr_term&                   _term,
-        const std::string&                 _variable,
-        const expr_declarations&           _declared,
-        const expr_antiderivative_options& _options
-    )
-    {
-        const expr_term            plain = expr_simplify(_term, _declared);
-        expr_antiderivative_solver forms(_options, _variable, _declared);
-        expr_term                  other;
-
-        if (!forms.valued(plain, other))
-        {
-            return plain;
-        }
-
-        other = expr_simplify(other, _declared);
-
-        const std::size_t calls[2] = { expr_calls_of(plain),
-                                       expr_calls_of(other) };
-
-        return ( ( (calls[1] < calls[0]) ||
-                   ( (calls[1] == calls[0]) &&
-                     (expr_size_of(other) <= expr_size_of(plain)) ) )
-                     ? other
-                     : plain );
-    }
-
     // 1.2.4
     // expr_integral_error
     //   function: expr_integral's error of _status, and why.
@@ -1276,18 +1473,19 @@ NS_INTERNAL
                  (expr_known_nonnegative(_term, _declared)) );
     }
 
-    // expr_integral_exact
+    // expr_integral_found
     //   function: expr_integral's work, its terms sound: between two numbers
     // that of each piece from one break of the antiderivative to the next; and
-    // between other terms, that of one continuous.
+    // between other terms, that of one continuous. _tally is expr_antiderive's.
     inline expr_result<expr_term>
-    expr_integral_exact(
+    expr_integral_found(
         const expr_term&                   _term,
         const std::string&                 _variable,
         const expr_term&                   _from,
         const expr_term&                   _to,
         const expr_declarations&           _declared,
-        const expr_antiderivative_options& _options
+        const expr_antiderivative_options& _options,
+        expr_antiderive_tally&             _tally
     )
     {
         typedef expr_limit_reached reached;
@@ -1298,7 +1496,6 @@ NS_INTERNAL
         long double       x[2]    = { 0.0L, 0.0L };
         bool              numbers = true;
         expr_term         found;
-        std::size_t       steps   = 0;
 
         // over no range
         if ( (expr_same_term(ends[0], ends[1])) &&
@@ -1326,8 +1523,9 @@ NS_INTERNAL
 
             for (std::size_t i = 0; i < elements.size(); ++i)
             {
-                const expr_result<expr_term> element = expr_integral_exact(
-                    elements[i], _variable, _from, _to, _declared, _options);
+                const expr_result<expr_term> element = expr_integral_found(
+                    elements[i], _variable, _from, _to, _declared, _options,
+                    _tally);
 
                 if (element.is_err())
                 {
@@ -1341,7 +1539,7 @@ NS_INTERNAL
                 expr_application(expr_op_of(body), elements));
         }
 
-        if (!expr_antiderive(body, _variable, inside, _options, steps, found))
+        if (!expr_antiderive(body, _variable, inside, _options, _tally, found))
         {
             return expr_integral_error(expr_status::no_closed_form,
                                        "no antiderivative by the rules");
@@ -1386,8 +1584,8 @@ NS_INTERNAL
             for (int side = 0; side < 2; ++side)
             {
                 const reached to = expr_value_from(
-                    found, _variable, at[side], (side == 0), _options.generic,
-                    inside, of[side]);
+                    found, _variable, at[side], (side == 0), inside, _tally,
+                    of[side]);
 
                 if (to == reached::unknown)
                 {
@@ -1434,6 +1632,187 @@ NS_INTERNAL
                            "between the bounds") );
     }
 
+    // 1.2.5
+    // expr_integral_finder
+    //   class: what finds an integral by _variable, for its cases
+    // (antiderivative_case.hpp): of the integrand and the two bounds.
+    class expr_integral_finder
+        : public expr_case_finder
+    {
+    public:
+        expr_integral_finder(
+            const std::string&                 _variable,
+            const expr_declarations&           _declared,
+            const expr_antiderivative_options& _options
+        )
+            : expr_case_finder(),
+              m_variable(_variable),
+              m_declared(_declared),
+              m_options(_options)
+        {}
+
+        expr_result<expr_term>
+        found(
+            const std::vector<expr_term>& _terms,
+            expr_antiderive_tally&        _tally
+        ) D_OVERRIDE
+        {
+            return expr_integral_found(_terms[0], m_variable, _terms[1],
+                                       _terms[2], m_declared, m_options,
+                                       _tally);
+        }
+
+        bool
+        is_answer(
+            const expr_term&              _answer,
+            const std::vector<expr_term>& _terms
+        ) D_OVERRIDE
+        {
+            expr_antiderive_tally        tally(false);
+            const expr_result<expr_term> there = found(_terms, tally);
+
+            return ( (there.is_ok()) &&
+                     (expr_is_same(_answer, there.value(), _answer,
+                                   m_declared)) );
+        }
+
+        const std::string&
+        variable() const D_OVERRIDE
+        {
+            return m_variable;
+        }
+
+        std::vector<expr_term>
+        parts_of(
+            const expr_term&         _answer,
+            const expr_declarations& _declared
+        ) D_OVERRIDE
+        {
+            std::vector<expr_term> made;
+
+            expr_divided_by(_answer, m_variable, _declared, false, made);
+
+            return made;
+        }
+
+    private:
+        std::string                 m_variable;
+        expr_declarations           m_declared;
+        expr_antiderivative_options m_options;
+    };
+
+NS_END  // internal
+
+// 1.3    What an entry gives
+//------------------------------------------------------------------------------
+NS_INTERNAL
+
+    // 1.3.1
+    // expr_answered
+    //   function: _finder's answer of _terms, as _options have what may be 0:
+    // by cases; or refused, by _who, where it takes a part that matters not to
+    // be; or as it is. And what it says of itself, to _report where it is not
+    // null: what it is refused for, too. None of an integrand that has no value
+    // whatever its variables are (simplify.hpp's expr_lacks_value); and the
+    // error no_memory, where memory ran out (memory_reserve.hpp).
+    inline expr_result<expr_term>
+    expr_answered(
+        expr_case_finder&                  _finder,
+        const std::vector<expr_term>&      _terms,
+        const expr_declarations&           _declared,
+        const expr_antiderivative_options& _options,
+        const char*                        _who,
+        expr_antiderivative_report*        _report
+    )
+    {
+        if (expr_lacks_value(expr_simplify(_terms[0], _declared)))
+        {
+            return err<expr_term, expr_error>(
+                expr_error(expr_status::no_closed_form,
+                           expr_no_offset,
+                           std::string(_who) +
+                               ": an integrand that has no value"));
+        }
+
+        const std::vector<expr_term> none;
+        const bool                   cases   =
+            (_options.generic == expr_generic::cases);
+        const bool                   refuses =
+            (_options.generic == expr_generic::refused);
+        expr_antiderive_tally        tally( (cases) || (refuses) ||
+                                            (_report != D_NULLPTR) );
+        const expr_result<expr_term> answer =
+            ( (cases) ? expr_by_cases(_finder, _terms, _declared, none,
+                                      _options.steps, tally)
+                      : _finder.found(_terms, tally) );
+
+        if (_report != D_NULLPTR)
+        {
+            _report->steps = tally.steps;
+            _report->assumed.clear();
+        }
+
+        // stopped, and not refused
+        if (expr_memory_reserve::is_short())
+        {
+            return err<expr_term, expr_error>(expr_no_memory());
+        }
+
+        if ( (cases) || (!tally.asked) || (answer.is_err()) )
+        {
+            return answer;
+        }
+
+        const std::vector<expr_case> taken = expr_cases_of(
+            _finder, _terms, answer.value(), tally.assumed, none, _declared,
+            (_report == D_NULLPTR));
+
+        if (_report != D_NULLPTR)
+        {
+            for (std::size_t i = 0; i < taken.size(); ++i)
+            {
+                _report->assumed.push_back(taken[i].part);
+            }
+
+            _report->assumed.insert(_report->assumed.end(), tally.told.begin(),
+                                    tally.told.end());
+        }
+
+        return ( ( (refuses) && (!taken.empty()) )
+                     ? err<expr_term, expr_error>(
+                           expr_error(expr_status::no_closed_form,
+                                      expr_no_offset,
+                                      std::string(_who) +
+                                          ": no antiderivative by the rules "
+                                          "but one that divides by what may "
+                                          "be 0"))
+                     : answer );
+    }
+
+    // expr_integral_exact
+    //   function: expr_integral's answer, its terms sound, with no report: what
+    // the fold of a value and simplification ask.
+    inline expr_result<expr_term>
+    expr_integral_exact(
+        const expr_term&                   _term,
+        const std::string&                 _variable,
+        const expr_term&                   _from,
+        const expr_term&                   _to,
+        const expr_declarations&           _declared,
+        const expr_antiderivative_options& _options
+    )
+    {
+        const expr_term      terms[3] = { _term, _from, _to };
+        expr_integral_finder finder(_variable, _declared, _options);
+
+        return expr_answered(finder,
+                             std::vector<expr_term>(terms, terms + 3),
+                             _declared,
+                             _options,
+                             "expr_integral",
+                             D_NULLPTR);
+    }
+
 NS_END  // internal
 
 
@@ -1451,12 +1830,11 @@ expr_antiderivative(
     const expr_term&                   _term,
     const std::string&                 _variable,
     const expr_declarations&           _declared,
-    const expr_antiderivative_options& _options
+    const expr_antiderivative_options& _options,
+    expr_antiderivative_report*        _report
 )
 {
-    const expr_declaration of    = expr_domain_of(_declared, _variable);
-    expr_term              found;
-    std::size_t            steps = 0;
+    const expr_declaration of = expr_domain_of(_declared, _variable);
 
     // a term made by default
     if (_term.empty())
@@ -1476,25 +1854,25 @@ expr_antiderivative(
         return err<expr_term, expr_error>(checked.error());
     }
 
-    // by a matrix or a quaternion; or none found
-    if ( (of.domain == expr_domain::matrix)      ||
-         (of.domain == expr_domain::quaternion)  ||
-         (!internal::expr_antiderive(_term, _variable, _declared, _options,
-                                     steps, found)) )
+    // by a matrix or a quaternion
+    if ( (of.domain == expr_domain::matrix) ||
+         (of.domain == expr_domain::quaternion) )
     {
-        const bool spent = ( (_options.steps != 0) &&
-                             (steps > _options.steps) );
-
         return err<expr_term, expr_error>(
             expr_error(expr_status::no_closed_form,
                        expr_no_offset,
-                       std::string("expr_antiderivative: no antiderivative "
-                                   "by the rules") +
-                           ( (spent) ? " in the steps allowed" : "" )));
+                       "expr_antiderivative: by a matrix or a quaternion"));
     }
 
-    return ok<expr_term, expr_error>(expr_simplify(found,
-                                                   _declared));
+    internal::expr_slope_finder finder(_variable, _declared, _options,
+                                       D_NULLPTR);
+
+    return internal::expr_answered(finder,
+                                   std::vector<expr_term>(1, _term),
+                                   _declared,
+                                   _options,
+                                   "expr_antiderivative",
+                                   _report);
 }
 
 // 2.2    An integral
@@ -1509,15 +1887,17 @@ expr_integral(
     const expr_term&                   _from,
     const expr_term&                   _to,
     const expr_declarations&           _declared,
-    const expr_antiderivative_options& _options
+    const expr_antiderivative_options& _options,
+    expr_antiderivative_report*        _report
 )
 {
-    const expr_term* const terms[] = { &_term, &_from, &_to };
+    const expr_term              given[3] = { _term, _from, _to };
+    const std::vector<expr_term> terms(given, given + 3);
 
     // each made, and its calls sound
-    for (std::size_t i = 0; i < 3; ++i)
+    for (std::size_t i = 0; i < terms.size(); ++i)
     {
-        if (terms[i]->empty())
+        if (terms[i].empty())
         {
             return err<expr_term, expr_error>(
                 expr_error(expr_status::missing_operand,
@@ -1527,7 +1907,7 @@ expr_integral(
         }
 
         const expr_result<bool> checked =
-            internal::expr_calls_checked(*terms[i]);
+            internal::expr_calls_checked(terms[i]);
 
         if (checked.is_err())
         {
@@ -1535,7 +1915,7 @@ expr_integral(
         }
 
         if ( (i > 0) &&
-             (internal::expr_holds_variable(*terms[i], _variable)) )
+             (internal::expr_holds_variable(terms[i], _variable)) )
         {
             return err<expr_term, expr_error>(
                 expr_error(expr_status::bad_binding,
@@ -1545,12 +1925,14 @@ expr_integral(
         }
     }
 
-    return internal::expr_integral_exact(_term,
-                                         _variable,
-                                         _from,
-                                         _to,
-                                         _declared,
-                                         _options);
+    internal::expr_integral_finder finder(_variable, _declared, _options);
+
+    return internal::expr_answered(finder,
+                                   terms,
+                                   _declared,
+                                   _options,
+                                   "expr_integral",
+                                   _report);
 }
 
 NS_END  // math

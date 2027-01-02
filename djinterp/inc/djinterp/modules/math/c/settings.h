@@ -13,9 +13,9 @@
 * file's `math.eval_type = double` has every value computed in double.
 *   THE LANGUAGE DOES NOT READ THEM. expr.h's calls take their options, and
 * those of C++ theirs: a program reads the settings in force into them with
-* d_math_settings_syntax, d_math_settings_context and
-* d_math_settings_antiderivative, once, before it computes. The djin's commands
-* do.
+* d_math_settings_syntax, d_math_settings_context, d_math_settings_derivative
+* and d_math_settings_antiderivative, once, before it computes. The djin's
+* commands do.
 *   A number the row takes and the language does not, as a tolerance of 2, is
 * refused where it is used, by the call it is given to.
 *
@@ -45,7 +45,7 @@
 * path:      /inc/djinterp/modules/math/c/settings.h
 * link(s):   /docs/djinterp/c/option/knob_and_option.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -62,7 +62,8 @@ TABLE OF CONTENTS
     2.  d_math_settings_syntax
     3.  d_math_settings_context
     4.  d_math_settings_eval_type
-    5.  d_math_settings_antiderivative
+    5.  d_math_settings_derivative
+    6.  d_math_settings_antiderivative
 */
 
 #ifndef DJINTERP_C_MATH_SETTINGS_H
@@ -135,6 +136,20 @@ D_EXTERN_C_BEGIN
       D_OPTION_ENV_BOOL("expr_real_results",                                   \
                         0,                                                     \
                         "sqrt(-4) is a domain error, not 2im"))                \
+    X(m, expr_precision,                                                       \
+      D_OPTION_ENV_CHOICE_KNOB("expr_precision",                               \
+                               dj_internal_math_term_precisions,               \
+                               D_CFG_MATH_EXPR_PRECISION,                      \
+                               "what a term is computed in: its own type, "    \
+                               "a wider one, pairs of doubles, or pairs "      \
+                               "where they are needed"))                       \
+    X(m, expr_precision_units,                                                 \
+      D_OPTION_ENV_INT_RANGE_KNOB("expr_precision_units",                      \
+                                  D_CFG_MATH_EXPR_PRECISION_UNITS,             \
+                                  0,                                           \
+                                  D_INTERNAL_MATH_SETTING_MOST,                \
+                                  "the units in the answer's last place "      \
+                                  "beyond which pairs are needed"))            \
     X(m, expr_summation,                                                       \
       D_OPTION_ENV_CHOICE_KNOB("expr_summation",                               \
                                dj_internal_math_summations,                    \
@@ -307,6 +322,11 @@ D_EXTERN_C_BEGIN
                                   D_INTERNAL_MATH_SETTING_MOST,                \
                                   "the most steps an exact integral is "       \
                                   "sought in; 0 for no limit"))                \
+    X(m, expr_derivative_form,                                                 \
+      D_OPTION_ENV_CHOICE_KNOB("expr_derivative_form",                         \
+                               dj_internal_math_forms,                         \
+                               D_CFG_MATH_EXPR_DERIVATIVE_FORM,                \
+                               "how a quotient's derivative is written"))      \
     X(m, expr_antiderivative_logarithm,                                        \
       D_OPTION_ENV_CHOICE_KNOB("expr_antiderivative_logarithm",                \
                                dj_internal_math_logarithms,                    \
@@ -314,10 +334,11 @@ D_EXTERN_C_BEGIN
                                "how an antiderivative's logarithm is "         \
                                "written"))                                     \
     X(m, expr_antiderivative_generic,                                          \
-      D_OPTION_ENV_BOOL_KNOB("expr_antiderivative_generic",                    \
-                             D_CFG_MATH_EXPR_ANTIDERIVATIVE_GENERIC,           \
-                             "an antiderivative takes what is not known for "  \
-                             "a number that is not 0"))                        \
+      D_OPTION_ENV_CHOICE_KNOB("expr_antiderivative_generic",                  \
+                               dj_internal_math_generics,                      \
+                               D_CFG_MATH_EXPR_ANTIDERIVATIVE_GENERIC,         \
+                               "what becomes of what may be 0 where an "       \
+                               "antiderivative would divide by it"))           \
     X(m, expr_antiderivative_proved,                                           \
       D_OPTION_ENV_BOOL_KNOB("expr_antiderivative_proved",                     \
                              D_CFG_MATH_EXPR_ANTIDERIVATIVE_PROVED,            \
@@ -404,6 +425,16 @@ enum dj_math_expr_type
 d_math_settings_eval_type(void);
 
 // 2.5
+/**
+ * @brief The options of a derivative the settings in force give.
+ *
+ * @return the options.
+ */
+D_NODISCARD
+struct dj_math_expr_derivative_options
+d_math_settings_derivative(void);
+
+// 2.6
 /**
  * @brief The options of an antiderivative the settings in force give.
  *

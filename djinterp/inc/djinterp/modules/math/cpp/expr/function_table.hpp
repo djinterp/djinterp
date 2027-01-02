@@ -128,7 +128,7 @@
 * path:      /inc/djinterp/modules/math/cpp/expr/function_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -246,8 +246,9 @@ typedef expr_result<expr_term> (*expr_partial)(
 //   struct: a function of the table: its name; the least and the greatest
 // number of arguments it takes (expr_variadic for no greatest); its evaluators
 // in float, double, long double, the math::complex of each, math::value and
-// expr_pair, each given the fold's context (S340); and the rule of its partial
-// derivatives. A slot that is null is one the function has not; a complex
+// expr_pair, each given the fold's context (S340); the rule of its partial
+// derivatives; and whether its value of complex numbers is a real one, as a
+// magnitude is. A slot that is null is one the function has not; a complex
 // type's that is null takes the real type's evaluator where every argument is
 // real, and is a NaN otherwise, as a function of the real line is there
 // (S339); and a series whose terms call a function with none in pairs computes
@@ -270,6 +271,7 @@ struct expr_function
     expr_evaluator<value>                       evaluate_value;
     expr_evaluator<expr_pair>                   evaluate_pair;
     expr_partial                                partial;
+    bool                                        real_valued;
 
     // no name, no argument, every slot null.
     expr_function()
@@ -284,7 +286,8 @@ struct expr_function
           evaluate_complex_long_double(D_NULLPTR),
           evaluate_value(D_NULLPTR),
           evaluate_pair(D_NULLPTR),
-          partial(D_NULLPTR)
+          partial(D_NULLPTR),
+          real_valued(false)
     {}
 
     // the name and the arity, every slot null.
@@ -304,7 +307,8 @@ struct expr_function
           evaluate_complex_long_double(D_NULLPTR),
           evaluate_value(D_NULLPTR),
           evaluate_pair(D_NULLPTR),
-          partial(D_NULLPTR)
+          partial(D_NULLPTR),
+          real_valued(false)
     {}
 
     // takes
@@ -1132,6 +1136,10 @@ NS_INTERNAL
         entry.partial                      = ( (expr_has_partial(Fn))
                                                    ? &expr_partial_rule<Fn>
                                                    : D_NULLPTR );
+        entry.real_valued                  = ( (Fn == expr_fn::abs)   ||
+                                               (Fn == expr_fn::arg)   ||
+                                               (Fn == expr_fn::real)  ||
+                                               (Fn == expr_fn::imag) );
 
         return entry;
     }
@@ -1356,6 +1364,12 @@ NS_INTERNAL
                                          &expr_quotient_in<complex_d>,
                                          &expr_quotient_in<complex_ld>,
                                          &expr_solve_value));
+
+        // a norm is real, a complex number's too
+        expr_function norm = *_table.find("norm");
+
+        norm.real_valued = true;
+        _table.define(norm);
 
         return;
     }

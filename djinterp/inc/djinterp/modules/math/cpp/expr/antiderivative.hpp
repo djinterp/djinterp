@@ -19,6 +19,10 @@
 * function's derivative is not its slope either; at a jump or a pole of its own
 * the integral across is not the difference of its values, which expr_integral
 * sees to.
+*   WHAT MAY BE 0. x ^ n has x ^ (n + 1) / (n + 1), which is none where n is -1.
+* The options say what becomes of that (expr_generic): it is taken not to be, as
+* tables of integrals have it, and the report says so; the answer has a case for
+* it, piecewise(n = -1, log(x), x ^ (n + 1) / (n + 1)); or it is refused.
 *   THE DOMAINS declared are the rules': 1 / x has log(x), a complex number's,
 * or of an x declared real log(abs(x)); and |u|, sign(u), max and min have one
 * where their arguments are real, continuous where u is a x + b.
@@ -49,8 +53,8 @@
 * OPTIONS
 * -------
 *   expr_antiderivative_options (antiderivative_options.hpp): how a logarithm it
-* makes is written, whether a number not known is taken not to be 0, whether an
-* answer is proved, and how long it may be looked for.
+* makes is written, what becomes of a number that may be 0, whether an answer is
+* proved, and how long it may be looked for.
 *
 * CONFIGURATION
 * -------------
@@ -65,7 +69,7 @@
 * path:      /inc/djinterp/modules/math/cpp/expr/antiderivative.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -74,7 +78,8 @@ TABLE OF CONTENTS
 1.  THE ENTRIES
     -----------
     1.  An antiderivative
-         1.  expr_antiderivative
+         1.  expr_antiderivative_report
+         2.  expr_antiderivative
     2.  An integral
          1.  expr_integral
 */
@@ -88,7 +93,9 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <string>  // std::string
+#include <cstddef>  // std::size_t
+#include <string>   // std::string
+#include <vector>   // std::vector
 // djinterp
 #include "../../config/cpp/expr/cfg_expr.h"  // D_MATH_EXPR_FN,
                                              // D_INTERNAL_MATH_EXPR_DEFINED
@@ -110,30 +117,52 @@ NS_MATH
 // 1.1    An antiderivative
 //------------------------------------------------------------------------------
 // 1.1.1
+// expr_antiderivative_report
+//   struct: what an antiderivative, or an integral by one, says of itself: how
+// many products its rules made, which the options' steps bound; and the parts
+// that do not read the variable and were taken not to be 0, terms, as n + 1 for
+// x ^ n: the answer may be wrong, or none, where one of them is 0, and holds
+// where none is; or it is refused for them. None where that is no matter, nor
+// where the answer has a case for each (expr_generic::cases).
+struct expr_antiderivative_report
+{
+    std::size_t            steps;
+    std::vector<expr_term> assumed;
+
+    // of no answer: no step, and nothing taken.
+    expr_antiderivative_report()
+        : steps(0),
+          assumed()
+    {}
+};
+
+// 1.1.2
 // expr_antiderivative
 /**
  * @brief An antiderivative of a term in a variable, its variables of the
  *        domains declared.
  *
- * @param[in] _term      the integrand.
- * @param[in] _variable  the variable of integration.
- * @param[in] _declared  its variables' domains (domain.hpp); a variable not
- *                       declared is a complex number (S274).
- * @param[in] _options   how a logarithm it makes is written, whether what is
- *                       not known is taken not to be 0, and the most steps
- *                       (antiderivative_options.hpp).
+ * @param[in]  _term      the integrand.
+ * @param[in]  _variable  the variable of integration.
+ * @param[in]  _declared  its variables' domains (domain.hpp); a variable not
+ *                        declared is a complex number (S274).
+ * @param[in]  _options   how a logarithm it makes is written, what becomes of
+ *                        what may be 0, and the most steps
+ *                        (antiderivative_options.hpp).
+ * @param[out] _report    what it says of itself, where it is not null.
  * @return a term whose derivative by _variable is _term, simplified with
  *         _declared, with no constant of integration; or the error
- *         no_closed_form where the rules find none; unknown_name or
- *         wrong_arity of a call a fold refuses; or missing_operand of a term
- *         made by default.
+ *         no_closed_form where the rules find none, or _term has no value at
+ *         any binding, as x + 0 / 0; unknown_name or wrong_arity of a call a
+ *         fold refuses; or missing_operand of a term made by default.
  */
 D_NODISCARD D_MATH_EXPR_FN expr_result<expr_term>
 expr_antiderivative(
     const expr_term&                   _term,
     const std::string&                 _variable,
     const expr_declarations&           _declared,
-    const expr_antiderivative_options& _options = expr_antiderivative_options()
+    const expr_antiderivative_options& _options = expr_antiderivative_options(),
+    expr_antiderivative_report*        _report  = D_NULLPTR
 );
 
 /**
@@ -164,13 +193,14 @@ expr_antiderivative(
  *        variables of the domains declared, the variable of integration a real
  *        number.
  *
- * @param[in] _term      the integrand.
- * @param[in] _variable  the variable of integration.
- * @param[in] _from      the lower bound: a term that does not read _variable,
- *                       or an infinity.
- * @param[in] _to        the upper bound, likewise.
- * @param[in] _declared  the other variables' domains (domain.hpp).
- * @param[in] _options   as expr_antiderivative takes them.
+ * @param[in]  _term      the integrand.
+ * @param[in]  _variable  the variable of integration.
+ * @param[in]  _from      the lower bound: a term that does not read _variable,
+ *                        or an infinity.
+ * @param[in]  _to        the upper bound, likewise.
+ * @param[in]  _declared  the other variables' domains (domain.hpp).
+ * @param[in]  _options   as expr_antiderivative takes them.
+ * @param[out] _report    what it says of itself, where it is not null.
  * @return the integral, simplified with _declared (the banner's); or
  *         expr_antiderivative's errors; no_closed_form too where an
  *         antiderivative is found that is not known to be continuous between
@@ -184,7 +214,9 @@ expr_integral(
     const expr_term&                   _from,
     const expr_term&                   _to,
     const expr_declarations&           _declared = expr_declarations(),
-    const expr_antiderivative_options& _options  = expr_antiderivative_options()
+    const expr_antiderivative_options& _options  =
+        expr_antiderivative_options(),
+    expr_antiderivative_report*        _report   = D_NULLPTR
 );
 
 NS_END  // math

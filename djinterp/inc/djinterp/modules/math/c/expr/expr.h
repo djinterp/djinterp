@@ -53,9 +53,10 @@
 * -------
 *   A text is read and written by a dj_math_expr_syntax, a value computed under
 * a dj_math_expr_context, an integral by a dj_math_expr_quadrature_options, a
-* derivative at a point by a dj_math_expr_difference_options and an
-* antiderivative by a dj_math_expr_antiderivative_options (expr_options.h); each
-* call takes NULL for the one made by default.
+* derivative at a point by a dj_math_expr_difference_options, a derivative by a
+* dj_math_expr_derivative_options and an antiderivative by a
+* dj_math_expr_antiderivative_options (expr_options.h); each call takes NULL for
+* the one made by default.
 *
 * CONFIGURATION
 * -------------
@@ -72,7 +73,7 @@
 * path:      /inc/djinterp/modules/math/c/expr/expr.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -392,6 +393,8 @@ d_math_expr_simplify(
  * @param[in]  _variable    the variable's name; one the expression does not
  *                          hold gives 0.
  * @param[in]  _order       how many times; 0 gives the expression itself.
+ * @param[in]  _options     how it is written; NULL for the options made by
+ *                          default.
  * @param[out] _derivative  receives the derivative, for the caller to free;
  *                          NULL where there is none.
  * @param[out] _error       receives what went wrong; may be NULL.
@@ -401,11 +404,12 @@ d_math_expr_simplify(
 D_NODISCARD
 enum dj_math_expr_status
 d_math_expr_derivative(
-    const struct dj_math_expr* _expr,
-    const char*                _variable,
-    unsigned                   _order,
-    struct dj_math_expr**      _derivative,
-    struct dj_math_expr_error* _error
+    const struct dj_math_expr*                    _expr,
+    const char*                                   _variable,
+    unsigned                                      _order,
+    const struct dj_math_expr_derivative_options* _options,
+    struct dj_math_expr**                         _derivative,
+    struct dj_math_expr_error*                    _error
 );
 
 // 3.1.3
@@ -421,6 +425,11 @@ d_math_expr_derivative(
  * @param[out] _antiderivative  receives the antiderivative, with no constant of
  *                              integration, for the caller to free; NULL where
  *                              there is none.
+ * @param[out] _assumed         receives what it took not to be 0, a vector of
+ *                              the parts, as [n + 1] for x ^ n, or what it is
+ *                              refused for, for the caller to free whatever is
+ *                              returned; NULL where there is no such part; may
+ *                              be NULL.
  * @param[out] _error           receives what went wrong; may be NULL.
  * @return D_MATH_EXPR_STATUS_OK; NO_CLOSED_FORM where the rules find none, or
  *         another of the language's errors; or INVALID_ARGUMENT or NO_MEMORY.
@@ -432,6 +441,7 @@ d_math_expr_antiderivative(
     const char*                                       _variable,
     const struct dj_math_expr_antiderivative_options* _options,
     struct dj_math_expr**                             _antiderivative,
+    struct dj_math_expr**                             _assumed,
     struct dj_math_expr_error*                        _error
 );
 
@@ -450,6 +460,8 @@ d_math_expr_antiderivative(
  *                        them.
  * @param[out] _integral  receives the integral, for the caller to free; NULL
  *                        where there is none.
+ * @param[out] _assumed   receives what it took not to be 0, as
+ *                        d_math_expr_antiderivative gives it; may be NULL.
  * @param[out] _error     receives what went wrong; may be NULL.
  * @return D_MATH_EXPR_STATUS_OK; NO_CLOSED_FORM where the rules find none, or
  *         none known to be continuous over the range; NO_CONVERGENCE where it
@@ -465,6 +477,7 @@ d_math_expr_integral(
     const struct dj_math_expr*                        _to,
     const struct dj_math_expr_antiderivative_options* _options,
     struct dj_math_expr**                             _integral,
+    struct dj_math_expr**                             _assumed,
     struct dj_math_expr_error*                        _error
 );
 

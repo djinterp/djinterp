@@ -20,7 +20,7 @@
 * path:      /tests/djinterp/modules/math/cpp/expr/t_expr_face_integral.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_CPP_MATH_EXPR_T_EXPR_FACE_INTEGRAL_HPP
@@ -136,6 +136,10 @@ namespace
               "0", "1", 0.5140418958900707613976297395768829L, 0.51404L },
             { "exp(x) * sin(x)",
               "0", "pi", 12.07034631638963450286454318397427L, 12.07L },
+            { "sqrt(sin(x))",
+              "0", "pi", 2.396280469471184414879844984560648L, 2.3963L },
+            { "log(tan(x))",
+              "0", "pi / 2", 0.0L, 1.8319L },
             { "sqrt(x)",
               "0", "1", 0.6666666666666666666666666666666667L, 0.66667L },
             { "1 / sqrt(x)",
@@ -544,8 +548,9 @@ namespace
     //   integrals that have no value, of a pole, a height that does not fall,
     // swings that do not, or a weight past the numbers' range: no convergence,
     // and in a text a NaN, a domain error as a value, or an error where the
-    // context asks for one; and an infinity, where the integrand is one all
-    // over a piece of the range.
+    // context asks for one; an infinity, where the integrand is one all over a
+    // piece of the range; and a NaN, where it has no value past a place, though
+    // it be 0 there.
     void
     d_tests_integral_refused()
     {
@@ -576,6 +581,17 @@ namespace
         D_TESTS_EXPECT( (std::isinf(m::parse("integral(exp(x), x, 0, inf)")
                                         .eval<double>().value())),
                         "one that is an infinity all over its far part, that");
+        D_TESTS_EXPECT( (std::isnan(m::parse("integral(sqrt(1 - x ^ 2), x, 0, "
+                                             "inf)")
+                                        .eval<double>().value()))  &&
+                        (std::isnan(m::parse("integral(exp(log(x + 1)), x, "
+                                             "-inf, 1/2)")
+                                        .eval<double>().value()))  &&
+                        (std::isnan(m::parse("integral(sqrt(4 - x), x, 0, inf)")
+                                        .eval<float>().value()))   &&
+                        (std::isnan(m::parse("integral(sqrt(4 - x), x, 0, inf)")
+                                        .eval<long double>().value())),
+                        "one with no value past a place, none");
         D_TESTS_EXPECT( (found.is_err())                      &&
                         (found.error().status ==
                              m::expr_status::no_convergence)  &&

@@ -57,7 +57,7 @@
 * path:      /inc/djinterp/modules/math/cpp/expr/limit_exact.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -75,6 +75,7 @@ TABLE OF CONTENTS
     1.  expr_limit_reader
     2.  expr_infinite_point
         expr_limit_exact
+        expr_limit_written
         expr_limit_term
 */
 
@@ -122,7 +123,8 @@ NS_INTERNAL
     // expr_limit_reached, expr_limit_found
     //   enum and struct: what the rules say of a limit: it is a finite term;
     // it is an infinity, of one sign; there is none, the sides differing; or
-    // nothing; and the term, where there is one.
+    // nothing; the term, where there is one; and the parts of it that were
+    // taken not to be 0, by the options' generic.
     enum class expr_limit_reached
     {
         finite,
@@ -134,12 +136,14 @@ NS_INTERNAL
 
     struct expr_limit_found
     {
-        expr_limit_reached reached;
-        expr_term          term;
+        expr_limit_reached     reached;
+        expr_term              term;
+        std::vector<expr_term> assumed;
 
         expr_limit_found()
             : reached(expr_limit_reached::unknown),
-              term()
+              term(),
+              assumed()
         {}
     };
 
@@ -201,6 +205,7 @@ NS_INTERNAL
             : expr_forms(_steps),
               m_leading(),
               m_rates(),
+              m_assumed(),
               m_generic(_generic),
               m_lost(false),
               m_short(false),
@@ -663,6 +668,21 @@ NS_INTERNAL
             const expr_form& _a
         );
 
+        // assumed
+        //   the parts taken not to be 0, terms, as they were met.
+        std::vector<expr_term>
+        assumed()
+        {
+            std::vector<expr_term> made;
+
+            for (std::size_t i = 0; i < m_assumed.size(); ++i)
+            {
+                made.push_back(term_of(m_assumed[i]));
+            }
+
+            return made;
+        }
+
     private:
         // a form's first part in its fastest part: it, or that the form is 0,
         // that it falls to 0 past every part found, or that neither is known.
@@ -970,9 +990,56 @@ NS_INTERNAL
             return ( (cleared(_a).empty() && (!refused())) ? 0 : 2 );
         }
 
+        // number_of
+        //   whether the number that the fastest part of _a is a multiple of is
+        // found; and it, to _out.
+        bool
+        number_of(
+            const expr_form& _a,
+            expr_form&       _out
+        )
+        {
+            _out = _a;
+
+            // to a slower part each time, or to one product
+            while ( (varies(_out)) && (_out.products.size() > 1) )
+            {
+                const leading first = leading_of(_out);
+
+                if (first.is != leading::first)
+                {
+                    return false;
+                }
+
+                _out = first.of;
+            }
+
+            if (varies(_out))
+            {
+                expr_form_product number(_out.products[0].coefficient);
+
+                for (std::size_t i = 0; i < _out.products[0].factors.size();
+                     ++i)
+                {
+                    const expr_form_factor& factor =
+                        _out.products[0].factors[i];
+
+                    if (!kernel(factor.kernel).varies)
+                    {
+                        number.factors.push_back(factor);
+                    }
+                }
+
+                _out.products.assign(1, number);
+            }
+
+            return !lost();
+        }
+
         // not_nothing
         //   whether _a is known not to be 0 near the limit; or a part not
-        // known, where the options take one for a number that is not.
+        // known, where the options take one for a number that is not, which is
+        // then one of those taken so (m_assumed).
         bool
         not_nothing(
             const expr_form& _a
@@ -992,11 +1059,22 @@ NS_INTERNAL
                 each = ( (of.positive) || (of.kind == expr_form_kind::unit) );
             }
 
-            return ( (each)       ||
-                     (way == 1)   ||
-                     (way == -1)  ||
-                     ( (way == 2) && (m_generic) && (open(_a)) &&
-                       (!swings(_a)) ) );
+            if ( (each) || (way == 1) || (way == -1) )
+            {
+                return true;
+            }
+
+            expr_form number;
+
+            if ( (way != 2) || (!m_generic) || (!open(_a)) || (swings(_a)) ||
+                 (!number_of(_a, number)) )
+            {
+                return false;
+            }
+
+            m_assumed.push_back(number);
+
+            return true;
         }
 
         // compare
@@ -2214,6 +2292,7 @@ NS_INTERNAL
 
         leadings                         m_leading;
         std::map<std::size_t, expr_form> m_rates;
+        std::vector<expr_form>           m_assumed;
         bool                             m_generic;
         bool                             m_lost;
         bool                             m_short;
@@ -3695,6 +3774,7 @@ NS_INTERNAL
         }
 
         answer.reached = sides[first].to;
+        answer.assumed = solver.assumed();
 
         if (answer.reached == reached::finite)
         {
@@ -3704,28 +3784,20 @@ NS_INTERNAL
         return ( (solver.refused()) ? expr_limit_found() : answer );
     }
 
-    // expr_limit_term
-    //   function: what expr_limit_exact says of a limit; and where it has one
-    // the limit as a term, inf or -inf among them, written to _out.
+    // expr_limit_written
+    //   function: what _found says of a limit; and where it has one the limit
+    // as a term, inf or -inf among them, written to _out.
     inline expr_limit_reached
-    expr_limit_term(
-        const expr_term&          _body,
-        const std::string&        _variable,
-        const expr_term&          _point,
-        const expr_limit_options& _options,
-        const expr_declarations&  _declared,
-        expr_term&                _out
+    expr_limit_written(
+        const expr_limit_found& _found,
+        expr_term&              _out
     )
     {
-        const expr_limit_found found = expr_limit_exact(_body, _variable,
-                                                        _point, _options,
-                                                        _declared);
-
         // by what they say
-        switch (found.reached)
+        switch (_found.reached)
         {
             case expr_limit_reached::finite:
-                _out = found.term;
+                _out = _found.term;
                 break;
             case expr_limit_reached::above:
                 _out = expr_constant("inf");
@@ -3740,7 +3812,24 @@ NS_INTERNAL
                 break;
         }
 
-        return found.reached;
+        return _found.reached;
+    }
+
+    // expr_limit_term
+    //   function: expr_limit_written's, of what expr_limit_exact says.
+    inline expr_limit_reached
+    expr_limit_term(
+        const expr_term&          _body,
+        const std::string&        _variable,
+        const expr_term&          _point,
+        const expr_limit_options& _options,
+        const expr_declarations&  _declared,
+        expr_term&                _out
+    )
+    {
+        return expr_limit_written(expr_limit_exact(_body, _variable, _point,
+                                                   _options, _declared),
+                                  _out);
     }
 
 NS_END  // internal

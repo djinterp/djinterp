@@ -98,7 +98,7 @@
 * path:      /inc/djinterp/modules/math/cpp/expr/expr_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -199,9 +199,12 @@ enum class expr_status
                               // is no whole number, or a point of a limit
                               // that is not real, where a call's failure is
                               // asked for as an error (4c)
-    too_many_terms     = 16   // a sum or a product of more terms than the
+    too_many_terms     = 16,  // a sum or a product of more terms than the
                               // context allows, where it is asked for so
                               // (4c)
+    no_memory          = 101  // memory ran out, where an expr_memory_reserve
+                              // kept some back (memory_reserve.hpp); C's
+                              // number for it
 };
 
 // 1.1.2

@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/tools/install/consumer_math_c.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 // std
 #include <stddef.h>  // NULL
@@ -49,8 +49,8 @@ main(void)
     // a term, its derivative, and the derivative's value at 3
     D_CONSUMER_CHECK(d_math_expr_parse(text, strlen(text), NULL, &square,
                                        &why) == D_MATH_EXPR_STATUS_OK);
-    D_CONSUMER_CHECK(d_math_expr_derivative(square, "x", 1u, &slope, &why) ==
-                     D_MATH_EXPR_STATUS_OK);
+    D_CONSUMER_CHECK(d_math_expr_derivative(square, "x", 1u, NULL, &slope,
+                                            &why) == D_MATH_EXPR_STATUS_OK);
     x.value = d_math_value_from_d(3.0);
     D_CONSUMER_CHECK(d_math_expr_evaluate(slope, &x, 1u,
                                           D_MATH_EXPR_TYPE_DOUBLE, NULL,

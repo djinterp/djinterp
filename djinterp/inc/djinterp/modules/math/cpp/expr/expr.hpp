@@ -115,7 +115,7 @@
 * path:      /inc/djinterp/modules/math/cpp/expr/expr.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -144,6 +144,7 @@ TABLE OF CONTENTS
 #include "../math_common.hpp"     // NS_MATH
 #include "../value.hpp"           // value
 #include "./antiderivative.hpp"   // expr_antiderivative, expr_integral
+#include "./antiderivative_case.hpp"      // its cases, where a part is 0
 #include "./antiderivative_form.hpp"      // the forms it is found in
 #include "./antiderivative_options.hpp"   // expr_antiderivative_options
 #include "./antiderivative_rational.hpp"  // rational functions
@@ -167,12 +168,15 @@ TABLE OF CONTENTS
 #include "./matrix_kind_storage.hpp"     // storage, entries, table (S437)
 #include "./matrix_kind_arithmetic.hpp"  // arithmetic
 #include "./matrix_kind_transpose.hpp"   // transposes, blocks
+#include "./memory_reserve.hpp"   // expr_memory_reserve
 #include "./numeric.hpp"          // expr_integrate, expr_derivative_at
 #include "./operator.hpp"         // expr_op, expr_signature
 #include "./parse.hpp"            // expr_parse, expr_parse_declared
 #include "./pair.hpp"             // expr_pair, a pair of doubles
 #include "./pair_function.hpp"    // the functions of pairs
 #include "./program.hpp"          // expr_compile
+#include "./program_precision.hpp"  // a term in a finer precision
+#include "./program_task.hpp"     // what a call asks of its body's values
 #include "./quadrature_method.hpp"  // an integral's rules that adapt
 #include "./quadrature_rule.hpp"  // the four rules, and their points
 #include "./quaternion_kind.hpp"  // quaternions
@@ -917,13 +921,16 @@ public:
      * @param[in] _variable  the variable's name.
      * @param[in] _declared  the variables' domains (domain.hpp); a variable
      *                       declared by neither is a complex number.
+     * @param[in] _options   how a quotient's is written
+     *                       (derivative_options.hpp).
      * @return a handle of expr_derivative's term and of the declarations
      *         it read, or of its error, or of the error held.
      */
     D_NODISCARD expr
     diff(
-        const std::string&       _variable,
-        const expr_declarations& _declared
+        const std::string&             _variable,
+        const expr_declarations&       _declared,
+        const expr_derivative_options& _options = expr_derivative_options()
     ) const
     {
         // an error: passed on
@@ -944,7 +951,8 @@ public:
         const expr_result<expr_term> derivative =
             expr_derivative(source.value(),
                             _variable,
-                            declared);
+                            declared,
+                            _options);
 
         return ( (derivative.is_ok()) ? expr(derivative.value(),
                                              declared)
@@ -975,14 +983,17 @@ public:
      * @param[in] _variable  the variable's name.
      * @param[in] _order     how many times; 0 gives the term itself.
      * @param[in] _declared  the variables' domains (domain.hpp).
+     * @param[in] _options   how a quotient's is written
+     *                       (derivative_options.hpp).
      * @return a handle of expr_derivative's term and of the declarations
      *         it read, or of its error, or of the error held.
      */
     D_NODISCARD expr
     diff(
-        const std::string&       _variable,
-        unsigned                 _order,
-        const expr_declarations& _declared
+        const std::string&             _variable,
+        unsigned                       _order,
+        const expr_declarations&       _declared,
+        const expr_derivative_options& _options = expr_derivative_options()
     ) const
     {
         // an error: passed on
@@ -1004,7 +1015,8 @@ public:
             expr_derivative(source.value(),
                             _variable,
                             _order,
-                            declared);
+                            declared,
+                            _options);
 
         return ( (derivative.is_ok()) ? expr(derivative.value(),
                                              declared)
@@ -1036,11 +1048,14 @@ public:
      *        of the domains it declares and _declared declares, _declared's
      *        where both declare a name (step 28, 4d).
      *
-     * @param[in] _variable  the variable of integration.
-     * @param[in] _declared  the variables' domains (domain.hpp); a variable
-     *                       declared by neither is a complex number.
-     * @param[in] _options   how a logarithm it makes is written, and the rest
-     *                       (antiderivative_options.hpp).
+     * @param[in]  _variable  the variable of integration.
+     * @param[in]  _declared  the variables' domains (domain.hpp); a variable
+     *                        declared by neither is a complex number.
+     * @param[in]  _options   how a logarithm it makes is written, what becomes
+     *                        of what may be 0, and the rest
+     *                        (antiderivative_options.hpp).
+     * @param[out] _report    what the antiderivative says of itself, as what it
+     *                        took not to be 0, where it is not null.
      * @return a handle of expr_antiderivative's term and of the declarations
      *         it read, or of its error, or of the error held.
      */
@@ -1049,7 +1064,8 @@ public:
         const std::string&                 _variable,
         const expr_declarations&           _declared,
         const expr_antiderivative_options& _options =
-            expr_antiderivative_options()
+            expr_antiderivative_options(),
+        expr_antiderivative_report*        _report  = D_NULLPTR
     ) const
     {
         // an error: passed on
@@ -1071,7 +1087,8 @@ public:
             expr_antiderivative(source.value(),
                                 _variable,
                                 declared,
-                                _options);
+                                _options,
+                                _report);
 
         return ( (found.is_ok()) ? expr(found.value(), declared)
                                  : expr(found.error()) );
@@ -1098,11 +1115,12 @@ public:
      *        variables of the domains it declares and _declared declares
      *        (step 28, 4d); integrate gives a number, by rules of points.
      *
-     * @param[in] _variable  the variable of integration.
-     * @param[in] _from      the lower bound, a term, an infinity too.
-     * @param[in] _to        the upper bound, likewise.
-     * @param[in] _declared  the variables' domains (domain.hpp).
-     * @param[in] _options   as antiderivative takes them.
+     * @param[in]  _variable  the variable of integration.
+     * @param[in]  _from      the lower bound, a term, an infinity too.
+     * @param[in]  _to        the upper bound, likewise.
+     * @param[in]  _declared  the variables' domains (domain.hpp).
+     * @param[in]  _options   as antiderivative takes them.
+     * @param[out] _report    as antiderivative gives it.
      * @return a handle of expr_integral's term and of the declarations it
      *         read, or of its error, or of the error held.
      */
@@ -1113,7 +1131,8 @@ public:
         const expr_term&                   _to,
         const expr_declarations&           _declared = expr_declarations(),
         const expr_antiderivative_options& _options  =
-            expr_antiderivative_options()
+            expr_antiderivative_options(),
+        expr_antiderivative_report*        _report   = D_NULLPTR
     ) const
     {
         // an error: passed on
@@ -1136,7 +1155,8 @@ public:
                                                            _from,
                                                            _to,
                                                            declared,
-                                                           _options);
+                                                           _options,
+                                                           _report);
 
         return ( (found.is_ok()) ? expr(found.value(), declared)
                                  : expr(found.error()) );

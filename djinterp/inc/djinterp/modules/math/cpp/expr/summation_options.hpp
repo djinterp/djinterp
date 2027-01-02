@@ -58,7 +58,7 @@
 * path:      /inc/djinterp/modules/math/cpp/expr/summation_options.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.21
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -89,6 +89,7 @@ TABLE OF CONTENTS
     ------------------------
     1.  expr_compiling
     2.  expr_tolerance_of
+        expr_tolerance_over
 */
 
 #ifndef DJINTERP_MATH_EXPR_SUMMATION_OPTIONS_HPP
@@ -188,14 +189,17 @@ enum class expr_series_method
 //   enum: what an infinite series' terms and methods, or a numeric limit's
 // values, are computed in: the answer's own type; long double; or pairs of
 // doubles (pair.hpp), 106 bits. A term that has no value in one, a function of
-// the caller's own in pairs or a power past double's range, is computed in the
-// next one down; pairs are long double where double is not evaluated in
-// double. cfg_expr.h's values are these.
+// the caller's own in pairs, or loses it past double's range, is computed in
+// the next one down, and a call that loses it past every range has none; pairs
+// are long double where double is not evaluated in double. And what a term
+// itself is computed in (expr_context's precision), which may be pairs where
+// they are needed: elsewhere needed is pairs. cfg_expr.h's values are these.
 enum class expr_working_precision
 {
-    own   = D_CFG_MATH_EXPR_PRECISION_OWN,   // 1
-    wide  = D_CFG_MATH_EXPR_PRECISION_WIDE,  // 2
-    pairs = D_CFG_MATH_EXPR_PRECISION_PAIRS  // 3
+    own    = D_CFG_MATH_EXPR_PRECISION_OWN,    // 1
+    wide   = D_CFG_MATH_EXPR_PRECISION_WIDE,   // 2
+    pairs  = D_CFG_MATH_EXPR_PRECISION_PAIRS,  // 3
+    needed = D_CFG_MATH_EXPR_PRECISION_NEEDED  // 4
 };
 
 // 2.3
@@ -468,6 +472,25 @@ NS_INTERNAL
         return ( (_epsilons > 0)
                      ? static_cast<long double>(_epsilons) * _unit
                      : std::sqrt(_unit / 2.0L) );
+    }
+
+    // expr_tolerance_over
+    //   function: _tolerance, or where that is 0 and what it stands for is less
+    // than values _blur off, relatively, allow, 16 times that.
+    inline long double
+    expr_tolerance_over(
+        long double _tolerance,
+        std::size_t _epsilons,
+        long double _unit,
+        long double _blur
+    )
+    {
+        const long double least = 16.0L * _blur;
+
+        return ( ( (_tolerance == 0.0L) &&
+                   (expr_tolerance_of(0.0L, _epsilons, _unit) < least) )
+                     ? least
+                     : _tolerance );
     }
 
 NS_END  // internal

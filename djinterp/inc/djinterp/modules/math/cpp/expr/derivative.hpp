@@ -27,14 +27,17 @@
 * sum among its factors, as (1 - log(x)) / x ^ 2 and
 * exp(x) / (1 + exp(x)) ^ 2; the shorter of the two. No product of two sums is
 * multiplied out for it, whose terms would cancel near a number where both
-* sums are small, and the digits of the value with them.
+* sums are small, and the digits of the value with them. An option has it
+* another way: over b ^ 2, as a textbook does; or as one fraction, multiplied
+* out, whose terms do not cancel where the parts of the first do.
 *   A CALL's derivative is, by the chain rule, the sum of each argument's
-* derivative times its partial derivative, the partials the function
-* table's (partial.hpp). piecewise's is piecewise of its branches'
-* derivatives, the conditions as they are; max's and min's of two or more
-* arguments, piecewise of the argument each condition makes the greatest or
-* the least. Linear algebra's: transpose(dA) and trace(dA); det(A) *
-* trace(inv(A) * dA); -(inv(A) * dA * inv(A)); dot(da, b) + dot(a, db);
+* derivative times its partial derivative, the partials the function table's
+* (partial.hpp); nothing of an argument that is constant, as sign(x) is, though
+* the function has no slope there, as asin has none at 1. piecewise's is
+* piecewise of its branches' derivatives, the conditions as they are; max's and
+* min's of two or more arguments, piecewise of the argument each condition makes
+* the greatest or the least. Linear algebra's: transpose(dA) and trace(dA);
+* det(A) * trace(inv(A) * dA); -(inv(A) * dA * inv(A)); dot(da, b) + dot(a, db);
 * cross(da, b) + cross(a, db); and solve(A, db) - solve(A, dA * solve(A, b));
 * quat's quat(dw, dx, dy, dz).
 *   A CALL THAT BINDS A VARIABLE (binder.hpp), by a variable outside it: a
@@ -81,20 +84,22 @@
 *
 * OPTIONS
 * -------
-*   None: nothing in this header is chosen at run time.
+*   expr_derivative_options (derivative_options.hpp): form, how the derivative
+* of a quotient is written.
 *
 * CONFIGURATION
 * -------------
-*   None: no knob of its own changes it. With D_CFG_MATH_EXPR_COMPILED 1
-* (cfg_expr.h) sections 2 to 4 are the language's own source's alone. It
-* compiles from C++11, as the run-time language does, and is empty below it.
+*   D_CFG_MATH_EXPR_DERIVATIVE_FORM (cfg_expr.h), the option's default. With
+* D_CFG_MATH_EXPR_COMPILED 1 sections 2 to 4 are the language's own source's
+* alone. It compiles from C++11, as the run-time language does, and is empty
+* below it.
 *
 *
 * requires:  C++11 <--> C++26
 * path:      /inc/djinterp/modules/math/cpp/expr/derivative.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -117,7 +122,8 @@ TABLE OF CONTENTS
     1.  A derivative or none
          1.  expr_differential
              expr_zero_like
-         2.  expr_derivative_sum
+         2.  expr_differentiating
+         3.  expr_derivative_sum
              expr_derivative_product
     2.  The operators
          1.  expr_differentiate
@@ -166,6 +172,7 @@ TABLE OF CONTENTS
 #include "../../config/cpp/expr/cfg_expr.h"  // D_MATH_EXPR_FN,
                                              // D_INTERNAL_MATH_EXPR_DEFINED
 #include "../math_common.hpp"                // NS_MATH
+#include "./derivative_options.hpp"          // expr_derivative_options
 #include "./domain.hpp"                      // expr_declarations,
                                              // expr_known_real
 #include "./expr_common.hpp"                 // expr_result
@@ -192,6 +199,7 @@ NS_MATH
  * @param[in] _variable  the variable's name.
  * @param[in] _declared  its variables' domains (domain.hpp); a variable not
  *                       declared is a complex number (S274).
+ * @param[in] _options   how a quotient's is written (derivative_options.hpp).
  * @return the derivative, simplified with _declared: 0 where _term does not
  *         hold the variable, 0 * _term where it holds a matrix; or the
  *         error unknown_name or wrong_arity of a call a fold refuses,
@@ -200,9 +208,10 @@ NS_MATH
  */
 D_NODISCARD D_MATH_EXPR_FN expr_result<expr_term>
 expr_derivative(
-    const expr_term&         _term,
-    const std::string&       _variable,
-    const expr_declarations& _declared
+    const expr_term&               _term,
+    const std::string&             _variable,
+    const expr_declarations&       _declared,
+    const expr_derivative_options& _options = expr_derivative_options()
 );
 
 /**
@@ -232,15 +241,17 @@ expr_derivative(
  * @param[in] _variable  the variable's name.
  * @param[in] _order     how many times; 0 gives the term itself.
  * @param[in] _declared  its variables' domains (domain.hpp).
+ * @param[in] _options   how a quotient's is written (derivative_options.hpp).
  * @return the first derivative of the one before, each simplified, _order
  *         times; or the first error one gives.
  */
 D_NODISCARD D_MATH_EXPR_FN expr_result<expr_term>
 expr_derivative(
-    const expr_term&         _term,
-    const std::string&       _variable,
-    unsigned                 _order,
-    const expr_declarations& _declared
+    const expr_term&               _term,
+    const std::string&             _variable,
+    unsigned                       _order,
+    const expr_declarations&       _declared,
+    const expr_derivative_options& _options = expr_derivative_options()
 );
 
 /**
@@ -274,6 +285,7 @@ expr_derivative(
  * @param[in] _term       the term.
  * @param[in] _variables  the variables' names, in the gradient's order.
  * @param[in] _declared   its variables' domains (domain.hpp).
+ * @param[in] _options    how a quotient's is written (derivative_options.hpp).
  * @return the derivatives, one for each name, in its order; or the first
  *         error a derivative gives.
  */
@@ -281,7 +293,8 @@ D_NODISCARD D_MATH_EXPR_FN expr_result<std::vector<expr_term> >
 expr_gradient(
     const expr_term&                _term,
     const std::vector<std::string>& _variables,
-    const expr_declarations&        _declared
+    const expr_declarations&        _declared,
+    const expr_derivative_options&  _options = expr_derivative_options()
 );
 
 /**
@@ -315,6 +328,7 @@ NS_END  // djinterp
 #include "./evaluate.hpp"         // expr_function_of
 #include "./function_table.hpp"   // expr_function, expr_partial
 #include "./limit_exact.hpp"      // expr_limit_term
+#include "./memory_reserve.hpp"   // expr_memory_reserve
 #include "./operator.hpp"         // expr_op_kind
 #include "./partial.hpp"          // expr_partial_rule
 #include "./render.hpp"           // expr_render
@@ -539,15 +553,36 @@ NS_INTERNAL
                      : expr_number(value(0)) );
     }
 
+    // expr_differential_ok
+    //   function: a step's answer; or no_memory, where it ran out on the way.
     inline expr_differential_result
     expr_differential_ok(
         const expr_differential& _differential
     )
     {
-        return ok<expr_differential, expr_error>(_differential);
+        return ( (expr_memory_reserve::is_short())
+                     ? err<expr_differential, expr_error>(expr_no_memory())
+                     : ok<expr_differential, expr_error>(_differential) );
     }
 
     // 3.1.2
+    // expr_differentiating
+    //   struct: what one rule hands to the next: the nodes simplification has
+    // left as they are, and how a quotient's derivative is written.
+    struct expr_differentiating
+        : public expr_simplified
+    {
+        const expr_derivative_form form;
+
+        explicit expr_differentiating(
+            expr_derivative_form _form
+        )
+            : expr_simplified(),
+              form(_form)
+        {}
+    };
+
+    // 3.1.3
     // expr_derivative_sum, expr_derivative_product
     //   functions: _sum plus _part, where _sum may be none, and _negative
     // made -_part where it starts the sum, _sum - _part after; and the
@@ -609,7 +644,7 @@ NS_INTERNAL
         const expr_term&         _term,
         const std::string&       _name,
         const expr_declarations& _declared,
-        expr_simplified&         _kept
+        expr_differentiating&    _kept
     );
 
     // 3.2.2
@@ -772,7 +807,7 @@ NS_INTERNAL
         const expr_term&         _factor,
         const std::string&       _name,
         const expr_declarations& _declared,
-        expr_simplified&         _kept
+        expr_differentiating&    _kept
     )
     {
         expr_divisor divisor;
@@ -1110,7 +1145,8 @@ NS_INTERNAL
     // 3.2.8
     // expr_shortest
     //   function: the one of _terms, each simplified, with the shortest text,
-    // the first of those with as short a one.
+    // the first of those with as short a one; or as it is by where memory runs
+    // out.
     inline expr_term
     expr_shortest(
         const std::vector<expr_term>& _terms,
@@ -1123,8 +1159,14 @@ NS_INTERNAL
 
         for (std::size_t i = 0; i < _terms.size(); ++i)
         {
-            const expr_term   term   = expr_simplify_kept(_terms[i], _declared,
-                                                          _kept);
+            const expr_term term = expr_simplify_kept(_terms[i], _declared,
+                                                      _kept);
+
+            if (expr_memory_reserve::is_short())
+            {
+                return term;
+            }
+
             const std::size_t length = expr_render(term).size();
 
             if ( (least == 0) ||
@@ -1140,17 +1182,29 @@ NS_INTERNAL
 
     // 3.2.9
     // expr_differentiate_quotient
-    //   function: the derivative of _term, a quotient or a product with one
+    //   functions: the derivative of _term, a quotient or a product with one
     // among its factors, a / b, that holds no matrix or quaternion: with b of
     // the factors f of 3.2.4, a' / b less a * f' / (f * b) for each; the same,
     // each term of a' and of a by itself, to _apart too; or that sum over b by
-    // every v, where what is above is settled (3.2.7): the shortest.
+    // every v, where what is above is settled (3.2.7): the shortest; or, where
+    // _kept's form is the square, a textbook's rule. And, given the derivatives
+    // _da and _db of _a and _b, by that rule, or where one of those holds a
+    // matrix or a quaternion by the banner's, b's keeping its side.
+    inline expr_differential_result
+    expr_differentiate_quotient(
+        const expr_term&         _a,
+        const expr_term&         _b,
+        const expr_differential& _da,
+        const expr_differential& _db,
+        const expr_declarations& _declared
+    );
+
     inline expr_differential_result
     expr_differentiate_quotient(
         const expr_term&         _term,
         const std::string&       _name,
         const expr_declarations& _declared,
-        expr_simplified&         _kept,
+        expr_differentiating&    _kept,
         expr_differential&       _apart
     )
     {
@@ -1169,6 +1223,25 @@ NS_INTERNAL
         if (slope.is_err())
         {
             return slope;
+        }
+
+        // the square, a textbook's
+        if (_kept.form == expr_derivative_form::square)
+        {
+            const expr_differential_result other =
+                expr_differentiate(b, _name, _declared, _kept);
+
+            if (other.is_err())
+            {
+                return other;
+            }
+
+            const expr_differential_result made = expr_differentiate_quotient(
+                a, b, slope.value(), other.value(), _declared);
+
+            _apart = made.value();
+
+            return made;
         }
 
         // what each factor beneath gives, those of one v together
@@ -1388,10 +1461,6 @@ NS_INTERNAL
             expr_differential(expr_shortest(forms, _declared, _kept)));
     }
 
-    // expr_differentiate_quotient
-    //   function: the derivative of _a / _b, of derivatives _da and _db, where
-    // one holds a matrix or a quaternion (the banner's rule), b's keeping its
-    // side.
     inline expr_differential_result
     expr_differentiate_quotient(
         const expr_term&         _a,
@@ -1464,7 +1533,7 @@ NS_INTERNAL
         const expr_term&         _term,
         const std::string&       _name,
         const expr_declarations& _declared,
-        expr_simplified&         _kept
+        expr_differentiating&    _kept
     )
     {
         std::vector<expr_term> terms;
@@ -1883,11 +1952,11 @@ NS_INTERNAL
         const expr_bound&        _bound,
         const std::string&       _name,
         const expr_declarations& _declared,
-        expr_simplified&         _kept
+        expr_differentiating&    _kept
     )
     {
         // what is simplified in the body's domains
-        expr_simplified                within;
+        expr_differentiating           within(_kept.form);
         const expr_differential_result inside =
             ( (_bound.variable == _name)
                   ? expr_differential_ok(expr_differential())
@@ -1955,7 +2024,7 @@ NS_INTERNAL
         const expr_term&         _term,
         const std::string&       _name,
         const expr_declarations& _declared,
-        expr_simplified&         _kept
+        expr_differentiating&    _kept
     )
     {
         const expr_result<expr_bound> read     = expr_bound_of(_term);
@@ -1970,7 +2039,7 @@ NS_INTERNAL
         const expr_declarations inside = expr_declared_inside(bound,
                                                               _declared);
         // what is simplified in the body's domains
-        expr_simplified         within;
+        expr_differentiating    within(_kept.form);
 
         // a Taylor polynomial: written out first
         if (bound.binding == expr_binding::taylor)
@@ -2065,7 +2134,7 @@ NS_INTERNAL
         const expr_term&         _term,
         const std::string&       _name,
         const expr_declarations& _declared,
-        expr_simplified&         _kept
+        expr_differentiating&    _kept
     )
     {
         const std::string&             function = expr_op_of(_term).function;
@@ -2218,9 +2287,15 @@ NS_INTERNAL
         const expr_term&         _term,
         const std::string&       _name,
         const expr_declarations& _declared,
-        expr_simplified&         _kept
+        expr_differentiating&    _kept
     )
     {
+        // where memory ran out, no further
+        if (expr_memory_reserve::is_short())
+        {
+            return err<expr_differential, expr_error>(expr_no_memory());
+        }
+
         // a part that does not hold the variable: 0
         if (!expr_holds_variable(_term, _name))
         {
@@ -2448,14 +2523,27 @@ NS_END  // internal
 
 // 4.1    The entries, defined
 //------------------------------------------------------------------------------
+NS_INTERNAL
+
+    // antiderivative_writer.hpp's 1.3
+    D_MATH_EXPR_FN expr_term
+    expr_one_quotient(
+        const expr_term&         _term,
+        const std::string&       _variable,
+        const expr_declarations& _declared
+    );
+
+NS_END  // internal
+
 // 4.1.1
 // expr_derivative
 //   functions: 1.1.1's, defined.
 D_NODISCARD D_MATH_EXPR_FN expr_result<expr_term>
 expr_derivative(
-    const expr_term&         _term,
-    const std::string&       _variable,
-    const expr_declarations& _declared
+    const expr_term&               _term,
+    const std::string&             _variable,
+    const expr_declarations&       _declared,
+    const expr_derivative_options& _options
 )
 {
     const expr_declaration of = expr_domain_of(_declared, _variable);
@@ -2487,8 +2575,8 @@ expr_derivative(
             "quaternion, has no rule");
     }
 
-    // what is simplified, from one rule to the next
-    internal::expr_simplified                kept;
+    // what is simplified, from one rule to the next, and the form asked for
+    internal::expr_differentiating           kept(_options.form);
     const internal::expr_differential_result derivative =
         internal::expr_differentiate(_term, _variable, _declared, kept);
 
@@ -2505,18 +2593,43 @@ expr_derivative(
                           _declared));
     }
 
-    return ok<expr_term, expr_error>(
-        internal::expr_simplify_kept(derivative.value().term,
-                                     _declared,
-                                     kept));
+    const expr_term made  = internal::expr_simplify_kept(
+        derivative.value().term, _declared, kept);
+    const expr_term found =
+        ( (_options.form == expr_derivative_form::fraction)
+              ? expr_simplify(internal::expr_one_quotient(made, _variable,
+                                                          _declared),
+                              _declared)
+              : made );
+
+    // one with no value at any number: that of the term once it is simplified,
+    // where a part of it is a constant that an outer function has no slope at,
+    // as asin(sign(x)) of an x above 0
+    if (internal::expr_lacks_value(found))
+    {
+        const expr_term              simple = expr_simplify(_term, _declared);
+        const expr_result<expr_term> again  =
+            ( (internal::expr_same_term(simple, _term))
+                  ? ok<expr_term, expr_error>(found)
+                  : expr_derivative(simple, _variable, _declared, _options) );
+
+        if ( (again.is_ok()) &&
+             (!internal::expr_lacks_value(again.value())) )
+        {
+            return again;
+        }
+    }
+
+    return ok<expr_term, expr_error>(found);
 }
 
 D_NODISCARD D_MATH_EXPR_FN expr_result<expr_term>
 expr_derivative(
-    const expr_term&         _term,
-    const std::string&       _variable,
-    unsigned                 _order,
-    const expr_declarations& _declared
+    const expr_term&               _term,
+    const std::string&             _variable,
+    unsigned                       _order,
+    const expr_declarations&       _declared,
+    const expr_derivative_options& _options
 )
 {
     expr_result<expr_term> current = ok<expr_term, expr_error>(_term);
@@ -2526,7 +2639,8 @@ expr_derivative(
     {
         current = expr_derivative(current.value(),
                                   _variable,
-                                  _declared);
+                                  _declared,
+                                  _options);
     }
 
     return current;
@@ -2539,7 +2653,8 @@ D_NODISCARD D_MATH_EXPR_FN expr_result<std::vector<expr_term> >
 expr_gradient(
     const expr_term&                _term,
     const std::vector<std::string>& _variables,
-    const expr_declarations&        _declared
+    const expr_declarations&        _declared,
+    const expr_derivative_options&  _options
 )
 {
     std::vector<expr_term> gradient;
@@ -2548,7 +2663,7 @@ expr_gradient(
     for (std::size_t i = 0; i < _variables.size(); ++i)
     {
         const expr_result<expr_term> derivative =
-            expr_derivative(_term, _variables[i], _declared);
+            expr_derivative(_term, _variables[i], _declared, _options);
 
         if (derivative.is_err())
         {

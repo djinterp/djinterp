@@ -54,7 +54,7 @@
 * path:      /inc/djinterp/modules/math/cpp/expr/limit_form.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -100,6 +100,7 @@ TABLE OF CONTENTS
 #include "../math_common.hpp"          // NS_MATH
 #include "../value.hpp"                // value
 #include "./arithmetic.hpp"            // expr_whole_power, expr_gcd
+#include "./memory_reserve.hpp"        // expr_memory_reserve
 #include "./operator.hpp"              // expr_op, expr_op_kind
 #include "./pair.hpp"                  // expr_pair, expr_work
 #include "./pair_function.hpp"         // expr_pair_exp, ...
@@ -1791,15 +1792,17 @@ NS_INTERNAL
         }
 
         // count
-        //   _n products made: whether as many are allowed.
+        //   _n products made: whether as many are allowed, and there is memory
+        // for more.
         bool
         count(
             std::size_t _n
         )
         {
             m_steps  += _n + 1;
-            m_refused = ( (m_refused) ||
-                          ( (m_most != 0) && (m_steps > m_most) ) );
+            m_refused = ( (m_refused)                              ||
+                          ( (m_most != 0) && (m_steps > m_most) )  ||
+                          (expr_memory_reserve::is_short()) );
 
             return !m_refused;
         }

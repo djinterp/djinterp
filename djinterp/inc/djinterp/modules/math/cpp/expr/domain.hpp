@@ -51,7 +51,8 @@
 * abs, exp and log, is known positive too where its value is: it is computed
 * in long double with a bound on how far off that may be, and where that does
 * not tell it from 0 it is as its form has it. So sqrt(sqrt(2) - 1) is known
-* real, and sqrt(1 - sqrt(2)), a complex number, is not.
+* real, and sqrt(1 - sqrt(2)), a complex number, is not. With
+* D_CFG_MATH_EXPR_COMPUTED_SIGNS 0 no sign is computed, and neither is known.
 *   A CALL THAT BINDS A VARIABLE (binder.hpp) is known by its body, in which
 * the variable is an integer where it is an index and real where a limit is
 * taken in it or it is integrated over, whatever the term declares of that
@@ -77,8 +78,9 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no knob of its own changes it. With D_CFG_MATH_EXPR_COMPILED 1
-* (cfg_expr.h) section 3 is the language's own source's alone. It compiles from
+*   D_CFG_MATH_EXPR_COMPUTED_SIGNS (cfg_expr.h): whether the sign of a term of
+* numbers alone may be computed; 1 by default. With D_CFG_MATH_EXPR_COMPILED 1
+* section 3 is the language's own source's alone. It compiles from
 * C++11, as the run-time language does, and is empty below it.
 *
 *
@@ -86,7 +88,7 @@
 * path:      /inc/djinterp/modules/math/cpp/expr/domain.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.19
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -876,7 +878,9 @@ NS_INTERNAL
         ) D_NOEXCEPT
         {
             number      = ( (real) ? _near : expr_near() );
-            positive    = ( (positive) || (number.is_above()) );
+            positive    = ( (positive) ||
+                            ( (D_CFG_MATH_EXPR_COMPUTED_SIGNS != 0) &&
+                              (number.is_above()) ) );
             nonnegative = ( (nonnegative) || (positive) );
 
             return *this;

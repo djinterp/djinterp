@@ -8,30 +8,37 @@
 * (expr/expr_common_options.hpp, S691 to S694): the places a text may declare
 * its variables' domains, the word before them in one place, and what a name
 * declared twice does; and the defaults of the numeric calculus's options
-* (expr/numeric_options.hpp, chunks 99 and 108): a definite integral's rule,
-* its subintervals and Romberg's levels, the first pieces and the most points
-* of a rule that adapts, its working precision, tolerance and its scale, and
-* the derivative at a point's difference; and the defaults of the sums',
-* series' and limits' options (expr/summation_options.hpp, chunk 100): a finite
-* sum's summation, an infinite series' method, most terms, working precision,
+* (expr/numeric_options.hpp, chunks 99 and 108): a definite integral's rule, its
+* subintervals and Romberg's levels, the first pieces and the most points of a
+* rule that adapts, its working precision, tolerance and its scale, and the
+* derivative at a point's difference; and the defaults of the sums', series' and
+* limits' options (expr/summation_options.hpp, chunk 100): a finite sum's
+* summation, an infinite series' method, most terms, working precision,
 * tolerance and its scale, and a limit's method, side, working precision and
-* tolerance; a Taylor polynomial's coefficients; and what a text's own calls of
-* sum, product and taylor may ask for, and give where they have no value
-* (expr/binder.hpp, S728); whether each unit that includes the language
-* compiles it, or one source of its own does (S768); and whether the source of
-* its calls for C defines them (S778).
+* tolerance; a Taylor polynomial's coefficients; what a term itself is computed
+* in, and how far off it may be (expr/expr_common_options.hpp, S825); how a
+* derivative is written (expr/derivative_options.hpp, S824), and how an
+* antiderivative is, what it takes for granted and how long it is sought
+* (expr/antiderivative_options.hpp, chunks 109 and 114); which sines
+* simplification writes out, and whether a sign may be computed (S801, S805);
+* and what a text's own calls of sum, product and taylor may ask for, and give
+* where they have no value (expr/binder.hpp, S728); whether each unit that
+* includes the language compiles it, or one source of its own does (S768);
+* whether the source of its calls for C defines them (S778); and how much memory
+* those keep back (S794).
 *   The stack's, the subintervals', the levels', the pieces', the points', the
-* terms', the epsilons' and the steps' knobs are of the value model, numbers
-* validated as such; the tolerances are floating-point literals, which
-* numeric_options.hpp and summation_options.hpp validate; the places', the
-* exact series', the limits' generic, the compiled form's and the entry's are
-* each 0 or 1; the word is a string literal; the redeclaration's, the rule's,
-* the difference's, the summation's, the methods', the precisions', the
-* scale's, the side's, the coefficients', the compiling's and the failure's are
-* enumerated, each naming one of its values, and are refused otherwise. Each is
-* #ifndef-guarded, so a definition made before the language is first included -
-* with -D, in cfg_custom.h, or in the including file - wins over the default
-* here.
+* terms', the epsilons', the units', the steps' and the memory's knobs are of
+* the value model, numbers validated as such; the tolerances are floating-point
+* literals, which numeric_options.hpp and summation_options.hpp validate; the
+* places', the exact series' and integral's, the limits' generic, the proof's,
+* the computed signs', the compiled form's and the entry's are each 0 or 1; the
+* word is a string literal; the redeclaration's, the rule's, the difference's,
+* the summation's, the methods', the precisions', the scales', the side's, the
+* coefficients', the compiling's, the derivative's form, the antiderivative's
+* logarithm and generic, the angles' and the failure's are enumerated, each
+* naming one of its values, and are refused otherwise. Each is #ifndef-guarded,
+* so a definition made before the language is first included - with -D, in
+* cfg_custom.h, or in the including file - wins over the default here.
 *
 *   targets:  modules/math/cpp/expr/program.hpp -> D_CFG_MATH_EXPR_PROGRAM_STACK
 *             modules/math/cpp/expr/expr_common_options.hpp ->
@@ -43,53 +50,66 @@
 *             D_CFG_MATH_EXPR_LIMIT*, D_CFG_MATH_EXPR_TAYLOR_COEFFICIENTS,
 *             D_CFG_MATH_EXPR_BODIES
 *             modules/math/cpp/expr/expr_common_options.hpp ->
+*             D_CFG_MATH_EXPR_PRECISION, D_CFG_MATH_EXPR_PRECISION_UNITS,
 *             D_CFG_MATH_EXPR_SUM_TERMS, D_CFG_MATH_EXPR_FAILURE
+*             modules/math/cpp/expr/derivative_options.hpp ->
+*             D_CFG_MATH_EXPR_DERIVATIVE_FORM
+*             modules/math/cpp/expr/antiderivative_options.hpp ->
+*             D_CFG_MATH_EXPR_ANTIDERIVATIVE_*
 *             modules/math/cpp/expr/simplify.hpp ->
-*             D_CFG_MATH_EXPR_SUM_FOLD_TERMS
+*             D_CFG_MATH_EXPR_SUM_FOLD_TERMS, D_CFG_MATH_EXPR_ANGLES
+*             modules/math/cpp/expr/domain.hpp ->
+*             D_CFG_MATH_EXPR_COMPUTED_SIGNS
 *             modules/math/cpp/expr/summation.hpp ->
 *             D_CFG_MATH_EXPR_TAYLOR_ORDER
 *             each of modules/math/cpp/expr/'s headers that defines what a
 *             program calls -> D_CFG_MATH_EXPR_COMPILED
 *             src/djinterp/modules/math/cpp/expr/expr_entry.cpp ->
-*             D_CFG_MATH_EXPR_ENTRY
+*             D_CFG_MATH_EXPR_ENTRY, D_CFG_MATH_EXPR_MEMORY_RESERVE
+*             modules/math/c/expr/expr_options.h, for C -> each that is an
+*             option's default
 *   requires: cfg_common.h (user overrides, the testing preset,
 *             D_CFG_IS_INT_LITERAL, D_CFG_IS_BOOL)
 *
 * HOW TO USE
 * ----------
-*   Not included by a caller: dconfig.h includes it, and so do
-* expr/program.hpp, expr/expr_common_options.hpp, expr/numeric_options.hpp,
-* expr/summation_options.hpp and expr/antiderivative_options.hpp. Set a knob
+*   Not included by a caller: dconfig.h includes it, and so do expr/program.hpp,
+* expr/expr_common_options.hpp, expr/numeric_options.hpp,
+* expr/summation_options.hpp, expr/derivative_options.hpp,
+* expr/antiderivative_options.hpp and math/c/expr/expr_options.h. Set a knob
 * before the first of them, with -D, in cfg_custom.h or in the including file:
 * -DD_CFG_MATH_EXPR_DECLARE_BEFORE=1 lets every text declare before its term
-* too; -DD_CFG_MATH_EXPR_REDECLARE=D_CFG_MATH_EXPR_REDECLARE_KEEP_LAST keeps
-* a name's last declaration, as declare does. -DD_CFG_MATH_EXPR_COMPILED=1,
-* for every unit, builds a program that uses the language in seconds: compile
-* src/djinterp/modules/math/cpp/expr/expr.cpp once, with the same compiler
-* and knobs, and link it. CMake's library djinterp_cpp_math is that, its knobs
-* those DJINTERP_MATH_DEFINITIONS names (build/cmake/djinterp/math.cmake).
+* too; -DD_CFG_MATH_EXPR_REDECLARE=D_CFG_MATH_EXPR_REDECLARE_KEEP_LAST keeps a
+* name's last declaration, as declare does. -DD_CFG_MATH_EXPR_COMPILED=1, for
+* every unit, builds a program that uses the language in seconds: compile
+* src/djinterp/modules/math/cpp/expr/expr.cpp once, with the same compiler and
+* knobs, and link it. CMake's library djinterp_cpp_math is that, its knobs those
+* DJINTERP_MATH_DEFINITIONS names (build/cmake/djinterp/math.cmake).
 *
 * OPTIONS
 * -------
-*   Every knob but the stack's, the two of what is written out, the compiled
-* form's and the entry's is the default of an option taken at run time, its
-* values the option's, each described in its options header: the declarations'
-* places, word and redeclaration an expr_syntax's
-* (expr/expr_common_options.hpp); the integral's rule, subintervals, levels,
-* pieces, points, precision, tolerance, scale and exactness, and the
-* difference (expr/numeric_options.hpp); the summation, the series' method,
-* terms, precision, tolerance, scale and exactness, the limit's method, side,
-* precision, tolerance, steps and generic, the Taylor polynomial's
+*   Every knob but the stack's, the two of what is written out, the angles', the
+* computed signs', the compiled form's, the entry's and the memory's is the
+* default of an option taken at run time, its values the option's, each
+* described in its options header: the declarations' places, word and
+* redeclaration an expr_syntax's (expr/expr_common_options.hpp); the integral's
+* rule, subintervals, levels, pieces, points, precision, tolerance, scale and
+* exactness, and the difference (expr/numeric_options.hpp); the summation, the
+* series' method, terms, precision, tolerance, scale and exactness, the limit's
+* method, side, precision, tolerance, steps and generic, the Taylor polynomial's
 * coefficients, and what a compiled term compiles with it
-* (expr/summation_options.hpp); the antiderivative's logarithm, generic, proof
-* and steps (expr/antiderivative_options.hpp); and a call's failure an
-* expr_context's (expr/expr_common_options.hpp).
+* (expr/summation_options.hpp); the derivative's form
+* (expr/derivative_options.hpp); the antiderivative's logarithm, generic, proof
+* and steps (expr/antiderivative_options.hpp); and a term's precision and its
+* units, and a call's failure, an expr_context's (expr/expr_common_options.hpp).
 *
 * CONFIGURATION
 * -------------
 *   The knobs, all by name, as the owner ruled (2026.12.22); each is
 * described where it is defined below, its default here:
 *     D_CFG_MATH_EXPR_PROGRAM_STACK            32 operands in the frame
+*     D_CFG_MATH_EXPR_PRECISION                a term in its own type
+*     D_CFG_MATH_EXPR_PRECISION_UNITS          8, where pairs are needed
 *     D_CFG_MATH_EXPR_DECLARE_AFTER            1, after the term
 *     D_CFG_MATH_EXPR_DECLARE_WHERE            0, after a word
 *     D_CFG_MATH_EXPR_DECLARE_BEFORE           0, before the term
@@ -124,10 +144,13 @@
 *     D_CFG_MATH_EXPR_LIMIT_STEPS              100000, 0 for no limit
 *     D_CFG_MATH_EXPR_LIMIT_GENERIC            0, no variable taken not 0
 *     D_CFG_MATH_EXPR_BODIES                   compiled with the term
+*     D_CFG_MATH_EXPR_DERIVATIVE_FORM          one more power beneath
 *     D_CFG_MATH_EXPR_ANTIDERIVATIVE_LOGARITHM  by the variables' domains
-*     D_CFG_MATH_EXPR_ANTIDERIVATIVE_GENERIC   1, a variable taken not 0
+*     D_CFG_MATH_EXPR_ANTIDERIVATIVE_GENERIC   what may be 0 taken not to be
 *     D_CFG_MATH_EXPR_ANTIDERIVATIVE_PROVED    1, checked before it is given
 *     D_CFG_MATH_EXPR_ANTIDERIVATIVE_STEPS     1000000, 0 for no limit
+*     D_CFG_MATH_EXPR_ANGLES                   the common angles' sines
+*     D_CFG_MATH_EXPR_COMPUTED_SIGNS           1, a sign may be computed
 *     D_CFG_MATH_EXPR_SUM_TERMS                2^24, 0 for no limit
 *     D_CFG_MATH_EXPR_SUM_FOLD_TERMS           1024, 0 for no limit
 *     D_CFG_MATH_EXPR_TAYLOR_ORDER             64, 0 for no limit
@@ -135,6 +158,7 @@
 *     D_CFG_MATH_EXPR_FAILURE                  a value, a NaN or an error's
 *     D_CFG_MATH_EXPR_COMPILED                 0, each unit compiles it
 *     D_CFG_MATH_EXPR_ENTRY                    as D_CFG_MATH_EXPR_COMPILED
+*     D_CFG_MATH_EXPR_MEMORY_RESERVE           0, no memory kept back
 *
 *
 * requires:  C99   <--> C23, or
@@ -142,7 +166,7 @@
 * path:      /inc/djinterp/modules/math/config/cpp/expr/cfg_expr.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -188,6 +212,7 @@ TABLE OF CONTENTS
          1.  D_CFG_MATH_EXPR_PRECISION_OWN
          2.  D_CFG_MATH_EXPR_PRECISION_WIDE
          3.  D_CFG_MATH_EXPR_PRECISION_PAIRS
+         4.  D_CFG_MATH_EXPR_PRECISION_NEEDED
     8.  What a series' and an integral's tolerance is relative to
          1.  D_CFG_MATH_EXPR_SCALE_ANSWER
          2.  D_CFG_MATH_EXPR_SCALE_TERMS
@@ -209,6 +234,18 @@ TABLE OF CONTENTS
          1.  D_CFG_MATH_EXPR_LOGARITHM_DECLARED
          2.  D_CFG_MATH_EXPR_LOGARITHM_PLAIN
          3.  D_CFG_MATH_EXPR_LOGARITHM_MAGNITUDE
+    14. What an antiderivative does with what may be 0
+         1.  D_CFG_MATH_EXPR_GENERIC_REFUSED
+         2.  D_CFG_MATH_EXPR_GENERIC_ASSUMED
+         3.  D_CFG_MATH_EXPR_GENERIC_CASES
+    15. How a quotient's derivative is written
+         1.  D_CFG_MATH_EXPR_DERIVATIVE_POWERS
+         2.  D_CFG_MATH_EXPR_DERIVATIVE_SQUARE
+         3.  D_CFG_MATH_EXPR_DERIVATIVE_FRACTION
+    16. Which angles' sines simplification writes out
+         1.  D_CFG_MATH_EXPR_ANGLES_RATIONAL
+         2.  D_CFG_MATH_EXPR_ANGLES_COMMON
+         3.  D_CFG_MATH_EXPR_ANGLES_ALL
 2.  KNOBS
     -----
     1.  A compiled term
@@ -250,20 +287,26 @@ TABLE OF CONTENTS
          14. D_CFG_MATH_EXPR_LIMIT_STEPS
          15. D_CFG_MATH_EXPR_LIMIT_GENERIC
          16. D_CFG_MATH_EXPR_BODIES
-    5.  An antiderivative
+    5.  A derivative
+         1.  D_CFG_MATH_EXPR_DERIVATIVE_FORM
+    6.  An antiderivative
          1.  D_CFG_MATH_EXPR_ANTIDERIVATIVE_LOGARITHM
          2.  D_CFG_MATH_EXPR_ANTIDERIVATIVE_GENERIC
          3.  D_CFG_MATH_EXPR_ANTIDERIVATIVE_PROVED
          4.  D_CFG_MATH_EXPR_ANTIDERIVATIVE_STEPS
-    6.  The calls in a text
+    7.  Simplification
+         1.  D_CFG_MATH_EXPR_ANGLES
+         2.  D_CFG_MATH_EXPR_COMPUTED_SIGNS
+    8.  The calls in a text
          1.  D_CFG_MATH_EXPR_SUM_TERMS
          2.  D_CFG_MATH_EXPR_SUM_FOLD_TERMS
          3.  D_CFG_MATH_EXPR_TAYLOR_ORDER
          4.  D_CFG_MATH_EXPR_TAYLOR_COEFFICIENTS
          5.  D_CFG_MATH_EXPR_FAILURE
-    7.  The language itself
+    9.  The language itself
          1.  D_CFG_MATH_EXPR_COMPILED
          2.  D_CFG_MATH_EXPR_ENTRY
+         3.  D_CFG_MATH_EXPR_MEMORY_RESERVE
 3.  DERIVED
     -------
     1.  Where the language is defined
@@ -474,12 +517,14 @@ TABLE OF CONTENTS
 //   constant: from above the point.
 #define D_CFG_MATH_EXPR_LIMIT_RIGHT                 3
 
-// 1.7    A series', a limit's and an integral's working precision
+// 1.7    A working precision
 //------------------------------------------------------------------------------
 // What an infinite series, a limit found numerically, or an integral by a rule
 // that adapts, in float, double or long double computes its body and its
 // methods in, and a limit found by the rules its value (chunks 103, 104 and
-// 108). A body that has no value there is computed in the next one down.
+// 108); and what a term itself is computed in, in a type (chunk 114). A body,
+// or a term, that has no value there, or loses it past its range, is computed
+// in the next one down; and a call that loses it past every range has none.
 
 // 1.7.1
 // D_CFG_MATH_EXPR_PRECISION_OWN
@@ -493,9 +538,17 @@ TABLE OF CONTENTS
 
 // 1.7.3
 // D_CFG_MATH_EXPR_PRECISION_PAIRS
-//   constant: pairs of doubles, 106 bits, where double is evaluated in
-// double (expr/pair.hpp).
+//   constant: pairs of doubles, 106 bits and double's range, where double is
+// evaluated in double (expr/pair.hpp).
 #define D_CFG_MATH_EXPR_PRECISION_PAIRS             3
+
+// 1.7.4
+// D_CFG_MATH_EXPR_PRECISION_NEEDED
+//   constant: of a term alone, D_CFG_MATH_EXPR_PRECISION's: the type it is
+// asked for in, with a bound on its rounding errors beside it; and pairs of
+// doubles where that is more than D_CFG_MATH_EXPR_PRECISION_UNITS units in the
+// answer's last place, as where its parts cancel.
+#define D_CFG_MATH_EXPR_PRECISION_NEEDED            4
 
 // 1.8    What a series' and an integral's tolerance is relative to
 //------------------------------------------------------------------------------
@@ -608,6 +661,75 @@ TABLE OF CONTENTS
 //   constant: log(abs(u)).
 #define D_CFG_MATH_EXPR_LOGARITHM_MAGNITUDE         3
 
+// 1.14   What an antiderivative does with what may be 0
+//------------------------------------------------------------------------------
+// expr_generic's values (expr/antiderivative_options.hpp, S797): of a part
+// that does not read the variable, would divide, and is not known not to be 0,
+// as n + 1 of x ^ n.
+
+// 1.14.1
+// D_CFG_MATH_EXPR_GENERIC_REFUSED
+//   constant: refused: nothing is taken for granted.
+#define D_CFG_MATH_EXPR_GENERIC_REFUSED             1
+
+// 1.14.2
+// D_CFG_MATH_EXPR_GENERIC_ASSUMED
+//   constant: taken not to be 0: x ^ (n + 1) / (n + 1), as tables of integrals
+// have it; the call that asks is told what was.
+#define D_CFG_MATH_EXPR_GENERIC_ASSUMED             2
+
+// 1.14.3
+// D_CFG_MATH_EXPR_GENERIC_CASES
+//   constant: a case for where it is 0: piecewise(when(n == -1, log(x)),
+// otherwise(x ^ (n + 1) / (n + 1))).
+#define D_CFG_MATH_EXPR_GENERIC_CASES               3
+
+// 1.15   How a quotient's derivative is written
+//------------------------------------------------------------------------------
+// expr_derivative_form's values (expr/derivative_options.hpp, S806).
+
+// 1.15.1
+// D_CFG_MATH_EXPR_DERIVATIVE_POWERS
+//   constant: what is beneath goes up by one power, and the parts stay apart
+// where that is shorter: a high derivative grows by a part or two.
+#define D_CFG_MATH_EXPR_DERIVATIVE_POWERS           1
+
+// 1.15.2
+// D_CFG_MATH_EXPR_DERIVATIVE_SQUARE
+//   constant: (b * a' - a * b') / b ^ 2, as a textbook has it: each derivative
+// several times as long as the one before.
+#define D_CFG_MATH_EXPR_DERIVATIVE_SQUARE           2
+
+// 1.15.3
+// D_CFG_MATH_EXPR_DERIVATIVE_FRACTION
+//   constant: one fraction over the least power, what is above it multiplied
+// out: the shortest at a high derivative, with the fewest parts to cancel; and
+// fewer digits where the function is 0 / 0 close by.
+#define D_CFG_MATH_EXPR_DERIVATIVE_FRACTION         3
+
+// 1.16   Which angles' sines simplification writes out
+//------------------------------------------------------------------------------
+// Of the sine, the cosine and the tangent of a rational part of pi
+// (expr/simplify.hpp, S801).
+
+// 1.16.1
+// D_CFG_MATH_EXPR_ANGLES_RATIONAL
+//   constant: those that are rational numbers alone, as sin(pi / 6) = 1/2.
+#define D_CFG_MATH_EXPR_ANGLES_RATIONAL             1
+
+// 1.16.2
+// D_CFG_MATH_EXPR_ANGLES_COMMON
+//   constant: those of a quarter, a third and a sixth of pi too, one square
+// root each: sin(pi / 4) = sqrt(2) / 2.
+#define D_CFG_MATH_EXPR_ANGLES_COMMON               2
+
+// 1.16.3
+// D_CFG_MATH_EXPR_ANGLES_ALL
+//   constant: every one that square roots alone write, of a part of pi whose
+// denominator is a power of 2 times 1, 3, 5 or 15, to 240: sin(pi / 5) =
+// sqrt(10 - 2 * sqrt(5)) / 4.
+#define D_CFG_MATH_EXPR_ANGLES_ALL                  3
+
 
 //==============================================================================
 // 2.  KNOBS
@@ -635,6 +757,38 @@ TABLE OF CONTENTS
 // validated: a number from 1
 #if ( (D_CFG_MATH_EXPR_PROGRAM_STACK) < 1 )
     #error "D_CFG_MATH_EXPR_PROGRAM_STACK must be a number from 1"
+#endif
+
+// 2.1.2
+// D_CFG_MATH_EXPR_PRECISION
+//   knob: what a term is computed in, in a type, one of 1.7's values, all four:
+// in its own type by default, each operation the type's, so that a compiled
+// term's bits are those of the same arithmetic in C++. Of complex numbers pairs
+// are the math::complex of long double.
+#ifndef D_CFG_MATH_EXPR_PRECISION
+    #define D_CFG_MATH_EXPR_PRECISION D_CFG_MATH_EXPR_PRECISION_OWN
+#endif  // D_CFG_MATH_EXPR_PRECISION
+
+// a value it does not name
+#if ( (!D_CFG_IS_INT_LITERAL(D_CFG_MATH_EXPR_PRECISION))  ||                  \
+      (D_CFG_MATH_EXPR_PRECISION < 1)                     ||                  \
+      (D_CFG_MATH_EXPR_PRECISION > 4) )
+    #error "cfg_expr.h: D_CFG_MATH_EXPR_PRECISION must name a value"
+#endif
+
+// 2.1.3
+// D_CFG_MATH_EXPR_PRECISION_UNITS
+//   knob: the most that the bound on a term's rounding errors may be, in units
+// in the answer's last place, for D_CFG_MATH_EXPR_PRECISION_NEEDED to give the
+// answer computed in its own type; 8 by default. 0 has every term that is
+// rounded at all computed again.
+#ifndef D_CFG_MATH_EXPR_PRECISION_UNITS
+    #define D_CFG_MATH_EXPR_PRECISION_UNITS 8
+#endif  // D_CFG_MATH_EXPR_PRECISION_UNITS
+
+// validated: a number from 0
+#if ( (D_CFG_MATH_EXPR_PRECISION_UNITS) < 0 )
+    #error "cfg_expr.h: D_CFG_MATH_EXPR_PRECISION_UNITS must be from 0"
 #endif
 
 // 2.2    A text's declarations
@@ -1121,7 +1275,7 @@ TABLE OF CONTENTS
 // section 1.12's values; D_CFG_MATH_EXPR_BODIES_WITH_TERM by default. A finite
 // sum's body, which pairs are asked for at run time alone, is compiled in them
 // at the first run that asks, unless D_CFG_MATH_EXPR_SUMMATION asks for all.
-// this knob's first name, a letter from the compiled form's (2.6.1): refused,
+// this knob's first name, a letter from the compiled form's (2.9.1): refused,
 // not taken for either (S773)
 #ifdef D_CFG_MATH_EXPR_COMPILE
     #error "cfg_expr.h: D_CFG_MATH_EXPR_COMPILE is no knob: "                 \
@@ -1140,11 +1294,30 @@ TABLE OF CONTENTS
     #error "cfg_expr.h: D_CFG_MATH_EXPR_BODIES must name one of its values"
 #endif
 
-// 2.5    An antiderivative
+// 2.5    A derivative
+//------------------------------------------------------------------------------
+// expr_derivative_options' default (expr/derivative_options.hpp).
+
+// 2.5.1
+// D_CFG_MATH_EXPR_DERIVATIVE_FORM
+//   knob: how a quotient's derivative is written, one of 1.15's values: with
+// one more power beneath by default.
+#ifndef D_CFG_MATH_EXPR_DERIVATIVE_FORM
+    #define D_CFG_MATH_EXPR_DERIVATIVE_FORM D_CFG_MATH_EXPR_DERIVATIVE_POWERS
+#endif  // D_CFG_MATH_EXPR_DERIVATIVE_FORM
+
+// a value it does not name
+#if ( (!D_CFG_IS_INT_LITERAL(D_CFG_MATH_EXPR_DERIVATIVE_FORM))  ||            \
+      (D_CFG_MATH_EXPR_DERIVATIVE_FORM < 1)                     ||            \
+      (D_CFG_MATH_EXPR_DERIVATIVE_FORM > 3) )
+    #error "cfg_expr.h: D_CFG_MATH_EXPR_DERIVATIVE_FORM must name its value"
+#endif
+
+// 2.6    An antiderivative
 //------------------------------------------------------------------------------
 // expr_antiderivative_options' defaults (expr/antiderivative_options.hpp).
 
-// 2.5.1
+// 2.6.1
 // D_CFG_MATH_EXPR_ANTIDERIVATIVE_LOGARITHM
 //   knob: how a logarithm an antiderivative makes is written, one of
 // 1.13's values: by the variables' domains by default.
@@ -1160,21 +1333,24 @@ TABLE OF CONTENTS
     #error "cfg_expr.h: D_CFG_MATH_EXPR_ANTIDERIVATIVE_LOGARITHM must name one"
 #endif
 
-// 2.5.2
+// 2.6.2
 // D_CFG_MATH_EXPR_ANTIDERIVATIVE_GENERIC
-//   knob: 1 for an antiderivative that takes what does not read the variable,
-// and is not known to be 0, not to be: x ^ n's is then x ^ (n + 1) / (n + 1),
-// which no n of -1 has; 0 for one that is refused where it would have to. 1 by
-// default, as tables of integrals have it.
+//   knob: what becomes of what does not read the variable, and may be 0, where
+// it would divide, one of 1.14's values: taken not to be by default, as tables
+// of integrals have it.
 #ifndef D_CFG_MATH_EXPR_ANTIDERIVATIVE_GENERIC
-    #define D_CFG_MATH_EXPR_ANTIDERIVATIVE_GENERIC 1
+    #define D_CFG_MATH_EXPR_ANTIDERIVATIVE_GENERIC                            \
+        D_CFG_MATH_EXPR_GENERIC_ASSUMED
 #endif  // D_CFG_MATH_EXPR_ANTIDERIVATIVE_GENERIC
 
-#if (!D_CFG_IS_BOOL(D_CFG_MATH_EXPR_ANTIDERIVATIVE_GENERIC))
-    #error "cfg_expr.h: D_CFG_MATH_EXPR_ANTIDERIVATIVE_GENERIC must be 0 or 1"
+// a value it does not name
+#if ( (!D_CFG_IS_INT_LITERAL(D_CFG_MATH_EXPR_ANTIDERIVATIVE_GENERIC))  ||     \
+      (D_CFG_MATH_EXPR_ANTIDERIVATIVE_GENERIC < 1)                     ||     \
+      (D_CFG_MATH_EXPR_ANTIDERIVATIVE_GENERIC > 3) )
+    #error "cfg_expr.h: D_CFG_MATH_EXPR_ANTIDERIVATIVE_GENERIC must name one"
 #endif
 
-// 2.5.3
+// 2.6.3
 // D_CFG_MATH_EXPR_ANTIDERIVATIVE_PROVED
 //   knob: 1, the default, an antiderivative is given once its derivative is
 // known to be the term, by the rules or at numbers for each variable, and an
@@ -1188,7 +1364,7 @@ TABLE OF CONTENTS
     #error "cfg_expr.h: D_CFG_MATH_EXPR_ANTIDERIVATIVE_PROVED must be 0 or 1"
 #endif
 
-// 2.5.4
+// 2.6.4
 // D_CFG_MATH_EXPR_ANTIDERIVATIVE_STEPS
 //   knob: the most products of exact numbers and kernels an antiderivative
 // makes as it is looked for, past which it is refused; 0 for any number.
@@ -1203,13 +1379,48 @@ TABLE OF CONTENTS
     #error "cfg_expr.h: D_CFG_MATH_EXPR_ANTIDERIVATIVE_STEPS must be from 0"
 #endif
 
-// 2.6    The calls in a text
+// 2.7    Simplification
+//------------------------------------------------------------------------------
+// What simplify writes, and what it takes for known (expr/simplify.hpp,
+// expr/domain.hpp).
+
+// 2.7.1
+// D_CFG_MATH_EXPR_ANGLES
+//   knob: which angles' sines, cosines and tangents are written out, one of
+// 1.16's values: the common angles' by default, as each system tried writes
+// them.
+#ifndef D_CFG_MATH_EXPR_ANGLES
+    #define D_CFG_MATH_EXPR_ANGLES D_CFG_MATH_EXPR_ANGLES_COMMON
+#endif  // D_CFG_MATH_EXPR_ANGLES
+
+// a value it does not name
+#if ( (!D_CFG_IS_INT_LITERAL(D_CFG_MATH_EXPR_ANGLES))  ||                     \
+      (D_CFG_MATH_EXPR_ANGLES < 1)                     ||                     \
+      (D_CFG_MATH_EXPR_ANGLES > 3) )
+    #error "cfg_expr.h: D_CFG_MATH_EXPR_ANGLES must name one of its values"
+#endif
+
+// 2.7.2
+// D_CFG_MATH_EXPR_COMPUTED_SIGNS
+//   knob: 1, the default, a term of numbers alone is known positive or
+// negative where its value, computed in long double with a bound on its error,
+// is: sqrt(2) - 1 is above 0; 0, by the rules alone, which do not know it
+// (S805).
+#ifndef D_CFG_MATH_EXPR_COMPUTED_SIGNS
+    #define D_CFG_MATH_EXPR_COMPUTED_SIGNS 1
+#endif  // D_CFG_MATH_EXPR_COMPUTED_SIGNS
+
+#if (!D_CFG_IS_BOOL(D_CFG_MATH_EXPR_COMPUTED_SIGNS))
+    #error "cfg_expr.h: D_CFG_MATH_EXPR_COMPUTED_SIGNS must be 0 or 1"
+#endif
+
+// 2.8    The calls in a text
 //------------------------------------------------------------------------------
 // What a text's own calls of sum, product and taylor may ask for
 // (expr/binder.hpp, S728), so that a text from outside cannot ask for a
 // computation without end. Each is a number, 0 for no limit.
 
-// 2.6.1
+// 2.8.1
 // D_CFG_MATH_EXPR_SUM_TERMS
 //   knob: the most terms a call of sum or product takes in a fold or a run,
 // 2^24 by default; one of more is a domain error, a NaN in a type. An
@@ -1224,7 +1435,7 @@ TABLE OF CONTENTS
     #error "cfg_expr.h: D_CFG_MATH_EXPR_SUM_TERMS must be a number from 0"
 #endif
 
-// 2.6.2
+// 2.8.2
 // D_CFG_MATH_EXPR_SUM_FOLD_TERMS
 //   knob: the most terms of a sum or a product of no variable that
 // simplification writes as its exact number, 1024 by default:
@@ -1238,7 +1449,7 @@ TABLE OF CONTENTS
     #error "cfg_expr.h: D_CFG_MATH_EXPR_SUM_FOLD_TERMS must be a number from 0"
 #endif
 
-// 2.6.3
+// 2.8.3
 // D_CFG_MATH_EXPR_TAYLOR_ORDER
 //   knob: the greatest order a call of taylor is written out to, 64 by
 // default: each order takes one derivative more.
@@ -1251,7 +1462,7 @@ TABLE OF CONTENTS
     #error "cfg_expr.h: D_CFG_MATH_EXPR_TAYLOR_ORDER must be a number from 0"
 #endif
 
-// 2.6.4
+// 2.8.4
 // D_CFG_MATH_EXPR_TAYLOR_COEFFICIENTS
 //   knob: a Taylor polynomial's coefficients, one of section 1.11's values;
 // D_CFG_MATH_EXPR_TAYLOR_SYMBOLIC by default.
@@ -1266,7 +1477,7 @@ TABLE OF CONTENTS
     #error "cfg_expr.h: D_CFG_MATH_EXPR_TAYLOR_COEFFICIENTS must name a value"
 #endif
 
-// 2.6.5
+// 2.8.5
 // D_CFG_MATH_EXPR_FAILURE
 //   knob: what a call of sum, product, series, limit or integral with no value
 // gives, one of section 1.9's values; D_CFG_MATH_EXPR_FAILURE_VALUE by default.
@@ -1281,14 +1492,14 @@ TABLE OF CONTENTS
     #error "cfg_expr.h: D_CFG_MATH_EXPR_FAILURE must name one of its values"
 #endif
 
-// 2.7    The language itself
+// 2.9    The language itself
 //------------------------------------------------------------------------------
 // Where the language is compiled: in each unit that includes it, or once, in a
 // source of its own (S768). Its table names every function in every type, so
 // that a unit which evaluates one text compiles nearly all of it, a minute or
 // more at -O2; one that reads its declarations alone takes a second or two.
 
-// 2.7.1
+// 2.9.1
 // D_CFG_MATH_EXPR_COMPILED
 //   knob: 0, the default, the headers define the language, and a program links
 // nothing for it but the parser's C units. 1, they declare it, and
@@ -1304,7 +1515,7 @@ TABLE OF CONTENTS
     #error "cfg_expr.h: D_CFG_MATH_EXPR_COMPILED must be 0 or 1"
 #endif
 
-// 2.7.2
+// 2.9.2
 // D_CFG_MATH_EXPR_ENTRY
 //   knob: whether src/djinterp/modules/math/cpp/expr/expr_entry.cpp defines the
 // language's calls for C (math/c/expr/expr.h), or is empty: 1 defines them in
@@ -1317,6 +1528,24 @@ TABLE OF CONTENTS
 
 #if (!D_CFG_IS_BOOL(D_CFG_MATH_EXPR_ENTRY))
     #error "cfg_expr.h: D_CFG_MATH_EXPR_ENTRY must be 0 or 1"
+#endif
+
+// 2.9.3
+// D_CFG_MATH_EXPR_MEMORY_RESERVE
+//   knob: the bytes each of the language's calls for C keeps back in a build
+// without exceptions, so that one which runs out of memory gives NO_MEMORY, as
+// it does with them (expr/memory_reserve.hpp, S794); and for a text 128 more
+// for each of its characters. 0, the default: none, and a call that runs out
+// ends the program, as a std container does there. 65536 does for what a text
+// of a few hundred characters asks for. A C++ program keeps its own, an
+// expr_memory_reserve.
+#ifndef D_CFG_MATH_EXPR_MEMORY_RESERVE
+    #define D_CFG_MATH_EXPR_MEMORY_RESERVE 0
+#endif  // D_CFG_MATH_EXPR_MEMORY_RESERVE
+
+// validated: a number from 0
+#if ( (D_CFG_MATH_EXPR_MEMORY_RESERVE) < 0 )
+    #error "cfg_expr.h: D_CFG_MATH_EXPR_MEMORY_RESERVE must be a number from 0"
 #endif
 
 

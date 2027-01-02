@@ -133,17 +133,22 @@
 *     written, and of the derivatives of 500 random functions; integrals by
 *     them between numbers and terms, as terms, as values and simplified; what
 *     has none; and their options;
+*   - S797's chunk, 114: what an antiderivative takes not to be 0, told,
+*     refused or by cases, and right where it is; a term in a finer precision
+*     than its type's, always or where it is needed; the three ways to write a
+*     quotient's derivative; and the common angles' sines as roots;
 *   - every stub of a later step: the answer its contract names until its
 *     step, the error not_yet with its message;
 *   - each entry's type, by static assertion.
 * Each later step of Phases 2 to 4 turns its stubs' checks into checks of
 * what it fills.
-*   Its text is in eighteen parts, t_expr_face_*.hpp beside it, included
+*   Its text is in twenty parts, t_expr_face_*.hpp beside it, included
 * below in order (S438): the helpers, the types, parsing, the rewrites,
 * three of matrices, the handle, the derivative, the declarations, their
 * places, the numeric calculus, sums, series, limits and Taylor
 * polynomials, the same as calls, a series' accuracy, limits by rules,
-* integrals, and antiderivatives; this file holds the module's driver and main.
+* integrals, antiderivatives, what they take not to be 0, and a term's own
+* precision; this file holds the module's driver and main.
 *   Build (from the repo root), at any level from C++98, with expression core
 * v2's C units, which the language's parser calls, compiled first as C99, as
 * scripts/ci/check_math_tests.sh builds them:
@@ -165,11 +170,13 @@
 * path:      /tests/djinterp/modules/math/cpp/expr/t_expr_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 // expr_antiderivative, expr_integral
 #include "../../../../../../inc/djinterp/modules/math/cpp/expr/antiderivative.hpp"
+// what an antiderivative takes not to be 0
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/antiderivative_case.hpp"
 // the forms an antiderivative is found in
 #include "../../../../../../inc/djinterp/modules/math/cpp/expr/antiderivative_form.hpp"
 // expr_antiderivative_options
@@ -190,6 +197,8 @@
 #include "../../../../../../inc/djinterp/modules/math/cpp/expr/complex_kind.hpp"
 // expr_derivative
 #include "../../../../../../inc/djinterp/modules/math/cpp/expr/derivative.hpp"
+// expr_derivative_options
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/derivative_options.hpp"
 // expr_declarations, declare, expr_known_real
 #include "../../../../../../inc/djinterp/modules/math/cpp/expr/domain.hpp"
 // expr_evaluate, expr_bindings
@@ -220,6 +229,8 @@
 #include "../../../../../../inc/djinterp/modules/math/cpp/expr/matrix_kind_arithmetic.hpp"
 // its part: transposes, blocks
 #include "../../../../../../inc/djinterp/modules/math/cpp/expr/matrix_kind_transpose.hpp"
+// expr_memory_reserve
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/memory_reserve.hpp"
 // expr_integrate, expr_derivative_at
 #include "../../../../../../inc/djinterp/modules/math/cpp/expr/numeric.hpp"
 // expr_quadrature_options, expr_difference_options
@@ -236,6 +247,10 @@
 #include "../../../../../../inc/djinterp/modules/math/cpp/expr/partial.hpp"
 // expr_compile, expr_program
 #include "../../../../../../inc/djinterp/modules/math/cpp/expr/program.hpp"
+// a term in a finer precision
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/program_precision.hpp"
+// expr_series_task, expr_integral_task
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/program_task.hpp"
 // expr_quadrature_solver
 #include "../../../../../../inc/djinterp/modules/math/cpp/expr/quadrature_method.hpp"
 // expr_rule_in, expr_kronrod_places
@@ -285,22 +300,27 @@
 #include "./t_expr_face_limits.hpp"           // section 22
 #include "./t_expr_face_integral.hpp"         // section 23
 #include "./t_expr_face_antiderive.hpp"       // section 24
+#include "./t_expr_face_case.hpp"             // section 25
+#include "./t_expr_face_precision.hpp"        // section 26
 
 
 // D_TESTS_MODULE_READ
-//   1 where each of math/expr/'s 48 headers this test reads was read, every one
+//   1 where each of math/expr/'s 54 headers this test reads was read, every one
 // but reify.hpp, t_reify_face's: at every level, as each defines its guard
 // before its floor.
 #if ( defined(DJINTERP_MATH_EXPR_ANTIDERIVATIVE_HPP)           &&              \
+      defined(DJINTERP_MATH_EXPR_ANTIDERIVATIVE_CASE_HPP)      &&              \
       defined(DJINTERP_MATH_EXPR_ANTIDERIVATIVE_FORM_HPP)      &&              \
       defined(DJINTERP_MATH_EXPR_ANTIDERIVATIVE_OPTIONS_HPP)   &&              \
       defined(DJINTERP_MATH_EXPR_ANTIDERIVATIVE_RATIONAL_HPP)  &&              \
       defined(DJINTERP_MATH_EXPR_ANTIDERIVATIVE_RULE_HPP)      &&              \
       defined(DJINTERP_MATH_EXPR_ANTIDERIVATIVE_WAVE_HPP)      &&              \
+      defined(DJINTERP_MATH_EXPR_ANTIDERIVATIVE_WRITER_HPP)    &&              \
       defined(DJINTERP_MATH_EXPR_ARITHMETIC_HPP)               &&              \
       defined(DJINTERP_MATH_EXPR_BINDER_HPP)                   &&              \
       defined(DJINTERP_MATH_EXPR_COMPLEX_KIND_HPP)             &&              \
       defined(DJINTERP_MATH_EXPR_DERIVATIVE_HPP)               &&              \
+      defined(DJINTERP_MATH_EXPR_DERIVATIVE_OPTIONS_HPP)       &&              \
       defined(DJINTERP_MATH_EXPR_DOMAIN_HPP)                   &&              \
       defined(DJINTERP_MATH_EXPR_PARTIAL_HPP)                  &&              \
       defined(DJINTERP_MATH_EXPR_EVALUATE_HPP)                 &&              \
@@ -317,6 +337,7 @@
       defined(DJINTERP_MATH_EXPR_MATRIX_KIND_STORAGE_HPP)      &&              \
       defined(DJINTERP_MATH_EXPR_MATRIX_KIND_ARITHMETIC_HPP)   &&              \
       defined(DJINTERP_MATH_EXPR_MATRIX_KIND_TRANSPOSE_HPP)    &&              \
+      defined(DJINTERP_MATH_EXPR_MEMORY_RESERVE_HPP)           &&              \
       defined(DJINTERP_MATH_EXPR_NUMERIC_HPP)                  &&              \
       defined(DJINTERP_MATH_EXPR_NUMERIC_OPTIONS_HPP)          &&              \
       defined(DJINTERP_MATH_EXPR_OPERATOR_HPP)                 &&              \
@@ -324,6 +345,8 @@
       defined(DJINTERP_MATH_EXPR_PAIR_FUNCTION_HPP)            &&              \
       defined(DJINTERP_MATH_EXPR_PARSE_HPP)                    &&              \
       defined(DJINTERP_MATH_EXPR_PROGRAM_HPP)                  &&              \
+      defined(DJINTERP_MATH_EXPR_PROGRAM_PRECISION_HPP)        &&              \
+      defined(DJINTERP_MATH_EXPR_PROGRAM_TASK_HPP)             &&              \
       defined(DJINTERP_MATH_EXPR_QUADRATURE_METHOD_HPP)        &&              \
       defined(DJINTERP_MATH_EXPR_QUADRATURE_RULE_HPP)          &&              \
       defined(DJINTERP_MATH_EXPR_QUATERNION_KIND_HPP)          &&              \
@@ -349,7 +372,7 @@
 namespace
 {
     //==========================================================================
-    // 25. THE MODULE
+    // 27. THE MODULE
     //==========================================================================
 
     // d_tests_module
@@ -358,7 +381,7 @@ namespace
     d_tests_module()
     {
         D_TESTS_EXPECT( (D_TESTS_MODULE_READ == 1),
-                        "the module's 48 headers read");
+                        "the module's 54 headers read");
 
         d_tests_errors();
         d_tests_tokens();
@@ -397,9 +420,12 @@ namespace
         d_tests_substitute_random();
         d_tests_simplify_constants();
         d_tests_simplify_powers();
+        d_tests_simplify_roots();
+        d_tests_simplify_complex();
         d_tests_simplify_sums();
         d_tests_simplify_products();
         d_tests_simplify_values();
+        d_tests_simplify_lacking();
         d_tests_simplify_random();
         d_tests_declarations();
         d_tests_known_terms();
@@ -412,6 +438,7 @@ namespace
         d_tests_derivative_entries();
         d_tests_derivative_quotients();
         d_tests_derivative_sympy();
+        d_tests_derivative_forms();
         d_tests_derivative_deep();
         d_tests_derivative_random();
         d_tests_declarations_tokens();
@@ -496,6 +523,19 @@ namespace
         d_tests_integral_as_value();
         d_tests_integral_simplified();
         d_tests_antiderivative_types();
+        d_tests_case_table();
+        d_tests_case_integrands();
+        d_tests_case_reports();
+        d_tests_case_piecewise();
+        d_tests_precision_knobs();
+        d_tests_precision_table();
+        d_tests_precision_random();
+        d_tests_precision_ways();
+        d_tests_precision_needs();
+        d_tests_precision_ranges();
+        d_tests_precision_complex_ways();
+        d_tests_precision_edges();
+        d_tests_precision_errors();
 #if D_INTERNAL_MATH_EXPR_DEFINED
         d_tests_matrices();
         d_tests_parse_literals();
@@ -535,7 +575,7 @@ namespace
 namespace
 {
     //==========================================================================
-    // 25. THE MODULE
+    // 27. THE MODULE
     //==========================================================================
 
     // d_tests_module
@@ -545,7 +585,7 @@ namespace
     d_tests_module()
     {
         D_TESTS_EXPECT( (D_TESTS_MODULE_READ == 1),
-                        "the module's 48 headers read");
+                        "the module's 54 headers read");
 
         return;
     }

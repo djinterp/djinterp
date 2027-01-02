@@ -46,7 +46,11 @@
 #            language's entry for C links that too, and one whose banner
 #            builds the interpreter links it and what the module's djin calls:
 #            the djin, the option core, the kit's argument parser and the rest.
-#            Needs what the full tier needs.
+#            One whose banner has it built with -fno-exceptions 4 more, at
+#            C++17 by g++ and clang++, 64- and 32-bit: it and all it links of
+#            the language's without exceptions, each call for C with memory kept
+#            back (D_CFG_MATH_EXPR_MEMORY_RESERVE). Needs what the full tier
+#            needs.
 #   ISO strict C++98 is -std=c++98 -DD_CFG_ENV_ISO_STRICT=1
 # -DRE_STD_CFG_ISO_STRICT=1; with -m32 it leaves no 64-bit integer at all.
 #   One tier more, msvc, is a model of Windows as MSVC has it, on x86-64
@@ -142,7 +146,14 @@ if [[ -n "$save" && "$save" != /* ]]; then
 fi
 jobs="${JOBS:-$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 2)}"
 tmp="$(mktemp -d)"
-trap 'rm -rf "$tmp"' EXIT
+
+# cleanup
+#   what the run made removed: once more after a while where that fails, as
+# wine's own server writes its folder some seconds after the last program.
+cleanup() {
+    rm -rf "$tmp" 2> /dev/null || { sleep 5; rm -rf "$tmp" || true; }
+}
+trap cleanup EXIT
 
 warn_c="-O2 -Wall -Wextra -Werror -pedantic-errors"
 warn_cpp="-Wall -Wextra -Werror -Wshadow -pedantic-errors"
@@ -282,13 +293,24 @@ rung_flags() {
     esac
 }
 
+# mode_flags <mode>
+#   what a build is given for its mode, after a space: plain, nothing; testing;
+# or bare, without exceptions, and memory kept back.
+mode_flags() {
+    case "$1" in
+        testing) echo " -DD_TESTING=1" ;;
+        bare)    echo " -fno-exceptions" \
+                      "-DD_CFG_MATH_EXPR_MEMORY_RESERVE=65536" ;;
+    esac
+}
+
 # core_of <c++ compiler> <bits> <mode>
 #   the archive of core v2's units a face test links, by the C compiler of
-# its C++ compiler's, at its width and in its mode.
+# its C++ compiler's, at its width and in its mode; C has no bare one.
 core_of() {
     local cc="gcc"
     [[ "$1" == clang++ ]] && cc="clang"
-    echo "$tmp/core-$cc-$2-$3.a"
+    echo "$tmp/core-$cc-$2-${3/bare/plain}.a"
 }
 
 # objects_of <face test> <c++ compiler> <bits> <mode>
@@ -311,10 +333,10 @@ objects_of() {
 # the tests are built, optimized; the interpreter's, whose own suites build
 # them so, with neither.
 object_build() {
-    local kind cxx bits mode arch="" flag="" how="-O2 $warn_cpp" source
+    local kind cxx bits mode arch="" flag how="-O2 $warn_cpp" source
     IFS='-' read -r kind cxx bits mode <<< "$(basename "$1" .o)"
     [[ "$bits" == 32 ]] && arch=" -m32"
-    [[ "$mode" == testing ]] && flag=" -DD_TESTING=1"
+    flag="$(mode_flags "$mode")"
     case "$kind" in
         language) source="$language/expr.cpp" ;;
         entry)    source="$language/expr_entry.cpp" ;;
@@ -467,9 +489,12 @@ while read -r src; do
                 arch=""
                 [[ "$bits" == 32 ]] && arch=" -m32"
                 for rung in c++11 c++17 c++23; do
-                    for mode in plain testing; do
-                        flag=""
-                        [[ "$mode" == testing ]] && flag=" -DD_TESTING=1"
+                    for mode in plain testing bare; do
+                        if [[ "$mode" == bare ]]; then
+                            [[ "$rung" == c++17 ]] || continue
+                            grep -q -e '-fno-exceptions' "$src" || continue
+                        fi
+                        flag="$(mode_flags "$mode")"
                         echo "$t|$cxx-$rung-$bits-$mode-compiled|$src|$cxx" \
                              "$(rung_flags "$rung") $warn_cpp" \
                              "$compiled$arch$flag|$(archives_of "$src" \

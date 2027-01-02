@@ -19,6 +19,10 @@
 * the command is given, a text or a number, so that `math diff "x ^ 3" x | math
 * eval x=2` is 12; or, on the command line, standard input. A block ends at the
 * brace that closes it, since the language has none of its own.
+*   WHAT IS TAKEN FOR GRANTED. `math integrate "x ^ n" x` is x ^ (n + 1) / (n +
+* 1), which is none where n is -1, and it says so on the call's error: "math
+* integrate: taken not to be 0: n + 1". math.expr_antiderivative_generic=cases
+* has a case for it in the answer, and =refused gives none.
 *   WHAT A COMMAND COMES TO. It writes its answer and a newline, and leaves it
 * as its value: an integer of 64 bits as one, a truth as one, a floating-point
 * number as a real, and whatever else, 1/3, a complex number, a matrix or a
@@ -57,7 +61,7 @@
 * path:      /inc/djinterp/modules/math/c/math_djin.h
 * link(s):   /docs/djinterp/modules/interp/cpp/DESIGN.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*

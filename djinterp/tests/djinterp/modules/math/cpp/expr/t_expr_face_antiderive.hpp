@@ -23,7 +23,7 @@
 * path:      /tests/djinterp/modules/math/cpp/expr/t_expr_face_antiderive.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_CPP_MATH_EXPR_T_EXPR_FACE_ANTIDERIVE_HPP
@@ -60,26 +60,33 @@ namespace
         const m::expr_quadrature_options     integral;
 
         D_TESTS_EXPECT( (static_cast<int>(options.logarithm) ==
-                             D_CFG_MATH_EXPR_ANTIDERIVATIVE_LOGARITHM)       &&
-                        (options.generic ==
-                             (D_CFG_MATH_EXPR_ANTIDERIVATIVE_GENERIC != 0))  &&
+                             D_CFG_MATH_EXPR_ANTIDERIVATIVE_LOGARITHM)      &&
+                        (static_cast<int>(options.generic) ==
+                             D_CFG_MATH_EXPR_ANTIDERIVATIVE_GENERIC)        &&
                         (options.proved ==
-                             (D_CFG_MATH_EXPR_ANTIDERIVATIVE_PROVED != 0))   &&
+                             (D_CFG_MATH_EXPR_ANTIDERIVATIVE_PROVED != 0))  &&
                         (options.steps ==
-                             D_CFG_MATH_EXPR_ANTIDERIVATIVE_STEPS)           &&
-                        (plain.logarithm == m::expr_logarithm::plain)        &&
-                        (plain.generic == options.generic)                   &&
-                        (plain.proved == options.proved)                     &&
+                             D_CFG_MATH_EXPR_ANTIDERIVATIVE_STEPS)          &&
+                        (plain.logarithm == m::expr_logarithm::plain)       &&
+                        (plain.generic == options.generic)                  &&
+                        (plain.proved == options.proved)                    &&
                         (plain.steps == options.steps),
                         "an antiderivative's options made by default, the "
                         "knobs'");
         D_TESTS_EXPECT( (static_cast<int>(m::expr_logarithm::declared) ==
-                             D_CFG_MATH_EXPR_LOGARITHM_DECLARED)  &&
+                             D_CFG_MATH_EXPR_LOGARITHM_DECLARED)   &&
                         (static_cast<int>(m::expr_logarithm::plain) ==
-                             D_CFG_MATH_EXPR_LOGARITHM_PLAIN)     &&
+                             D_CFG_MATH_EXPR_LOGARITHM_PLAIN)      &&
                         (static_cast<int>(m::expr_logarithm::magnitude) ==
-                             D_CFG_MATH_EXPR_LOGARITHM_MAGNITUDE),
-                        "each way to write a logarithm cfg_expr.h's");
+                             D_CFG_MATH_EXPR_LOGARITHM_MAGNITUDE)  &&
+                        (static_cast<int>(m::expr_generic::refused) ==
+                             D_CFG_MATH_EXPR_GENERIC_REFUSED)      &&
+                        (static_cast<int>(m::expr_generic::assumed) ==
+                             D_CFG_MATH_EXPR_GENERIC_ASSUMED)      &&
+                        (static_cast<int>(m::expr_generic::cases) ==
+                             D_CFG_MATH_EXPR_GENERIC_CASES),
+                        "each way to write a logarithm, and to take what may "
+                        "be 0, cfg_expr.h's");
         D_TESTS_EXPECT( (integral.exact ==
                              (D_CFG_MATH_EXPR_QUADRATURE_EXACT != 0))  &&
                         (integral.exact_steps ==
@@ -913,7 +920,7 @@ namespace
         m::expr_antiderivative_options       strict;
         m::expr_antiderivative_options       made;
 
-        strict.generic = false;
+        strict.generic = m::expr_generic::refused;
         made.proved    = false;
 
         D_TESTS_EXPECT( (over.antiderivative("x").str() == "log(x)")  &&
@@ -1125,6 +1132,16 @@ namespace
                              m::expr_status::no_closed_form)),
                         "conditions of no order, bounds that hold the "
                         "variable, and a series, refused");
+        D_TESTS_EXPECT( (d_tests_no_antiderivative(
+                             "x + 0 / 0",
+                             m::expr_status::no_closed_form))  &&
+                        (d_tests_no_antiderivative(
+                             "x * log(0)",
+                             m::expr_status::no_closed_form))  &&
+                        (d_tests_no_antiderivative(
+                             "x ^ (0 / 0)",
+                             m::expr_status::no_closed_form)),
+                        "and an integrand that has no value");
 
         return;
     }
@@ -1388,6 +1405,8 @@ namespace
             { "sign(x)", "-1", "3", "2" },
             { "piecewise(when(x < 1, x), otherwise(1 / x))", "0", "2",
               "log(2) + (1/2)" },
+            { "piecewise(when(x < 0, 1 / 0), otherwise(x))", "0", "1",
+              "(1/2)" },
             { "[x, sin(x)]", "0", "1", "[(1/2), 1 - cos(1)]" },
             { "cos(n * x)", "0", "pi", "sin(pi * n) / n" },
             { "cos(n * x); n: integer", "0", "pi", "0" },

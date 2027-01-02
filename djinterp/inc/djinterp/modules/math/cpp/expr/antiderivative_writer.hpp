@@ -40,7 +40,7 @@
 * path:      /inc/djinterp/modules/math/cpp/expr/antiderivative_writer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -49,6 +49,8 @@ TABLE OF CONTENTS
 1.  A FORM WRITTEN
     --------------
     1.  expr_form_writer
+    2.  expr_quotient_writer
+    3.  expr_one_quotient
 */
 
 #ifndef DJINTERP_MATH_EXPR_ANTIDERIVATIVE_WRITER_HPP
@@ -61,7 +63,10 @@ TABLE OF CONTENTS
 #if ( (D_ENV_LANG_IS_CPP11_OR_HIGHER) && (D_INTERNAL_MATH_EXPR_DEFINED) )
 
 // std
+#include <cmath>      // std::acos
+#include <complex>    // std::complex, std::exp, std::log, ...
 #include <cstddef>    // std::size_t, std::ptrdiff_t
+#include <limits>     // std::numeric_limits
 #include <string>     // std::string
 #include <vector>     // std::vector
 // djinterp
@@ -175,6 +180,108 @@ NS_INTERNAL
             }
 
             return ( (sum.empty()) ? expr_number(value(0)) : sum );
+        }
+
+        // one_quotient
+        //   whether _a has a kernel beneath, and is then written as one
+        // quotient, to _out: beneath it each such kernel to the greatest power
+        // a product has it there, and the least whole number that leaves whole
+        // ones above; and above it what is left, multiplied out.
+        bool
+        one_quotient(
+            const expr_form& _a,
+            expr_term&       _out
+        )
+        {
+            std::vector<expr_form_factor> beneath;
+            std::vector<expr_term>        parts[2];
+            expr_form                     over   = _a;
+            dj_rational                   common = { 1, 1 };
+
+            // each kernel's least power below 0, in the kernels' order
+            for (std::size_t i = 0; i < _a.products.size(); ++i)
+            {
+                const std::vector<expr_form_factor>& factors =
+                    _a.products[i].factors;
+
+                for (std::size_t j = 0; j < factors.size(); ++j)
+                {
+                    std::size_t at = 0;
+
+                    if (!(factors[j].power < value(0)))
+                    {
+                        continue;
+                    }
+
+                    while ( (at < beneath.size()) &&
+                            (beneath[at].kernel < factors[j].kernel) )
+                    {
+                        ++at;
+                    }
+
+                    if ( (at == beneath.size()) ||
+                         (beneath[at].kernel != factors[j].kernel) )
+                    {
+                        beneath.insert(beneath.begin() +
+                                           static_cast<std::ptrdiff_t>(at),
+                                       factors[j]);
+                    }
+                    else if (factors[j].power < beneath[at].power)
+                    {
+                        beneath[at].power = factors[j].power;
+                    }
+                }
+            }
+
+            if (beneath.empty())
+            {
+                return false;
+            }
+
+            for (std::size_t i = 0; i < beneath.size(); ++i)
+            {
+                over = times_kernel(over, beneath[i].kernel,
+                                    -beneath[i].power);
+            }
+
+            // whole numbers above
+            for (std::size_t i = 0; i < over.products.size(); ++i)
+            {
+                dj_rational q = { 0, 1 };
+
+                if (over.products[i].coefficient.to(q))
+                {
+                    common.den = (common.den /
+                                  expr_gcd(common.den, q.den)) * q.den;
+                }
+
+                // more than such numbers hold
+                if (common.den > 1000000000)
+                {
+                    return false;
+                }
+            }
+
+            parts[0].push_back(written(scaled(over, value(common.den))));
+
+            // the variable, the first kernel, and the others
+            if (beneath[0].kernel == 0)
+            {
+                static_cast<void>(powers_written(expr_form_product(value(1)),
+                                                 beneath[0].power, parts));
+                beneath.erase(beneath.begin());
+            }
+
+            kernels_written(beneath, parts);
+
+            if (lost())
+            {
+                return false;
+            }
+
+            _out = quotient_of(common, parts);
+
+            return true;
         }
 
         // recombined
@@ -1763,7 +1870,282 @@ NS_INTERNAL
                      (sign_of_number(gap) > 0)  &&
                      (sign_of_number(p[2]) > 0) );
         }
+
+        // ---- a form at numbers -----------------------------------------
+
+        // is_near
+        //   whether _a, a slope less what it should be, is 0 as near as long
+        // double computes it, at numbers for the variable and for each part
+        // given: of 12 points at 3 or more, and at none another number. A point
+        // where it is another counts for nothing where it is 0 to one side: a
+        // function's branch cut, whose sides sqrt(1 - x^2) and cos(asin(x))
+        // tell apart.
+        bool
+        is_near(
+            const expr_form& _a
+        ) const
+        {
+            static const long double sides[] = { 0.0L, 1.0e-9L, -1.0e-9L };
+            int                      good    = 0;
+
+            for (int i = 0; i < 12; ++i)
+            {
+                bool told = false;
+                bool same = false;
+
+                for (int j = 0; ( (!same) && ( (j == 0) || (told) ) &&
+                                  (j < 3) ); ++j)
+                {
+                    long double       size = 0.0L;
+                    const long double gap  = std::abs(
+                        value_near(_a, i, sides[j], size));
+                    const bool        known =
+                        ( (gap < 1.0e300L) && (size < 1.0e30L) );
+
+                    told = ( (told) || (known) );
+                    same = ( (known) && (gap <= 1.0e-9L * (1.0L + size)) );
+                    good += ( ( (same) && (j == 0) ) ? 1 : 0 );
+                }
+
+                if ( (told) && (!same) )
+                {
+                    return false;
+                }
+            }
+
+            return (good >= 3);
+        }
+
+        // value_near
+        //   the value of _a at the _i-th point, the variable _side to the side
+        // of it, and to _size the greatest magnitude of a product in it.
+        std::complex<long double>
+        value_near(
+            const expr_form& _a,
+            int              _i,
+            long double      _side,
+            long double&     _size
+        ) const
+        {
+            typedef std::complex<long double> number_;
+
+            number_ sum(0.0L, 0.0L);
+
+            for (std::size_t j = 0; j < _a.products.size(); ++j)
+            {
+                const expr_form_product& product = _a.products[j];
+                long double              x       = 0.0L;
+                long double              part    = 0.0L;
+
+                static_cast<void>(product.coefficient.to(x));
+
+                number_ of(x, 0.0L);
+
+                if (product.exponent)
+                {
+                    of = of * std::exp(value_near(*product.exponent, _i,
+                                                  _side, part));
+                }
+
+                for (std::size_t k = 0; k < product.factors.size(); ++k)
+                {
+                    long double    power = 0.0L;
+                    dj_math_imax   n     = 0;
+                    const value&   q     = product.factors[k].power;
+                    const number_  base  =
+                        kernel_near(product.factors[k].kernel, _i, _side);
+
+                    static_cast<void>(q.to(power));
+
+                    of = of * ( ( (q.to(n)) && (n < 64) && (n > -64) )
+                                    ? std::pow(base, static_cast<int>(n))
+                                    : std::exp(power * std::log(base)) );
+                }
+
+                sum   = sum + of;
+                _size = ( (std::abs(of) > _size) ? std::abs(of) : _size );
+            }
+
+            return sum;
+        }
+
+        // kernel_near
+        //   the value of the kernel _j at the _i-th point: of one that is
+        // given, or the variable, a number of its kind, some way from the
+        // others', and the variable _side to the side of that. All of them that
+        // may be are below 0 at each fourth point, on one side of the cut there
+        // but at the last, so that sqrt(a) sqrt(b) is not sqrt(a b).
+        std::complex<long double>
+        kernel_near(
+            std::size_t _j,
+            int         _i,
+            long double _side
+        ) const
+        {
+            typedef std::complex<long double> number_;
+
+            const expr_form_kernel& of   = kernel(_j);
+            long double             size = 0.0L;
+            const number_           one(1.0L, 0.0L);
+
+            // a number for each part and each point
+            if ( (of.kind == expr_form_kind::variable) ||
+                 (of.kind == expr_form_kind::given) )
+            {
+                const long double turn = static_cast<long double>(
+                    ((_j * 37u) + (static_cast<std::size_t>(_i) * 53u) + 11u) %
+                    97u) / 97.0L;
+                const long double x    = 0.3L + (2.2L * turn);
+                const bool        neg  = ( (!of.positive) &&
+                                           ((_i % 4) == 1) );
+                const long double y    = ( (of.kind == expr_form_kind::given)
+                                               ? 0.0L
+                                               : _side );
+                const long double off  =
+                    ( (_i == 1) ? 0.1L + (0.3L * turn)
+                                : ( (_i == 5) ? -0.1L - (0.3L * turn)
+                                              : 0.4L * (turn - 0.6L) ) );
+
+                return number_( (neg) ? -x : x,
+                                ( (of.real) || ((_i % 2) == 0) ) ? y
+                                                                 : y + off );
+            }
+
+            if (of.kind == expr_form_kind::prime)
+            {
+                return number_(static_cast<long double>(of.number), 0.0L);
+            }
+
+            if (of.kind == expr_form_kind::pi)
+            {
+                return number_(std::acos(-1.0L), 0.0L);
+            }
+
+            if (of.kind == expr_form_kind::unit)
+            {
+                return number_(0.0L, 1.0L);
+            }
+
+            const number_ x = value_near(of.form, _i, _side, size);
+
+            // by the function
+            switch (of.kind)
+            {
+                case expr_form_kind::sum:
+                    return x;
+                case expr_form_kind::log:
+                    return std::log(x);
+                case expr_form_kind::sine:
+                    return std::sin(x);
+                case expr_form_kind::cosine:
+                    return std::cos(x);
+                case expr_form_kind::sinh:
+                    return std::sinh(x);
+                case expr_form_kind::cosh:
+                    return std::cosh(x);
+                case expr_form_kind::atan:
+                    return std::atan(x);
+                case expr_form_kind::sign:
+                    return ( (x.real() < 0.0L) ? -one : one );
+                case expr_form_kind::call:
+                    break;
+                default:
+                    return number_(std::numeric_limits<
+                                       long double>::infinity(), 0.0L);
+            }
+
+            switch (static_cast<expr_form_function>(of.number))
+            {
+                case expr_form_function::asin:
+                    return std::asin(x);
+                case expr_form_function::acos:
+                    return std::acos(x);
+                case expr_form_function::asinh:
+                    return std::asinh(x);
+                case expr_form_function::acosh:
+                    return std::log(x + (std::sqrt(x + one) *
+                                         std::sqrt(x - one)));
+                case expr_form_function::atanh:
+                    return (0.5L * std::log((one + x) / (one - x)));
+                case expr_form_function::made_atan:
+                    return std::atan(x);
+                case expr_form_function::made_log:
+                default:
+                    break;
+            }
+
+            return std::log(x);
+        }
     };
+
+    // 1.2
+    // expr_quotient_writer
+    //   class: the forms and their writer alone, which know no antiderivative.
+    class expr_quotient_writer
+        : public expr_form_writer
+    {
+    public:
+        expr_quotient_writer(
+            const std::string&       _variable,
+            const expr_declarations& _declared
+        )
+            : expr_form_writer(expr_antiderivative_options(), _variable,
+                               _declared)
+        {}
+
+        // integral, by_part, quotient_rule
+        //   none.
+        bool
+        integral(
+            const expr_form&,
+            expr_form&
+        ) D_OVERRIDE
+        {
+            return false;
+        }
+
+        bool
+        by_part(
+            const expr_form&,
+            const expr_form&,
+            expr_form&,
+            bool
+        ) D_OVERRIDE
+        {
+            return false;
+        }
+
+        bool
+        quotient_rule(
+            const expr_form&,
+            expr_form&
+        ) D_OVERRIDE
+        {
+            return false;
+        }
+    };
+
+    // 1.3
+    // expr_one_quotient
+    //   function: _term as one quotient, what is above it multiplied out; or
+    // _term itself, where the forms do not read it, where it has nothing
+    // beneath, or where that would take more steps than an antiderivative may.
+    D_MATH_EXPR_FN expr_term
+    expr_one_quotient(
+        const expr_term&         _term,
+        const std::string&       _variable,
+        const expr_declarations& _declared
+    )
+    {
+        expr_quotient_writer forms(_variable, _declared);
+        expr_form            read;
+        expr_term            made;
+
+        return ( ( (forms.understood(_term, read)) &&
+                   (forms.one_quotient(read, made)) )
+                     ? made
+                     : _term );
+    }
 
 NS_END  // internal
 NS_END  // math

@@ -11,8 +11,9 @@
 *       it is inexact or an error, as sqrt(2), 25! and 1 / 0 are, the node
 *       stays as it is;
 *     turns: the sine, the cosine and the tangent of a rational multiple of
-*       pi are their values where those are rational: sin(pi / 6) is 1/2, and
-*       cos(pi) is -1;
+*       pi are their values where those are rational, as sin(pi / 6) = 1/2, or
+*       of a quarter, a third or a sixth of pi, sin(pi / 4) = sqrt(2) / 2; and
+*       with D_CFG_MATH_EXPR_ANGLES_ALL every one that square roots write;
 *     powers: x ^ 1 is x, and x ^ 0 and 1 ^ x are 1; (x ^ a) ^ n is x ^
 *       (a * n) of a whole n, and of any where x is positive, and sqrt(x) ^ 2
 *       and cbrt(x) ^ 3 are x;
@@ -23,6 +24,8 @@
 *       coefficient sums to 0 dropped. x + 0 is x, 0 - x is -x, -(-x) is x,
 *       2 * x + 3 * x is 5 * x, x * y + y * x is 2 * x * y, x / 2 + x / 2 is
 *       x, x + 1 + x is 2 * x + 1, x - x is 0;
+*     branches: piecewise drops a branch whose condition is false, and every
+*       one after a branch whose condition is true;
 *     products: the exact numbers among the factors of a chain of * and /
 *       are multiplied into one coefficient, written first, or where a number
 *       divides beside another factor as one quotient; and the factors of one
@@ -88,25 +91,25 @@
 * larger than the term; and a term with nothing to simplify comes back as it
 * was, x * 2 as x * 2.
 *   THE VALUE KEPT. At every binding of its variables in their domains, a
-* variable not declared a complex number, at which each part of the term has
-* a finite value, a number or a boolean, the simplified term's value is the
-* same: exactly, where the term's is exact, and the same number where it is
-* not, rounded perhaps otherwise, as 2 * x + 3 * x rounds once where it
-* rounded twice.
-* In a type, a constant folded is the type's nearest to its exact value,
+* variable not declared a complex number, at which each part of the term has a
+* finite value, a number or a boolean, the simplified term's value is the same:
+* exactly, where the term's is exact, and the same number where it is not,
+* rounded perhaps otherwise, as 2 * x + 3 * x rounds once where it rounded
+* twice. In a type, a constant folded is the type's nearest to its exact value,
 * which may be far from what the type computes: 10 mod 0.001 is 0, where in
-* double it is nearly 0.001. Where a part's value is an error, an infinity
-* or a NaN, the simplified term's may differ, as in other computer algebra
-* systems: x - x is 0 at any x, and 0 * (1 / x) is 0 at x = 0; pi - pi is
-* the exact 0, so that 1 / (pi - pi), an infinity as a value, is a pole
-* error after. A part drops only where it is well formed: each call of a
-* function the standard table has, with a number of arguments it takes, and
-* each operator on a number of operands it takes, so that an unknown name's
-* or a wrong arity's error stays, as in 0 * f(x). A literal, a matrix a
-* fold made, or a variable declared a matrix, is never well formed, as it
-* has no value in a type, so that [1, 2] - [1, 2] is 0 * [1, 2], the matrix
-* of zeros, and 0 * A stays: a term of matrices drops nothing, and keeps its
-* value as a matrix.
+* double it is nearly 0.001. Where a part's value is an error, an infinity or a
+* NaN, the simplified term's may differ, as in other computer algebra systems: x
+* - x is 0 at any x, and 0 * (1 / x) is 0 at x = 0; pi - pi is the exact 0, so
+* that 1 / (pi - pi), an infinity as a value, is a pole error after. A part that
+* has no value whatever the variables are does not drop, and makes no number
+* (S832): 0 / 0 and x + 0 / 0 stay, inf / inf too, and log(0) - log(0) is 0 *
+* log(0). And one drops only where it is well formed: each call of a function
+* the standard table has, with a number of arguments it takes, and each operator
+* on a number of operands it takes, so that an unknown name's or a wrong arity's
+* error stays, as in 0 * f(x). A literal, a matrix a fold made, or a variable
+* declared a matrix, is never well formed, as it has no value in a type, so that
+* [1, 2] - [1, 2] is 0 * [1, 2], the matrix of zeros, and 0 * A stays: a term of
+* matrices drops nothing, and keeps its value as a matrix.
 *   STEPS. Step 18 (2f) filled expr_simplify, step 20 (3b) kept the order of
 * its matrices, and step 21 (3c) took no literal of blocks for square; step 24
 * (3f) kept the order of its quaternions, and of complex numbers beside them
@@ -116,15 +119,17 @@
 * derivative needs; step 27 (4c), its second part, the calls that bind a
 * variable, and its fourth the limits known by rules; S708's chunk, 108, the
 * integrals; and step 28 (4d) those an antiderivative gives, a product's equal
-* factors as one power (S674), and turns; and S810's chunk, 111, a pass that
-* does not go again into what it left as it was.
+* factors as one power (S674), and turns; S810's chunk, 111, a pass that does
+* not go again into what it left as it was; and chunk 114 the common angles'
+* sines (S801), and what has no value kept (S832).
 *
 * HOW TO USE
 * ----------
 *   Reached through expr.hpp: expr::simplify calls it. expr_simplify(term)
-* gives a term no larger, of the same value wherever each part's value is
-* finite, each variable a complex number; expr_simplify(term, declarations)
-* the same, each variable of its declared domain (domain.hpp).
+* gives a term no larger, but for a sine D_CFG_MATH_EXPR_ANGLES_ALL writes out,
+* of the same value wherever each part's value is finite, each variable a
+* complex number; expr_simplify(term, declarations) the same, each variable of
+* its declared domain (domain.hpp).
 *
 * OPTIONS
 * -------
@@ -134,20 +139,20 @@
 * -------------
 *   D_CFG_MATH_EXPR_SUM_FOLD_TERMS (modules/math/config/cpp/expr/cfg_expr.h):
 * the most terms of a sum or a product it folds, 1024 by default, 0 for any
-* number; D_CFG_MATH_EXPR_SERIES_EXACT, whether a series' rational sum is
-* written, 1 by default; D_CFG_MATH_EXPR_LIMIT and its _SIDE, _STEPS and
-* _GENERIC, whether and how a limit is; and D_CFG_MATH_EXPR_QUADRATURE_EXACT, 1
-* by default, and its _STEPS, whether and how an integral is. With
-* D_CFG_MATH_EXPR_COMPILED 1 (cfg_expr.h) sections 2 to 4 are the language's own
-* source's alone. It compiles from C++11, as the run-time language does, and is
-* empty below it.
+* number; D_CFG_MATH_EXPR_ANGLES, which angles' sines are written out;
+* D_CFG_MATH_EXPR_SERIES_EXACT, whether a series' rational sum is written, 1 by
+* default; D_CFG_MATH_EXPR_LIMIT and its _SIDE, _STEPS and _GENERIC, whether and
+* how a limit is; and D_CFG_MATH_EXPR_QUADRATURE_EXACT, 1 by default, and its
+* _STEPS, whether and how an integral is. With D_CFG_MATH_EXPR_COMPILED 1
+* (cfg_expr.h) sections 2 to 4 are the language's own source's alone. It
+* compiles from C++11, as the run-time language does, and is empty below it.
 *
 *
 * requires:  C++11 <--> C++26
 * path:      /inc/djinterp/modules/math/cpp/expr/simplify.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -169,13 +174,22 @@ TABLE OF CONTENTS
          3.  expr_size_of
          4.  expr_square_matrix
          5.  expr_well_formed
+         6.  expr_is_infinity
+             expr_is_nothing
+             expr_closed_none
+             expr_reach
+             expr_reach_of
+             expr_lacks_value
+             expr_may_drop
 3.  THE RULES
     ---------
     1.  Constants
          1.  expr_fold_constants
     2.  Powers
          1.  expr_raised
-         2.  expr_power_of_power
+         2.  expr_one_root
+             expr_root_power
+         3.  expr_power_of_power
              expr_power_identities
     3.  Sums and products
          1.  expr_factor
@@ -193,8 +207,13 @@ TABLE OF CONTENTS
              expr_gather_powers
          8.  expr_collect_product
     4.  Declared domains
-         1.  expr_turn_identities
-         2.  expr_domain_identities
+         1.  expr_exact_angle
+             expr_exact_part
+             expr_exact_angle_term
+         2.  expr_exact_cosine
+         3.  expr_turn_identities
+         4.  expr_domain_identities
+         5.  expr_branch_identities
 4.  SIMPLIFICATION
     --------------
     1.  A pass
@@ -257,7 +276,7 @@ NS_MATH
  *         _term's at every binding of its variables in their domains at
  *         which each part of _term has a finite value: the same exact
  *         number where that is exact, else the same number, rounded
- *         perhaps otherwise.
+ *         perhaps otherwise. A part with no value at any binding stays.
  */
 D_NODISCARD D_MATH_EXPR_FN expr_term
 expr_simplify(
@@ -287,20 +306,24 @@ NS_END  // djinterp
 #if D_INTERNAL_MATH_EXPR_DEFINED
 
 // std
+#include <cmath>          // std::isfinite, std::isinf, std::isnan
 #include <cstddef>        // std::size_t
 #include <unordered_map>  // std::unordered_map
 #include <vector>         // std::vector
 // djinterp
 #include "../../../parse/cpp/expression/expression_ops.hpp" // size,
                                                        // structural_equal
+#include "../complex.hpp"                              // math::complex
 #include "../value.hpp"                                // value
 #include "./antiderivative_options.hpp"                // the options' struct
 #include "./binder.hpp"                                // expr_bound_of
+#include "./complex_kind.hpp"                          // expr_complex_to
 #include "./evaluate.hpp"                              // expr_evaluate,
                                                        // expr_integral_exact
 #include "./expr_common.hpp"                           // expr_result
 #include "./limit_exact.hpp"                           // expr_limit_term
 #include "./matrix_kind.hpp"                           // expr_is_matrix
+#include "./memory_reserve.hpp"                        // expr_memory_reserve
 #include "./quaternion_kind.hpp"                       // expr_is_quaternion
 #include "./operator.hpp"                              // expr_op_kind
 #include "./program.hpp"                               // expr_compile
@@ -562,6 +585,239 @@ NS_INTERNAL
                  (expr_compile<double>(_term).is_ok()) );
     }
 
+    // 2.2.6
+    // expr_is_infinity
+    //   function: whether _term is inf or -inf, as it is written.
+    inline bool
+    expr_is_infinity(
+        const expr_term& _term
+    )
+    {
+        const bool minus = ( (expr_is_application(_term)) &&
+                             (expr_op_of(_term).kind == expr_op_kind::neg) );
+        const expr_term& of = ( (minus) ? expr_operands_of(_term)[0]
+                                        : _term );
+
+        return ( (expr_is_constant(of)) &&
+                 (expr_atom_of(of).text == "inf") );
+    }
+
+    // expr_is_nothing
+    //   function: whether _term is 0 as it is written: the number, exact or of
+    // a type, or that negated, multiplied or divided.
+    inline bool
+    expr_is_nothing(
+        const expr_term& _term
+    )
+    {
+        // a leaf
+        if (!expr_is_application(_term))
+        {
+            math::complex<long double> z;
+
+            return ( (expr_is_number(_term))                           &&
+                     (expr_complex_to(expr_atom_of(_term).number, z))  &&
+                     (z.real() == 0.0L)                                &&
+                     (z.imag() == 0.0L) );
+        }
+
+        const expr_op_kind            kind     = expr_op_of(_term).kind;
+        const std::vector<expr_term>& operands = expr_operands_of(_term);
+
+        return ( ( ( (kind == expr_op_kind::neg)  ||
+                     (kind == expr_op_kind::mul)  ||
+                     (kind == expr_op_kind::div) ) &&
+                   (expr_is_nothing(operands[0])) ) ||
+                 ( (kind == expr_op_kind::mul)  &&
+                   (operands.size() == 2)       &&
+                   (expr_is_nothing(operands[1])) ) );
+    }
+
+    // expr_closed_none
+    //   function: whether _term, which reads no variable and binds none, has no
+    // value: its value is an error, as log(0)'s and 0 / 0's are, a NaN, as inf
+    // - inf's is, or, where _infinite, an infinity. One past the range of the
+    // types, as 10 ^ 10000, has a value; and where the fold fails, as of a
+    // caller's function with none for a value, nothing is known.
+    inline bool
+    expr_closed_none(
+        const expr_term& _term,
+        bool             _infinite
+    )
+    {
+        // a number of an exact value, or a constant but inf
+        if ( (!_infinite) && (!expr_is_application(_term)) )
+        {
+            return false;
+        }
+
+        const expr_result<value>   made  = expr_evaluate(_term,
+                                                         expr_bindings(),
+                                                         expr_context());
+        dj_math_value_error        error = D_MATH_VALUE_ERROR_DOMAIN;
+        math::complex<long double> z;
+
+        return ( (made.is_ok()) &&
+                 ( (made.value().to(error)) ||
+                   ( (expr_complex_to(made.value(), z)) &&
+                     ( (std::isnan(z.real())) || (std::isnan(z.imag())) ||
+                       ( (_infinite) && ( (std::isinf(z.real())) ||
+                                          (std::isinf(z.imag())) ) ) ) ) ) );
+    }
+
+    // expr_reach
+    //   enum: what a term has for a value: one that its variables, or a call
+    // that binds one, decide, open; one of its own, closed; and none.
+    enum class expr_reach
+    {
+        open,
+        closed,
+        none
+    };
+
+    // expr_reach_of
+    //   function: what _term, its parts simplified, has for a value, and
+    // whether an infinity as its value tells that it has none, to _infinite:
+    // one is written in it, or it holds a quotient, a power of 0 or a
+    // logarithm. It has none where something in it divides by 0, or where a
+    // part that reads no variable has none (expr_closed_none). Each such part
+    // is asked once, the largest there is; and neither the infinite bound of a
+    // sum, a limit or an integral is one, nor a branch of a piecewise whose
+    // conditions read a variable.
+    inline expr_reach
+    expr_reach_of(
+        const expr_term& _term,
+        bool&            _infinite
+    )
+    {
+        // a leaf
+        if (!expr_is_application(_term))
+        {
+            math::complex<long double> z;
+
+            _infinite = ( (expr_is_infinity(_term)) ||
+                          ( (expr_is_number(_term))                           &&
+                            (!expr_atom_of(_term).number.is_exact())          &&
+                            (expr_complex_to(expr_atom_of(_term).number, z))  &&
+                            ( (!std::isfinite(z.real())) ||
+                              (!std::isfinite(z.imag())) ) ) );
+
+            return ( (expr_is_variable(_term)) ? expr_reach::open
+                                               : expr_reach::closed );
+        }
+
+        const expr_op&                op       = expr_op_of(_term);
+        const std::vector<expr_term>& operands = expr_operands_of(_term);
+        const bool                    binds    =
+            (expr_binding_of(op) != expr_binding::none);
+        const bool                    branches =
+            ( (op.kind == expr_op_kind::call) &&
+              (op.function == "piecewise") );
+        std::vector<char>             parts(operands.size(),
+                                            0);
+        bool                          closed   = !binds;
+
+        // what divides is 0, whatever it divides
+        if ( ( (op.kind == expr_op_kind::div) ||
+               (op.kind == expr_op_kind::mod) )  &&
+             (operands.size() == 2)              &&
+             (expr_is_nothing(operands[1])) )
+        {
+            return expr_reach::none;
+        }
+
+        _infinite = false;
+
+        // each operand: 1 where it is closed, and 2 where an infinity is in it;
+        // a branch with no value as closed, which the call's own value tells of
+        for (std::size_t i = 0; i < operands.size(); ++i)
+        {
+            const bool branch   = ( (branches) &&
+                                    ( (i % 2 == 1) ||
+                                      (i + 1 == operands.size()) ) );
+            bool       infinite = false;
+            expr_reach reach    = expr_reach_of(operands[i],
+                                                infinite);
+
+            if ( (reach == expr_reach::none) &&
+                 (!branch) )
+            {
+                return expr_reach::none;
+            }
+
+            _infinite = ( (_infinite) || (infinite) );
+            closed    = ( (closed) && (reach != expr_reach::open) );
+            parts[i]  = static_cast<char>(
+                ( ( (reach == expr_reach::closed) && (!branch) ) ? 1 : 0 ) +
+                ( (infinite) ? 2 : 0 ));
+        }
+
+        // a quotient, 0 to a power, or a call with a pole, which is an infinity
+        // where what divides comes to 0, as log's argument may
+        _infinite = ( (_infinite)                         ||
+                      (op.kind == expr_op_kind::div)      ||
+                      ( (op.kind == expr_op_kind::pow) &&
+                        (expr_is_nothing(operands[0])) )  ||
+                      ( (op.kind == expr_op_kind::call) &&
+                        ( (op.function == "log")    ||
+                          (op.function == "log2")   ||
+                          (op.function == "log10")  ||
+                          (op.function == "log1p")  ||
+                          (op.function == "atanh") ) ) );
+
+        if (closed)
+        {
+            return expr_reach::closed;
+        }
+
+        // the closed ones of an open one, each by itself
+        for (std::size_t i = 0; i < operands.size(); ++i)
+        {
+            if ( ((parts[i] & 1) != 0)                 &&
+                 ( (!binds) || (i == 0) ||
+                   (!expr_is_infinity(operands[i])) )  &&
+                 (expr_closed_none(operands[i], (parts[i] & 2) != 0)) )
+            {
+                return expr_reach::none;
+            }
+        }
+
+        _infinite = false;
+
+        return expr_reach::open;
+    }
+
+    // expr_lacks_value
+    //   function: whether _term, its parts simplified, has no value whatever
+    // its variables are (expr_reach_of): x + 0 / 0, 0 * log(0) and inf / inf.
+    inline bool
+    expr_lacks_value(
+        const expr_term& _term
+    )
+    {
+        bool             infinite = false;
+        const expr_reach reach    = expr_reach_of(_term,
+                                                  infinite);
+
+        return ( (reach == expr_reach::none) ||
+                 ( (reach == expr_reach::closed) &&
+                   (expr_closed_none(_term, infinite)) ) );
+    }
+
+    // expr_may_drop
+    //   function: whether _term may be left out where it does not matter to
+    // what it stands in, as beside a factor 0: it is well formed, and does not
+    // lack a value (S228, S832).
+    inline bool
+    expr_may_drop(
+        const expr_term&         _term,
+        const expr_declarations& _declared
+    )
+    {
+        return ( (expr_well_formed(_term, _declared)) &&
+                 (!expr_lacks_value(_term)) );
+    }
+
 NS_END  // internal
 
 
@@ -646,6 +902,121 @@ NS_INTERNAL
     }
 
     // 3.2.2
+    // expr_one_root
+    //   function: whether _term is a rational number times one square root of
+    // one, or over it, as sqrt(2) / 2 and -3 * sqrt(5), neither 0; and the two,
+    // to _by and _of.
+    inline bool
+    expr_one_root(
+        const expr_term& _term,
+        value&           _by,
+        value&           _of
+    )
+    {
+        if (!expr_is_application(_term))
+        {
+            return false;
+        }
+
+        const expr_op&                op = expr_op_of(_term);
+        const std::vector<expr_term>& x  = expr_operands_of(_term);
+        value                         number;
+
+        if ( (op.kind == expr_op_kind::call)  &&
+             (op.function == "sqrt")          &&
+             (x.size() == 1) )
+        {
+            _by = value(1);
+
+            return ( (expr_exact_number(x[0], _of)) &&
+                     (_of > value(0)) );
+        }
+
+        if (op.kind == expr_op_kind::neg)
+        {
+            const bool one = expr_one_root(x[0], _by, _of);
+
+            _by = -_by;
+
+            return one;
+        }
+
+        if ( (x.size() != 2) ||
+             ( (op.kind != expr_op_kind::mul) &&
+               (op.kind != expr_op_kind::div) ) )
+        {
+            return false;
+        }
+
+        // the root over a number, or a number over the root
+        const bool ahead = expr_exact_number(x[0], number);
+
+        if ( ( (!ahead) && (!expr_exact_number(x[1], number)) )  ||
+             (expr_is_exactly(number, 0))                        ||
+             (!expr_one_root(x[ (ahead) ? 1 : 0 ], _by, _of)) )
+        {
+            return false;
+        }
+
+        if (op.kind == expr_op_kind::mul)
+        {
+            _by = _by * number;
+        }
+        else
+        {
+            _by = ( (ahead) ? number / (_by * _of) : _by / number );
+        }
+
+        return ( (_by.is_exact()) && (_of.is_exact()) );
+    }
+
+    // expr_root_power
+    //   function: _base, a number of one square root (expr_one_root), to the
+    // whole number _whole, not 0: a rational number, or one times that root,
+    // where it is exact; otherwise a term made by default.
+    inline expr_term
+    expr_root_power(
+        const expr_term& _base,
+        dj_math_imax     _whole
+    )
+    {
+        value by;
+        value of;
+
+        if (!expr_one_root(_base, by, of))
+        {
+            return expr_term();
+        }
+
+        // the root's own power, its half rounded down
+        const dj_math_imax odd  = ( (_whole % 2 != 0) ? 1 : 0 );
+        const value        made = expr_whole_power(by, _whole) *
+                                  expr_whole_power(of, (_whole - odd) / 2);
+
+        if (!made.is_exact())
+        {
+            return expr_term();
+        }
+
+        if (odd == 0)
+        {
+            return expr_number(made);
+        }
+
+        const expr_term root  = expr_call(
+            "sqrt", std::vector<expr_term>(1, expr_number(of)));
+        const value     under = value(1) / made;
+        dj_math_imax    parts = 0;
+
+        // sqrt(2) / 4, and (3/4) * sqrt(2)
+        return ( ( (under.to(parts)) && (parts > 1) )
+                     ? expr_application(expr_op_kind::div, root,
+                                        expr_number(under))
+                     : expr_application(expr_op_kind::mul, expr_number(made),
+                                        root) );
+    }
+
+    // 3.2.3
     // expr_power_of_power
     //   function: _term, a power of _base to the whole number _exponent, or to
     // any exact real one, where _base is itself a power, or a root, of a t that
@@ -653,7 +1024,9 @@ NS_INTERNAL
     // (a * n) of a whole n, and of any where t is known positive and a real;
     // sqrt(t) ^ (2 * n) = t ^ n and cbrt(t) ^ (3 * n) = t ^ n; and |t| ^ (2 *
     // n) = t ^ (2 * n) of a t known real. Each root and power is the principal
-    // one, whose whole powers these are at every complex t. Otherwise _term.
+    // one, whose whole powers these are at every complex t. And (q * sqrt(r)) ^
+    // n of numbers q and r. Otherwise _term, as where t is 0, of which (0 ^
+    // (-1)) ^ (-1) has no value.
     inline expr_term
     expr_power_of_power(
         const expr_term&         _term,
@@ -677,6 +1050,12 @@ NS_INTERNAL
         const expr_op&  op = expr_op_of(_base);
         const expr_term t  = expr_operands_of(_base)[0];
         value           inner(0);
+
+        // a power of 0 that is not 0
+        if (expr_is_nothing(t))
+        {
+            return _term;
+        }
 
         // (t ^ a) ^ n
         if ( (op.kind == expr_op_kind::pow)         &&
@@ -713,16 +1092,25 @@ NS_INTERNAL
             }
         }
 
+        // a number of one square root
+        if ( (is_whole) && (whole != 0) )
+        {
+            const expr_term made = expr_root_power(_base, whole);
+
+            return ( (made.empty()) ? _term : made );
+        }
+
         return _term;
     }
 
     // expr_power_identities
-    //   function: _term, a power, by the identities x ^ 1 = x, where x holds
-    // no matrix or is a square one, as A ^ 1 is an error of any other
-    // matrix (S248); where x is well formed, x ^ 0 = 1 and 1 ^ x = 1, and 0 ^ x
-    // = 0 of an x known positive; and those of a power's or a root's power
-    // (expr_power_of_power); otherwise _term. A variable is a matrix, or a
-    // square one, where _declared says so.
+    //   function: _term, a power, by the identities x ^ 1 = x, where x holds no
+    // matrix or is a square one, as A ^ 1 is an error of any other matrix
+    // (S248); where x is well formed, and the power does not lack a value
+    // (expr_lacks_value), x ^ 0 = 1 and 1 ^ x = 1, and 0 ^ x = 0 of an x known
+    // positive; and those of a power's or a root's power (expr_power_of_power);
+    // otherwise _term. A variable is a matrix, or a square one, where _declared
+    // says so.
     inline expr_term
     expr_power_identities(
         const expr_term&         _term,
@@ -753,15 +1141,17 @@ NS_INTERNAL
         // x ^ 0
         if ( (expr_exact_number(exponent, number))  &&
              (expr_is_exactly(number, 0))           &&
-             (expr_well_formed(base, _declared)) )
+             (expr_well_formed(base, _declared))    &&
+             (!expr_lacks_value(_term)) )
         {
             return expr_number(value(1));
         }
 
         // 1 ^ x
-        if ( (expr_exact_number(base, number))  &&
-             (expr_is_exactly(number, 1))       &&
-             (expr_well_formed(exponent, _declared)) )
+        if ( (expr_exact_number(base, number))        &&
+             (expr_is_exactly(number, 1))             &&
+             (expr_well_formed(exponent, _declared))  &&
+             (!expr_lacks_value(_term)) )
         {
             return expr_number(value(1));
         }
@@ -770,7 +1160,8 @@ NS_INTERNAL
         if ( (expr_exact_number(base, number))           &&
              (expr_is_exactly(number, 0))                &&
              (expr_known_positive(exponent, _declared))  &&
-             (expr_well_formed(exponent, _declared)) )
+             (expr_well_formed(exponent, _declared))     &&
+             (!expr_lacks_value(_term)) )
         {
             return base;
         }
@@ -903,6 +1294,16 @@ NS_INTERNAL
                    (kind == expr_op_kind::div) ) &&
                  (operands.size() == 2) )
             {
+                // one over 0 that divides itself: whole, as it has no value
+                if ( (_divides) && (kind == expr_op_kind::div) &&
+                     (expr_is_nothing(operands[1])) )
+                {
+                    _monomial.factors.push_back(expr_factor(_term,
+                                                            true));
+
+                    return true;
+                }
+
                 _monomial.quotients += ( (kind == expr_op_kind::div) ? 1u
                                                                      : 0u );
 
@@ -1140,25 +1541,33 @@ NS_INTERNAL
         return true;
     }
 
-    // expr_well_formed_factors
-    //   function: whether each of _factors is well formed, by _declared.
-    inline bool
-    expr_well_formed_factors(
+    // expr_factors_kept
+    //   function: those of _factors that may not drop beside a factor 0, by
+    // _declared, one that divides as what it divides: 1 over it
+    // (expr_may_drop).
+    inline std::vector<expr_factor>
+    expr_factors_kept(
         const std::vector<expr_factor>& _factors,
         const expr_declarations&        _declared
     )
     {
-        // each
+        std::vector<expr_factor> kept;
+
         for (std::size_t i = 0; i < _factors.size(); ++i)
         {
-            if (!expr_well_formed(_factors[i].term,
-                                  _declared))
+            if (!expr_may_drop(
+                    (_factors[i].divides)
+                        ? expr_application(expr_op_kind::div,
+                                           expr_number(value(1)),
+                                           _factors[i].term)
+                        : _factors[i].term,
+                    _declared))
             {
-                return false;
+                kept.push_back(_factors[i]);
             }
         }
 
-        return true;
+        return kept;
     }
 
     // 3.3.5
@@ -1355,8 +1764,8 @@ NS_INTERNAL
     //   function: _term, the root of a chain of + and -, with its terms
     // collected: grouped by their factors, in the order each group's first
     // stands, each group's coefficients summed; a group of coefficient 0
-    // dropped, where its factors are well formed; and each group after the
-    // first subtracted where its coefficient is negative. In a sum that
+    // dropped, where its factors may drop; and each group after the first
+    // subtracted where its coefficient is negative. In a sum that
     // holds a matrix, the groups of coefficient 0 it drops are written as
     // one 0, where the first stood, since a matrix plus a number is an error
     // (S246): x - x + A is 0 + A, and A + 0 stays. The collected sum
@@ -1435,11 +1844,11 @@ NS_INTERNAL
                 return _term;
             }
 
-            // a group of coefficient 0, well formed: dropped, or beside a
-            // matrix the first such written as 0
+            // a group of coefficient 0: dropped, or beside a matrix the first
+            // such written as 0
             if ( (expr_is_exactly(group.coefficient, 0)) &&
-                 (expr_well_formed_factors(group.factors,
-                                           _declared)) )
+                 (expr_factors_kept(group.factors,
+                                    _declared).empty()) )
             {
                 if ( (!matrices) ||
                      (zeroed) )
@@ -1540,11 +1949,11 @@ NS_INTERNAL
     //   function: _factors with those of one base gathered into one power,
     // where the first stood, their exponents summed, one that divides counted
     // negative (S674): x * x is x ^ 2, x ^ 3 / x is x ^ 2 and x / x ^ 2 is 1 /
-    // x; and those whose exponents sum to 0 dropped, where the base is well
-    // formed. A factor's exponent is an exact real number, 1 where it is no
-    // power of one; and a factor that keeps its place (expr_keeps_places) is
-    // left there. x ^ a * x ^ b is x ^ (a + b) of principal powers at every
-    // complex x but 0.
+    // x; and those whose exponents sum to 0 dropped, where the base may drop
+    // (expr_may_drop). A factor's exponent is an exact real number, 1 where it
+    // is no power of one; and a factor that keeps its place (expr_keeps_places)
+    // is left there. x ^ a * x ^ b is x ^ (a + b) of principal powers at every
+    // complex x but 0, whose own are left as they are.
     inline std::vector<expr_factor>
     expr_gather_powers(
         const std::vector<expr_factor>& _factors,
@@ -1570,9 +1979,11 @@ NS_INTERNAL
 
             expr_power_read(_factors[i], base, exponent);
 
+            const bool zero = expr_is_nothing(base);
+
             // the later ones of its base, which commute with what stands
             // between
-            for (std::size_t j = i + 1; ( (!keeps[i]) &&
+            for (std::size_t j = i + 1; ( (!keeps[i]) && (!zero) &&
                                           (j < _factors.size()) ); ++j)
             {
                 expr_term other;
@@ -1595,7 +2006,7 @@ NS_INTERNAL
             if ( (alike.empty())         ||
                  (!exponent.is_exact())  ||
                  ( (gone) &&
-                   (!expr_well_formed(base, _declared)) ) )
+                   (!expr_may_drop(base, _declared)) ) )
             {
                 gathered.push_back(_factors[i]);
 
@@ -1627,15 +2038,15 @@ NS_INTERNAL
 
     // 3.3.8
     // expr_collect_product
-    //   function: _term, the root of a chain of * and /, with the exact
-    // numbers among its factors multiplied into one coefficient, written
-    // first, or its denominator beneath where a number was
-    // (expr_one_quotient), its like factors gathered (expr_gather_powers), and
-    // a coefficient of 0 the product 0, where the other factors are well
-    // formed. The collected product where it is smaller than _term, or as
-    // small with fewer factors, or one quotient of a number less than _term
-    // has or for more than one; _term otherwise, or where the coefficient is
-    // no longer exact. Its variables' domains are _declared's.
+    //   function: _term, the root of a chain of * and /, with the exact numbers
+    // among its factors multiplied into one coefficient, written first, or its
+    // denominator beneath where a number was (expr_one_quotient), its like
+    // factors gathered (expr_gather_powers), and of a coefficient of 0 what may
+    // drop dropped (expr_may_drop), so that it is 0, or 0 beside what has no
+    // value. The collected product where it is smaller than _term, or as small
+    // with fewer factors, or one quotient of a number less than _term has or
+    // for more than one; _term otherwise, or where the coefficient is no longer
+    // exact. Its variables' domains are _declared's.
     inline expr_term
     expr_collect_product(
         const expr_term&         _term,
@@ -1658,17 +2069,13 @@ NS_INTERNAL
         const std::size_t many     = product.factors.size();
         bool              quotient = false;
 
-        // 0, the other factors well formed
+        // 0, and what may not drop
         if (expr_is_exactly(product.coefficient, 0))
         {
-            if (!expr_well_formed_factors(product.factors,
-                                          _declared))
-            {
-                return _term;
-            }
-
-            product.factors.clear();
-            collected = expr_number(value(0));
+            product.factors = expr_factors_kept(product.factors,
+                                                _declared);
+            collected       = expr_monomial_term(value(0),
+                                                 product.factors);
         }
         else
         {
@@ -1713,12 +2120,257 @@ NS_END  // internal
 NS_INTERNAL
 
     // 3.4.1
+    // expr_exact_angle
+    //   struct: the cosine or the tangent of num pi / den, an angle from 0 to a
+    // right one, by whole numbers and square roots: (a sqrt(b) + c sqrt(d)) /
+    // e, or where it is nested sqrt(b + c sqrt(d)) / e; and the least value of
+    // D_CFG_MATH_EXPR_ANGLES that writes it out.
+    struct expr_exact_angle
+    {
+        bool tangent;
+        int  num;
+        int  den;
+        int  angles;
+        bool nested;
+        int  a;
+        int  b;
+        int  c;
+        int  d;
+        int  e;
+    };
+
+    // expr_exact_part
+    //   function: _times sqrt(_of), a number where _of is 1.
+    inline expr_term
+    expr_exact_part(
+        int _times,
+        int _of
+    )
+    {
+        const expr_term times = expr_number(value(_times));
+
+        return ( (_of == 1)
+                     ? times
+                     : expr_application(
+                           expr_op_kind::mul,
+                           times,
+                           expr_call("sqrt",
+                                     std::vector<expr_term>(
+                                         1, expr_number(value(_of))))) );
+    }
+
+    // expr_exact_angle_term
+    //   function: _angle's cosine or tangent, a term.
+    inline expr_term
+    expr_exact_angle_term(
+        const expr_exact_angle& _angle
+    )
+    {
+        const int  one    = ( (_angle.nested) ? _angle.b : _angle.a );
+        const int  of_one = ( (_angle.nested) ? 1 : _angle.b );
+        const bool turned = ( (one < 0) && (_angle.c > 0) );
+        const bool off    = ( (turned) || (_angle.c < 0) );
+        expr_term  above  = expr_application(
+            ( (off) ? expr_op_kind::sub : expr_op_kind::add ),
+            ( (turned) ? expr_exact_part(_angle.c, _angle.d)
+                       : expr_exact_part(one, of_one) ),
+            ( (turned) ? expr_exact_part(-one, of_one)
+                       : expr_exact_part(( (off) ? -_angle.c : _angle.c ),
+                                         _angle.d) ));
+
+        if (_angle.nested)
+        {
+            above = expr_call("sqrt", std::vector<expr_term>(1, above));
+        }
+
+        return expr_application(expr_op_kind::div, above,
+                                expr_number(value(_angle.e)));
+    }
+
+    // 3.4.2
+    // expr_exact_cosine
+    //   function: whether the cosine of _num pi / _den, _den above 0 and 240 at
+    // most, or its tangent, is written by square roots as far as
+    // D_CFG_MATH_EXPR_ANGLES says; and it, to _out. Beyond the table, of all of
+    // them: a cosine by the angle twice its own, or of fifteenths and
+    // thirtieths by thirds, sixths and fifths; and a tangent by the sine and
+    // the cosine of twice it. False of a pole.
+    inline bool
+    expr_exact_cosine(
+        dj_math_imax _num,
+        dj_math_imax _den,
+        bool         _tangent,
+        expr_term&   _out
+    )
+    {
+        // each angle's, a cosine's first; the last column but its own numbers
+        static const expr_exact_angle table[] =
+            { { false, 0, 1,  1, false,  1, 1,  0, 1, 1 },
+              { false, 1, 2,  1, false,  0, 1,  0, 1, 1 },
+              { false, 1, 3,  1, false,  1, 1,  0, 1, 2 },
+              { false, 1, 4,  2, false,  0, 1,  1, 2, 2 },
+              { false, 1, 6,  2, false,  0, 1,  1, 3, 2 },
+              { false, 1, 5,  3, false,  1, 1,  1, 5, 4 },
+              { false, 2, 5,  3, false, -1, 1,  1, 5, 4 },
+              { false, 1, 12, 3, false,  1, 2,  1, 6, 4 },
+              { false, 5, 12, 3, false, -1, 2,  1, 6, 4 },
+              { false, 1, 8,  3, true,   1, 2,  1, 2, 2 },
+              { false, 3, 8,  3, true,   1, 2, -1, 2, 2 },
+              { false, 1, 10, 3, true,   1, 10, 2, 5, 4 },
+              { false, 3, 10, 3, true,   1, 10, -2, 5, 4 },
+              { true,  0, 1,  1, false,  0, 1,  0, 1, 1 },
+              { true,  1, 4,  1, false,  1, 1,  0, 1, 1 },
+              { true,  1, 6,  2, false,  0, 1,  1, 3, 3 },
+              { true,  1, 3,  2, false,  0, 1,  1, 3, 1 },
+              { true,  1, 12, 3, false,  2, 1, -1, 3, 1 },
+              { true,  5, 12, 3, false,  2, 1,  1, 3, 1 },
+              { true,  1, 8,  3, false, -1, 1,  1, 2, 1 },
+              { true,  3, 8,  3, false,  1, 1,  1, 2, 1 },
+              { true,  1, 5,  3, true,   1, 5, -2, 5, 1 },
+              { true,  2, 5,  3, true,   1, 5,  2, 5, 1 },
+              { true,  1, 10, 3, true,   1, 25, -10, 5, 5 },
+              { true,  3, 10, 3, true,   1, 25, 10, 5, 5 } };
+        const expr_op_kind mul  = expr_op_kind::mul;
+        const expr_op_kind div  = expr_op_kind::div;
+        const expr_op_kind add  = expr_op_kind::add;
+        const dj_math_imax turn = ( (_tangent) ? _den : (2 * _den) );
+        dj_math_imax       num  = _num % turn;
+        dj_math_imax       den  = _den;
+        bool               down = false;
+
+        // into the half turn from 0, and from there into its first half
+        num = ( (num < 0) ? (num + turn) : num );
+
+        if ( (!_tangent) && (num > den) )
+        {
+            num = turn - num;
+        }
+
+        if ((2 * num) > den)
+        {
+            num  = den - num;
+            down = true;
+        }
+
+        for (dj_math_imax by = 2; by <= num; ++by)
+        {
+            while ( (num % by == 0) && (den % by == 0) )
+            {
+                num /= by;
+                den /= by;
+            }
+        }
+
+        den = ( (num == 0) ? 1 : den );
+
+        // a pole
+        if ( (_tangent) && (2 * num == den) )
+        {
+            return false;
+        }
+
+        for (std::size_t i = 0; i < sizeof(table) / sizeof(table[0]); ++i)
+        {
+            if ( (table[i].tangent == _tangent)  &&
+                 (table[i].num == num)           &&
+                 (table[i].den == den) )
+            {
+                if (table[i].angles > D_CFG_MATH_EXPR_ANGLES)
+                {
+                    return false;
+                }
+
+                _out = expr_exact_angle_term(table[i]);
+                _out = ( (down) ? expr_application(expr_op_kind::neg, _out)
+                                : _out );
+
+                return true;
+            }
+        }
+
+        // the others: of a power of 2 times 1, 3, 5 or 15
+        dj_math_imax odd = den;
+
+        while (odd % 2 == 0)
+        {
+            odd /= 2;
+        }
+
+        if ( (D_CFG_MATH_EXPR_ANGLES < D_CFG_MATH_EXPR_ANGLES_ALL)  ||
+             ( (odd != 1) && (odd != 3) && (odd != 5) && (odd != 15) ) )
+        {
+            return false;
+        }
+
+        const expr_term one = expr_number(value(1));
+        const expr_term two = expr_number(value(2));
+        expr_term       c;
+        expr_term       s;
+
+        // sin(2 t) / (1 + cos(2 t))
+        if (_tangent)
+        {
+            if ( (!expr_exact_cosine(2 * num, den, false, c)) ||
+                 (!expr_exact_cosine(den - (4 * num), 2 * den, false, s)) )
+            {
+                return false;
+            }
+
+            _out = expr_application(div, s, expr_application(add, one, c));
+        }
+        // sqrt(2 + 2 cos(2 t)) / 2
+        else if ( (den % 2 == 0) && (den != 30) )
+        {
+            if (!expr_exact_cosine(2 * num, den, false, c))
+            {
+                return false;
+            }
+
+            c    = expr_application(add, two, expr_application(mul, two, c));
+            _out = expr_application(
+                div, expr_call("sqrt", std::vector<expr_term>(1, c)), two);
+        }
+        // cos(u + v) of a third or a sixth, and of fifths
+        else
+        {
+            const dj_math_imax other = den / 5;
+            dj_math_imax       u     = 0;
+            expr_term          cu;
+            expr_term          su;
+
+            while ( ((num - (5 * u)) % other) != 0 )
+            {
+                ++u;
+            }
+
+            const dj_math_imax v = (num - (5 * u)) / other;
+
+            if ( (!expr_exact_cosine(u, other, false, cu))  ||
+                 (!expr_exact_cosine(other - (2 * u), 2 * other, false,
+                                     su))                   ||
+                 (!expr_exact_cosine(v, 5, false, c))       ||
+                 (!expr_exact_cosine(5 - (2 * v), 10, false, s)) )
+            {
+                return false;
+            }
+
+            _out = expr_application(expr_op_kind::sub,
+                                    expr_application(mul, cu, c),
+                                    expr_application(mul, su, s));
+        }
+
+        _out = ( (down) ? expr_application(expr_op_kind::neg, _out) : _out );
+
+        return true;
+    }
+
+    // 3.4.3
     // expr_turn_identities
     //   function: _term, sin, cos or tan of q pi n, q a rational number and n
     // the rest of the product, known an integer, or nothing: of a whole q, 0,
-    // (-1) ^ n or 1, and 0; and of no n its value, where that is rational, as
-    // sin(pi / 6) = 1/2 is: Niven's theorem has no other but 0 and 1 of a sine.
-    // Otherwise _term.
+    // (-1) ^ n or 1, and 0; and of no n its value, where that is a rational
+    // number, as sin(pi / 6) = 1/2 is, or by square roots as far as
+    // D_CFG_MATH_EXPR_ANGLES says. Otherwise _term.
     inline expr_term
     expr_turn_identities(
         const expr_term&         _term,
@@ -1752,7 +2404,7 @@ NS_INTERNAL
             }
             else if ( (turn.factors[i].divides)                 ||
                       (!expr_known_integer(factor, _declared))  ||
-                      (!expr_well_formed(factor, _declared)) )
+                      (!expr_may_drop(factor, _declared)) )
             {
                 return _term;
             }
@@ -1764,7 +2416,7 @@ NS_INTERNAL
             }
         }
 
-        if ( (!pi) || (12 % q.den != 0) || ( (q.den != 1) && (!n.empty()) ) )
+        if ( (!pi) || (q.den > 240) || ( (q.den != 1) && (!n.empty()) ) )
         {
             return _term;
         }
@@ -1781,40 +2433,20 @@ NS_INTERNAL
                                                     n) ) );
         }
 
-        // in twelfths of pi, a sine's or a tangent's: cos(u) is sin(u + pi/2)
-        const dj_math_imax at =
-            ( ((q.num % (2 * q.den)) * (12 / q.den)) + 24 +
-              ( (name == "cos") ? 6 : 0 ) ) % 24;
-        const bool         down = ( (name != "tan") && (at > 12) );
-        const dj_math_imax half = at % 12;
-        value              x(0);
+        // a sine's is the cosine of what is left of a right angle
+        const dj_math_imax num  = q.num % (2 * q.den);
+        const bool         sine = (name == "sin");
+        expr_term          made;
 
-        // of a tangent, 0, 1 and -1; of a sine, 0, 1/2 and 1
-        if (name == "tan")
-        {
-            if ( (half != 0) && (half != 3) && (half != 9) )
-            {
-                return _term;
-            }
-
-            x = value( (half == 0) ? 0 : ( (half == 3) ? 1 : -1 ) );
-        }
-        else
-        {
-            if ( (half != 0) && (half != 2) && (half != 6) && (half != 10) )
-            {
-                return _term;
-            }
-
-            x = ( (half == 0) ? value(0)
-                              : ( (half == 6) ? value(1)
-                                              : value::ratio(1, 2) ) );
-        }
-
-        return expr_number( (down) ? -x : x );
+        return ( (expr_exact_cosine( ( (sine) ? (q.den - (2 * num)) : num ),
+                                     ( (sine) ? (2 * q.den) : q.den ),
+                                     (name == "tan"),
+                                     made ))
+                     ? made
+                     : _term );
     }
 
-    // 3.4.2
+    // 3.4.4
     // expr_domain_identities
     //   function: _term, a call of one argument t, by the identities that
     // hold where t is known real, not below 0, positive or an integer, by its
@@ -1822,7 +2454,8 @@ NS_INTERNAL
     // real; |t| = t of a t known not to be below 0; conj(t) = t and real(t) = t
     // of a t known real, and imag(t) = 0 where t is well formed too; sign(t) =
     // 1 of a t known positive and arg(t) = 0 of one known not to be below 0,
-    // each well formed; floor(t), ceil(t), round(t) and trunc(t) = t of a t
+    // each well formed, and none of them where the call lacks a value
+    // (expr_lacks_value); floor(t), ceil(t), round(t) and trunc(t) = t of a t
     // known an integer; and those of a sine of turns (expr_turn_identities).
     // Otherwise _term, as of a variable not declared, a complex number.
     inline expr_term
@@ -1878,9 +2511,10 @@ NS_INTERNAL
         }
 
         // imag(t) of a real t, well formed
-        if ( (name == "imag")                        &&
-             (expr_known_real(argument, _declared))  &&
-             (expr_well_formed(argument, _declared)) )
+        if ( (name == "imag")                         &&
+             (expr_known_real(argument, _declared))   &&
+             (expr_well_formed(argument, _declared))  &&
+             (!expr_lacks_value(_term)) )
         {
             return expr_number(value(0));
         }
@@ -1889,8 +2523,9 @@ NS_INTERNAL
         if ( ( ( (name == "sign") &&
                  (expr_known_positive(argument, _declared)) )  ||
                ( (name == "arg") &&
-                 (expr_known_nonnegative(argument, _declared)) ) ) &&
-             (expr_well_formed(argument, _declared)) )
+                 (expr_known_nonnegative(argument, _declared)) ) )  &&
+             (expr_well_formed(argument, _declared))                &&
+             (!expr_lacks_value(_term)) )
         {
             return expr_number(value( (name == "sign") ? 1
                                                        : 0 ));
@@ -1907,6 +2542,91 @@ NS_INTERNAL
         }
 
         return expr_turn_identities(_term, _declared);
+    }
+
+    // 3.4.5
+    // expr_branch_identities
+    //   function: _term, a call of piecewise, without the branches whose
+    // condition is false, nor any after one whose condition is true, what that
+    // gives then being the last; and one that is its last opened, its branches
+    // after the others. Any other term, one of which a part that would go is
+    // not well formed, and one with no branch left, as it is.
+    inline expr_term
+    expr_branch_identities(
+        const expr_term&         _term,
+        const expr_declarations& _declared
+    )
+    {
+        if ( (!expr_is_application(_term))                   ||
+             (expr_op_of(_term).kind != expr_op_kind::call)  ||
+             (expr_op_of(_term).function != "piecewise") )
+        {
+            return _term;
+        }
+
+        const std::vector<expr_term>& x = expr_operands_of(_term);
+        std::vector<expr_term>        kept;
+        bool                          ends = false;
+        bool                          same = true;
+
+        for (std::size_t i = 0; i < x.size(); i += 2)
+        {
+            const bool last  = (i + 1 == x.size());
+            const bool told  = ( (!last) && (expr_is_truth(x[i])) );
+            const bool taken = ( (last) ||
+                                 ( (told) &&
+                                   (expr_atom_of(x[i]).text == "true") ) );
+
+            // one that is not taken
+            if ( (ends) || ( (told) && (!taken) ) )
+            {
+                if ( (!expr_well_formed(x[i], _declared)) ||
+                     ( (!last) && (!expr_well_formed(x[i + 1], _declared)) ) )
+                {
+                    return _term;
+                }
+
+                same = false;
+
+                continue;
+            }
+
+            if (!taken)
+            {
+                kept.push_back(x[i]);
+                kept.push_back(x[i + 1]);
+
+                continue;
+            }
+
+            const expr_term& end = x[ (last) ? i : i + 1 ];
+
+            ends = true;
+            same = ( (same) && (last) );
+
+            // the last, or its own branches
+            if ( (expr_is_application(end))                    &&
+                 (expr_op_of(end).kind == expr_op_kind::call)  &&
+                 (expr_op_of(end).function == "piecewise") )
+            {
+                const std::vector<expr_term>& more = expr_operands_of(end);
+
+                kept.insert(kept.end(), more.begin(), more.end());
+                same = false;
+            }
+            else
+            {
+                kept.push_back(end);
+            }
+        }
+
+        if ( (same) || (kept.empty()) )
+        {
+            return _term;
+        }
+
+        return ( (kept.size() == 1) ? kept[0]
+                                    : expr_call("piecewise", kept) );
     }
 
 NS_END  // internal
@@ -2153,8 +2873,8 @@ NS_INTERNAL
     // 4.1.6
     // expr_integral_of_nothing
     //   function: whether _bound, its parts simplified, is an integral of 0, or
-    // one whose bounds differ by 0, and so is 0 itself; and well formed, by the
-    // domains _declared.
+    // one whose bounds differ by 0, and so is 0 itself; and may drop, by the
+    // domains _declared (expr_may_drop).
     inline bool
     expr_integral_of_nothing(
         const expr_bound&        _bound,
@@ -2186,8 +2906,8 @@ NS_INTERNAL
             return false;
         }
 
-        return expr_well_formed(expr_bound_term(_bound),
-                                _declared);
+        return expr_may_drop(expr_bound_term(_bound),
+                             _declared);
     }
 
     // 4.1.7
@@ -2225,7 +2945,7 @@ NS_INTERNAL
         {
             expr_antiderivative_options rules;
 
-            rules.generic = false;
+            rules.generic = expr_generic::refused;
             rules.steps   = D_CFG_MATH_EXPR_QUADRATURE_EXACT_STEPS;
 
             const expr_result<expr_term> found = expr_integral_exact(
@@ -2340,13 +3060,20 @@ NS_INTERNAL
                                                     _kept));
         }
 
-        const expr_term node =
+        // where memory ran out in them, the term as it is
+        if (expr_memory_reserve::is_short())
+        {
+            return _term;
+        }
+
+        const expr_term node = expr_branch_identities(
             expr_domain_identities(
                 expr_power_identities(expr_fold_constants(
                                           expr_application(op,
                                                            simplified)),
                                       _declared),
-                _declared);
+                _declared),
+            _declared);
 
         // a leaf now, or no chain's root
         if (!expr_is_application(node))
@@ -2377,9 +3104,10 @@ NS_INTERNAL
         expr_simplified&         _kept
     )
     {
-        // a leaf, or a node that stays
-        if ( (!expr_is_application(_term)) ||
-             (_kept.holds(_term, _parent)) )
+        // a leaf, or a node that stays, as each does once memory ran out
+        if ( (!expr_is_application(_term))  ||
+             (_kept.holds(_term, _parent))  ||
+             (expr_memory_reserve::is_short()) )
         {
             return _term;
         }

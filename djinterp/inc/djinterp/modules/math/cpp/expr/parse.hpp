@@ -157,7 +157,7 @@
 * path:      /inc/djinterp/modules/math/cpp/expr/parse.hpp
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -355,7 +355,8 @@ NS_END  // djinterp
 // std
 #include <cstddef>  // std::size_t
 // djinterp
-#include "../../../../cpp/container/container_failure.hpp"  // container_fail_alloc
+#include "../../../../cpp/container/container_failure.hpp"
+                                                     // container_fail_alloc
 #include "../../c/number/literal.h"                  // literal_to_value
 #include "../../../parse/c/diagnostic.h"             // the sink, its hook
 #include "../../../parse/cpp/expr/parse.hpp"         // parse, DOptions
@@ -363,6 +364,7 @@ NS_END  // djinterp
 #include "../value.hpp"                              // value
 #include "./binder.hpp"                              // expr_binding_of
 #include "./function_table.hpp"                      // the constants
+#include "./memory_reserve.hpp"                      // expr_memory_reserve
 #include "./operator.hpp"                            // expr_op_kind
 
 NS_DJINTERP
@@ -834,6 +836,13 @@ NS_INTERNAL
 
             _out.push_back(core);
             end = token.offset + token.text.size();
+
+            if (expr_memory_reserve::is_short())
+            {
+                _error = expr_no_memory();
+
+                return false;
+            }
         }
 
         return true;
@@ -937,6 +946,13 @@ NS_INTERNAL
             const bool             call =
                 ( (i > 0) &&
                   (_core[i - 1].cls == expr_class_name) );
+
+            if (expr_memory_reserve::is_short())
+            {
+                _error = expr_no_memory();
+
+                return false;
+            }
 
             _structure.enclosing[i] = ( open.empty() ? expr_no_partner
                                                      : open.back() );
@@ -1691,7 +1707,8 @@ NS_INTERNAL
     // children's, children first, each node once, so that a chain's shared
     // operand is one term in both its links: a leaf's atom; a call of its
     // function on its arguments, piecewise's branches put in place; a pair
-    // of bars the call of abs; any other operator applied to its operands.
+    // of bars the call of abs; any other operator applied to its operands. No
+    // term, where memory runs out (memory_reserve.hpp).
     inline expr_term
     expr_term_of(
         const expr_arena& _arena,
@@ -1704,6 +1721,11 @@ NS_INTERNAL
         for (re_std::uint32_t i = 0u; i <= _root; ++i)
         {
             const ::dj_parse_expr_node& node = _arena.node(i);
+
+            if (expr_memory_reserve::is_short())
+            {
+                return expr_term();
+            }
 
             if (node.kind != D_PARSE_EXPR_NODE_APPLY)
             {
@@ -1968,7 +1990,8 @@ NS_INTERNAL
     // of its records kept; the language's checks over its arena; then the
     // first error, or the term. Where memory runs out it does what a
     // container does: throws std::bad_alloc, or, with exceptions off, ends the
-    // program.
+    // program; or gives the error no_memory, where some was kept back
+    // (memory_reserve.hpp).
     inline expr_result<expr_term>
     expr_parse_core(
         const std::vector<expr_token>& _tokens,
@@ -2012,7 +2035,16 @@ NS_INTERNAL
              ( (parsed.status() == D_PARSE_EXPR_FATAL) &&
                (parsed.domain() != D_PARSE_DIAG_DOMAIN_EXPR) ) )
         {
-            ::djinterp::internal::container_fail_alloc();
+            if (!expr_memory_reserve::is_short())
+            {
+                ::djinterp::internal::container_fail_alloc();
+            }
+        }
+
+        // where some was kept back
+        if (expr_memory_reserve::is_short())
+        {
+            return err<expr_term, expr_error>(expr_no_memory());
         }
 
         std::vector<expr_error> found;
@@ -2038,7 +2070,11 @@ NS_INTERNAL
             return err<expr_term, expr_error>(error);
         }
 
-        return ok<expr_term, expr_error>(expr_term_of(arena, parsed.root()));
+        const expr_term made = expr_term_of(arena, parsed.root());
+
+        return ( (made.empty())
+                     ? err<expr_term, expr_error>(expr_no_memory())
+                     : ok<expr_term, expr_error>(made) );
     }
 
 NS_END  // internal

@@ -600,7 +600,7 @@ level, constant expressions from C++14 (chunk 46, S336); made from a
 </tr>
 <tr class="even">
 <td><code>expr/</code></td>
-<td>50</td>
+<td>55</td>
 <td>C++11, empty below</td>
 <td>the run-time expression language (chunks 28 to 36 and 39 to 48):
 every header of Phases 2 to 4 in place, its types whole; numbers,
@@ -713,7 +713,12 @@ antiderivatives by rules, each answer proved,
 terms, as exact values and in simplification,
 <code>integral_exact.hpp</code> (chunk 110, step 28, S795 to S806); the
 compiled form as a library of CMake's, <code>djinterp_cpp_math</code>
-(chunk 111, S807 to S809)</td>
+(chunk 111, S807 to S809); a term in a finer precision than its type's,
+<code>program_precision.hpp</code>, values past <code>double</code>'s
+range, a derivative's form, <code>derivative_options.hpp</code>,
+antiderivatives by cases, <code>antiderivative_case.hpp</code>, and
+memory kept back, <code>memory_reserve.hpp</code> (chunk 114, S824 to
+S832)</td>
 </tr>
 </tbody>
 </table>
@@ -732,17 +737,17 @@ functions keeping <code>d_</code>.</p>
 clang++, plain and testing, at every rung from that one to C++26. Every
 header not on the ladder's known list
 (<code>scripts/ci/ladder_known.txt</code>) passes all of them.</p>
-<p>Tests: 32 C harnesses (<code>tests/djinterp/modules/math/c/</code>,
-each in its header's submodule folder since chunk 79) and 50 face tests
+<p>Tests: 36 C harnesses (<code>tests/djinterp/modules/math/c/</code>,
+each in its header's submodule folder since chunk 79) and 51 face tests
 (<code>tests/djinterp/modules/math/cpp/</code>), one of them for
 <code>parse/expression/</code>, one for the lazy type (chunk 60), five
 for the compile-time core (chunks 53, 56 and 58), one for the bridge
 from it to the language, <code>reify</code> (chunk 59), one for the
-module's djin (chunk 107), and ten for <code>expr/</code>: four its
+module's djin (chunk 107), and eleven for <code>expr/</code>: four its
 complex numbers', two its quaternions', one its compiled terms', one its
-compiled form's and one its entry's for C (section 3). In the full
-matrix (section 5) every harness and face test passes in every
-configuration.</p>
+compiled form's, one its entry's for C and one for running out of memory
+(section 3). In the full matrix (section 5) every harness and face test
+passes in every configuration.</p>
 <hr />
 <h2 id="2-architecture">2. Architecture</h2>
 <p><strong>A C core with C++ faces.</strong> Every algorithm lives once
@@ -2922,8 +2927,9 @@ math eval --type=double &quot;1/8&quot;            # 0.125</code></pre>
 standard input; a variable's value is <code>NAME=VALUE</code>, a term of
 its own (S780, S781). Its settings, <code>math/c/settings.h</code>, are
 the options a text is read and computed under, 23 of them each by its
-knob's name, 32 since chunk 108 and 38 since chunk 110 (S779, S790,
-S802): <code>--math.expr_series_terms=1000</code>,
+knob's name, 32 since chunk 108, 38 since chunk 110 and 41 since chunk
+114 (S779, S790, S802, S824, S825):
+<code>--math.expr_series_terms=1000</code>,
 <code>DJINTERP_MATH_EXPR_LIMIT=symbolic</code>, or a line of a settings
 file. The same chunk computes a compensated sum in
 <code>long double</code> where a type is evaluated wider than itself
@@ -2988,7 +2994,7 @@ integrand whose antiderivative is no function of the language, as
 exp(-x^2)'s is not, and one they do not find are refused alike. Each
 answer is proved before it is given: the derivative of what is written
 is the integrand (S796). <code>expr_antiderivative_options</code> say
-how a logarithm is written, whether another variable is taken not to be
+how a logarithm is written, what becomes of another variable that may be
 0, whether an answer is proved, and how long one is looked for, each
 with a knob for its default (S797). An integral's bounds may be
 infinite, and the points where an antiderivative jumps between them are
@@ -3015,10 +3021,85 @@ half of the time they took (S810).</p>
 <code>long double</code> has no more digits than <code>double</code>.
 The module's tests ran there for the first time in a model of it, which
 found one fault, in the complex <code>expm1</code>, now mended. What
-rests on digits to spare has none there: <code>double</code>'s pure
-functions of a quaternion are good to <code>long double</code>'s own
-bounds, a few steps, as <code>quaternion.h</code> says, until step 39
-(6d) gives them pairs.</p>
+rested on digits to spare had none there, until chunk 112.</p>
+<p><strong>The same bits on every platform.</strong> Chunk 112 (S811 to
+S815), step 39 (6d) in part. A pure function of <code>float</code> or
+<code>double</code> was computed in <code>long double</code> and rounded
+once, which has no digit to spare where <code>long double</code> is
+<code>double</code>. Each is computed in pairs of
+<code>long double</code>s to its end now, and so gives the same bits
+whatever <code>long double</code> is: 487 functions have one output with
+one of 53, 64 and 113 bits. A complex or a quaternion product whose
+parts lie far apart keeps each of them, where a small one was lost
+beside a large (S812). <code>t_long_double.c</code> holds 67 functions
+to one table of numbers on every platform, and the tier
+<code>msvc</code> runs the module's tests in a model of MSVC (section
+5).</p>
+<p><strong>Right to the last bit.</strong> Chunk 113 (S816 to S823), on
+the owner's word of 2026.12.25 that any loss of accuracy be corrected,
+or a choice given. Where a pair cannot tell which of two numbers is the
+nearer, or its terms have cancelled, the function is worked out again in
+256 bits. So the pure body of each real, complex and quaternion function
+is the exact value correctly rounded.
+<code>D_CFG_MATH_LAST_PHASE</code>, in <code>cfg_precision.h</code>,
+says when: where needed, the default; never; or always, which the tests
+hold the others to. A call takes 1.08 times what it took, in the mean of
+41 functions; a file that uses every complex and quaternion one compiles
+in 18 s, where it took 12. A complex product and quotient, and a
+quaternion's algebra, are exact sums rounded once, however far apart
+their parts lie (S817, S818).</p>
+<p><strong>More digits, every case, and memory kept back.</strong> Chunk
+114 (S824 to S832), the owner's rulings of 2026.12.25 on the language. A
+term is computed in its type, each operation rounded, so that a compiled
+term's bits are those of the same arithmetic in C++; and with more
+digits where its context asks:</p>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="at">const</span> m<span class="op">::</span>expr   f <span class="op">=</span> m<span class="op">::</span>parse<span class="op">(</span><span class="st">&quot;sin(x) / x - cos(x)&quot;</span><span class="op">);</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>m<span class="op">::</span>expr_context context<span class="op">;</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>context<span class="op">.</span>precision <span class="op">=</span> m<span class="op">::</span>expr_working_precision<span class="op">::</span>needed<span class="op">;</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>f<span class="op">.</span>eval<span class="op">&lt;</span><span class="dt">double</span><span class="op">&gt;(</span>m<span class="op">::</span>at<span class="op">(</span><span class="st">&quot;x&quot;</span><span class="op">,</span> <span class="fl">0.001</span><span class="op">));</span>            <span class="co">// 3.3333329996221295e-07</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>f<span class="op">.</span>eval<span class="op">&lt;</span><span class="dt">double</span><span class="op">&gt;(</span>m<span class="op">::</span>at<span class="op">(</span><span class="st">&quot;x&quot;</span><span class="op">,</span> <span class="fl">0.001</span><span class="op">),</span> context<span class="op">);</span>   <span class="co">// 3.3333330000000121e-07</span></span></code></pre></div>
+<p><code>needed</code> keeps a bound on the rounding errors beside the
+term, and computes it again in pairs of doubles where that is more than
+8 units in the answer's last place; <code>pairs</code> and
+<code>wide</code>, <code>long double</code>, always do (S825). A
+derivative's quotients are written with one more power beneath, over a
+square, or as one fraction (S824). An antiderivative with letters is
+given for all but some of their values, and says for which; or by cases;
+or only where it holds for each (S826, S827):</p>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>m<span class="op">::</span>expr_antiderivative_options cases<span class="op">;</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>m<span class="op">::</span>expr_antiderivative_report  report<span class="op">;</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>m<span class="op">::</span>parse<span class="op">(</span><span class="st">&quot;x ^ n&quot;</span><span class="op">).</span>antiderivative<span class="op">(</span><span class="st">&quot;x&quot;</span><span class="op">,</span> m<span class="op">::</span>expr_declarations<span class="op">(),</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>                                 m<span class="op">::</span>expr_antiderivative_options<span class="op">(),</span> <span class="op">&amp;</span>report<span class="op">);</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>                    <span class="co">// x ^ (n + 1) / (n + 1); report.assumed: n + 1</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>cases<span class="op">.</span>generic <span class="op">=</span> m<span class="op">::</span>expr_generic<span class="op">::</span>cases<span class="op">;</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>m<span class="op">::</span>parse<span class="op">(</span><span class="st">&quot;exp(a * x)&quot;</span><span class="op">).</span>antiderivative<span class="op">(</span><span class="st">&quot;x&quot;</span><span class="op">,</span> m<span class="op">::</span>expr_declarations<span class="op">(),</span> cases<span class="op">);</span></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>                    <span class="co">// piecewise(when(a = 0, x), otherwise(exp(a * x) / a))</span></span></code></pre></div>
+<p><code>simplify</code> writes the sines, cosines and tangents of the
+common angles out, <code>sin(pi / 4)</code> as <code>sqrt(2) / 2</code>,
+and by a knob every one that square roots write (S801). An
+<code>expr_memory_reserve</code> keeps memory back, so that a build
+without exceptions goes on, with the error <code>no_memory</code>, where
+it runs out (S828). And a series, a limit or an integral whose terms
+leave <code>double</code>'s range has its value where
+<code>long double</code> has the range, and none where it has not, as
+with MSVC; it was 0, or another wrong number (S829):</p>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>m<span class="op">::</span>parse<span class="op">(</span><span class="st">&quot;series(1000 ^ k / k! / exp(1000), k, 0)&quot;</span><span class="op">).</span>eval<span class="op">&lt;</span><span class="dt">double</span><span class="op">&gt;();</span>   <span class="co">// 1</span></span></code></pre></div>
+<p>The precision, the form and the cases are options of C's and of the
+djin's too, <code>math.expr_precision</code> and the rest, and
+<code>math integrate</code> says on its error output what it took not to
+be 0. The face test gains sections 25 and 26, and
+<code>t_expr_memory_face.cpp</code> runs the language out of memory at
+each allocation.</p>
+<p>What has no value whatever its variables are stays as it is when a
+term is simplified, where it was made a number: <code>0 / 0</code> was
+0, and <code>log(0) - log(0)</code>, now <code>0 * log(0)</code>, was 0
+too. What may have a value still drops, <code>x - x</code> to 0
+(S832).</p>
 <p><strong>Decimal text.</strong> <code>decimal.h</code> reads a decimal
 number of any length as the nearest <code>float</code>,
 <code>double</code> or <code>long double</code>, ties to even, whatever
@@ -3231,8 +3312,8 @@ tests/djinterp/modules/math/cpp/**/t_*_face.cpp
                        t_expr_face_*.hpp, one program: S438)
 scripts/gen_c_math_float.py             the generator, which runs
 scripts/gen_c_math/                     its modules (S439)
-scripts/ci/check_math_tests.sh          the tests: smoke, full, fused and
-                                        compiled tiers
+scripts/ci/check_math_tests.sh          the tests: smoke, full, fused,
+                                        compiled and msvc tiers
 scripts/ci/math_layout.py               the C core&#39;s layout: its map of old
                                         paths to new, and the rewrite of
                                         another tree&#39;s includes by it
@@ -3315,23 +3396,24 @@ hardest case the C core supports.</p>
 <h2 id="5-building-and-checking">5. Building and checking</h2>
 <p>Everything was verified on Ubuntu 24.04 with GCC 13.3 and Clang 18.1,
 plus the 32-bit libraries. From the repository root:</p>
-<div class="sourceCode" id="cb9"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> scripts/ci/check_math_tests.sh               <span class="co"># the tests, smoke tier</span></span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> scripts/ci/check_math_tests.sh full          <span class="co"># the tests, full matrix</span></span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> scripts/ci/check_math_tests.sh full t_decomp <span class="co"># one test, every build</span></span>
-<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> scripts/ci/check_math_tests.sh fused         <span class="co"># as compilers that fuse</span></span>
-<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> scripts/ci/check_math_tests.sh compiled      <span class="co"># the language&#39;s compiled form</span></span>
-<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> scripts/gen_c_math_float.py <span class="at">--check</span>       <span class="co"># generated headers in step</span></span>
-<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> scripts/ci/ladder.py <span class="at">--known</span> scripts/ci/ladder_known.txt <span class="dt">\</span></span>
-<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>    inc/djinterp/modules/math/c inc/djinterp/modules/math/cpp</span>
-<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>                                                  <span class="co"># the ladders, the module</span></span>
-<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> scripts/ci/check_style.py <span class="at">--known</span> scripts/ci/style_known.txt <span class="dt">\</span></span>
-<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>    inc/djinterp/modules/math/c inc/djinterp/modules/math/cpp</span>
-<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>                                                  <span class="co"># the guides&#39; rules</span></span></code></pre></div>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> scripts/ci/check_math_tests.sh               <span class="co"># the tests, smoke tier</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> scripts/ci/check_math_tests.sh full          <span class="co"># the tests, full matrix</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> scripts/ci/check_math_tests.sh full t_decomp <span class="co"># one test, every build</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> scripts/ci/check_math_tests.sh fused         <span class="co"># as compilers that fuse</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> scripts/ci/check_math_tests.sh compiled      <span class="co"># the language&#39;s compiled form</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> scripts/ci/check_math_tests.sh msvc          <span class="co"># in a model of MSVC</span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> scripts/gen_c_math_float.py <span class="at">--check</span>       <span class="co"># generated headers in step</span></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> scripts/ci/ladder.py <span class="at">--known</span> scripts/ci/ladder_known.txt <span class="dt">\</span></span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>    inc/djinterp/modules/math/c inc/djinterp/modules/math/cpp</span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>                                                  <span class="co"># the ladders, the module</span></span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> scripts/ci/check_style.py <span class="at">--known</span> scripts/ci/style_known.txt <span class="dt">\</span></span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>    inc/djinterp/modules/math/c inc/djinterp/modules/math/cpp</span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>                                                  <span class="co"># the guides&#39; rules</span></span></code></pre></div>
 <p><code>scripts/ci/check_math_tests.sh</code> finds every C harness
 (<code>tests/djinterp/modules/math/c/t_*.c</code>) and every face test
 (<code>tests/djinterp/modules/math/cpp/**/t_*_face.cpp</code>) on each
-run, then builds and runs them in one of four tiers. A build passes when
+run, then builds and runs them in one of five tiers. A build passes when
 it compiles with warnings as errors, exits 0, and reports 0
 failures.</p>
 <p><strong>Expression core v2's units.</strong> From chunk 92 (S657) the
@@ -3355,10 +3437,10 @@ only those.</li>
 <p><strong>The smoke tier</strong> is the default. It builds every
 harness once (gcc, C99) and every face test at three rungs (g++ at ISO
 strict C++98, C++14 and C++20): 145 builds after chunk 51, 167 after
-chunk 64, 176 after chunk 106, 182 after chunk 107. It needs only gcc
-and g++. On a 2.1 GHz Xeon it took 8 minutes with one job and 4 with
-two; chunk 40's, on two cores of it, 7, chunk 41's, 6, chunks 42's and
-43's, 7, chunk 44's, 9, and chunk 45's, 7.</p>
+chunk 64, 176 after chunk 106, 182 after chunk 107, 189 after chunk 114.
+It needs only gcc and g++. On a 2.1 GHz Xeon it took 8 minutes with one
+job and 4 with two; chunk 40's, on two cores of it, 7, chunk 41's, 6,
+chunks 42's and 43's, 7, chunk 44's, 9, and chunk 45's, 7.</p>
 <p><strong>The full tier</strong> is the matrix. Each C harness is built
 12 ways:</p>
 <ul>
@@ -3373,19 +3455,21 @@ two; chunk 40's, on two cores of it, 7, chunk 41's, 6, chunks 42's and
 (twenty after chunk 64), is also built at C++14 and C++20 by g++ and
 clang++. Each face test is built 64 ways: 2 compilers, 64-bit and
 <code>-m32</code>, 8 rungs, plain and testing. That made 384 harness
-builds and 2,368 face builds at chunk 26, and makes 428 and 2,944 after
-chunk 64. On two cores of a 2.8 GHz Xeon, chunk 26's run took 107
-minutes: 85 for the harnesses, a third of it <code>t_power</code>'s,
-whose 16 builds compile slowly, and 22 for the face tests; chunk 27's
-face test adds a minute, and chunk 28's, as chunks 29 and 30 grew it,
-two minutes. On two cores again, chunk 37's ran in parts: the 360
-harness builds in some 70 minutes, <code>t_power</code>'s and
-<code>t_elementary</code>'s the slowest, and the 1,984 face builds in
-20; chunk 38's, the 380 harness builds in 79 minutes and the face builds
-in 21; chunk 39's 2,048 face builds, <code>t_complex_face.cpp</code>'s
-among them, in 31; chunk 40's 2,112,
-<code>t_expr_complex_face.cpp</code>'s among them, in 32, and the 64
-builds of the four harnesses that include <code>value.h</code> in 6;
+builds and 2,368 face builds at chunk 26, 428 and 2,944 after chunk 64,
+and makes 3,794 in all after chunk 114. A harness whose banner asks for
+it is built with a <code>long double</code> of 53 and of 113 bits too
+(chunk 112), and one with the last phase never and always (chunk 113).
+On two cores of a 2.8 GHz Xeon, chunk 26's run took 107 minutes: 85 for
+the harnesses, a third of it <code>t_power</code>'s, whose 16 builds
+compile slowly, and 22 for the face tests; chunk 27's face test adds a
+minute, and chunk 28's, as chunks 29 and 30 grew it, two minutes. On two
+cores again, chunk 37's ran in parts: the 360 harness builds in some 70
+minutes, <code>t_power</code>'s and <code>t_elementary</code>'s the
+slowest, and the 1,984 face builds in 20; chunk 38's, the 380 harness
+builds in 79 minutes and the face builds in 21; chunk 39's 2,048 face
+builds, <code>t_complex_face.cpp</code>'s among them, in 31; chunk 40's
+2,112, <code>t_expr_complex_face.cpp</code>'s among them, in 32, and the
+64 builds of the four harnesses that include <code>value.h</code> in 6;
 chunk 41's, over the owner's restructured tree, the 380 harness builds
 in 74 minutes and the 2,176 face builds,
 <code>t_expr_complex_function_face.cpp</code>'s among them, in 33; chunk
@@ -3413,27 +3497,35 @@ computation's, and say so (S421).</p>
 checks the language's compiled form: its source, built at C++17 with
 <code>-O2</code> by g++ and clang++, 64- and 32-bit, plain and testing,
 and each face test whose banner says it can be built so, linked with it
-at C++11, C++17 and C++23: 168 builds of seven tests.
+at C++11, C++17 and C++23: 196 builds of eight tests. One of them,
+<code>t_expr_memory_face.cpp</code>, is built without exceptions too,
+with memory kept back (chunk 114, S828).
 <code>t_expr_compiled_face.cpp</code> asks the linker for every function
 the headers declare and every entry in every type;
 <code>t_expr_entry_face.cpp</code> calls the entry for C, and
 <code>t_math_djin_face.cpp</code> the djin, for which the tier builds
-the interpreter and the option core too. It took 11 minutes on two
+the interpreter and the option core too. It took 13 minutes on two
 cores.</p>
+<p><strong>The msvc tier</strong> (chunk 112, S815) is a model of MSVC
+on Linux: each harness at C17 and each face test at C++20, by MinGW-w64
+with a <code>long double</code> as wide as <code>double</code>, on the
+functions of Microsoft's C library as wine has them, run by wine: 87
+builds. What MSVC itself refuses it does not show. It needs
+<code>g++-mingw-w64-x86-64-posix</code> and <code>wine64</code>.</p>
 <p><strong>The language, compiled once.</strong> The headers define the
 run-time expression language, so a file that uses it takes a compiler
 minutes at <code>-O2</code>. To build a program in seconds a file (S768
 to S771), give every file <code>-DD_CFG_MATH_EXPR_COMPILED=1</code>, or
 set the knob in <code>cfg_custom.h</code>, compile the language's own
 source once, with the same compiler and knobs, and link it:</p>
-<div class="sourceCode" id="cb10"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="va">D</span><span class="op">=</span><span class="st">&quot;-Iinc -DD_CFG_MATH_EXPR_COMPILED=1&quot;</span></span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="ex">c++</span> <span class="at">-std</span><span class="op">=</span>c++17 <span class="at">-O2</span> <span class="va">$D</span> <span class="at">-c</span> src/djinterp/modules/math/cpp/expr/expr.cpp</span>
-<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="fu">cc</span> <span class="at">-std</span><span class="op">=</span>c99 <span class="at">-O2</span> <span class="at">-D_XOPEN_SOURCE</span><span class="op">=</span>700 <span class="at">-Iinc</span> <span class="at">-c</span> <span class="dt">\</span></span>
-<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>    src/djinterp/modules/parse/c/expr/<span class="pp">[</span><span class="ss">a</span><span class="pp">-</span><span class="ss">z</span><span class="pp">]*</span>.c <span class="dt">\</span></span>
-<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>    src/djinterp/modules/parse/c/diagnostic.c <span class="dt">\</span></span>
-<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>    src/djinterp/modules/parse/c/storage.c          <span class="co"># core v2&#39;s units</span></span>
-<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a><span class="ex">c++</span> <span class="at">-std</span><span class="op">=</span>c++17 <span class="at">-O2</span> <span class="va">$D</span> program.cpp <span class="pp">*</span>.o <span class="at">-o</span> program</span></code></pre></div>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="va">D</span><span class="op">=</span><span class="st">&quot;-Iinc -DD_CFG_MATH_EXPR_COMPILED=1&quot;</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="ex">c++</span> <span class="at">-std</span><span class="op">=</span>c++17 <span class="at">-O2</span> <span class="va">$D</span> <span class="at">-c</span> src/djinterp/modules/math/cpp/expr/expr.cpp</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="fu">cc</span> <span class="at">-std</span><span class="op">=</span>c99 <span class="at">-O2</span> <span class="at">-D_XOPEN_SOURCE</span><span class="op">=</span>700 <span class="at">-Iinc</span> <span class="at">-c</span> <span class="dt">\</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>    src/djinterp/modules/parse/c/expr/<span class="pp">[</span><span class="ss">a</span><span class="pp">-</span><span class="ss">z</span><span class="pp">]*</span>.c <span class="dt">\</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>    src/djinterp/modules/parse/c/diagnostic.c <span class="dt">\</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>    src/djinterp/modules/parse/c/storage.c          <span class="co"># core v2&#39;s units</span></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a><span class="ex">c++</span> <span class="at">-std</span><span class="op">=</span>c++17 <span class="at">-O2</span> <span class="va">$D</span> program.cpp <span class="pp">*</span>.o <span class="at">-o</span> program</span></code></pre></div>
 <table>
 <thead>
 <tr class="header">
@@ -3474,11 +3566,11 @@ It is built by itself: after a precompiled header that holds the
 language, or in a unity build, it refuses.</p>
 <p><strong>The same with CMake.</strong> Chunk 111 (S807 to S809). The
 framework's build makes a library of it where it is asked to:</p>
-<div class="sourceCode" id="cb11"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cmake</span> <span class="at">-S</span> build/cmake/config <span class="at">-B</span> out <span class="at">-DDJINTERP_MATH_LIBRARY</span><span class="op">=</span>ON</span></code></pre></div>
-<div class="sourceCode" id="cb12"><pre
-class="sourceCode cmake"><code class="sourceCode cmake"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="kw">target_link_libraries</span>(<span class="bn">program</span> <span class="ot">PRIVATE</span> djinterp_cpp_math)    <span class="co"># in the tree</span></span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="kw">target_link_libraries</span>(<span class="bn">program</span> <span class="ot">PRIVATE</span> <span class="bn">djinterp::cpp_math</span>)   <span class="co"># installed</span></span></code></pre></div>
+<div class="sourceCode" id="cb14"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cmake</span> <span class="at">-S</span> build/cmake/config <span class="at">-B</span> out <span class="at">-DDJINTERP_MATH_LIBRARY</span><span class="op">=</span>ON</span></code></pre></div>
+<div class="sourceCode" id="cb15"><pre
+class="sourceCode cmake"><code class="sourceCode cmake"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="kw">target_link_libraries</span>(<span class="bn">program</span> <span class="ot">PRIVATE</span> djinterp_cpp_math)    <span class="co"># in the tree</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="kw">target_link_libraries</span>(<span class="bn">program</span> <span class="ot">PRIVATE</span> <span class="bn">djinterp::cpp_math</span>)   <span class="co"># installed</span></span></code></pre></div>
 <p>It has the language, its entry for C, the settings and the djin, and
 gives a program that links it the knob too, so that nothing is said
 twice. A C program links it by the C++ compiler, which CMake sees to;
@@ -3491,14 +3583,14 @@ term's stack, a folded sum's terms and a Taylor polynomial's order.</p>
 <code>math/c/expr/expr.h</code> (S777). It is built with the knob, and
 with a second source beside the language's own, which takes four seconds
 (S778); the C++ compiler links it, for its library:</p>
-<div class="sourceCode" id="cb13"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="va">D</span><span class="op">=</span><span class="st">&quot;-Iinc -DD_CFG_MATH_EXPR_COMPILED=1&quot;</span></span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="ex">c++</span> <span class="at">-std</span><span class="op">=</span>c++17 <span class="at">-O2</span> <span class="va">$D</span> <span class="at">-c</span> src/djinterp/modules/math/cpp/expr/expr<span class="pp">*</span>.cpp</span>
-<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="fu">cc</span> <span class="at">-std</span><span class="op">=</span>c99 <span class="at">-O2</span> <span class="at">-D_XOPEN_SOURCE</span><span class="op">=</span>700 <span class="va">$D</span> <span class="at">-c</span> program.c <span class="dt">\</span></span>
-<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>    src/djinterp/modules/parse/c/expr/<span class="pp">[</span><span class="ss">a</span><span class="pp">-</span><span class="ss">z</span><span class="pp">]*</span>.c <span class="dt">\</span></span>
-<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>    src/djinterp/modules/parse/c/diagnostic.c <span class="dt">\</span></span>
-<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>    src/djinterp/modules/parse/c/storage.c          <span class="co"># core v2&#39;s units</span></span>
-<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a><span class="ex">c++</span> <span class="pp">*</span>.o <span class="at">-o</span> program <span class="at">-lm</span></span></code></pre></div>
+<div class="sourceCode" id="cb16"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="va">D</span><span class="op">=</span><span class="st">&quot;-Iinc -DD_CFG_MATH_EXPR_COMPILED=1&quot;</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="ex">c++</span> <span class="at">-std</span><span class="op">=</span>c++17 <span class="at">-O2</span> <span class="va">$D</span> <span class="at">-c</span> src/djinterp/modules/math/cpp/expr/expr<span class="pp">*</span>.cpp</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="fu">cc</span> <span class="at">-std</span><span class="op">=</span>c99 <span class="at">-O2</span> <span class="at">-D_XOPEN_SOURCE</span><span class="op">=</span>700 <span class="va">$D</span> <span class="at">-c</span> program.c <span class="dt">\</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>    src/djinterp/modules/parse/c/expr/<span class="pp">[</span><span class="ss">a</span><span class="pp">-</span><span class="ss">z</span><span class="pp">]*</span>.c <span class="dt">\</span></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>    src/djinterp/modules/parse/c/diagnostic.c <span class="dt">\</span></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>    src/djinterp/modules/parse/c/storage.c          <span class="co"># core v2&#39;s units</span></span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a><span class="ex">c++</span> <span class="pp">*</span>.o <span class="at">-o</span> program <span class="at">-lm</span></span></code></pre></div>
 <p>A program that has djins registers <code>math</code> among them, by
 <code>d_djin_register(&amp;djins, d_math_djin_record())</code>
 (<code>math/c/math_djin.h</code>), and compiles the two sources in
@@ -3517,10 +3609,10 @@ unit whose build may differ, and stops where it is not 0 (S419).</p>
 <li><p><strong>WSL 2 with Ubuntu 24.04</strong> runs all of the above
 unchanged. This is the recommended route because it is the environment
 everything was measured in:</p>
-<div class="sourceCode" id="cb14"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt-get update</span>
-<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt-get install <span class="at">-y</span> build-essential clang python3 git <span class="dt">\</span></span>
-<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>    gcc-multilib g++-multilib lib32stdc++-13-dev libc6-dev-i386 libssl-dev</span></code></pre></div>
+<div class="sourceCode" id="cb17"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt-get update</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt-get install <span class="at">-y</span> build-essential clang python3 git <span class="dt">\</span></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>    gcc-multilib g++-multilib lib32stdc++-13-dev libc6-dev-i386 libssl-dev</span></code></pre></div>
 <p>Clone into the Linux file system (<code>~/</code>), not
 <code>/mnt/c</code>. File access across the boundary is many times
 slower. Then run <code>scripts/ci/check_math_tests.sh</code> from the
@@ -3528,11 +3620,13 @@ clone's root.</p></li>
 <li><p><strong>MSYS2</strong> (MinGW-w64 GCC or Clang, with bash) should
 run the 64-bit builds. The <code>-m32</code> builds need the 32-bit
 MinGW environment. Not yet tried.</p></li>
-<li><p><strong>MSVC</strong> has never compiled the math core. On MSVC
-<code>long double</code> is <code>double</code>, and the signed-zero
-test that GCC and Clang make with <code>__builtin_copysign</code> falls
-back to <code>1 / x</code>, which is not a constant expression. A CMake
-and CTest runner that includes MSVC is roadmap item C4c.</p></li>
+<li><p><strong>MSVC</strong> is in the framework's CI, by CMake and
+CTest; this lane has seen no log of it yet. In its model, the tier
+<code>msvc</code>, every test passes. There <code>long double</code> is
+<code>double</code>, and the pure functions give the bits they give
+elsewhere (chunks 112 and 113). The signed-zero test that GCC and Clang
+make with <code>__builtin_copysign</code> falls back to
+<code>1 / x</code>, which is not a constant expression.</p></li>
 </ul>
 <hr />
 <h2 id="6-how-the-work-is-done">6. How the work is done</h2>

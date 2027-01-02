@@ -29,8 +29,9 @@
 *
 * OPTIONS
 * -------
-*   expr_antiderivative_options' generic (antiderivative_options.hpp): whether a
-* number not known that would divide is taken not to be 0.
+*   None: nothing in this header is chosen at run time. What a rule took not to
+* be 0 it keeps (taken), and antiderivative_case.hpp does with it as
+* expr_antiderivative_options ask.
 *
 * CONFIGURATION
 * -------------
@@ -43,7 +44,7 @@
 * path:      /inc/djinterp/modules/math/cpp/expr/antiderivative_rational.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -497,7 +498,8 @@ NS_INTERNAL
             const std::string&                 _variable,
             const expr_declarations&           _declared
         )
-            : expr_calculus(_options, _variable, _declared)
+            : expr_calculus(_options, _variable, _declared),
+              m_assumed()
         {}
 
         // is_rational
@@ -532,22 +534,36 @@ NS_INTERNAL
             return true;
         }
 
+        // taken
+        //   whether _a, which does not vary, is not the number 0: where it may
+        // be 0 it is taken not to be, one of what the answer takes so
+        // (m_assumed), which the options then report, have a case for, or
+        // refuse the answer for (antiderivative_case.hpp).
+        bool
+        taken(
+            const expr_form& _a
+        )
+        {
+            if ( (!_a.empty())  &&
+                 (open(_a))     &&
+                 (!above(_a))   &&
+                 (!above(scaled(_a, value(-1)))) )
+            {
+                m_assumed.push_back(_a);
+            }
+
+            return !_a.empty();
+        }
+
         // under
-        //   1 over _a, which does not vary: lost where it may be 0 and the
-        // options do not take it not to be.
+        //   1 over _a, which does not vary: lost where it is 0, and one of what
+        // is taken not to be where it may be (taken).
         expr_form
         under(
             const expr_form& _a
         )
         {
-            if ( (_a.empty()) ||
-                 ( (!m_options.generic) && (open(_a)) && (!above(_a)) &&
-                   (!above(scaled(_a, value(-1)))) ) )
-            {
-                return lose();
-            }
-
-            return power(_a, value(-1));
+            return ( (taken(_a)) ? power(_a, value(-1)) : lose() );
         }
 
         // fraction_of
@@ -1764,6 +1780,10 @@ NS_INTERNAL
             return ( (base_of_power(rest, base, below) % 2 == 0) &&
                      (below != (common.coefficient < value(0))) );
         }
+
+    protected:
+        // what was taken not to be 0, as it was met
+        std::vector<expr_form> m_assumed;
     };
 
 NS_END  // internal

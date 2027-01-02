@@ -49,14 +49,16 @@
 *   IN A WORKING PRECISION. The body of a series, of a limit taken numerically,
 * or of an integral, is compiled in pairs of doubles too (pair.hpp), where each
 * function and constant it holds has a value there, and is run in them, so that
-* its values have the digits the method spends; and a finite sum's or
-* product's, where its options ask for pairs. A series in it is summed in pairs
-* to 84 bits, and an integral computed to them. Where the body has no value in
-* pairs, or not a finite one, or its values are not real, it is run in long
-* double, compiled when a run first asks for it. These are compiled with the
-* term by default, so that no run compiles; or at the first run that asks, or
-* at each that does, which keeps nothing (expr_compiling, expr_compile's
-* _when). What a first run makes it keeps once, whatever threads ask.
+* its values have the digits the method spends; and a finite sum's or product's,
+* where its options ask for pairs. A series in it is summed in pairs to 84 bits,
+* and an integral computed to them. Where the body has no value in pairs, or not
+* a finite one, or one of its values lost what it was past double's range
+* (program_precision.hpp), or its values are not real, it is run in long double,
+* compiled when a run first asks for it; and where a value is lost past every
+* range there is, the call has none. These are compiled with the term by
+* default, so that no run compiles; or at the first run that asks, or at each
+* that does, which keeps nothing (expr_compiling, expr_compile's _when). What a
+* first run makes it keeps once, whatever threads ask.
 *   A LIMIT is taken by the rules where they know it (limit_exact.hpp), found
 * when the bodies are compiled, for the side the call names, and is itself a
 * program, run in the working precision too, so that what cancels in it costs
@@ -68,6 +70,9 @@
 * (evaluate.hpp).
 *   THE CONTEXT is given to each run, and from it to each function's
 * evaluator, as the fold gives it (S340).
+*   IN A FINER PRECISION than its type's a term is run where its context asks
+* for one (program_precision.hpp): in long double, in pairs of doubles, or in
+* pairs where the errors of its own run may be too large.
 *   IN A COMPLEX TYPE a program computes as the fold does there (S339): a
 * real number stays real, a real value bound real and a complex one
 * complex, so a run takes math::values, or bindings, and no math::complex
@@ -114,7 +119,7 @@
 * path:      /inc/djinterp/modules/math/cpp/expr/program.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -145,18 +150,17 @@ TABLE OF CONTENTS
          1.  expr_program_ops
          2.  expr_program_ops<math::complex<Type> >
          3.  expr_program_note
+             expr_has_wider_range
+             expr_left_range
+             expr_note_range
          4.  expr_bound_function
-         5.  expr_series_task
-             expr_limit_task
-             expr_sum_task
-             expr_integral_task
-         6.  expr_working_run
+         5.  expr_working_run
     3.  The run
          1.  expr_program_run
          2.  expr_bound_function<Type>::at
          3.  expr_working_run<Type>::in_pairs
              expr_working_run<Type>::in_wide
-    4.  expr_program's members
+    4.  expr_program's members (precisely's in program_precision.hpp)
          1.  run
          2.  answered
              run_carried
@@ -229,6 +233,36 @@ NS_INTERNAL
     class expr_program_builder;
     template<typename Type>
     class expr_program_run;
+    template<typename Type>
+    struct expr_finer;
+    template<typename Type>
+    class expr_ranged_body;
+    template<typename Type>
+    class expr_bounded_body;
+    template<typename Type>
+    struct expr_program_ops;
+    template<typename Type>
+    bool
+    expr_held(
+        const expr_program<Type>&                       _program,
+        const typename expr_program_ops<Type>::carrier* _x,
+        const expr_context&                             _context,
+        expr_program_note*                              _note,
+        typename expr_program_ops<Type>::carrier&       _found
+    );
+    template<typename Type>
+    bool
+    expr_has_none(
+        const expr_program<Type>&                       _program,
+        const typename expr_program_ops<Type>::carrier* _x,
+        const expr_context&                             _context
+    );
+    template<typename Type>
+    struct expr_pairs_for;
+    inline bool
+    expr_numbers_in_pairs(
+        const expr_term& _term
+    );
 
     // 1.1.1
     // expr_program_code
@@ -257,8 +291,10 @@ NS_INTERNAL
     // variable's or the binding's index, or the step gone to, a test's where
     // its condition is false; the operands it takes from the stack, a binding
     // call's its bounds, or the step a test goes to where its condition is
-    // unknown; and a call's function, the standard table's, which lives as
-    // long as the program.
+    // unknown; a call's function, the standard table's, which lives as long as
+    // the program; and what a bound on its error asks (program_precision.hpp):
+    // whether its answer is exact, may jump where an operand moves, and may be
+    // too small for a type, of operands that are not.
     struct expr_program_step
     {
         expr_program_code    code;
@@ -266,6 +302,9 @@ NS_INTERNAL
         std::size_t          index;
         std::size_t          arity;
         const expr_function* function;
+        bool                 exact;
+        bool                 jumps;
+        bool                 shrinks;
     };
 
     // 1.1.3
@@ -302,7 +341,8 @@ NS_INTERNAL
     // caller's variables the body reads, in the order of the body's from the
     // second; the variable's name; and a limit's side, where the call names
     // one. For a series whether its body holds a binding call of its own, and
-    // one that is a finite sum or product, and whether it is arithmetic alone;
+    // one that is a finite sum or product, whether it is arithmetic alone, and
+    // whether a number that it is written with strays past the range of pairs;
     // the body in pairs of doubles and in long double; an integral's bounds in
     // expr_fine, null for one that is a number the type holds as it is written,
     // or a variable; and a limit by the rules. The copies of a program share
@@ -321,6 +361,7 @@ NS_INTERNAL
         bool                                       nested;
         bool                                       finite;
         bool                                       plain;
+        bool                                       strays;
         std::shared_ptr<const expr_late_program<expr_pair> > pairs;
         std::shared_ptr<const expr_late_program<expr_fine> > ends[2];
         std::shared_ptr<const expr_late_program<wide_type> > wide;
@@ -368,11 +409,12 @@ public:
           m_variables(),
           m_first(),
           m_bindings(),
+          m_finer(),
           m_depth(1)
     {
         const internal::expr_program_step nan = {
             internal::expr_program_code::nan, expr_op_kind::pos, 0, 0,
-            D_NULLPTR };
+            D_NULLPTR, false, false, false };
 
         m_steps.push_back(nan);
     }
@@ -468,6 +510,17 @@ private:
         const expr_context& _context
     ) const;
 
+    // precisely
+    //   run_carried in the precision _context asks for (program_precision.hpp),
+    // the variables' values as they were given in _values, where it has any.
+    carrier
+    precisely(
+        const carrier*                   _x,
+        const std::vector<const value*>& _values,
+        const expr_context&              _context,
+        internal::expr_program_note&     _note
+    ) const;
+
     // run_carried
     //   the same, the number as the fold carries it; and what the calls that
     // bind a variable say of themselves in _note, where it is not null.
@@ -483,6 +536,7 @@ private:
     std::vector<std::string>                           m_variables;
     std::vector<std::size_t>                           m_first;
     std::vector<internal::expr_program_binding<Type> > m_bindings;
+    std::shared_ptr<const internal::expr_finer<Type> > m_finer;
     std::size_t                                        m_depth;
 };
 
@@ -593,6 +647,7 @@ NS_END  // djinterp
 #include "../../c/core/math_common.h"  // dj_math_imax, dj_math_umax
 #include "./limit_exact.hpp"           // expr_limit_exact
 #include "./pair_function.hpp"         // expr_pair as an operand
+#include "./program_task.hpp"          // expr_series_task, ...
 #include "./quadrature_method.hpp"     // expr_quadrature_solver
 #include "./quadrature_rule.hpp"       // expr_integrand_of, expr_rule_in
 #include "./series_method.hpp"         // expr_series_solver
@@ -814,8 +869,11 @@ NS_INTERNAL
                 const expr_compiling when = expr_compiling::at_first_run;
 
 #if D_INTERNAL_MATH_EXPR_PAIRS
-                answer.pairs = std::make_shared<const expr_late_program<
-                    expr_pair> >(found.term, m_names, when);
+                if (expr_pairs_for<Type>::fit(found.term))
+                {
+                    answer.pairs = std::make_shared<const expr_late_program<
+                        expr_pair> >(found.term, m_names, when);
+                }
 #endif  // D_INTERNAL_MATH_EXPR_PAIRS
                 answer.wide  = std::make_shared<const expr_late_program<
                     typename expr_limit_answer<Type>::wide_type> >(
@@ -1052,9 +1110,9 @@ NS_INTERNAL
     // 2.2.3
     // expr_program_note
     //   struct: what a run's binding calls say of themselves: whether one had
-    // no value, and the first's error; and of the last series, limit or
-    // integral to end, a call's own after any in its body, whether it had one,
-    // and its report.
+    // no value, and the first's error; of the last series, limit or integral
+    // to end, a call's own after any in its body, whether it had one, and its
+    // report; and of a run in pairs whether a step left their range.
     struct expr_program_note
     {
         bool                   failed;
@@ -1063,6 +1121,7 @@ NS_INTERNAL
         expr_series_report     report;
         expr_limit_report      limit;
         expr_quadrature_report integral;
+        bool                   left;
 
         expr_program_note()
             : failed(false),
@@ -1070,7 +1129,8 @@ NS_INTERNAL
               settled(true),
               report(),
               limit(),
-              integral()
+              integral(),
+              left(false)
         {}
 
         // fail
@@ -1093,6 +1153,91 @@ NS_INTERNAL
             return;
         }
     };
+
+    // expr_has_wider_range, expr_left_range, expr_note_range
+    //   functions: whether long double's range is wider than double's, which
+    // is that of pairs; whether a step whose answer's magnitude is _made, its
+    // operands' _a and _b, 1 for one it does not take, left a type's range: it
+    // is no finite number, or where the step _shrinks below _least, under
+    // which the type has not all its bits; but not where an operand is 0, of
+    // which a 0 is right and an infinity a pole, or no finite number itself;
+    // and that of _step, its answer _found of the operands _at, noted where
+    // the type is pairs.
+    inline bool
+    expr_has_wider_range()
+    {
+        return (std::numeric_limits<long double>::max_exponent >
+                    std::numeric_limits<double>::max_exponent);
+    }
+
+    inline bool
+    expr_left_range(
+        bool        _shrinks,
+        long double _made,
+        long double _a,
+        long double _b,
+        long double _least
+    )
+    {
+        const long double most = (std::numeric_limits<long double>::max)();
+        const bool        past = (_made > most);
+
+        if ( (!(_a <= most)) ||
+             (!(_b <= most)) )
+        {
+            return false;
+        }
+
+        return ( ( (past) || ( (_shrinks) && (_made < _least) ) ) &&
+                 ( ( (_a > 0.0L) && (_b > 0.0L) )  ||
+                   ( (!past) && (_made > 0.0L) ) ) );
+    }
+
+    template<typename Carrier>
+    void
+    expr_note_range(
+        const expr_program_step& _step,
+        const Carrier*           _at,
+        const Carrier&           _found,
+        expr_program_note*       _note
+    )
+    {
+        static_cast<void>(_step);
+        static_cast<void>(_at);
+        static_cast<void>(_found);
+        static_cast<void>(_note);
+
+        return;
+    }
+
+#if D_INTERNAL_MATH_EXPR_PAIRS
+    inline void
+    expr_note_range(
+        const expr_program_step& _step,
+        const expr_pair*         _at,
+        const expr_pair&         _found,
+        expr_program_note*       _note
+    )
+    {
+        const double size = std::fabs(_found.z.high);
+
+        // nearly every one is an ordinary number
+        if ( (_note == D_NULLPTR)  ||
+             (_note->left)         ||
+             ( (size >= 1.0e-270) &&
+               (size <= (std::numeric_limits<double>::max)()) ) )
+        {
+            return;
+        }
+
+        _note->left = expr_left_range(
+            _step.shrinks, size,
+            (_step.arity > 0) ? std::fabs(_at[0].z.high) : 1.0,
+            (_step.arity > 1) ? std::fabs(_at[1].z.high) : 1.0, 1.0e-270L);
+
+        return;
+    }
+#endif  // D_INTERNAL_MATH_EXPR_PAIRS
 
     // 2.2.4
     // expr_bound_function
@@ -1148,325 +1293,23 @@ NS_INTERNAL
             return ( (imaginary) ? ops::imaginary_of(found)
                                  : ops::real_of(found) );
         }
+
+        // has_none
+        //   whether the body has no value at the last point (expr_has_none).
+        bool
+        has_none() const
+        {
+            return expr_has_none(body, slots, context);
+        }
     };
 
     // 2.2.5
-    // expr_series_task, expr_limit_task, expr_sum_task, expr_integral_task
-    //   structs: what a call asks of its body's values, a function of a point
-    // in any working type, Work: in answers whether it had a value, or met one
-    // that is no finite number, which the next type down may have; its value
-    // in _answer, and what it says of itself in its report. A series, by the
-    // methods; a limit, numerically, of no value for a reason, why; a finite
-    // sum or product, plainly added or multiplied; and an integral, by its
-    // rule, one of calculus/integration.hpp's four in the answer's type alone.
-    // unit is the answer's type's epsilon.
-    struct expr_series_task
-    {
-        dj_math_imax               first;
-        const expr_series_options& options;
-        bool                       nested;
-        bool                       finite;
-        bool                       plain;
-        expr_series_report         report;
-
-        template<typename Work, typename Part, typename Function>
-        expr_series_state
-        in(
-            Function&              _f,
-            expr_working_precision _precision,
-            Part&                  _answer
-        )
-        {
-            const bool                         pairs  =
-                (_precision == expr_working_precision::pairs);
-            // series in pairs are to 84 bits, arithmetic to 100 or more
-            const long double                  noise  =
-                ( ( (nested) && (!finite) )
-                      ? ( (pairs) ? std::ldexp(1.0L, -84)
-                                  : 2.0L * expr_work<Work>::noise() )
-                      : ( ( (pairs) && (plain) ) ? std::ldexp(1.0L, -100)
-                                                 : 0.0L ) );
-            expr_series_solver<Work, Function> solver(
-                _f,
-                first,
-                options,
-                static_cast<long double>(
-                    std::numeric_limits<Part>::epsilon()),
-                !finite,
-                noise);
-            const expr_series_state            state = solver.solve();
-
-            _answer          = expr_work<Work>::template to<Part>(
-                solver.best.value);
-            report.error     = solver.best.error;
-            report.terms     = solver.read;
-            report.method    = solver.best.method;
-            report.precision = _precision;
-
-            return state;
-        }
-    };
-
-    struct expr_limit_task
-    {
-        long double               point;
-        const expr_limit_options& options;
-        const char*               why;
-        expr_limit_report         report;
-
-        template<typename Work, typename Part, typename Function>
-        expr_series_state
-        in(
-            Function&              _f,
-            expr_working_precision _precision,
-            Part&                  _answer
-        )
-        {
-            typedef expr_work<Work> work;
-
-            const expr_limit_side_found<Work> found =
-                expr_limit_with(
-                    _f,
-                    work::of_long(point),
-                    options,
-                    expr_tolerance_of(
-                        options.tolerance,
-                        options.epsilons,
-                        static_cast<long double>(
-                            std::numeric_limits<Part>::epsilon())));
-
-            _answer          = work::template to<Part>(found.value);
-            report.error     = found.error;
-            report.method    = expr_limit_method::numeric;
-            report.precision = _precision;
-
-            // by what it came to
-            switch (found.state)
-            {
-                case expr_limit_state::finite:
-                case expr_limit_state::infinite:
-                    return expr_series_state::found;
-                case expr_limit_state::differs:
-                    why = "the limits from below and above differ";
-                    break;
-                case expr_limit_state::not_finite:
-                    why = "a value on the way that is no finite number";
-
-                    return expr_series_state::not_finite;
-                case expr_limit_state::unsettled:
-                default:
-                    why = "values that settle on none";
-                    break;
-            }
-
-            return expr_series_state::unsettled;
-        }
-    };
-
-    struct expr_sum_task
-    {
-        dj_math_imax first;
-        dj_math_imax last;
-        bool         product;
-
-        template<typename Work, typename Part, typename Function>
-        expr_series_state
-        in(
-            Function&              _f,
-            expr_working_precision _precision,
-            Part&                  _answer
-        )
-        {
-            typedef expr_work<Work> work;
-
-            Work                   times( (product) ? 1.0 : 0.0 );
-            expr_compensated<Work> sum(true);
-
-            static_cast<void>(_precision);
-
-            // each index, the last checked before it is passed
-            for (dj_math_imax k = first; first <= last; ++k)
-            {
-                const Work term = _f(work::of_index(k));
-
-                if (product)
-                {
-                    times = times * term;
-                }
-                else
-                {
-                    sum.add(term);
-                }
-
-                if (k == last)
-                {
-                    break;
-                }
-            }
-
-            times   = ( (product) ? times : sum.total() );
-            _answer = work::template to<Part>(times);
-
-            return ( (work::finite(times)) ? expr_series_state::found
-                                           : expr_series_state::not_finite );
-        }
-    };
-
-    struct expr_integral_task
-    {
-        expr_pair                      from;
-        expr_pair                      to;
-        const expr_quadrature_options& options;
-        bool                           nested;
-        bool                           plain;
-        expr_quadrature_report         report;
-
-        // adapts
-        //   whether the rule puts its points where the integrand needs them,
-        // in a working type.
-        static bool
-        adapts(
-            const expr_quadrature_options& _options
-        )
-        {
-            return ( (_options.rule != expr_quadrature::trapezoid)        &&
-                     (_options.rule != expr_quadrature::simpson)          &&
-                     (_options.rule != expr_quadrature::gauss_legendre5)  &&
-                     (_options.rule != expr_quadrature::romberg) );
-        }
-
-        template<typename Work, typename Part, typename Function>
-        expr_series_state
-        in(
-            Function&              _f,
-            expr_working_precision _precision,
-            Part&                  _answer
-        )
-        {
-            typedef expr_work<Work> work;
-
-            if (!adapts(options))
-            {
-                return in_type(_f, _answer, std::is_same<Work, Part>());
-            }
-
-            const bool                   pairs  =
-                (_precision == expr_working_precision::pairs);
-            // calls in pairs are to 84 bits, arithmetic to 100 or more
-            const long double            noise  =
-                ( (nested) ? ( (pairs) ? std::ldexp(1.0L, -84)
-                                       : 2.0L * work::noise() )
-                           : ( ( (pairs) && (plain) ) ? std::ldexp(1.0L, -100)
-                                                      : 0.0L ) );
-            expr_quadrature_solver<Work> solver(
-                expr_integrand_of<Work, Function>(_f),
-                options,
-                static_cast<long double>(
-                    std::numeric_limits<Part>::epsilon()),
-                noise);
-            const expr_series_state      state  =
-                solver.solve(end_in<Work>(from), end_in<Work>(to));
-
-            _answer          = work::template to<Part>(solver.value);
-            report.error     = solver.error;
-            report.points    = solver.points;
-            report.pieces    = solver.pieces;
-            report.precision = _precision;
-
-            return state;
-        }
-
-    private:
-        // end_in
-        //   a bound in Work, rounded once.
-        template<typename Work>
-        static Work
-        end_in(
-            const expr_pair& _end
-        )
-        {
-            return end_as(_end, static_cast<const Work*>(D_NULLPTR));
-        }
-
-        template<typename Work>
-        static Work
-        end_as(
-            const expr_pair& _end,
-            const Work*      _work
-        )
-        {
-            static_cast<void>(_work);
-
-            return static_cast<Work>(static_cast<long double>(_end.z.high) +
-                                     static_cast<long double>(_end.z.low));
-        }
-
-        static expr_pair
-        end_as(
-            const expr_pair& _end,
-            const expr_pair* _work
-        )
-        {
-            static_cast<void>(_work);
-
-            return _end;
-        }
-
-        // in_type
-        //   by one of the four rules, in the function's own type, an infinite
-        // bound a NaN's, as calculus/integration.hpp's is.
-        template<typename Part, typename Function>
-        expr_series_state
-        in_type(
-            Function&      _f,
-            Part&          _answer,
-            std::true_type _own
-        )
-        {
-            const Part low   = end_in<Part>(from);
-            const Part high  = end_in<Part>(to);
-            const Part limit = (std::numeric_limits<Part>::max)();
-
-            static_cast<void>(_own);
-
-            report = expr_quadrature_report();
-
-            if ( (!(std::fabs(low) <= limit)) ||
-                 (!(std::fabs(high) <= limit)) )
-            {
-                _answer = std::numeric_limits<Part>::quiet_NaN();
-
-                return expr_series_state::not_finite;
-            }
-
-            return ( (expr_rule_in(_f, low, high, options, _answer))
-                         ? expr_series_state::found
-                         : expr_series_state::unsettled );
-        }
-
-        template<typename Part, typename Function>
-        expr_series_state
-        in_type(
-            Function&       _f,
-            Part&           _answer,
-            std::false_type _own
-        )
-        {
-            static_cast<void>(_f);
-            static_cast<void>(_answer);
-            static_cast<void>(_own);
-
-            return expr_series_state::not_finite;
-        }
-    };
-
-    // 2.2.6
     // expr_working_run<Type>
     //   class: a call's body's values given to a task, for each part of them:
     // in the working precision asked for, or the next one down where one is no
-    // finite number there: pairs of doubles, for a type of fewer bits and a
-    // body and values that are real; long double, for a type of fewer; and the
-    // type's own.
+    // finite number there, or lost past its range: pairs of doubles, for a type
+    // of fewer bits and a body and values that are real; long double, for a
+    // type of fewer; and the type's own, where its range has what pairs lost.
     template<typename Type>
     class expr_working_run
     {
@@ -1482,8 +1325,13 @@ NS_INTERNAL
             const expr_context&               _context
         )
             : m_binding(_binding),
-              m_precision(_precision),
-              m_context(_context)
+              m_precision( (_precision == expr_working_precision::needed)
+                               ? expr_working_precision::pairs
+                               : _precision ),
+              m_context(_context),
+              m_lost(false),
+              m_past(false),
+              m_blur(0.0L)
         {}
 
         // run
@@ -1518,12 +1366,33 @@ NS_INTERNAL
                 state = in_wide(_task, _body, _answer);
             }
 
-            // in its own, whose answer a value that is no number is
+            // in its own, whose answer a value that is no number is; none of
+            // the range of pairs has a value that they lost
             if (state == expr_series_state::not_finite)
             {
-                state = _task.template in<part>(_body,
-                                                expr_working_precision::own,
-                                                _answer);
+                if ( (m_lost) &&
+                     (std::numeric_limits<part>::max_exponent <=
+                          std::numeric_limits<double>::max_exponent) )
+                {
+                    return false;
+                }
+
+                state = task_in<Type>(_task, _body,
+                                      expr_working_precision::own,
+                                      (m_lost) || (m_past) || (strays()),
+                                      _answer);
+
+                // none within the tolerance: one as good as its values are, if
+                // those have 12 digits or more
+                if ( (state == expr_series_state::unsettled)  &&
+                     (m_blur > 0.0L)                          &&
+                     (m_blur <= std::ldexp(1.0L, -40))        &&
+                     (set_blur(_task, m_blur)) )
+                {
+                    state = task_in<Type>(_task, _body,
+                                          expr_working_precision::own, true,
+                                          _answer);
+                }
             }
 
             return (state == expr_series_state::found) ||
@@ -1531,8 +1400,19 @@ NS_INTERNAL
                      (keeps_not_finite(_task)) );
         }
 
-        // in_pairs
-        //   the same in pairs of doubles alone; not_finite where it has none.
+        // has_lost
+        //   whether in_pairs has no answer for what a value lost past the range
+        // of pairs.
+        bool
+        has_lost() const
+        {
+            return m_lost;
+        }
+
+        // in_pairs, in_wide
+        //   the same in pairs of doubles alone, not_finite where it has none,
+        // or where a value left double's range and its answer with it; and in
+        // long double, or the math::complex of it.
         template<typename Task>
         expr_series_state
         in_pairs(
@@ -1541,7 +1421,103 @@ NS_INTERNAL
             part&                            _answer
         );
 
+        template<typename Task>
+        expr_series_state
+        in_wide(
+            Task&                      _task,
+            expr_bound_function<Type>& _body,
+            part&                      _answer
+        );
+
     private:
+        // strays
+        //   whether the body has no program in pairs, where they are asked for,
+        // as a number that it is written with is past their range.
+        bool
+        strays() const
+        {
+            return ( (m_precision == expr_working_precision::pairs) &&
+                     (m_binding.strays) );
+        }
+
+        // task_in
+        //   _task of the values of _body, a program's in Of, in Of's working
+        // type; each held to the bound on its error (expr_bounded_body) where
+        // _held, or where the answer is 0, as values lost past a range give:
+        // unsettled where they may be wrong altogether.
+        template<typename Of,
+                 typename Task>
+        static expr_series_state
+        task_in(
+            Task&                    _task,
+            expr_bound_function<Of>& _body,
+            expr_working_precision   _precision,
+            bool                     _held,
+            part&                    _answer
+        )
+        {
+            typedef typename expr_program_ops<Of>::part work;
+
+            if (!_held)
+            {
+                expr_integrand<work>    f     = expr_integrand_of<work>(_body);
+                const expr_series_state state =
+                    _task.template in<work>(f, _precision, _answer);
+
+                if ( (state != expr_series_state::found) ||
+                     (_answer != part(0.0)) )
+                {
+                    return state;
+                }
+            }
+
+            expr_bounded_body<Of>   values(_body, Task::weighs);
+            expr_integrand<work>    f     = expr_integrand_of<work>(values);
+            const expr_series_state state =
+                _task.template in<work>(f, _precision, _answer);
+
+            return ( (values.stands(state != expr_series_state::not_finite))
+                         ? state
+                         : expr_series_state::unsettled );
+        }
+
+        // set_blur
+        //   whether _task takes what its values are off by, _blur.
+        template<typename Task>
+        static bool
+        set_blur(
+            Task&       _task,
+            long double _blur
+        )
+        {
+            static_cast<void>(_task);
+            static_cast<void>(_blur);
+
+            return false;
+        }
+
+        static bool
+        set_blur(
+            expr_series_task& _task,
+            long double       _blur
+        )
+        {
+            _task.blur = _blur;
+
+            return true;
+        }
+
+        static bool
+        set_blur(
+            expr_integral_task& _task,
+            long double         _blur
+        )
+        {
+            _task.blur = _blur;
+
+            return true;
+        }
+
         // keeps_not_finite
         //   whether a value that is no finite number is the task's answer, as a
         // series' term is, and an integrand's, a NaN or an infinity.
@@ -1575,19 +1551,12 @@ NS_INTERNAL
             return true;
         }
 
-        // in_wide
-        //   the same in long double, or the math::complex of it.
-        template<typename Task>
-        expr_series_state
-        in_wide(
-            Task&                      _task,
-            expr_bound_function<Type>& _body,
-            part&                      _answer
-        );
-
         const expr_program_binding<Type>& m_binding;
         expr_working_precision            m_precision;
         const expr_context&               m_context;
+        bool                              m_lost;
+        bool                              m_past;
+        long double                       m_blur;
     };
 
 NS_END  // internal
@@ -1638,6 +1607,59 @@ NS_INTERNAL
             return steps_on(heap.data(), _x, _context, _note);
         }
 
+    protected:
+        // steps, depth, constant, binding, taken
+        //   the program's steps, and its stack's depth; its _i-th constant;
+        // which call the _i-th that binds a variable is; and what the step
+        // _step makes of its operands _at, an operator's, a function's, or a
+        // call's that binds a variable.
+        const std::vector<expr_program_step>&
+        steps() const
+        {
+            return m_program.m_steps;
+        }
+
+        std::size_t
+        depth() const
+        {
+            return m_program.m_depth;
+        }
+
+        const carrier&
+        constant(
+            std::size_t _i
+        ) const
+        {
+            return m_program.m_constants[_i];
+        }
+
+        expr_binding
+        binding(
+            std::size_t _i
+        ) const
+        {
+            return m_program.m_bindings[_i].binding;
+        }
+
+        carrier
+        taken(
+            const expr_program_step& _step,
+            const carrier*           _at,
+            const carrier*           _x,
+            const expr_context&      _context,
+            expr_program_note*       _note
+        ) const
+        {
+            return ( (_step.code == expr_program_code::apply)
+                         ? ops::apply(_step.op, _at, _step.arity, _context)
+                         : ( (_step.code == expr_program_code::call)
+                                 ? ops::call(*_step.function, _at, _step.arity,
+                                             _context)
+                                 : bound(m_program.m_bindings[_step.index],
+                                         _at, _step.arity, _x, _context,
+                                         _note) ) );
+        }
+
     private:
         typedef typename ops::part part;
 
@@ -1669,25 +1691,18 @@ NS_INTERNAL
                         _stack[top++] = _x[step.index];
                         break;
                     case code::apply:
-                        top           -= step.arity;
-                        _stack[top]    = ops::apply(step.op, &_stack[top],
-                                                    step.arity, _context);
-                        ++top;
-                        break;
                     case code::call:
-                        top           -= step.arity;
-                        _stack[top]    = ops::call(*step.function, &_stack[top],
-                                                   step.arity, _context);
-                        ++top;
-                        break;
                     case code::bind:
-                        top           -= step.arity;
-                        _stack[top]    =
-                            bound(m_program.m_bindings[step.index],
-                                  &_stack[top], step.arity, _x, _context,
-                                  _note);
-                        ++top;
+                    {
+                        top -= step.arity;
+
+                        const carrier found = taken(step, &_stack[top], _x,
+                                                    _context, _note);
+
+                        expr_note_range(step, &_stack[top], found, _note);
+                        _stack[top++] = found;
                         break;
+                    }
                     case code::test:
                     {
                         // a condition: true, on; false, to the next; a NaN, the
@@ -1825,7 +1840,8 @@ NS_INTERNAL
 
         // bound_in_pairs
         //   whether _body's values from _first to _last have a sum, or a
-        // product, in pairs of doubles, rounded once to _answer.
+        // product, in pairs of doubles, or in long double where there are none
+        // or a value was lost past their range, rounded once to _answer.
         static bool
         bound_in_pairs(
             const expr_program_binding<Type>& _binding,
@@ -1843,11 +1859,25 @@ NS_INTERNAL
                 _binding, expr_working_precision::pairs, _context);
             part                   answer = part(0.0);
 
+            expr_series_state      state  = expr_series_state::not_finite;
+
             static_cast<void>(_typed);
 
-            if ( (!_binding.pairs) ||
-                 (run.in_pairs(task, _body, answer) !=
-                      expr_series_state::found) )
+            if (_binding.pairs)
+            {
+                state = run.in_pairs(task, _body, answer);
+            }
+
+            if ( ( (!_binding.pairs) || (run.has_lost()) )  &&
+                 (_binding.wide)                            &&
+                 (std::numeric_limits<part>::digits <
+                      std::numeric_limits<long double>::digits) )
+            {
+                state = run.in_wide(task, _body, answer);
+            }
+
+            if ( (state != expr_series_state::found) ||
+                 (!_body.real) )
             {
                 return false;
             }
@@ -1984,7 +2014,7 @@ NS_INTERNAL
             part                   parts[2] = { part(0.0), part(0.0) };
             expr_series_task       task     = {
                 _first, _context.series, _binding.nested, _binding.finite,
-                _binding.plain, expr_series_report() };
+                _binding.plain, expr_series_report(), 0.0L };
             expr_working_run<Type> run(
                 _binding, _context.series.precision, _context);
 
@@ -2026,26 +2056,32 @@ NS_INTERNAL
             std::false_type                   _typed
         )
         {
-            typedef expr_bound_function<Type> function;
-
-            static_cast<void>(_note);
             static_cast<void>(_typed);
 
-            const long double   unit    = std::ldexp(1.0L, -84);
-            expr_series_options options = _context.series;
+            expr_ranged_body<Type> values(_body.body, _body.slots,
+                                          _binding.wide.get(), &_body.body,
+                                          _context);
+            expr_integrand<Type>   body    = expr_integrand_of<Type>(values);
+            const long double      unit    = std::ldexp(1.0L, -84);
+            expr_series_options    options = _context.series;
 
             options.tolerance = unit;
 
-            expr_series_solver<Type, function> solver(
-                _body, _first, options, unit, !_binding.finite,
+            expr_series_solver<Type, expr_integrand<Type> > solver(
+                body, _first, options, unit, !_binding.finite,
                 ( (_binding.nested) ? unit
                                     : ( (_binding.plain)
                                             ? std::ldexp(1.0L, -100)
                                             : 0.0L ) ));
 
-            return ( (solver.solve() == expr_series_state::found)
-                         ? ops::of_parts(solver.best.value, part(0.0), true)
-                         : ops::typed::nan() );
+            const carrier found =
+                ( (solver.solve() == expr_series_state::found)
+                      ? ops::of_parts(solver.best.value, part(0.0), true)
+                      : ops::typed::nan() );
+
+            values.note_range(_note, expr_work<Type>::finite(found));
+
+            return found;
         }
 
         // bound_integral
@@ -2078,7 +2114,7 @@ NS_INTERNAL
                 end_pair(_binding, 0, _from, adapts, _x, _context),
                 end_pair(_binding, 1, _to, adapts, _x, _context),
                 options, _binding.nested, _binding.plain,
-                expr_quadrature_report() };
+                expr_quadrature_report(), 0.0L };
             expr_working_run<Type>         run(
                 _binding,
                 ( (adapts) ? options.precision
@@ -2125,12 +2161,12 @@ NS_INTERNAL
             std::false_type                   _typed
         ) const
         {
-            typedef expr_bound_function<Type> function;
-
             static_cast<void>(_x);
-            static_cast<void>(_note);
             static_cast<void>(_typed);
 
+            expr_ranged_body<Type>  values(_body.body, _body.slots,
+                                           _binding.wide.get(), &_body.body,
+                                           _context, true);
             const long double       unit    = std::ldexp(1.0L, -84);
             expr_quadrature_options options = _context.integrals;
 
@@ -2144,7 +2180,7 @@ NS_INTERNAL
             options.epsilons  = 16;
 
             expr_quadrature_solver<Type> solver(
-                expr_integrand_of<Type, function>(_body),
+                expr_integrand_of<Type>(values),
                 options,
                 unit,
                 ( (_binding.nested) ? unit
@@ -2152,15 +2188,21 @@ NS_INTERNAL
                                             ? std::ldexp(1.0L, -100)
                                             : 0.0L ) ));
 
-            return ( (solver.solve(_from, _to) == expr_series_state::found)
-                         ? ops::of_parts(solver.value, part(0.0), true)
-                         : ops::typed::nan() );
+            const carrier found =
+                ( (solver.solve(_from, _to) == expr_series_state::found)
+                      ? ops::of_parts(solver.value, part(0.0), true)
+                      : ops::typed::nan() );
+
+            values.note_range(_note, expr_work<Type>::finite(found));
+
+            return found;
         }
 
         // end_pair
         //   the _i'th bound of an integral in pairs: _end, the type's, or where
         // _asked and the bound is more than the type holds its own value in
-        // expr_fine, if it is a finite number, of the variables' carriers _x.
+        // expr_fine, if it is a finite number no step to which left double's
+        // range, of the variables' carriers _x.
         expr_pair
         end_pair(
             const expr_program_binding<Type>& _binding,
@@ -2194,16 +2236,28 @@ NS_INTERNAL
 
             for (std::size_t i = 0; i < n; ++i)
             {
+                const long double given =
+                    static_cast<long double>(ops::real_of(_x[i]));
+
                 slots[i] = ( (ops::is_real(_x[i]))
-                                 ? work::of_long(static_cast<long double>(
-                                       ops::real_of(_x[i])))
+                                 ? work::of_long(given)
                                  : expr_nan_of<expr_fine>::make() );
+
+                // a number past the range of a pair
+                if ( (ops::is_real(_x[i])) &&
+                     (!expr_held_in_pair(pair_of(slots[i]), given)) )
+                {
+                    return pair_of(own);
+                }
             }
 
-            const expr_fine found = expr_bound_function<expr_fine>::run(
-                *program, slots.data(), _context, D_NULLPTR);
+            expr_program_note note;
+            const expr_fine   found = expr_bound_function<expr_fine>::run(
+                *program, slots.data(), _context, &note);
 
-            return ( (work::finite(found)) ? pair_of(found) : pair_of(own) );
+            return ( ( (work::finite(found)) && (!note.left) )
+                         ? pair_of(found)
+                         : pair_of(own) );
         }
 
         // pair_of
@@ -2277,8 +2331,8 @@ NS_INTERNAL
                 switch (answer->reached)
                 {
                     case reached::finite:
-                        return ruled_limit(*answer, _x, _context, _note,
-                                           typed_tag());
+                        return ruled_limit(_binding, *answer, _x, _context,
+                                           _note, typed_tag());
                     case reached::above:
                     case reached::below:
                         return ops::of_parts(
@@ -2316,21 +2370,26 @@ NS_INTERNAL
         //   the value of a finite limit by the rules, _answer, the variables'
         // carriers _x: in the working precision the options ask for, where it
         // is a finite number there, so that what cancels in it costs none of
-        // the type's digits; else in the type.
+        // the type's digits; else in the type; and none where the range of
+        // each took it.
         carrier
         ruled_limit(
-            const expr_limit_answer<Type>& _answer,
-            const carrier*                 _x,
-            const expr_context&            _context,
-            expr_program_note*             _note,
-            std::true_type                 _typed
+            const expr_program_binding<Type>& _binding,
+            const expr_limit_answer<Type>&    _answer,
+            const carrier*                    _x,
+            const expr_context&               _context,
+            expr_program_note*                _note,
+            std::true_type                    _typed
         ) const
         {
             typedef typename expr_limit_answer<Type>::wide_type wide;
             typedef expr_program_ops<wide>                      ops_of;
             typedef expr_work<long double>                      work;
 
-            const expr_working_precision precision = _context.limits.precision;
+            const expr_working_precision precision =
+                ( (_context.limits.precision == expr_working_precision::needed)
+                      ? expr_working_precision::pairs
+                      : _context.limits.precision );
             const std::size_t            n         =
                 m_program.m_variables.size();
             bool                         real      = true;
@@ -2354,24 +2413,34 @@ NS_INTERNAL
                 const std::shared_ptr<const expr_program<expr_pair> > program =
                     _answer.pairs->get();
                 expr_operands<expr_pair>                              x(n + 1);
+                bool                                                  held =
+                    (program != D_NULLPTR);
 
                 for (std::size_t i = 0; i < n; ++i)
                 {
-                    x[i] = expr_pair_of_long(
-                        static_cast<long double>(ops::real_of(_x[i])));
+                    const long double given =
+                        static_cast<long double>(ops::real_of(_x[i]));
+
+                    x[i] = expr_pair_of_long(given);
+                    held = ( (held) && (expr_held_in_pair(x[i], given)) );
                 }
 
-                const expr_pair found =
-                    ( (program) ? program->run_carried(x.data(), _context)
-                                : expr_nan_of<expr_pair>::make() );
-
-                if (pair_work::finite(found))
+                if (held)
                 {
-                    note_precision(_note, expr_working_precision::pairs);
+                    expr_ranged_body<Type> body(
+                        *program, x.data(), _answer.wide.get(),
+                        _answer.program.get(), _context);
+                    const expr_pair        found = body.value();
 
-                    return ops::of_parts(pair_work::template to<part>(found),
-                                         part(0.0),
-                                         true);
+                    if ( (pair_work::finite(found)) &&
+                         (body.stands()) )
+                    {
+                        note_precision(_note, expr_working_precision::pairs);
+
+                        return ops::of_parts(
+                            pair_work::template to<part>(found), part(0.0),
+                            true);
+                    }
                 }
             }
 #endif  // D_INTERNAL_MATH_EXPR_PAIRS
@@ -2396,10 +2465,14 @@ NS_INTERNAL
 
                 if (program)
                 {
-                    const typename ops_of::carrier found =
-                        program->run_carried(x.data(), _context);
+                    typename ops_of::carrier found;
+                    const bool               held  =
+                        expr_held(*program, x.data(), _context,
+                                  static_cast<expr_program_note*>(D_NULLPTR),
+                                  found);
 
-                    if ( (work::finite(ops_of::real_of(found))) &&
+                    if ( (held)                                  &&
+                         (work::finite(ops_of::real_of(found)))  &&
                          (work::finite(ops_of::imaginary_of(found))) )
                     {
                         note_precision(_note, expr_working_precision::wide);
@@ -2412,18 +2485,25 @@ NS_INTERNAL
                 }
             }
 
-            return _answer.program->run_carried(_x, _context, _note);
+            carrier found;
+
+            return ( (expr_held(*_answer.program, _x, _context, _note, found))
+                         ? found
+                         : failed(_binding, _note, expr_status::no_convergence,
+                                  "a value past the range of the numbers") );
         }
 
         carrier
         ruled_limit(
-            const expr_limit_answer<Type>& _answer,
-            const carrier*                 _x,
-            const expr_context&            _context,
-            expr_program_note*             _note,
-            std::false_type                _typed
+            const expr_program_binding<Type>& _binding,
+            const expr_limit_answer<Type>&    _answer,
+            const carrier*                    _x,
+            const expr_context&               _context,
+            expr_program_note*                _note,
+            std::false_type                   _typed
         ) const
         {
+            static_cast<void>(_binding);
             static_cast<void>(_typed);
 
             return _answer.program->run_carried(_x, _context, _note);
@@ -2458,7 +2538,8 @@ NS_INTERNAL
         {
             part                   parts[2] = { part(0.0), part(0.0) };
             expr_limit_task        task     = {
-                static_cast<long double>(_point), _options, "",
+                static_cast<long double>(_point), _options,
+                "a value past the range of the numbers",
                 expr_limit_report() };
             expr_working_run<Type> run(_binding, _options.precision, _context);
 
@@ -2567,16 +2648,32 @@ NS_INTERNAL
                 return expr_series_state::not_finite;
             }
 
-            slots[i] = expr_pair_of_long(static_cast<long double>(
-                ops::real_of(_body.slots[i])));
+            const long double given = static_cast<long double>(
+                ops::real_of(_body.slots[i]));
+
+            slots[i] = expr_pair_of_long(given);
+
+            // a number past the range of a pair
+            if (!expr_held_in_pair(slots[i], given))
+            {
+                return expr_series_state::not_finite;
+            }
         }
 
-        expr_bound_function<expr_pair> f = { *program, slots.data(),
-                                             m_context, D_NULLPTR, true,
-                                             false };
+        expr_ranged_body<Type>    values(*program, slots.data(),
+                                         m_binding.wide.get(), &_body.body,
+                                         m_context, Task::weighs);
+        expr_integrand<expr_pair> f     = expr_integrand_of<expr_pair>(values);
+        const expr_series_state   state =
+            _task.template in<expr_pair>(f, expr_working_precision::pairs,
+                                         _answer);
 
-        return _task.template in<expr_pair>(f, expr_working_precision::pairs,
-                                            _answer);
+        m_lost = !values.stands(state != expr_series_state::not_finite);
+        m_blur = values.blur();
+
+        // an answer of values that were not what they are is none
+        return ( (m_lost) ? expr_series_state::not_finite
+                          : state );
 #else
         static_cast<void>(_task);
         static_cast<void>(_body);
@@ -2620,8 +2717,10 @@ NS_INTERNAL
                                             D_NULLPTR, true,
                                             _body.imaginary };
         const expr_series_state   state =
-            _task.template in<long double>(f, expr_working_precision::wide,
-                                           _answer);
+            task_in<wide>(_task, f, expr_working_precision::wide,
+                          (m_lost) || (strays()), _answer);
+
+        m_past = (state == expr_series_state::not_finite);
 
         // found here, its values real or not are what the call's are
         if (state != expr_series_state::not_finite)
@@ -2654,7 +2753,21 @@ expr_program<Type>::run(
         carried[i] = internal::expr_typed<Type>::bound(_values[i]);
     }
 
-    return answered(carried.data(), _context);
+    if (_context.precision == expr_working_precision::own)
+    {
+        return answered(carried.data(), _context);
+    }
+
+    internal::expr_program_note note;
+    std::vector<const value*>   given;
+
+    for (std::size_t i = 0; i < m_variables.size(); ++i)
+    {
+        given.push_back(&_values[i]);
+    }
+
+    return internal::expr_program_ops<Type>::answer_of(
+        precisely(carried.data(), given, _context, note));
 }
 
 template<typename Type>
@@ -2665,13 +2778,21 @@ expr_program<Type>::run(
 ) const
 {
     internal::expr_operands<carrier> carried(m_variables.size());
+    std::vector<const value*>        given;
     std::size_t                      missing = m_variables.size();
+    const bool                       own     =
+        (_context.precision == expr_working_precision::own);
 
     // each variable's binding as the fold takes it, a NaN in a slot the
     // term does not read; the first read of those unbound
     for (std::size_t i = 0; i < m_variables.size(); ++i)
     {
         const value* bound = _bindings.find(m_variables[i]);
+
+        if (!own)
+        {
+            given.push_back(bound);
+        }
 
         if (bound != D_NULLPTR)
         {
@@ -2700,7 +2821,8 @@ expr_program<Type>::run(
     internal::expr_program_note note;
     const answer_type           found =
         internal::expr_program_ops<Type>::answer_of(
-            run_carried(carried.data(), _context, &note));
+            (own) ? run_carried(carried.data(), _context, &note)
+                  : precisely(carried.data(), given, _context, note));
 
     // a call of no value, asked for as an error
     if ( (note.failed) &&
@@ -2722,8 +2844,16 @@ expr_program<Type>::answered(
     const expr_context& _context
 ) const
 {
+    if (_context.precision == expr_working_precision::own)
+    {
+        return internal::expr_program_ops<Type>::answer_of(
+            run_carried(_x, _context));
+    }
+
+    internal::expr_program_note note;
+
     return internal::expr_program_ops<Type>::answer_of(
-        run_carried(_x, _context));
+        precisely(_x, std::vector<const value*>(), _context, note));
 }
 
 template<typename Type>
@@ -2919,6 +3049,7 @@ NS_INTERNAL
             made.nested   = false;
             made.finite   = false;
             made.plain    = false;
+            made.strays   = false;
 
             expr_read_variables(bound.body, read);
 
@@ -2968,6 +3099,8 @@ NS_INTERNAL
 
             if (!m_failed)
             {
+                m_program.m_steps.back().shrinks =
+                    (made.binding == expr_binding::product);
                 m_program.m_bindings.push_back(made);
             }
 
@@ -3047,6 +3180,23 @@ NS_INTERNAL
             return depth;
         }
 
+        // finer
+        //   that the program is _term's, for a run in a finer precision, which
+        // compiles it when it is first asked for.
+        void
+        finer(
+            const expr_term& _term
+        )
+        {
+            m_program.m_finer = std::make_shared<const expr_finer<Type> >(
+                _term, m_program.m_variables,
+                ( (m_when == expr_compiling::at_each_run)
+                      ? m_when
+                      : expr_compiling::at_first_run ));
+
+            return;
+        }
+
         // made
         //   the program, of the depth _depth; or the first error.
         expr_result<expr_program<Type> >
@@ -3092,6 +3242,7 @@ NS_INTERNAL
             _made.nested = expr_holds_binding(_bound.body, false);
             _made.finite = expr_holds_binding(_bound.body, true);
             _made.plain  = is_plain(_bound.body);
+            _made.strays = !expr_numbers_in_pairs(_bound.body);
 
             if (limit)
             {
@@ -3111,6 +3262,14 @@ NS_INTERNAL
                 }
             }
 
+            // rarely asked for: at a run that does
+            if ( (series) || (limit) || (expr_has_wider_range()) )
+            {
+                _made.wide = std::make_shared<const expr_late_program<wide> >(
+                    _bound.body, _names,
+                    (with_term) ? expr_compiling::at_first_run : m_when);
+            }
+
             // a pair's own: its series have no other precision
             if (!typed::is_type)
             {
@@ -3118,10 +3277,14 @@ NS_INTERNAL
             }
 
 #if D_INTERNAL_MATH_EXPR_PAIRS
-            _made.pairs = std::make_shared<const expr_late_program<
-                expr_pair> >(_bound.body, _names, m_when);
+            // where the body has a value in pairs, and it is the type's
+            if (expr_pairs_for<Type>::fit(_bound.body))
+            {
+                _made.pairs = std::make_shared<const expr_late_program<
+                    expr_pair> >(_bound.body, _names, m_when);
+            }
 
-            if ( (with_term) &&
+            if ( (with_term) && (_made.pairs) &&
                  ( (series) || (limit) ||
                    (expr_sum_options().summation ==
                         expr_summation::pairs) ) )
@@ -3135,7 +3298,8 @@ NS_INTERNAL
                  ( (i < 2) && (_bound.binding == expr_binding::integral) );
                  ++i)
             {
-                if (is_held(_bound.bounds[i]))
+                if ( (is_held(_bound.bounds[i])) ||
+                     (!expr_pairs_for<Type>::fit(_bound.bounds[i])) )
                 {
                     continue;
                 }
@@ -3148,14 +3312,6 @@ NS_INTERNAL
                 {
                     static_cast<void>(_made.ends[i]->get());
                 }
-            }
-
-            // rarely asked for: at a run that does
-            if ( (series) || (limit) )
-            {
-                _made.wide = std::make_shared<const expr_late_program<wide> >(
-                    _bound.body, _names,
-                    (with_term) ? expr_compiling::at_first_run : m_when);
             }
 
             return;
@@ -3311,6 +3467,62 @@ NS_INTERNAL
             return;
         }
 
+        // is_one_of
+        //   whether _function is one of the _n of the names _names.
+        static bool
+        is_one_of(
+            const expr_function* _function,
+            const char* const*   _names,
+            std::size_t          _n
+        )
+        {
+            for (std::size_t i = 0; ( (_function != D_NULLPTR) &&
+                                      (i < _n) ); ++i)
+            {
+                if (_function->name == _names[i])
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        // marked
+        //   _step, with what is known of it by its operator or its function's
+        // name.
+        static expr_program_step
+        marked(
+            expr_program_step _step
+        )
+        {
+            static const char* const steps[]    =
+                { "floor", "ceil", "round", "trunc", "sign", "fmod",
+                  "remainder", "all_of", "any_of" };
+            static const char* const picks[]    =
+                { "min", "max", "real", "imag", "conj" };
+            static const char* const shrinking[] =
+                { "exp", "exp2", "pow", "inv", "dot", "solve" };
+
+            const expr_op_kind op = ( (_step.code == expr_program_code::apply)
+                                          ? _step.op
+                                          : expr_op_kind::none );
+            const bool         by = ( (op >= expr_op_kind::eq) &&
+                                      (op <= expr_op_kind::logical_not) );
+            const bool         on = is_one_of(_step.function, steps, 9);
+
+            _step.exact   = ( (by) || (on) ||
+                              (is_one_of(_step.function, picks, 5)) );
+            _step.jumps   = ( (by) || (on) || (op == expr_op_kind::mod) );
+            _step.shrinks =
+                ( (op == expr_op_kind::mul)  ||
+                  (op == expr_op_kind::div)  ||
+                  (op == expr_op_kind::pow)  ||
+                  (is_one_of(_step.function, shrinking, 6)) );
+
+            return _step;
+        }
+
         void
         push(
             expr_program_code    _code,
@@ -3321,11 +3533,11 @@ NS_INTERNAL
         )
         {
             const expr_program_step step = { _code, _op, _index, _arity,
-                                             _function };
+                                             _function, false, false, false };
 
             if (!m_failed)
             {
-                m_program.m_steps.push_back(step);
+                m_program.m_steps.push_back(marked(step));
             }
 
             return;
@@ -3506,6 +3718,8 @@ NS_INTERNAL
 
         const std::size_t depth = builder.term(_term);
 
+        builder.finer(_term);
+
         return builder.made(depth);
     }
 
@@ -3593,6 +3807,9 @@ NS_END  // internal
 
 NS_END  // math
 NS_END  // djinterp
+
+// djinterp
+#include "./program_precision.hpp"  // expr_program<Type>::precisely
 
 // read whole: integral_exact.hpp may be, once what else it needs is
 #define D_INTERNAL_MATH_EXPR_READ_PROGRAM 1

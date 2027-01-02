@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/modules/math/cpp/expr/t_expr_face_derivative.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.20
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_CPP_MATH_EXPR_T_EXPR_FACE_DERIVATIVE_HPP
@@ -140,6 +140,14 @@ namespace
                              "when(y <= 2, 0), otherwise(0))"),
                         "the functions of the reals, of x declared real "
                         "(S274)");
+        D_TESTS_EXPECT( (m::parse("asin(sign(x)); x: positive")
+                             .diff("x").str() == "0; x: positive")  &&
+                        (m::parse("acosh(abs(x) / x); x: positive")
+                             .diff("x").str() == "0; x: positive")  &&
+                        (d_tests_derived("log(x - x + 1) + asin(x - x + 1)",
+                                         none) == "0"),
+                        "nothing of an argument that is constant, where the "
+                        "function has no slope there either (S832)");
         D_TESTS_EXPECT( (d_tests_derived("piecewise(when(x > 0, x ^ 2), "
                                          "otherwise(-x))", none) ==
                              "piecewise(when(x > 0, 2 * x), "
@@ -1204,6 +1212,106 @@ namespace
                                      1e-6L)) ? 1 : 0 );
             }
         }
+
+        return;
+    }
+
+    // d_tests_derivative_forms
+    //   the three ways a quotient's derivative is written
+    // (derivative_options.hpp): the option's values and its default, the
+    // knob's; each of four quotients' first two derivatives each way; and the
+    // fourth of four more, each way with the same value, and as one fraction
+    // the shortest.
+    void
+    d_tests_derivative_forms()
+    {
+        typedef m::expr_derivative_form form;
+
+        static const struct
+        {
+            const char* term;
+            unsigned    order;
+            const char* want[3];
+        } cases[] =
+            { { "1 / (1 + x ^ 2)", 2,
+                { "(-2) / (1 + x ^ 2) ^ 2 + 8 * x ^ 2 / (1 + x ^ 2) ^ 3",
+                  "((-2) * (1 + x ^ 2) ^ 2 - (-8) * x ^ 2 * (1 + x ^ 2)) / "
+                  "(1 + x ^ 2) ^ 4",
+                  "(6 * x ^ 2 - 2) / (x ^ 2 + 1) ^ 3" } },
+              { "exp(x) / x", 1,
+                { "exp(x) / x - exp(x) / x ^ 2",
+                  "(exp(x) * x - exp(x)) / x ^ 2",
+                  "(x - 1) * exp(x) / x ^ 2" } },
+              { "sin(x) / x", 1,
+                { "cos(x) / x - sin(x) / x ^ 2",
+                  "(cos(x) * x - sin(x)) / x ^ 2",
+                  "(x * cos(x) - sin(x)) / x ^ 2" } },
+              { "x / (x + a)", 2,
+                { "(-2) * a / (x + a) ^ 3", "(-2) * a / (x + a) ^ 3",
+                  "(-2) * a / (x + a) ^ 3" } } };
+        static const char* const more[]  =
+            { "1 / (1 + x ^ 2)", "exp(x) / (1 + exp(x))",
+              "x / sqrt(1 - x ^ 2)", "1 / (x * (x + a))" };
+        const m::expr_declarations       none;
+        const m::expr_derivative_options options;
+        m::expr_derivative_options       by[3];
+        std::string                      wrong;
+        std::string                      other;
+
+        for (int k = 0; k < 3; ++k)
+        {
+            by[k].form = static_cast<form>(k + 1);
+        }
+
+        D_TESTS_EXPECT( (static_cast<int>(options.form) ==
+                             D_CFG_MATH_EXPR_DERIVATIVE_FORM)    &&
+                        (static_cast<int>(form::powers) ==
+                             D_CFG_MATH_EXPR_DERIVATIVE_POWERS)  &&
+                        (static_cast<int>(form::square) ==
+                             D_CFG_MATH_EXPR_DERIVATIVE_SQUARE)  &&
+                        (static_cast<int>(form::fraction) ==
+                             D_CFG_MATH_EXPR_DERIVATIVE_FRACTION),
+                        "each form cfg_expr.h's, and the default the knob's");
+
+        for (std::size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); ++i)
+        {
+            for (int k = 0; k < 3; ++k)
+            {
+                const std::string found =
+                    m::parse(cases[i].term)
+                        .diff("x", cases[i].order, none, by[k]).str();
+
+                wrong += ( (found == cases[i].want[k])
+                               ? ""
+                               : std::string(cases[i].term) + ": " + found );
+            }
+        }
+
+        for (std::size_t i = 0; i < sizeof(more) / sizeof(more[0]); ++i)
+        {
+            const m::expr          read = m::parse(more[i]);
+            const m::expr_bindings at   = m::at("x", 0.7).at("a", 1.3);
+            m::expr                made[3] = {
+                read.diff("x", 4u, none, by[0]),
+                read.diff("x", 4u, none, by[1]),
+                read.diff("x", 4u, none, by[2]) };
+            const long double      a = made[0].eval<long double>(at).value();
+            const long double      b = made[1].eval<long double>(at).value();
+            const long double      c = made[2].eval<long double>(at).value();
+
+            other += ( ( (std::fabs(a - b) <= 1e-13L * std::fabs(a))    &&
+                         (std::fabs(a - c) <= 1e-13L * std::fabs(a))    &&
+                         (made[2].str().size() < made[0].str().size())  &&
+                         (made[0].str().size() < made[1].str().size()) )
+                           ? ""
+                           : std::string(more[i]) + "; " );
+        }
+
+        D_TESTS_EXPECT( (wrong.empty()),
+                        ("a quotient's derivative each way " + wrong).c_str());
+        D_TESTS_EXPECT( (other.empty()),
+                        ("the fourth each way the same, as one fraction the "
+                         "shortest " + other).c_str());
 
         return;
     }

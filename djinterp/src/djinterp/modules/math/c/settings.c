@@ -11,7 +11,7 @@
 * path:      /src/djinterp/modules/math/c/settings.c
 * link(s):   /docs/djinterp/c/option/knob_and_option.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/math/c/settings.h"  // corresponding header
 // std
@@ -100,6 +100,16 @@ static const struct dj_option_env_name dj_internal_math_precisions[] =
     { "pairs", D_CFG_MATH_EXPR_PRECISION_PAIRS }
 };
 
+// dj_internal_math_term_precisions
+//   table: what a term is computed in.
+static const struct dj_option_env_name dj_internal_math_term_precisions[] =
+{
+    { "own",    D_CFG_MATH_EXPR_PRECISION_OWN },
+    { "wide",   D_CFG_MATH_EXPR_PRECISION_WIDE },
+    { "pairs",  D_CFG_MATH_EXPR_PRECISION_PAIRS },
+    { "needed", D_CFG_MATH_EXPR_PRECISION_NEEDED }
+};
+
 // dj_internal_math_scales
 //   table: what a series' tolerance, or an integral's, is relative to.
 static const struct dj_option_env_name dj_internal_math_scales[] =
@@ -138,6 +148,24 @@ static const struct dj_option_env_name dj_internal_math_quadratures[] =
     { "double_exponential", D_CFG_MATH_EXPR_QUADRATURE_DOUBLE_EXPONENTIAL },
     { "oscillating",        D_CFG_MATH_EXPR_QUADRATURE_OSCILLATING },
     { "automatic",          D_CFG_MATH_EXPR_QUADRATURE_AUTOMATIC }
+};
+
+// dj_internal_math_forms
+//   table: how a quotient's derivative is written.
+static const struct dj_option_env_name dj_internal_math_forms[] =
+{
+    { "powers",   D_CFG_MATH_EXPR_DERIVATIVE_POWERS },
+    { "square",   D_CFG_MATH_EXPR_DERIVATIVE_SQUARE },
+    { "fraction", D_CFG_MATH_EXPR_DERIVATIVE_FRACTION }
+};
+
+// dj_internal_math_generics
+//   table: what an antiderivative does with what may be 0.
+static const struct dj_option_env_name dj_internal_math_generics[] =
+{
+    { "refused", D_CFG_MATH_EXPR_GENERIC_REFUSED },
+    { "assumed", D_CFG_MATH_EXPR_GENERIC_ASSUMED },
+    { "cases",   D_CFG_MATH_EXPR_GENERIC_CASES }
 };
 
 // dj_internal_math_logarithms
@@ -373,6 +401,10 @@ d_math_settings_context(void)
 
     context.real_results       =
         d_internal_math_setting_bool(d_math_setting_expr_real_results);
+    context.precision          =
+        d_internal_math_setting_choice(d_math_setting_expr_precision);
+    context.precision_units    =
+        d_internal_math_setting_count(d_math_setting_expr_precision_units);
     context.summation          =
         d_internal_math_setting_choice(d_math_setting_expr_summation);
     context.series.method      =
@@ -426,6 +458,21 @@ d_math_settings_eval_type(void)
 }
 
 /*
+d_math_settings_derivative
+  Its one member its row's.
+*/
+struct dj_math_expr_derivative_options
+d_math_settings_derivative(void)
+{
+    struct dj_math_expr_derivative_options options;  // each member set below
+
+    options.form =
+        d_internal_math_setting_choice(d_math_setting_expr_derivative_form);
+
+    return options;
+}
+
+/*
 d_math_settings_antiderivative
   Each member its row's.
 */
@@ -439,7 +486,7 @@ d_math_settings_antiderivative(void)
         d_internal_math_setting_choice(
             d_math_setting_expr_antiderivative_logarithm);
     options.generic   =
-        d_internal_math_setting_bool(
+        d_internal_math_setting_choice(
             d_math_setting_expr_antiderivative_generic);
     options.proved    =
         d_internal_math_setting_bool(d_math_setting_expr_antiderivative_proved);

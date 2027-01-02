@@ -38,7 +38,7 @@
 * path:      /inc/djinterp/modules/math/cpp/expr/pair.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -195,6 +195,24 @@ NS_INTERNAL
                                     static_cast<double>(
                                         _x - static_cast<long double>(high)))
                      : expr_pair(high) );
+    }
+
+    // expr_held_in_pair
+    //   function: whether _pair, made of _x, has it: 78 bits of it or more,
+    // all 106 from 1e-291 on, or as the 0, the infinity or the NaN that _x is.
+    inline bool
+    expr_held_in_pair(
+        const expr_pair& _pair,
+        long double      _x
+    )
+    {
+        const double size = std::fabs(_pair.z.high);
+
+        return ( (!(std::fabs(_x) > 0.0L))                        ||
+                 (!(std::fabs(_x) <= (std::numeric_limits<
+                                          long double>::max)()))  ||
+                 ( (size >= 1.0e-300) &&
+                   (size <= (std::numeric_limits<double>::max)()) ) );
     }
 
     // expr_pair_order
@@ -420,14 +438,15 @@ operator/(
 NS_INTERNAL
 
     // expr_pair_abs
-    //   function: |_x|.
+    //   function: |_x|, 0 of either zero.
     inline expr_pair
     expr_pair_abs(
         const expr_pair& _x
     )
     {
-        return ( (_x.z.high < 0.0) ? -_x
-                                   : _x );
+        return ( (_x.z.high < 0.0)
+                     ? -_x
+                     : ( (_x.z.high == 0.0) ? expr_pair(0.0) : _x ) );
     }
 
 NS_END  // internal
@@ -589,15 +608,19 @@ NS_INTERNAL
     // 1.2.4
     // expr_pair_to
     //   function: a pair rounded to Type: once to double or long double, as
-    // high + low is taken there; to float, once too, a high part halfway
-    // between two floats moved to the side of the low part first.
+    // high + low is taken there, a zero with its sign; to float, once too, a
+    // high part halfway between two floats moved to the side of the low part
+    // first.
     template<typename Type>
     Type
     expr_pair_to(
         const expr_pair& _x
     )
     {
-        return ( static_cast<Type>(_x.z.high) + static_cast<Type>(_x.z.low) );
+        return ( (_x.z.low == 0.0)
+                     ? static_cast<Type>(_x.z.high)
+                     : static_cast<Type>(_x.z.high) +
+                           static_cast<Type>(_x.z.low) );
     }
 
     template<>

@@ -477,7 +477,7 @@ steps 52 to 62, after the rest, no earlier step moving (S488).</p>
 <tr class="even">
 <td><strong>All</strong></td>
 <td><strong>1 to 62</strong></td>
-<td><strong>38 of 62</strong></td>
+<td><strong>40 of 62</strong></td>
 </tr>
 </tbody>
 </table>
@@ -1211,9 +1211,35 @@ pieces</td>
 <td>4d (chunk 110)</td>
 </tr>
 <tr class="even">
+<td><code>antiderivative_case.hpp</code></td>
+<td>Phase 4, the values of its letters one fails at</td>
+<td>4d (chunk 114)</td>
+</tr>
+<tr class="odd">
 <td><code>integral_exact.hpp</code></td>
 <td>Phase 4, integrals by antiderivatives</td>
 <td>4d (chunk 110)</td>
+</tr>
+<tr class="even">
+<td><code>derivative_options.hpp</code></td>
+<td>Phase 4, how a derivative is written</td>
+<td>4a (chunk 114)</td>
+</tr>
+<tr class="odd">
+<td><code>program_task.hpp</code></td>
+<td>4, what a sum, a series, a limit and an integral ask of their
+body</td>
+<td>4c (chunk 114)</td>
+</tr>
+<tr class="even">
+<td><code>program_precision.hpp</code></td>
+<td>4, a term with more digits than its type</td>
+<td>4c (chunk 114)</td>
+</tr>
+<tr class="odd">
+<td><code>memory_reserve.hpp</code></td>
+<td>4, memory kept back</td>
+<td>(chunk 114)</td>
 </tr>
 </tbody>
 </table>
@@ -1804,7 +1830,10 @@ rules for an integral, and the integral in a text, are done in chunk 108
 (S784 to S791); and 4d, antiderivatives, in chunk 110 (S795 to S806).
 What is left of Phase 4 is the node. Chunk 111 makes the compiled form a
 library of CMake's (S807 to S809), and a search end within its steps for
-terms of any depth (S810).</p>
+terms of any depth (S810). Chunk 114 does what the owner ruled on the
+language on 2026.12.25: digits where they are asked for, antiderivatives
+by cases, a derivative's form and an error where memory runs out (S824
+to S832).</p>
 <ul class="task-list">
 <li><label><input type="checkbox" checked="" /><strong>4a</strong> (step
 25) (chunks 92, 94, 95 and 96) The symbolic derivative: rules for each
@@ -1864,7 +1893,9 @@ by them between terms, across an antiderivative's jumps, exact as values
 and written out by simplification, which collects like factors since
 (S674); from C, and as the djin's command. Not a decision procedure, and
 no function that the language lacks: <code>erf</code> comes with step 36
-(S203).</label></li>
+(S203). Since chunk 114 an answer by cases, and what each took not to be
+0 (S826, S827). Risch's procedure, behind the rules, is a step of its
+own after step 45, as ruled on 2026.12.25 (S795).</label></li>
 </ul>
 <h2 id="phase-5--the-compile-time-face-and-the-remaining-ports">Phase 5
 — The compile-time face and the remaining ports</h2>
@@ -1985,14 +2016,19 @@ speed of <code>sqrt_c</code> in 32-bit builds (chunk 10's options), and
 (whitespace only): each list one parameter a line, its names in one
 column, as the owner aligned <code>complex_matrix.h</code>'s
 (S435).</label></li>
-<li><label><input type="checkbox" /><strong>6d</strong> (step 39) Clang
-on the 32-bit x87 (S37). MSVC, where <code>long double</code> is
-<code>double</code>: the tests pass there, in chunk 109's model of it,
-and what computes in <code>long double</code> to round once waits for
-pairs (S792). PowerPC's double-double <code>long double</code>. For the
-double family the x87 is decided: a build that uses it where double is
+</ul>
+<ul>
+<li>[~] <strong>6d</strong> (step 39) Clang on the 32-bit x87 (S37).
+MSVC, where <code>long double</code> is <code>double</code>, is done but
+for what its own log will say: the pure functions computed in pairs, the
+same bits on every platform (chunk 112, S811 to S815), and in 256 bits
+where a pair cannot tell (chunk 113, S816 to S823), the model of it a
+tier. PowerPC's double-double <code>long double</code>. For the double
+family the x87 is decided: a build that uses it where double is
 evaluated wider is refused at compile time, the message naming the flags
-(ruling 4, S418); the rest stays for the other families.</label></li>
+(ruling 4, S418); the rest stays for the other families.</li>
+</ul>
+<ul class="task-list">
 <li><label><input type="checkbox" /><strong>6e</strong> (step 40)
 <code>_fast</code> variants where measured demand exists: rsqrt and
 normalize, sincos, exp. For exp the owner asked for one on 2026.11.24,
@@ -2032,7 +2068,8 @@ caller-provided storage and a small-size buffer. GMP is the test oracle.
 Integer overflow promotes to it instead of to <code>long double</code>
 (G2).</label></li>
 <li><label><input type="checkbox" /><strong>P3</strong> (step 45) Big
-rational: rational overflow promotes to it.</label></li>
+rational: rational overflow promotes to it. After it Risch's procedure,
+exponentials and logarithms first (S795).</label></li>
 <li><label><input type="checkbox" /><strong>P4</strong> (step 46)
 Karatsuba and Toom-3 multiplication, and fast base
 conversion.</label></li>
@@ -2147,10 +2184,11 @@ phase of pow's own, the exact powers and midpoints settled exactly,
 correctly rounded, the plain pow ours (S638 to S641). The plan for the
 slow functions (S523) goes with step 55 and after it: the float and
 double <code>_c</code> forms in double arithmetic as exp and log are,
-the exact helpers without their bit loops, the compensated kernels and
-the quaternions in pairs of doubles, the reduction's far path faster,
-which chunk 71 did, with the double sine and cosine of its first group,
-and chunk 78 the double tangent.</label></li>
+next, chunk 115 (S811), the exact helpers without their bit loops, the
+compensated kernels and the quaternions in pairs of doubles, the
+reduction's far path faster, which chunk 71 did, with the double sine
+and cosine of its first group, and chunk 78 the double
+tangent.</label></li>
 <li><label><input type="checkbox" /><strong>T5</strong> (step 56) erf,
 erfc and the inverse normal, with gamma, at the elementary block's end
 (S203, ruling 15).</label></li>
@@ -2200,8 +2238,8 @@ end (S246's, S249's and S253's reviews).</li>
 12-build matrix. Every new face gets a face test in the 64-build matrix.
 Every parser item gets round-trip tests.</li>
 <li><strong>CI and machines.</strong> C4a (runner), C4b (workflow), and
-C4c (CMake and CTest, including MSVC and clang-cl; MSVC has never
-compiled the math core).</li>
+C4c (CMake and CTest, including MSVC and clang-cl, which the framework's
+CI has).</li>
 <li><strong>Merging with other lanes.</strong> The net lane and the
 others merge into <code>master</code>. The ladders' known lists are
 regenerated after a merge, never merged by hand. The matrix and face

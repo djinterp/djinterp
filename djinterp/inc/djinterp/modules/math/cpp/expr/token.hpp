@@ -44,7 +44,7 @@
 * path:      /inc/djinterp/modules/math/cpp/expr/token.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -79,6 +79,7 @@ TABLE OF CONTENTS
 #include "../../c/number/decimal.h"              // d_math_decimal_length, _to_*
 #include "../math_common.hpp"                    // NS_MATH
 #include "./expr_common.hpp"                     // expr_result, expr_syntax
+#include "./memory_reserve.hpp"                  // expr_memory_reserve
 
 
 NS_DJINTERP
@@ -421,6 +422,12 @@ expr_tokenize(
 
         tokens.push_back(expr_token(kind, _text.substr(at, length), at));
         at += length;
+
+        if (expr_memory_reserve::is_short())
+        {
+            return err<std::vector<expr_token>, expr_error>(
+                internal::expr_no_memory());
+        }
     }
 
     return ok<std::vector<expr_token>, expr_error>(tokens);

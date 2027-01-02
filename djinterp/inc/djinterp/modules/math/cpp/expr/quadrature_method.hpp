@@ -66,7 +66,7 @@
 * path:      /inc/djinterp/modules/math/cpp/expr/quadrature_method.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -564,7 +564,8 @@ NS_INTERNAL
         // look
         //   the function seen on the leg _leg, at 2^_octave units, or at
         // _distance; of a weight below 0 where it is no finite number there, or
-        // that is no place but the end itself.
+        // that is no place but the end itself, and below -1 where it is an
+        // infinity, or has no value there.
         sight
         look(
             std::size_t _leg,
@@ -597,6 +598,11 @@ NS_INTERNAL
                 found.sign   = ( (work::size(there) == 0.0L)
                                      ? 0
                                      : ( (there > Work(0.0)) ? 1 : -1 ) );
+            }
+            else if ( (work::size(there) > 1.0L) ||
+                      (m_f.has_none()) )
+            {
+                found.weight = -2.0L;
             }
 
             return found;
@@ -852,24 +858,30 @@ NS_INTERNAL
 
         // vanished
         //   the last octave of _seen at which the function is a finite number,
-        // where it is none further out and what it weighs there is nothing of
-        // the answer; else -1.
+        // where numbers go no further out, as of x^5 exp(-x), an infinity times
+        // 0, and what it weighs there is nothing of the answer; else -1, as
+        // where it has no value further out, or is an infinity.
         int
         vanished(
             const std::vector<sight>& _seen
         ) const
         {
-            long double most = 0.0L;
-            int         last = -1;
+            long double most  = 0.0L;
+            int         last  = -1;
+            bool        soars = false;
 
             for (std::size_t i = 0; i < _seen.size(); ++i)
             {
-                most = ( (_seen[i].weight > most) ? _seen[i].weight : most );
-                last = ( (_seen[i].weight >= 0.0L) ? static_cast<int>(i)
-                                                   : last );
+                most  = ( (_seen[i].weight > most) ? _seen[i].weight : most );
+                last  = ( (_seen[i].weight >= 0.0L) ? static_cast<int>(i)
+                                                    : last );
+                soars = ( (_seen[i].weight < -1.0L) ||
+                          ( (soars) && (_seen[i].weight < 0.0L) ) );
             }
 
             return ( ( (last >= 0)                                  &&
+                       (most > 0.0L)                                &&
+                       (!soars)                                     &&
                        (last + 1 < static_cast<int>(_seen.size()))  &&
                        (_seen[static_cast<std::size_t>(last)].weight <=
                             std::ldexp(m_goal * most, -10)) )
@@ -1474,7 +1486,7 @@ NS_INTERNAL
         //   the integral of what lies nearer to _p's end than the rule's term
         // at _first, the t of the least distance a number has, moved up to
         // where the function is a finite number: the term there over how fast
-        // it falls, an infinity where it does not.
+        // it falls, an infinity where it does not, or has no value there.
         long double
         past_reach(
             const piece& _p,
@@ -1490,6 +1502,11 @@ NS_INTERNAL
             {
                 double bad  = _first;
                 double good = 0.0;
+
+                if (m_f.has_none())
+                {
+                    return std::numeric_limits<long double>::infinity();
+                }
 
                 term = Work(0.0);
 

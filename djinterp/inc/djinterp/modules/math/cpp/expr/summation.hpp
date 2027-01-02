@@ -77,7 +77,7 @@
 * path:      /inc/djinterp/modules/math/cpp/expr/summation.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -119,7 +119,9 @@ TABLE OF CONTENTS
 5.  TAYLOR SERIES
     -------------
     1.  Its coefficients
-         1.  expr_taylor_coefficients_as
+         1.  expr_jet_held
+         2.  expr_taylor_coefficients_as
+             expr_taylor_numbers
     2.  The symbolic entries
          1.  expr_taylor
     3.  In a term
@@ -940,6 +942,70 @@ expr_limit(
 NS_INTERNAL
 
     // 5.1.1
+    // expr_jet_held
+    //   function: _made, coefficients found in pairs, whose range is double's,
+    // held to long double's where one of them is 0 or too little for all of a
+    // pair's bits: each of those that is less itself, or every one where the
+    // greatest of _made is nothing beside theirs, as where a factor of
+    // exp(-800) was 0.
+    template<typename Type>
+    void
+    expr_jet_held(
+        const expr_term&     _term,
+        const std::string&   _variable,
+        long double          _point,
+        unsigned             _order,
+        const expr_bindings& _bindings,
+        std::vector<Type>&   _made
+    )
+    {
+        const long double        least  = 1.0e-270L;
+        long double              most   = 0.0L;
+        long double              wide   = 0.0L;
+        bool                     little = false;
+        std::vector<long double> there;
+        expr_error               error;
+
+        for (std::size_t k = 0; k < _made.size(); ++k)
+        {
+            const long double size =
+                std::fabs(static_cast<long double>(_made[k]));
+
+            most   = ( (size > most) ? size : most );
+            little = ( (little) || (size < least) );
+        }
+
+        if ( (!little)                  ||
+             (!expr_has_wider_range())  ||
+             (!expr_jet_coefficients<long double>(_term, _variable, _point,
+                                                  _order, _bindings, there,
+                                                  error)) )
+        {
+            return;
+        }
+
+        for (std::size_t k = 0; k < there.size(); ++k)
+        {
+            wide = ( (std::fabs(there[k]) > wide) ? std::fabs(there[k])
+                                                  : wide );
+        }
+
+        const bool every = (most < std::ldexp(wide, -100));
+
+        for (std::size_t k = 0; ( (k < there.size()) && (k < _made.size()) );
+             ++k)
+        {
+            if ( (every) ||
+                 ( (there[k] != 0.0L) && (std::fabs(there[k]) < least) ) )
+            {
+                _made[k] = static_cast<Type>(there[k]);
+            }
+        }
+
+        return;
+    }
+
+    // 5.1.2
     // expr_taylor_coefficients_as
     //   function: 1.1.1's, defined.
     template<typename Type>
@@ -980,6 +1046,11 @@ NS_INTERNAL
         {
             found = expr_jet_coefficients<expr_pair>(
                 _term, _variable, point, _order, _bindings, made, error);
+
+            if (found)
+            {
+                expr_jet_held(_term, _variable, point, _order, _bindings, made);
+            }
         }
 #endif  // D_INTERNAL_MATH_EXPR_PAIRS
 
@@ -1141,8 +1212,9 @@ expr_taylor(
         // the kth derivative, from the one before
         if (k > 0)
         {
-            const expr_result<expr_term> next =
-                expr_derivative(current, _variable, _declared);
+            const expr_result<expr_term> next = expr_derivative(
+                current, _variable, _declared,
+                expr_derivative_options(expr_derivative_form::powers));
 
             if (next.is_err())
             {

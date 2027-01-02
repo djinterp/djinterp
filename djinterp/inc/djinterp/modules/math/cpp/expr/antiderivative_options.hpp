@@ -2,7 +2,7 @@
 * djinterp [math]                                     antiderivative_options.hpp
 *
 * What an antiderivative is asked for (antiderivative.hpp): how a logarithm it
-* makes is written, what is taken of a number not known, whether an answer is
+* makes is written, what becomes of a number that may be 0, whether an answer is
 * proved before it is given, and how long it may be looked for.
 *   Each choice is an option taken at run time, its default a knob's
 * (cfg_expr.h), so that both ways the owner asked for are there: a program
@@ -30,7 +30,7 @@
 * path:      /inc/djinterp/modules/math/cpp/expr/antiderivative_options.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -39,7 +39,8 @@ TABLE OF CONTENTS
 1.  THE ANTIDERIVATIVE
     ------------------
     1.  expr_logarithm
-    2.  expr_antiderivative_options
+    2.  expr_generic
+    3.  expr_antiderivative_options
 */
 
 #ifndef DJINTERP_MATH_EXPR_ANTIDERIVATIVE_OPTIONS_HPP
@@ -80,19 +81,33 @@ enum class expr_logarithm
 };
 
 // 1.2
+// expr_generic
+//   enum: what becomes of a part that does not read the variable, would divide,
+// and is not known not to be 0, as n + 1 of x ^ n: the antiderivative is
+// refused; or the part is taken not to be 0, and the caller told which were
+// (expr_antiderivative_report's assumed); or the answer has a case for where it
+// is, piecewise(when(n == -1, log(x)), otherwise(x ^ (n + 1) / (n + 1))).
+// cfg_expr.h's values are these.
+enum class expr_generic
+{
+    refused = D_CFG_MATH_EXPR_GENERIC_REFUSED,  // 1
+    assumed = D_CFG_MATH_EXPR_GENERIC_ASSUMED,  // 2
+    cases   = D_CFG_MATH_EXPR_GENERIC_CASES     // 3
+};
+
+// 1.3
 // expr_antiderivative_options
 //   struct: an antiderivative's options: how a logarithm it makes is written;
-// whether what does not read the variable, and is not known to be 0, is taken
-// not to be, so that x ^ n is x ^ (n + 1) / (n + 1), or such an antiderivative
-// is refused; whether an answer is given only once its derivative is known to
-// be the term, and an integral across a jump once the one computed agrees, or
-// as the rules make it, in some three fifths of the time; and the most products
-// it may make as it is looked for, 0 for any number.
+// what becomes of what may be 0 where it would divide; whether an answer is
+// given only once its derivative is known to be the term, and an integral
+// across a jump once the one computed agrees, or as the rules make it, in some
+// three fifths of the time; and the most products it may make as it is looked
+// for, 0 for any number.
 //   Made by default, each is cfg_expr.h's knob's.
 struct expr_antiderivative_options
 {
     expr_logarithm logarithm;
-    bool           generic;
+    expr_generic   generic;
     bool           proved;
     std::size_t    steps;
 
@@ -100,7 +115,8 @@ struct expr_antiderivative_options
     expr_antiderivative_options() D_NOEXCEPT
         : logarithm(static_cast<expr_logarithm>(
               D_CFG_MATH_EXPR_ANTIDERIVATIVE_LOGARITHM)),
-          generic(D_CFG_MATH_EXPR_ANTIDERIVATIVE_GENERIC != 0),
+          generic(static_cast<expr_generic>(
+              D_CFG_MATH_EXPR_ANTIDERIVATIVE_GENERIC)),
           proved(D_CFG_MATH_EXPR_ANTIDERIVATIVE_PROVED != 0),
           steps(D_CFG_MATH_EXPR_ANTIDERIVATIVE_STEPS)
     {}
@@ -110,7 +126,8 @@ struct expr_antiderivative_options
         expr_logarithm _logarithm
     ) D_NOEXCEPT
         : logarithm(_logarithm),
-          generic(D_CFG_MATH_EXPR_ANTIDERIVATIVE_GENERIC != 0),
+          generic(static_cast<expr_generic>(
+              D_CFG_MATH_EXPR_ANTIDERIVATIVE_GENERIC)),
           proved(D_CFG_MATH_EXPR_ANTIDERIVATIVE_PROVED != 0),
           steps(D_CFG_MATH_EXPR_ANTIDERIVATIVE_STEPS)
     {}

@@ -10,7 +10,8 @@
 * and read; and the command's own work, whose answer goes to the call's output
 * and to its value. What a step refuses it says on the call's error, as "math
 * eval: ...", with the place in the text marked beneath where it has one, and
-* the call is trouble.
+* the call is trouble. What an antiderivative took not to be 0 is said there
+* too, and is none.
 *   An answer's text is kept as it is written, since the entry writes it whole,
 * so that it goes to both the output and the value.
 *
@@ -19,7 +20,7 @@
 * path:      /src/djinterp/modules/math/c/math_djin.c
 * link(s):   /docs/djinterp/modules/interp/cpp/DESIGN.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/math/c/math_djin.h"  // corresponding header
 // std
@@ -132,18 +133,22 @@ d_internal_math_djin_put(
 }
 
 /**
- * @brief Says a refusal on the call's error: the djin's name and the command's,
+ * @brief Says something on the call's error: the djin's name and the command's,
  *        the words, and a newline.
  *
- * @param[in] _run    the run.
- * @param[in] _words  what was refused, and why.
- * @return 2, trouble, for the caller to return.
+ * @param[in] _run     the run.
+ * @param[in] _words   the words.
+ * @param[in] _more    more of them, not ended by a NUL; NULL where there is
+ *                     nothing more.
+ * @param[in] _length  its bytes.
  */
 static
-int
-d_internal_math_djin_refuse(
+void
+d_internal_math_djin_say(
     const struct dj_internal_math_djin_run* _run,
-    const char*                             _words
+    const char*                             _words,
+    const char*                             _more,
+    size_t                                  _length
 )
 {
     const struct dj_pack_sink* const err  = &_run->call->err;
@@ -166,8 +171,33 @@ d_internal_math_djin_refuse(
                              _words,
                              strlen(_words));
     d_internal_math_djin_put(err,
+                             _more,
+                             (_more != NULL) ? _length : 0u);
+    d_internal_math_djin_put(err,
                              "\n",
                              1u);
+
+    return;
+}
+
+/**
+ * @brief Says a refusal on the call's error (d_internal_math_djin_say).
+ *
+ * @param[in] _run    the run.
+ * @param[in] _words  what was refused, and why.
+ * @return 2, trouble, for the caller to return.
+ */
+static
+int
+d_internal_math_djin_refuse(
+    const struct dj_internal_math_djin_run* _run,
+    const char*                             _words
+)
+{
+    d_internal_math_djin_say(_run,
+                             _words,
+                             NULL,
+                             0u);
 
     return 2;
 }
@@ -1308,12 +1338,15 @@ d_internal_math_djin_run_diff(
     struct dj_djin_call* _call
 )
 {
-    struct dj_internal_math_djin_run run;  // filled before it is read
-    struct dj_math_expr*             derivative = NULL;
-    const char*                      variable   = NULL;
-    unsigned                         order      = 1u;
-    struct dj_math_expr_error        error;  // filled before it is read
-    int                              status     =
+    // filled before they are read
+    struct dj_internal_math_djin_run             run;
+    struct dj_math_expr_error                    error;
+    const struct dj_math_expr_derivative_options options    =
+        d_math_settings_derivative();
+    struct dj_math_expr*                         derivative = NULL;
+    const char*                                  variable   = NULL;
+    unsigned                                     order      = 1u;
+    int                                          status     =
         d_internal_math_djin_begin(&run,
                                    _call);
 
@@ -1340,6 +1373,7 @@ d_internal_math_djin_run_diff(
         status = (d_math_expr_derivative(run.term,
                                          variable,
                                          order,
+                                         &options,
                                          &derivative,
                                          &error) == D_MATH_EXPR_STATUS_OK)
                  ? d_internal_math_djin_give_expr(&run,
@@ -1402,6 +1436,53 @@ d_internal_math_djin_bound(
 }
 
 /**
+ * @brief Says on the call's error what an answer took not to be 0, or is
+ *        refused for.
+ *
+ * @param[in] _run    the run.
+ * @param[in] _parts  the parts, a vector of them; NULL for none.
+ * @param[in] _given  whether there is an answer.
+ *
+ * It is no trouble: the answer holds wherever no part is 0.
+ */
+static
+void
+d_internal_math_djin_taken(
+    const struct dj_internal_math_djin_run* _run,
+    const struct dj_math_expr*              _parts,
+    bool                                    _given
+)
+{
+    struct dj_internal_math_djin_text text = { NULL, 0u };
+    const struct dj_pack_sink         sink = { d_internal_math_djin_keep,
+                                               &text };
+
+    if (_parts == NULL)
+    {
+        return;
+    }
+
+    (void)d_math_expr_write(_parts,
+                            &_run->syntax,
+                            sink);
+
+    // without the vector's brackets
+    if ( (text.data != NULL) &&
+         (text.length > 2u) )
+    {
+        d_internal_math_djin_say(_run,
+                                 (_given) ? "taken not to be 0: "
+                                          : "may be 0: ",
+                                 text.data + 1,
+                                 text.length - 2u);
+    }
+
+    free(text.data);
+
+    return;
+}
+
+/**
  * @brief Runs `integrate`.
  *
  * @param[in,out] _call  the call.
@@ -1419,6 +1500,7 @@ d_internal_math_djin_run_integrate(
     struct dj_math_expr_error                  error;
     struct dj_math_expr*                       bounds[2] = { NULL, NULL };
     struct dj_math_expr*                       found     = NULL;
+    struct dj_math_expr*                       taken     = NULL;
     const char*                                variable  = NULL;
     int                                        status    =
         d_internal_math_djin_begin(&run,
@@ -1468,6 +1550,7 @@ d_internal_math_djin_run_integrate(
                                          variable,
                                          &options,
                                          &found,
+                                         &taken,
                                          &error)
             : d_math_expr_integral(run.term,
                                    variable,
@@ -1475,6 +1558,7 @@ d_internal_math_djin_run_integrate(
                                    bounds[1],
                                    &options,
                                    &found,
+                                   &taken,
                                    &error);
 
         status = (came == D_MATH_EXPR_STATUS_OK)
@@ -1484,8 +1568,12 @@ d_internal_math_djin_run_integrate(
                                               run.text,
                                               run.length,
                                               &error);
+        d_internal_math_djin_taken(&run,
+                                   taken,
+                                   (came == D_MATH_EXPR_STATUS_OK));
     }
 
+    d_math_expr_free(taken);
     d_math_expr_free(found);
     d_math_expr_free(bounds[0]);
     d_math_expr_free(bounds[1]);

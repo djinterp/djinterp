@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/math/cpp/expr/t_expr_face_rewrites.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_CPP_MATH_EXPR_T_EXPR_FACE_REWRITES_HPP
@@ -435,6 +435,108 @@ namespace
         return;
     }
 
+    // d_tests_simplify_roots
+    //   a rational number times one square root, to a whole power; the sines,
+    // cosines and tangents that D_CFG_MATH_EXPR_ANGLES has written as roots;
+    // and a magnitude whose sign D_CFG_MATH_EXPR_COMPUTED_SIGNS has computed.
+    void
+    d_tests_simplify_roots()
+    {
+        D_TESTS_EXPECT( (d_tests_simplifies("sqrt(2) ^ 2", "2"))          &&
+                        (d_tests_simplifies("(sqrt(2) / 2) ^ 2",
+                                            "(1/2)"))                     &&
+                        (d_tests_simplifies("(-3 * sqrt(5)) ^ 2", "45"))  &&
+                        (d_tests_simplifies("(sqrt(2) / 2) ^ 3",
+                                            "sqrt(2) / 4"))               &&
+                        (d_tests_simplifies("(2 / sqrt(3)) ^ (-3)",
+                                            "(3/8) * sqrt(3)"))           &&
+                        (d_tests_simplifies("(-sqrt(5) / 3) ^ 3",
+                                            "(-5/27) * sqrt(5)")),
+                        "a number of one square root to a whole power");
+        D_TESTS_EXPECT( (d_tests_simplifies("(sqrt(2) + 1) ^ 2",
+                                            "(sqrt(2) + 1) ^ 2"))      &&
+                        (d_tests_simplifies("(x * sqrt(2)) ^ 2",
+                                            "(x * sqrt(2)) ^ 2"))      &&
+                        (d_tests_simplifies("(sqrt(2) / 2) ^ (1 / 2)",
+                                            "(sqrt(2) / 2) ^ (1/2)"))  &&
+                        (d_tests_simplifies("(sqrt(2) / 2) ^ 1000",
+                                            "(sqrt(2) / 2) ^ 1000"))   &&
+                        (d_tests_simplifies("(sqrt(2) / 0) ^ 2",
+                                            "(sqrt(2) / 0) ^ 2")),
+                        "and none of another kind, or no exact one");
+        D_TESTS_EXPECT( (d_tests_simplifies("sin(pi / 6)", "(1/2)"))       &&
+                        (d_tests_simplifies("cos(2 * pi / 3)", "(-1/2)"))  &&
+                        (d_tests_simplifies("tan(3 * pi / 4)", "(-1)"))    &&
+                        (d_tests_simplifies("tan(pi / 2)", "tan(pi / 2)")),
+                        "an angle whose sine is rational, in each");
+#if ( D_CFG_MATH_EXPR_ANGLES == D_CFG_MATH_EXPR_ANGLES_RATIONAL )
+        D_TESTS_EXPECT( (d_tests_simplifies("sin(pi / 4)", "sin(pi / 4)")) &&
+                        (d_tests_simplifies("cos(pi / 6)", "cos(pi / 6)")),
+                        "no other, where only those are asked for");
+#else
+        D_TESTS_EXPECT( (d_tests_simplifies("sin(pi / 4)", "sqrt(2) / 2"))  &&
+                        (d_tests_simplifies("cos(pi / 6)", "sqrt(3) / 2"))  &&
+                        (d_tests_simplifies("tan(pi / 3)", "sqrt(3)"))      &&
+                        (d_tests_simplifies("tan(pi / 6)", "sqrt(3) / 3"))  &&
+                        (d_tests_simplifies("cos(5 * pi / 4)",
+                                            "(-1/2) * sqrt(2)"))            &&
+                        (d_tests_simplifies("sin(1000001 * pi / 4)",
+                                            "sqrt(2) / 2"))                 &&
+                        (d_tests_simplifies("sin(pi / 4) ^ 2 + cos(pi / 3) "
+                                            "^ 2", "(3/4)")),
+                        "the common angles'");
+#endif  // D_CFG_MATH_EXPR_ANGLES
+#if ( D_CFG_MATH_EXPR_ANGLES == D_CFG_MATH_EXPR_ANGLES_ALL )
+        D_TESTS_EXPECT( (d_tests_simplifies("sin(pi / 5)",
+                                            "sqrt(10 - 2 * sqrt(5)) / 4"))  &&
+                        (d_tests_simplifies("cos(pi / 12)",
+                                            "(sqrt(2) + sqrt(6)) / 4"))     &&
+                        (d_tests_simplifies("sin(pi / 8)",
+                                            "sqrt(2 - sqrt(2)) / 2")),
+                        "and each that square roots write");
+#else
+        D_TESTS_EXPECT( (d_tests_simplifies("sin(pi / 5)", "sin(pi / 5)")) &&
+                        (d_tests_simplifies("sin(pi / 8)", "sin(pi / 8)")),
+                        "and none that takes more than one root");
+#endif  // D_CFG_MATH_EXPR_ANGLES
+#if D_CFG_MATH_EXPR_COMPUTED_SIGNS
+        D_TESTS_EXPECT( (d_tests_simplifies("abs(9 - 4 * sqrt(2))",
+                                            "9 - 4 * sqrt(2)"))  &&
+                        (d_tests_simplifies("abs(pi - 3)", "pi - 3")),
+                        "a magnitude of what is computed to be above 0");
+#else
+        D_TESTS_EXPECT( (d_tests_simplifies("abs(9 - 4 * sqrt(2))",
+                                            "abs(9 - 4 * sqrt(2))")) &&
+                        (d_tests_simplifies("abs(pi - 3)", "abs(pi - 3)")),
+                        "no sign computed, where none is to be");
+#endif  // D_CFG_MATH_EXPR_COMPUTED_SIGNS
+
+        return;
+    }
+
+    // d_tests_simplify_complex
+    //   a complex number that simplification writes, as sqrt(-4)'s: itself in a
+    // complex type, folded and compiled, and a NaN in a real one.
+    void
+    d_tests_simplify_complex()
+    {
+        typedef m::complex<double> complex;
+
+        const m::expr          made = m::parse("sqrt(-4) * x").simplify();
+        const m::expr_bindings at   = m::at("x", 1.5);
+        const complex          want(0.0, 3.0);
+
+        D_TESTS_EXPECT( (made.str() == "(0 + 2 * im) * x")        &&
+                        (made.eval<complex>(at).value() == want)  &&
+                        (made.compile<complex>().value().run(at)
+                             .value() == want)                    &&
+                        (std::isnan(made.eval<double>(at).value())),
+                        "a complex number simplification writes, in each "
+                        "type");
+
+        return;
+    }
+
     // d_tests_simplify_sums
     //   a sum's terms collected: the identities of + and -, like terms, the
     // exact numbers, terms of coefficient 0, in the order each first
@@ -617,6 +719,77 @@ namespace
                              m::parse("t + 1")).simplify().str() ==
                              "(t + 1) ^ 2 * sin(t + 1)"),
                         "the handle's simplify and subs, its entries'");
+
+        return;
+    }
+
+    // d_tests_simplify_lacking
+    //   what has no value whatever its variables are stays, beside a factor 0,
+    // in a difference of the same, to the power 0 and in a quotient of itself:
+    // an operation on numbers that is an error, and an infinity's that is a
+    // NaN. And what has one, or may have one, drops as it did.
+    void
+    d_tests_simplify_lacking()
+    {
+        static const struct
+        {
+            const char* text;
+            const char* want;
+        } cases[] =
+            {
+                { "0 / 0",                    "0 / 0" },
+                { "sin(0) / 0",               "0 / 0" },
+                { "x + 0 / 0",                "x + 0 / 0" },
+                { "x * 0 / 0",                "0 / 0" },
+                { "(x - x) / (y - y)",        "0 / 0" },
+                { "x ^ (0 / 0)",              "x ^ (0 / 0)" },
+                { "min(0 / 0, 1)",            "min(0 / 0, 1)" },
+                { "x * log(0) - log(0) * x",  "0 * log(0)" },
+                { "log(0) / log(0)",          "log(0) / log(0)" },
+                { "(1 / 0) ^ 0",              "(1 / 0) ^ 0" },
+                { "(0 ^ (-2)) ^ 0",           "(0 ^ (-2)) ^ 0" },
+                { "1 ^ (1 / 0)",              "1 ^ (1 / 0)" },
+                { "0 / (2 / 0)",              "0 / (2 / 0)" },
+                { "0 / 0 ^ (-2)",             "0 / 0 ^ (-2)" },
+                { "0 * 0 ^ (-sqrt(2))",       "0 * 0 ^ (-sqrt(2))" },
+                { "sign(1 / 0)",              "sign(1 / 0)" },
+                { "inf - inf",                "0 * inf" },
+                { "0 * inf",                  "0 * inf" },
+                { "inf / inf",                "inf / inf" },
+                { "0 * exp(-inf)",            "0" },
+                { "0 / inf",                  "0" },
+                { "inf ^ 0",                  "1" },
+                { "0 * 10 ^ 10000",           "0" },
+                { "0 * (1 / x)",              "0" },
+                { "0 ^ x / 0 ^ x",            "1" },
+                { "piecewise(when(1 > 0, 1), otherwise(0 / 0))", "1" },
+                { "0 * piecewise(when(x > 0, 1 / 0), otherwise(1))", "0" },
+                { "integral(exp(-x * t ^ 3), t, 0, inf) - "
+                  "integral(exp(-x * t ^ 3), t, 0, inf)",            "0" }
+            };
+        std::string wrong;
+
+        for (std::size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); ++i)
+        {
+            wrong += ( (d_tests_simplifies(cases[i].text, cases[i].want))
+                           ? ""
+                           : std::string(cases[i].text) + "; " );
+        }
+
+        D_TESTS_EXPECT( (wrong.empty()),
+                        ("what has no value stays, and what may have one "
+                         "drops " + wrong).c_str());
+
+        // a 0 of a type, as a caller puts one
+        const m::expr zero(m::expr_number(m::value(0.0)));
+
+        D_TESTS_EXPECT( (m::parse("x / x").subs("x", zero)
+                             .simplify().str() == "0 / 0")       &&
+                        (m::parse("sin(x) / x").subs("x", zero)
+                             .simplify().str() == "sin(0) / 0")  &&
+                        (m::parse("0 * (y / x)").subs("x", zero)
+                             .simplify().str() == "0 / 0"),
+                        "nor what a 0 of a type divides");
 
         return;
     }

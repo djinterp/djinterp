@@ -36,7 +36,7 @@
 * path:      /inc/djinterp/modules/math/cpp/expr/quadrature_rule.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -56,6 +56,7 @@ TABLE OF CONTENTS
     1.  A function, its points and their arithmetic
          1.  expr_integrand<Work>
              expr_integrand_at
+             expr_integrand_none
              expr_integrand_of
          2.  expr_kronrod_row
              expr_kronrod_places
@@ -373,16 +374,19 @@ NS_END  // internal
 NS_INTERNAL
 
     // 2.1.1
-    // expr_integrand<Work>, expr_integrand_at, expr_integrand_of
+    // expr_integrand<Work>, expr_integrand_at, expr_integrand_none,
+    // expr_integrand_of
     //   struct: the function integrated, of a point in Work, by its address, so
     // that there is one solver for each working type, not one for each function
-    // too; and functions: the value of one there, and one's of a function,
-    // which outlives it.
+    // too, and whether it has no value at the last point, where that was no
+    // number: a function's own has_none(); and functions: the value of one
+    // there, that, and one's of a function, which outlives it.
     template<typename Work>
     struct expr_integrand
     {
         void* function;
         Work  (*at)(void*, const Work&);
+        bool  (*none)(void*);
 
         Work
         operator()(
@@ -390,6 +394,12 @@ NS_INTERNAL
         ) const
         {
             return at(function, _point);
+        }
+
+        bool
+        has_none() const
+        {
+            return none(function);
         }
     };
 
@@ -403,6 +413,15 @@ NS_INTERNAL
         return (*static_cast<Function*>(_function))(_point);
     }
 
+    template<typename Function>
+    bool
+    expr_integrand_none(
+        void* _function
+    )
+    {
+        return static_cast<Function*>(_function)->has_none();
+    }
+
     template<typename Work, typename Function>
     expr_integrand<Work>
     expr_integrand_of(
@@ -411,7 +430,8 @@ NS_INTERNAL
     {
         const expr_integrand<Work> made = {
             static_cast<void*>(&_function),
-            &expr_integrand_at<Work, Function> };
+            &expr_integrand_at<Work, Function>,
+            &expr_integrand_none<Function> };
 
         return made;
     }

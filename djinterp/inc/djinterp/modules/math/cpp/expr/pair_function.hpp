@@ -40,7 +40,7 @@
 * path:      /inc/djinterp/modules/math/cpp/expr/pair_function.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -49,7 +49,8 @@ TABLE OF CONTENTS
 1.  THE FUNCTIONS
     -------------
     1.  Whole numbers
-         1.  expr_pair_whole
+         1.  expr_pair_zero_as
+             expr_pair_whole
          2.  expr_pair_rest
          3.  expr_pair_factorial
     2.  Exponentials and logarithms
@@ -97,7 +98,8 @@ TABLE OF CONTENTS
 
 // std
 #include <cfloat>   // DBL_MIN
-#include <cmath>    // std::fabs, std::floor, std::ldexp, std::frexp
+#include <cmath>    // std::fabs, std::floor, std::ldexp, std::frexp,
+                    // std::copysign
 #include <cstddef>  // std::size_t
 #include <limits>   // std::numeric_limits
 // djinterp
@@ -126,6 +128,20 @@ NS_MATH
 NS_INTERNAL
 
     // 1.1.1
+    // expr_pair_zero_as
+    //   function: _x, but where it is 0 the one of _like's sign, as C's
+    // roundings and remainders give it.
+    inline expr_pair
+    expr_pair_zero_as(
+        const expr_pair& _x,
+        double           _like
+    )
+    {
+        return ( (_x.z.high == 0.0)
+                     ? expr_pair(std::copysign(0.0, _like))
+                     : _x );
+    }
+
     // expr_pair_whole
     //   function: _x rounded to a whole number by _how: the whole number near
     // it where there is one, and otherwise the one below it, or above. Each
@@ -143,10 +159,13 @@ NS_INTERNAL
         }
 
         const double    high  = std::floor(_x.z.high);
-        const expr_pair below = expr_pair(d_math_dd_fast_two_sum(
-            high,
-            ( (high == _x.z.high) ? std::floor(_x.z.low) : 0.0 )));
-        const expr_pair above = below + expr_pair(1.0);
+        const expr_pair below = expr_pair_zero_as(
+            expr_pair(d_math_dd_fast_two_sum(
+                high,
+                ( (high == _x.z.high) ? std::floor(_x.z.low) : 0.0 ))),
+            _x.z.high);
+        const expr_pair above = expr_pair_zero_as(below + expr_pair(1.0),
+                                                  _x.z.high);
         const expr_pair half  = below + expr_pair(0.5);
         const bool      minus = (_x.z.high < 0.0);
 
@@ -199,7 +218,8 @@ NS_INTERNAL
     // expr_pair_rest
     //   function: _a less _b times their quotient rounded by _how, as fmod,
     // remainder and mod are: double's own where neither has a low part and
-    // the rounding is C's; a NaN where the quotient has no whole number.
+    // the rounding is C's, or by _b an infinity or 0; a NaN where the quotient
+    // has no whole number. A floored one of 0 has _b's sign, any other _a's.
     inline expr_pair
     expr_pair_rest(
         const expr_pair& _a,
@@ -210,22 +230,22 @@ NS_INTERNAL
         const bool plain = ( (_a.z.low == 0.0) &&
                              (_b.z.low == 0.0) );
 
-        // two doubles: exactly
-        if ( ( (plain) && (_how == expr_rounding::trunc) )  ||
-             (!expr_pair_finite(_b.z.high))                 ||
+        // two doubles, or by none or an infinity: exactly
+        if ( ( (plain) && (_how != expr_rounding::even) )  ||
+             (!expr_pair_finite(_b.z.high))                ||
              (_b.z.high == 0.0) )
         {
-            return expr_pair(d_math_fmod(_a.z.high, _b.z.high));
-        }
-
-        if ( (plain) && (_how == expr_rounding::floor) )
-        {
             const double rest = d_math_fmod(_a.z.high, _b.z.high);
+
+            if (_how != expr_rounding::floor)
+            {
+                return expr_pair(rest);
+            }
 
             return ( ( (rest != 0.0) &&
                        ( (rest < 0.0) != (_b.z.high < 0.0) ) )
                          ? expr_pair(rest) + _b
-                         : expr_pair(rest) );
+                         : expr_pair_zero_as(expr_pair(rest), _b.z.high) );
         }
 
         const expr_pair quotient = _a / _b;
@@ -236,7 +256,11 @@ NS_INTERNAL
             return expr_nan_of<expr_pair>::make();
         }
 
-        return (_a - (_b * expr_pair_whole(quotient, _how)));
+        const expr_pair rest = _a - (_b * expr_pair_whole(quotient, _how));
+
+        return expr_pair_zero_as(rest, (_how == expr_rounding::floor)
+                                           ? _b.z.high
+                                           : _a.z.high);
     }
 
     // 1.1.3
