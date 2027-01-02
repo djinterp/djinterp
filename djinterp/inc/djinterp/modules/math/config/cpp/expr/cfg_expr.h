@@ -7,10 +7,14 @@
 * and the defaults of a text's declarations, which an expr_syntax takes at
 * run time (expr/expr_common_options.hpp, S691 to S694): the places a text
 * may declare its variables' domains, the word before them in one place,
-* and what a name declared twice does.
-*   The stack's knob is of the value model, a number validated as one; the
-* places' are each 0 or 1; the word is a string literal; the redeclaration's
-* is enumerated, naming one of its values, and is refused otherwise. Each is
+* and what a name declared twice does; and the defaults of the numeric
+* calculus's options (expr/numeric_options.hpp, chunk 99): a definite
+* integral's rule, its subintervals and Romberg's levels, and the
+* derivative at a point's difference.
+*   The stack's, the subintervals' and the levels' knobs are of the value
+* model, numbers validated as such; the places' are each 0 or 1; the word is
+* a string literal; the redeclaration's, the rule's and the difference's are
+* enumerated, each naming one of its values, and are refused otherwise. Each is
 * #ifndef-guarded, so a definition made before the language is first
 * included - with -D, in cfg_custom.h, or in the including file - wins over
 * the default here.
@@ -18,34 +22,38 @@
 *   targets:  modules/math/cpp/expr/program.hpp -> D_CFG_MATH_EXPR_PROGRAM_STACK
 *             modules/math/cpp/expr/expr_common_options.hpp ->
 *             D_CFG_MATH_EXPR_DECLARE_*, D_CFG_MATH_EXPR_REDECLARE
+*             modules/math/cpp/expr/numeric_options.hpp ->
+*             D_CFG_MATH_EXPR_QUADRATURE*, D_CFG_MATH_EXPR_DIFFERENCE
 *   requires: cfg_common.h (user overrides, the testing preset,
 *             D_CFG_IS_INT_LITERAL, D_CFG_IS_BOOL)
 *
 * HOW TO USE
 * ----------
 *   Not included by a caller: dconfig.h includes it, and so do
-* expr/program.hpp and expr/expr_common_options.hpp. Set a knob before the
-* first of them, with -D, in cfg_custom.h or in the including file:
+* expr/program.hpp, expr/expr_common_options.hpp and
+* expr/numeric_options.hpp. Set a knob before the first of them, with -D, in
+* cfg_custom.h or in the including file:
 * -DD_CFG_MATH_EXPR_DECLARE_BEFORE=1 lets every text declare before its term
 * too; -DD_CFG_MATH_EXPR_REDECLARE=D_CFG_MATH_EXPR_REDECLARE_KEEP_LAST keeps
 * a name's last declaration, as declare does.
 *
 * OPTIONS
 * -------
-*   The redeclaration's values, D_CFG_MATH_EXPR_REDECLARE_REFUSE, _KEEP_LAST,
-* _KEEP_FIRST and _REFUSE_DIFFERENT, are expr_redeclaration's, which an
-* expr_syntax takes at run time; so are the places, as its declarations'
-* flags, and the word, as its declaration_word.
+*   Every knob but the stack's is the default of an option taken at run time,
+* its values the option's, each described in its options header: the
+* declarations' places, word and redeclaration an expr_syntax's
+* (expr/expr_common_options.hpp); the integral's rule, subintervals and
+* levels, and the difference (expr/numeric_options.hpp).
 *
 * CONFIGURATION
 * -------------
-*   D_CFG_MATH_EXPR_PROGRAM_STACK: how many operands a compiled term keeps in
-* the caller's frame before it asks the heap, from 1, 32 by default (S395).
-* D_CFG_MATH_EXPR_DECLARE_*: the places a text may declare in, by default -
-* _AFTER, after the term, 1; _WHERE, after a word, _BEFORE, before the term,
-* and _INLINE, at a variable's place, 0 - and _WORD, "where" by default.
-* D_CFG_MATH_EXPR_REDECLARE: what a name declared twice in a text does,
-* D_CFG_MATH_EXPR_REDECLARE_REFUSE by default.
+*   The D_CFG_MATH_EXPR_* knobs, each described where it is defined below: the
+* operands a compiled term keeps in the caller's frame before it asks the
+* heap, 32 by default (S395); the places a text may declare in, after the term
+* by default, the word before them in one place, "where", and what a name
+* declared twice does, refused by default; a definite integral's rule,
+* Romberg's by default, its subintervals, 128, and Romberg's most levels, 20;
+* and the derivative at a point's difference, Ridders' by default.
 *
 *
 * requires:  C99   <--> C23, or
@@ -66,6 +74,16 @@ TABLE OF CONTENTS
          2.  D_CFG_MATH_EXPR_REDECLARE_KEEP_LAST
          3.  D_CFG_MATH_EXPR_REDECLARE_KEEP_FIRST
          4.  D_CFG_MATH_EXPR_REDECLARE_REFUSE_DIFFERENT
+    2.  A definite integral's rule
+         1.  D_CFG_MATH_EXPR_QUADRATURE_TRAPEZOID
+         2.  D_CFG_MATH_EXPR_QUADRATURE_SIMPSON
+         3.  D_CFG_MATH_EXPR_QUADRATURE_GAUSS_LEGENDRE5
+         4.  D_CFG_MATH_EXPR_QUADRATURE_ROMBERG
+    3.  A derivative at a point's difference
+         1.  D_CFG_MATH_EXPR_DIFFERENCE_CENTRAL
+         2.  D_CFG_MATH_EXPR_DIFFERENCE_FORWARD
+         3.  D_CFG_MATH_EXPR_DIFFERENCE_BACKWARD
+         4.  D_CFG_MATH_EXPR_DIFFERENCE_RIDDERS
 2.  KNOBS
     -----
     1.  A compiled term
@@ -77,6 +95,11 @@ TABLE OF CONTENTS
          4.  D_CFG_MATH_EXPR_DECLARE_INLINE
          5.  D_CFG_MATH_EXPR_DECLARE_WORD
          6.  D_CFG_MATH_EXPR_REDECLARE
+    3.  The numeric calculus
+         1.  D_CFG_MATH_EXPR_QUADRATURE
+         2.  D_CFG_MATH_EXPR_QUADRATURE_SUBINTERVALS
+         3.  D_CFG_MATH_EXPR_QUADRATURE_LEVELS
+         4.  D_CFG_MATH_EXPR_DIFFERENCE
 */
 
 #ifndef DJINTERP_CONFIG_CPP_MATH_EXPR_CFG_EXPR_H
@@ -118,6 +141,59 @@ TABLE OF CONTENTS
 //   constant: a name declared twice alike kept; declared to two domains, or
 // to two shapes, refused at the second.
 #define D_CFG_MATH_EXPR_REDECLARE_REFUSE_DIFFERENT  4
+
+// 1.2    A definite integral's rule
+//------------------------------------------------------------------------------
+// The rules of calculus/integration.hpp, computed in the integral's type
+// (expr/numeric.hpp, chunk 99).
+
+// 1.2.1
+// D_CFG_MATH_EXPR_QUADRATURE_TRAPEZOID
+//   constant: the composite trapezoidal rule, over the subintervals.
+#define D_CFG_MATH_EXPR_QUADRATURE_TRAPEZOID        1
+
+// 1.2.2
+// D_CFG_MATH_EXPR_QUADRATURE_SIMPSON
+//   constant: the composite Simpson's rule, over the subintervals, made
+// even.
+#define D_CFG_MATH_EXPR_QUADRATURE_SIMPSON          2
+
+// 1.2.3
+// D_CFG_MATH_EXPR_QUADRATURE_GAUSS_LEGENDRE5
+//   constant: Gauss and Legendre's rule at five points, exact to degree 9.
+#define D_CFG_MATH_EXPR_QUADRATURE_GAUSS_LEGENDRE5  3
+
+// 1.2.4
+// D_CFG_MATH_EXPR_QUADRATURE_ROMBERG
+//   constant: Romberg's extrapolation, level by level, until two agree
+// within the tolerance, or the levels are spent.
+#define D_CFG_MATH_EXPR_QUADRATURE_ROMBERG          4
+
+// 1.3    A derivative at a point's difference
+//------------------------------------------------------------------------------
+
+// 1.3.1
+// D_CFG_MATH_EXPR_DIFFERENCE_CENTRAL
+//   constant: the central difference, its step the type's epsilon's cube
+// root, scaled to the point.
+#define D_CFG_MATH_EXPR_DIFFERENCE_CENTRAL          1
+
+// 1.3.2
+// D_CFG_MATH_EXPR_DIFFERENCE_FORWARD
+//   constant: the forward difference, its step the type's epsilon's square
+// root, scaled to the point.
+#define D_CFG_MATH_EXPR_DIFFERENCE_FORWARD          2
+
+// 1.3.3
+// D_CFG_MATH_EXPR_DIFFERENCE_BACKWARD
+//   constant: the backward difference, its step as the forward one's.
+#define D_CFG_MATH_EXPR_DIFFERENCE_BACKWARD         3
+
+// 1.3.4
+// D_CFG_MATH_EXPR_DIFFERENCE_RIDDERS
+//   constant: Ridders' extrapolation of central differences, its steps
+// shrinking from an eighth of the point's scale, the best of its table.
+#define D_CFG_MATH_EXPR_DIFFERENCE_RIDDERS          4
 
 
 //==============================================================================
@@ -227,6 +303,72 @@ TABLE OF CONTENTS
       (D_CFG_MATH_EXPR_REDECLARE < 1)                     ||                  \
       (D_CFG_MATH_EXPR_REDECLARE > 4) )
     #error "cfg_expr.h: D_CFG_MATH_EXPR_REDECLARE must name one of its values"
+#endif
+
+// 2.3    The numeric calculus
+//------------------------------------------------------------------------------
+// The defaults of the options a definite integral and a derivative at a
+// point are given (expr/numeric_options.hpp, chunk 99). A caller's options
+// set each at run time, whatever these say; a rule's tolerance and a
+// difference's step are run-time options alone, chosen for the type by
+// default.
+
+// 2.3.1
+// D_CFG_MATH_EXPR_QUADRATURE
+//   knob: a definite integral's rule, one of section 1.2's values;
+// D_CFG_MATH_EXPR_QUADRATURE_ROMBERG by default.
+#ifndef D_CFG_MATH_EXPR_QUADRATURE
+    #define D_CFG_MATH_EXPR_QUADRATURE D_CFG_MATH_EXPR_QUADRATURE_ROMBERG
+#endif  // D_CFG_MATH_EXPR_QUADRATURE
+
+// validated: one of section 1.2's values, 1 to 4, named
+#if ( (!D_CFG_IS_INT_LITERAL(D_CFG_MATH_EXPR_QUADRATURE))  ||                 \
+      (D_CFG_MATH_EXPR_QUADRATURE < 1)                     ||                 \
+      (D_CFG_MATH_EXPR_QUADRATURE > 4) )
+    #error "cfg_expr.h: D_CFG_MATH_EXPR_QUADRATURE must name one of its values"
+#endif
+
+// 2.3.2
+// D_CFG_MATH_EXPR_QUADRATURE_SUBINTERVALS
+//   knob: the subintervals of the trapezoidal and Simpson's rules, from 1,
+// 128 by default, as calculus/integration.hpp's.
+#ifndef D_CFG_MATH_EXPR_QUADRATURE_SUBINTERVALS
+    #define D_CFG_MATH_EXPR_QUADRATURE_SUBINTERVALS 128
+#endif  // D_CFG_MATH_EXPR_QUADRATURE_SUBINTERVALS
+
+// validated: a number from 1
+#if ( (D_CFG_MATH_EXPR_QUADRATURE_SUBINTERVALS) < 1 )
+    #error "cfg_expr.h: D_CFG_MATH_EXPR_QUADRATURE_SUBINTERVALS must be from 1"
+#endif
+
+// 2.3.3
+// D_CFG_MATH_EXPR_QUADRATURE_LEVELS
+//   knob: the most levels Romberg's extrapolation takes, from 2 to 30, 20
+// by default: its last level evaluates the integrand at 2^(levels - 1) + 1
+// points in all.
+#ifndef D_CFG_MATH_EXPR_QUADRATURE_LEVELS
+    #define D_CFG_MATH_EXPR_QUADRATURE_LEVELS 20
+#endif  // D_CFG_MATH_EXPR_QUADRATURE_LEVELS
+
+// validated: a number from 2 to 30
+#if ( ( (D_CFG_MATH_EXPR_QUADRATURE_LEVELS) < 2 ) ||                          \
+      ( (D_CFG_MATH_EXPR_QUADRATURE_LEVELS) > 30 ) )
+    #error "cfg_expr.h: D_CFG_MATH_EXPR_QUADRATURE_LEVELS must be 2 to 30"
+#endif
+
+// 2.3.4
+// D_CFG_MATH_EXPR_DIFFERENCE
+//   knob: a derivative at a point's difference, one of section 1.3's
+// values; D_CFG_MATH_EXPR_DIFFERENCE_RIDDERS by default.
+#ifndef D_CFG_MATH_EXPR_DIFFERENCE
+    #define D_CFG_MATH_EXPR_DIFFERENCE D_CFG_MATH_EXPR_DIFFERENCE_RIDDERS
+#endif  // D_CFG_MATH_EXPR_DIFFERENCE
+
+// validated: one of section 1.3's values, 1 to 4, named
+#if ( (!D_CFG_IS_INT_LITERAL(D_CFG_MATH_EXPR_DIFFERENCE))  ||                 \
+      (D_CFG_MATH_EXPR_DIFFERENCE < 1)                     ||                 \
+      (D_CFG_MATH_EXPR_DIFFERENCE > 4) )
+    #error "cfg_expr.h: D_CFG_MATH_EXPR_DIFFERENCE must name one of its values"
 #endif
 
 

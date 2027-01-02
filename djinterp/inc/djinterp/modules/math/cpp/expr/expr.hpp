@@ -29,9 +29,10 @@
 * so that parse with that syntax reads it back (S696).
 *   ENTRIES. Each member is a term-level entry's: str() expr_render's, eval
 * expr_evaluate's, compile expr_compile's, subs expr_substitute's, simplify
-* expr_simplify's and diff expr_derivative's; parse and try_parse are
-* expr_parse_declared's. Each answers as
-* its entry does, so that a step that fills an entry fills its member too.
+* expr_simplify's, diff expr_derivative's, integrate expr_integrate's and
+* derivative_at expr_derivative_at's; parse and try_parse are
+* expr_parse_declared's. Each answers as its entry does, so that a step that
+* fills an entry fills its member too.
 *   STEPS. Step 17 (2e) filled the handle and the entries, and step 18
 * (2f) the entries subs and simplify are: subs("x", t) puts t in place of x,
 * and simplify() folds constants, applies identities and collects like
@@ -41,7 +42,8 @@
 * among the headers this one includes; its third part filled diff, the
 * derivative simplified, of any order, with declarations as simplify takes
 * them; its fourth part gave the handle the declarations its text gives
-* (parse.hpp). Step 24 (3f), its second part, named
+* (parse.hpp). Step 26 (4b) added integrate and derivative_at, the numeric
+* calculus (numeric.hpp). Step 24 (3f), its second part, named
 * complex.hpp and quaternion.hpp among the headers this one includes, which
 * it had read only through the others. Chunk 47 added compile, a term
 * compiled once for a type, and program.hpp among the headers (S395). Chunk
@@ -56,7 +58,8 @@
 * ----------
 *   Include it, or math.hpp, from C++11, for the whole run-time language:
 * math::parse(text) gives a handle, math::expr, whose members chain, diff,
-* simplify, subs, str and eval<T>; math::try_parse gives a result to branch on.
+* simplify, subs, str and eval<T>, integrate<T> and derivative_at<T>;
+* math::try_parse gives a result to branch on.
 * A text declares its variables' domains after the term, "...; x: real";
 * math::declare gives them to simplify and diff in code.
 *
@@ -64,7 +67,8 @@
 * -------
 *   parse takes an expr_syntax, implied multiplication and absolute bars each
 * off by default; eval takes an expr_context, its real_results off by default
-* (expr_common.hpp).
+* (expr_common.hpp); integrate and derivative_at take their options
+* (numeric_options.hpp).
 *
 * CONFIGURATION
 * -------------
@@ -332,6 +336,77 @@ public:
         }
 
         return expr_compile<Type>(m_term);
+    }
+
+    /**
+     * @brief The expression's definite integral in a variable, in float,
+     *        double or long double (step 26, 4b).
+     *
+     * @param[in] _variable  the variable of integration.
+     * @param[in] _from      the lower bound.
+     * @param[in] _to        the upper bound.
+     * @param[in] _bindings  the values of its other variables.
+     * @param[in] _options   the rule, its subintervals, Romberg's levels and
+     *                       tolerance (numeric_options.hpp).
+     * @return expr_integrate<Type>'s integral, or its error, or the error
+     *         the handle holds.
+     */
+    template<typename Type>
+    D_NODISCARD expr_result<Type>
+    integrate(
+        const std::string&             _variable,
+        Type                           _from,
+        Type                           _to,
+        const expr_bindings&           _bindings = expr_bindings(),
+        const expr_quadrature_options& _options  = expr_quadrature_options()
+    ) const
+    {
+        // an error: passed on
+        if (!m_ok)
+        {
+            return err<Type, expr_error>(m_error);
+        }
+
+        return expr_integrate<Type>(m_term,
+                                    _variable,
+                                    _from,
+                                    _to,
+                                    _bindings,
+                                    _options);
+    }
+
+    /**
+     * @brief The expression's derivative by a variable at a point,
+     *        numerically, in float, double or long double (step 26, 4b).
+     *
+     * @param[in] _variable  the variable.
+     * @param[in] _point     the point.
+     * @param[in] _bindings  the values of its other variables.
+     * @param[in] _options   the difference and its step
+     *                       (numeric_options.hpp).
+     * @return expr_derivative_at<Type>'s derivative, or its error, or the
+     *         error the handle holds.
+     */
+    template<typename Type>
+    D_NODISCARD expr_result<Type>
+    derivative_at(
+        const std::string&             _variable,
+        Type                           _point,
+        const expr_bindings&           _bindings = expr_bindings(),
+        const expr_difference_options& _options  = expr_difference_options()
+    ) const
+    {
+        // an error: passed on
+        if (!m_ok)
+        {
+            return err<Type, expr_error>(m_error);
+        }
+
+        return expr_derivative_at<Type>(m_term,
+                                        _variable,
+                                        _point,
+                                        _bindings,
+                                        _options);
     }
 
     /**

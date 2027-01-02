@@ -30,7 +30,8 @@ namespace
     //==========================================================================
 
     // d_tests_numeric
-    //   the stubs of Phase 4's numeric entries, in one type.
+    //   the stubs of 4c's numeric entries, in one type; 4b's, filled in
+    // chunk 99, are section 18's.
     template<typename Type>
     bool
     d_tests_numeric(
@@ -39,27 +40,7 @@ namespace
     {
         const m::expr_bindings y = m::at("y", 1);
 
-        return ( (d_tests_not_yet(m::expr_integrate<Type>(_term,
-                                                          "x",
-                                                          Type(0),
-                                                          Type(1)),
-                                  "expr_integrate<Type>: not yet (step 26, "
-                                  "4b)"))                                    &&
-                 (d_tests_not_yet(m::expr_integrate<Type>(
-                                      _term,
-                                      "x",
-                                      Type(0),
-                                      Type(1),
-                                      y,
-                                      m::expr_quadrature::simpson),
-                                  "expr_integrate<Type>: not yet (step 26, "
-                                  "4b)"))                                    &&
-                 (d_tests_not_yet(m::expr_derivative_at<Type>(_term,
-                                                              "x",
-                                                              Type(2)),
-                                  "expr_derivative_at<Type>: not yet (step "
-                                  "26, 4b)"))                                &&
-                 (d_tests_not_yet(m::expr_sum<Type>(_term, "x", 1, 10, y),
+        return ( (d_tests_not_yet(m::expr_sum<Type>(_term, "x", 1, 10, y),
                                   "expr_sum<Type>: not yet (step 27, 4c)"))  &&
                  (d_tests_not_yet(m::expr_product<Type>(_term, "x", 1, 10),
                                   "expr_product<Type>: not yet (step 27, "
@@ -184,11 +165,11 @@ namespace
                         (static_cast<int>(m::expr_quadrature::romberg) == 4),
                         "the quadrature rules numbered 1 to 4");
         D_TESTS_EXPECT( d_tests_numeric<float>(sum),
-                        "the numeric entries in float: not yet");
+                        "4c's numeric entries in float: not yet");
         D_TESTS_EXPECT( d_tests_numeric<double>(sum),
-                        "the numeric entries in double: not yet");
+                        "4c's numeric entries in double: not yet");
         D_TESTS_EXPECT( d_tests_numeric<long double>(sum),
-                        "the numeric entries in long double: not yet");
+                        "4c's numeric entries in long double: not yet");
         D_TESTS_EXPECT( d_tests_not_yet(m::expr_taylor(sum,
                                                        "x",
                                                        m::expr_number(

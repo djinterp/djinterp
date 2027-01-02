@@ -572,7 +572,7 @@ level, constant expressions from C++14 (chunk 46, S336); made from a
 </tr>
 <tr class="even">
 <td><code>expr/</code></td>
-<td>30</td>
+<td>31</td>
 <td>C++11, empty below</td>
 <td>the run-time expression language (chunks 28 to 36 and 39 to 48):
 every header of Phases 2 to 4 in place, its types whole; numbers,
@@ -645,7 +645,13 @@ third part, S668 to S676); the declarations in the text,
 fourth part, S678 to S684); their other places, after a word, before the
 term and at a variable's place, and what a name declared twice does,
 each the caller's choice, the knobs giving the defaults (chunk 98, S691
-to S699); the rest stubs</td>
+to S699); the numeric calculus, <code>numeric.hpp</code>, a term's
+definite integral by <code>calculus/integration.hpp</code>'s rules in
+each floating-point type, Romberg's by default, and its derivative at a
+point by four differences, Ridders' by default, its options
+<code>numeric_options.hpp</code>'s and the handle's
+<code>integrate</code> and <code>derivative_at</code> (chunk 99, step
+26, S700 to S710); the rest stubs</td>
 </tr>
 </tbody>
 </table>
@@ -2675,6 +2681,24 @@ No djin yet: a djin of the language is proposed after 4c (S697). The
 face test gains section 17 (S698). Built over chunks 92 to 96 laid on
 chunk 97; its zip comes with theirs, cut again after Monday's kit
 (S699).</p>
+<p><strong>The numeric calculus.</strong> Chunk 99 (S700 to S710), step
+26 (4b). <code>expr_integrate&lt;T&gt;</code> gives a term's definite
+integral in float, double or long double, the term compiled once for the
+type (S700), by <code>calculus/integration.hpp</code>'s rules in that
+type, their bits in double where double is evaluated as double (S701):
+the trapezoidal and Simpson's rules, Gauss and Legendre's, and Romberg's
+extrapolation, the default, level by level until two agree,
+<code>no_convergence</code> where its levels are spent (S702). A bound
+that is not finite gives a NaN (S703).
+<code>expr_derivative_at&lt;T&gt;</code> gives a derivative at a point
+by the central, forward or backward difference, or Ridders'
+extrapolation, the default (S704). Their options are
+<code>numeric_options.hpp</code>'s (S705), <code>cfg_expr.h</code>'s
+knobs their defaults (S706), and the handle's <code>integrate</code> and
+<code>derivative_at</code> call them (S707). An adaptive Gauss and
+Kronrod rule and infinite ranges are proposed after 4c (S708). The face
+test gains section 18 (S709). Its zip comes with chunks 92 to 96's and
+98's, cut again after Monday's kit (S710).</p>
 <p><strong>Decimal text.</strong> <code>decimal.h</code> reads a decimal
 number of any length as the nearest <code>float</code>,
 <code>double</code> or <code>long double</code>, ties to even, whatever
@@ -2814,8 +2838,9 @@ inc/djinterp/modules/math/cpp/          the C++ faces
   complex.hpp          complex numbers: math::complex&lt;T&gt;, complex_number.h&#39;s face
   expr/                the run-time expression language (C++11): token,
                        operator, parse, term, evaluate, render,
-                       substitute, simplify, derivative, numeric,
-                       summation, antiderivative; function_table, the
+                       substitute, simplify, derivative, numeric (its
+                       options in numeric_options), summation,
+                       antiderivative; function_table, the
                        function and constant tables; arithmetic, the
                        functions&#39; evaluators and ^ and mod; logic, the
                        relations, logic and piecewise; complex_kind,

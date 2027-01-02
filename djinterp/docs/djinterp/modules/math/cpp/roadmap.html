@@ -442,7 +442,7 @@ steps 52 to 62, after the rest, no earlier step moving (S488).</p>
 <tr class="odd">
 <td>4: Calculus in expressions (4a to 4d)</td>
 <td>25 to 28</td>
-<td>1 of 4</td>
+<td>2 of 4</td>
 </tr>
 <tr class="even">
 <td>5: The compile-time face and the remaining ports (5a to 5g)</td>
@@ -1000,101 +1000,112 @@ step fills its part:</p>
 <td>2a (whole)</td>
 </tr>
 <tr class="even">
+<td><code>expr_common_options.hpp</code></td>
+<td>the switches and the context, in a file of their own</td>
+<td>chunk 97; 4a (the declarations' places, chunk 98)</td>
+</tr>
+<tr class="odd">
 <td><code>token.hpp</code></td>
 <td>1, tokens</td>
 <td>2b; 2c (the comma); 3a (<code>[ ] ;</code>); 4a (<code>:</code>,
 chunk 96)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>operator.hpp</code></td>
 <td>2, the operator table</td>
 <td>2b; 2c (calls, <code>!</code>); 2d (relations, logic); 3a, 3b</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>parse.hpp</code></td>
 <td>2, the parser layer</td>
 <td>2b; 2c (calls); 2d (chains, piecewise); 3a (literals); 3b (indexing,
 <code>'</code>); 3c (<code>[]</code>, blocks); 4a (the declarations,
 chunk 96; their places, chunk 98)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>term.hpp</code></td>
 <td>3, the term</td>
 <td>2a (whole)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>evaluate.hpp</code></td>
 <td>4, to numbers and values</td>
 <td>2b; 2c; 2d; 3b; 3c (blocks)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>function_table.hpp</code></td>
 <td>4, the function and constant tables</td>
 <td>2c; 2d (piecewise, <code>true</code>, <code>false</code>); 3c; 4a
 (the partials' slot, chunk 95)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>partial.hpp</code></td>
 <td>4, the functions' partial derivatives</td>
 <td>4a (chunk 95)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>arithmetic.hpp</code></td>
 <td>4, the functions' evaluators, <code>^</code> and
 <code>mod</code></td>
 <td>2c; 3b (<code>^</code> of matrices)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>logic.hpp</code></td>
 <td>4, the relations, logic and piecewise</td>
 <td>2d; 3b (relations of matrices)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>render.hpp</code></td>
 <td>4, to text</td>
 <td>2b; 2c; 2d; 3a; 3b (indexing); 4a (declarations, chunk 96; at a
 syntax's place, chunk 98)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>substitute.hpp</code></td>
 <td>5</td>
 <td>2f</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>simplify.hpp</code></td>
 <td>5</td>
 <td>2f; 3b (matrix factors in order); 3c (blocks never square by
 structure); 4a (declared domains, chunk 94)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>domain.hpp</code></td>
 <td>5, the declared domains</td>
 <td>4a (chunks 94 and 96)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>expr.hpp</code></td>
 <td>6, the handle, and every header</td>
-<td>2e; 4a (its declarations, chunk 96)</td>
+<td>2e; 4a (its declarations, chunk 96); 4b (<code>integrate</code>,
+<code>derivative_at</code>, chunk 99)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>matrix_kind.hpp</code></td>
 <td>Phase 3, the matrix kind</td>
 <td>3a, 3b, 3c (blocks, the empty matrix, negative powers)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>matrix_function.hpp</code></td>
 <td>Phase 3, linear algebra's functions</td>
 <td>3c</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>derivative.hpp</code></td>
 <td>Phase 4</td>
 <td>4a (chunk 95)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>numeric.hpp</code></td>
 <td>Phase 4</td>
-<td>4b</td>
+<td>4b (chunk 99)</td>
+</tr>
+<tr class="odd">
+<td><code>numeric_options.hpp</code></td>
+<td>Phase 4, the numeric calculus's options</td>
+<td>4b (chunk 99)</td>
 </tr>
 <tr class="even">
 <td><code>summation.hpp</code></td>
@@ -1678,7 +1689,10 @@ declared real, positive, an integer, a quaternion or a matrix
 third is done in chunk 95 (S668 to S677): the symbolic derivative. The
 owner's rulings of 2026.12.20 took S661 as B: a domain declared by a
 mark in the text, as <code>x: real</code>, which chunk 96 made (S678 to
-S684), and with it 4a is done. 4b is next.</p>
+S684), and with it 4a is done. The owner's notes of 2026.12.21 made the
+declarations' places and a name declared twice the caller's choice,
+chunk 98 (S691 to S699). 4b is done in chunk 99 (S700 to S710): the
+numeric calculus. 4c is next.</p>
 <ul class="task-list">
 <li><label><input type="checkbox" checked="" /><strong>4a</strong> (step
 25) (chunks 92, 94, 95 and 96) The symbolic derivative: rules for each
@@ -1695,10 +1709,17 @@ and <code>diff</code>, checked against SymPy's values and against
 difference quotients on 4,000 random terms. The owner's ruling of
 2026.12.20 on S661, a domain declared by a mark in the text, is chunk
 96's (S678 to S684): <code>sqrt(x ^ 2); x: real</code>.</label></li>
-<li><label><input type="checkbox" /><strong>4b</strong> (step 26)
-Numeric calculus: definite integrals (the quadrature rules of
-<code>calculus/integration.hpp</code>, on typed evaluation) and the
-derivative at a point.</label></li>
+<li><label><input type="checkbox" checked="" /><strong>4b</strong> (step
+26) (chunk 99) Numeric calculus: definite integrals (the quadrature
+rules of <code>calculus/integration.hpp</code>, on typed evaluation) and
+the derivative at a point. Chunk 99's (S700 to S710):
+<code>expr_integrate&lt;T&gt;</code>, the term compiled once, by the
+trapezoidal, Simpson's, Gauss and Legendre's and Romberg's rules in each
+type, their bits in double; <code>expr_derivative_at&lt;T&gt;</code>, by
+four differences, Ridders' by default; their options and knobs; the
+handle's <code>integrate</code> and <code>derivative_at</code>. An
+adaptive rule and infinite ranges are proposed after 4c
+(S708).</label></li>
 <li><label><input type="checkbox" /><strong>4c</strong> (step 27) Sums,
 products, sequences and series. Taylor series from 4a. Limits, numeric
 first.</label></li>

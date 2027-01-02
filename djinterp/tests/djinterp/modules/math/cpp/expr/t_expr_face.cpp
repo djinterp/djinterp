@@ -100,15 +100,18 @@
 *     may declare in, its syntax's choice, after its term, after a word,
 *     before it and at a variable's place; each answer to a name declared
 *     twice; each place written and read back;
+*   - step 26 (4b), the numeric calculus: each rule's bits integration.hpp's
+*     in double, within 4 ulps on the x87; integrals and derivatives at a
+*     point in each type, within their bounds; their errors and NaNs;
 *   - every stub of a later step: the answer its contract names until its
 *     step, the error not_yet with its message;
 *   - each entry's type, by static assertion.
 * Each later step of Phases 2 to 4 turns its stubs' checks into checks of
 * what it fills.
-*   Its text is in eleven parts, t_expr_face_*.hpp beside it, included below
+*   Its text is in twelve parts, t_expr_face_*.hpp beside it, included below
 * in order (S438): the helpers, the types, parsing, the rewrites, three of
-* matrices, the handle, the derivative, the declarations and their places;
-* this file holds the module's driver and main.
+* matrices, the handle, the derivative, the declarations, their places, and
+* the numeric calculus; this file holds the module's driver and main.
 *   Build (from the repo root), at any level from C++98, with expression core
 * v2's C units, which the language's parser calls, compiled first as C99, as
 * scripts/ci/check_math_tests.sh builds them:
@@ -198,6 +201,7 @@
 #include "./t_expr_face_derivative.hpp"       // section 15
 #include "./t_expr_face_declarations.hpp"     // section 16
 #include "./t_expr_face_places.hpp"           // section 17
+#include "./t_expr_face_numeric.hpp"          // section 18
 
 
 // D_TESTS_MODULE_READ
@@ -241,7 +245,7 @@
 namespace
 {
     //==========================================================================
-    // 18. THE MODULE
+    // 19. THE MODULE
     //==========================================================================
 
     // d_tests_module
@@ -318,6 +322,12 @@ namespace
         d_tests_places_render();
         d_tests_places_handle();
         d_tests_places_types();
+        d_tests_numeric_options();
+        d_tests_numeric_rules();
+        d_tests_numeric_integrals();
+        d_tests_numeric_errors();
+        d_tests_numeric_derivatives();
+        d_tests_numeric_types();
         d_tests_matrices();
         d_tests_parse_literals();
         d_tests_render_literals();
@@ -355,7 +365,7 @@ namespace
 namespace
 {
     //==========================================================================
-    // 18. THE MODULE
+    // 19. THE MODULE
     //==========================================================================
 
     // d_tests_module
