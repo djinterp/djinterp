@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/modules/parse/cpp/free/free_tests_crossstratum.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.07
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 // djinterp
@@ -35,7 +35,8 @@ tests_ap_to_sel_preserves
 static
 bool tests_ap_to_sel_preserves()
 {
-    dp::DFreeSelParser<char, char> s = dp::ap_to_sel(dp::ap_lift(atom_char('a')));
+    dp::DFreeSelParser<char, char> s =
+        dp::ap_to_sel(dp::ap_lift(atom_char('a')));
 
     return ( (run(s, "abc").value() == 'a')  &&
              (run_pos(s, "abc") == 1)        &&
@@ -67,7 +68,8 @@ tests_sel_to_monad_preserves
 static
 bool tests_sel_to_monad_preserves()
 {
-    dp::DFreeParser<char, char> m = dp::sel_to_monad(dp::sel_lift(atom_char('a')));
+    dp::DFreeParser<char, char> m =
+        dp::sel_to_monad(dp::sel_lift(atom_char('a')));
 
     return ( (run(m, "abc").value() == 'a') &&
              (run_pos(m, "abc") == 1) );
@@ -98,7 +100,8 @@ tests_ap_to_monad_preserves
 static
 bool tests_ap_to_monad_preserves()
 {
-    dp::DFreeParser<char, char> m = dp::ap_to_monad(dp::ap_lift(atom_char('a')));
+    dp::DFreeParser<char, char> m =
+        dp::ap_to_monad(dp::ap_lift(atom_char('a')));
 
     return ( (run(m, "abc").value() == 'a') &&
              (run_pos(m, "abc") == 1) );
@@ -141,11 +144,13 @@ tests_ap_to_monad_equals_composition
 static
 bool tests_ap_to_monad_equals_composition()
 {
-    dp::DFreeParser<char, char> direct = dp::ap_to_monad(dp::ap_lift(atom_char('a')));
-    dp::DFreeParser<char, char> viaSel = dp::sel_to_monad(dp::ap_to_sel(dp::ap_lift(atom_char('a'))));
+    dp::DFreeParser<char, char> direct  =
+        dp::ap_to_monad(dp::ap_lift(atom_char('a')));
+    dp::DFreeParser<char, char> via_sel =
+        dp::sel_to_monad(dp::ap_to_sel(dp::ap_lift(atom_char('a'))));
 
-    return ( (run(direct, "abc").value() == run(viaSel, "abc").value()) &&
-             (run_pos(direct, "abc") == run_pos(viaSel, "abc")) );
+    return ( (run(direct, "abc").value() == run(via_sel, "abc").value()) &&
+             (run_pos(direct, "abc") == run_pos(via_sel, "abc")) );
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -160,21 +165,37 @@ dt::DBlockSpec free_crossstratum_block()
     block.descriptor = "ap_to_sel / sel_to_monad / ap_to_monad";
 
     block.tests.push_back(dt::DTestSpec{
-        "ap_to_sel: preserves", "same parse, one stratum up", &tests_ap_to_sel_preserves });
+        "ap_to_sel: preserves",
+        "same parse, one stratum up",
+        &tests_ap_to_sel_preserves });
     block.tests.push_back(dt::DTestSpec{
-        "ap_to_sel: type", "yields free_sel_parser", &tests_ap_to_sel_type });
+        "ap_to_sel: type",
+        "yields free_sel_parser",
+        &tests_ap_to_sel_type });
     block.tests.push_back(dt::DTestSpec{
-        "sel_to_monad: preserves", "same parse, into Free", &tests_sel_to_monad_preserves });
+        "sel_to_monad: preserves",
+        "same parse, into Free",
+        &tests_sel_to_monad_preserves });
     block.tests.push_back(dt::DTestSpec{
-        "sel_to_monad: type", "yields free_parser", &tests_sel_to_monad_type });
+        "sel_to_monad: type",
+        "yields free_parser",
+        &tests_sel_to_monad_type });
     block.tests.push_back(dt::DTestSpec{
-        "ap_to_monad: preserves", "same parse, App into Free", &tests_ap_to_monad_preserves });
+        "ap_to_monad: preserves",
+        "same parse, App into Free",
+        &tests_ap_to_monad_preserves });
     block.tests.push_back(dt::DTestSpec{
-        "ap_to_monad: type", "yields free_parser", &tests_ap_to_monad_type });
+        "ap_to_monad: type",
+        "yields free_parser",
+        &tests_ap_to_monad_type });
     block.tests.push_back(dt::DTestSpec{
-        "ap_to_monad: failure", "failure preserved", &tests_ap_to_monad_failure });
+        "ap_to_monad: failure",
+        "failure preserved",
+        &tests_ap_to_monad_failure });
     block.tests.push_back(dt::DTestSpec{
-        "ap_to_monad == sel_to_monad . ap_to_sel", "composition agrees", &tests_ap_to_monad_equals_composition });
+        "ap_to_monad == sel_to_monad . ap_to_sel",
+        "composition agrees",
+        &tests_ap_to_monad_equals_composition });
 
     return block;
 }

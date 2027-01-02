@@ -54,7 +54,7 @@
 * path:      /inc/djinterp/modules/parsegen/config/c/cfg_parsegen.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -246,11 +246,11 @@ TABLE OF CONTENTS
 #if !D_CFG_IS_BOOL(D_CFG_PARSEGEN_SETTINGS)
 #   error "D_CFG_PARSEGEN_SETTINGS must be 0 or 1"
 #endif
-#if ( (D_CFG_PARSEGEN_GLR_BINARIZE_FROM < 1u)           ||                     \
+#if ( (D_CFG_PARSEGEN_GLR_BINARIZE_FROM < 1u) ||                               \
       (D_CFG_PARSEGEN_GLR_BINARIZE_FROM > 4294967295u) )
 #   error "D_CFG_PARSEGEN_GLR_BINARIZE_FROM must be 1 to 4294967295"
 #endif
-#if ( (!D_CFG_IS_ON(D_CFG_PARSEGEN_GLR_BINARIZED))                    &&       \
+#if ( (!D_CFG_IS_ON(D_CFG_PARSEGEN_GLR_BINARIZED)) &&                          \
       (D_CFG_PARSEGEN_GLR_BINARIZE_FROM != D_PARSEGEN_BINARIZE_NEVER) )
 #   error "D_CFG_PARSEGEN_GLR_BINARIZE_FROM must be never without BINARIZED"
 #endif

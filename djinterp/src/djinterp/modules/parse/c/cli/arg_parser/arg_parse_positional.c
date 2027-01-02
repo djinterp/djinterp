@@ -15,7 +15,7 @@
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_parse_positional.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.11
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./arg_internal.h"  // corresponding header
 // std
@@ -65,7 +65,7 @@ d_internal_parse_open(
                  (count < d_arg_option_items_expected_min(_option)) );
     }
 
-    return ( (d_arg_option_is_positional(_option))                 &&
+    return ( (d_arg_option_is_positional(_option)) &&
              ( (count < d_arg_option_items_expected_max(_option)) ||
                (d_arg_option_has_flag(_option,
                                       D_ARG_OPTION_ALLOW_EXTRA_ARGS)) ) );
@@ -496,7 +496,7 @@ d_internal_parse_nowhere(
     }
 
     // an option group leaves it to its parent
-    if ( (_command->parent != NULL)                &&
+    if ( (_command->parent != NULL) &&
          (d_arg_command_name(_command)[0] == '\0') )
     {
         *_go_on = false;
@@ -541,7 +541,7 @@ d_internal_parse_leftover(
                                        false);
 
     // no subcommand met again
-    if ( (!again)                                      ||
+    if ( (!again) ||
          (!d_arg_internal_parse_below_max(_command)) )
     {
         return d_internal_parse_nowhere(_command,
@@ -604,7 +604,7 @@ d_arg_internal_parse_positional(
     }
 
     // the fallthrough parent's
-    if ( (_command->parent != NULL)                    &&
+    if ( (_command->parent != NULL) &&
          (d_arg_command_has_flag(_command,
                                  D_ARG_COMMAND_FALLTHROUGH)) )
     {

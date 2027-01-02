@@ -12,7 +12,7 @@
 * path:      /src/djinterp/tools/vparse/cli/report.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./report.hpp"  // corresponding header
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER  // the floor the header has
@@ -90,7 +90,7 @@ std::size_t utf8_sequence(
     }
 
     // a lead byte that starts no sequence, or a sequence the text cuts short
-    if ( (length == 0u)                       ||
+    if ( (length == 0u) ||
          ((_text.size() - _at) < length) )
     {
         return 0u;
@@ -555,7 +555,7 @@ std::string clipped(
     std::size_t cut = (_most > 3u) ? (_most - 3u) : 0u;
 
     // back off to the first byte of a character
-    while ( (cut > 0u)                                                  &&
+    while ( (cut > 0u) &&
             ((static_cast<unsigned char>(_text[cut]) & 0xC0u) == 0x80u) )
     {
         cut--;

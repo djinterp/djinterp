@@ -15,7 +15,7 @@
 * path:      /src/djinterp/modules/parsegen/cpp/vparse/ebnf.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "djinterp/modules/parsegen/cpp/vparse/ebnf.hpp"  // corresponding header
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER  // the floor its header has
@@ -652,7 +652,7 @@ std::string read_string(
             (_src[i] != quote) )
     {
         // an escaped character, as it is
-        if ( (_src[i] == '\\')  &&
+        if ( (_src[i] == '\\') &&
              ((i + 1) < n) )
         {
             body += _src[i + 1];

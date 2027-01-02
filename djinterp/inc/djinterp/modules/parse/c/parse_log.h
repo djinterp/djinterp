@@ -5,9 +5,9 @@
 *   Parse's six tables of codes - parse.expr's (expr/parse.h),
 * parse.core's (diagnostic.h), parse.json's (json/json.h),
 * parse.commonmark's (commonmark/commonmark.h), parse.mdoc's (mdoc/mdoc.h)
-* and parse.man's (man/man.h) - are declared here and defined in parse_log.c, so that only
-* a program built with the log links them, and nothing else of parse names
-* the log. The unit is a streaming hook
+* and parse.man's (man/man.h) - are declared here and defined in parse_log.c,
+* so that only a program built with the log links them, and nothing else of
+* parse names the log. The unit is a streaming hook
 * (diagnostic.h's d_parse_diag_sink_stream): attached to a sink, it writes
 * each diagnostic the sink accepts as one record of its code, at its grade's
 * level, with its facts, and its notes as a level "notes", keyed "0", "1",
@@ -45,7 +45,7 @@
 * path:      /inc/djinterp/modules/parse/c/parse_log.h
 * link(s):   /docs/djinterp/c/log/log_design.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*

@@ -32,7 +32,7 @@
 * path:      /src/djinterp/modules/parsegen/c/abnf_reader.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parsegen/c/abnf.h"  // corresponding header
 // std
@@ -222,7 +222,7 @@ d_internal_marks(
         const uint8_t flags = _tables->symbol_flags[s];
 
         report[s] = (unsigned char)
-                    ( ((flags & D_PARSEGEN_SYMBOL_CAPTURE) != 0u)        ||
+                    ( ((flags & D_PARSEGEN_SYMBOL_CAPTURE) != 0u) ||
                       ( (_rules == NULL) &&
                         ((flags & D_PARSEGEN_SYMBOL_GENERATED) == 0u) ) );
     }
@@ -833,7 +833,7 @@ d_internal_search_seed(
         for (uint32_t f = 0u; f < node->family_count; f++)
         {
             if ( (forest->families[node->first_family + f].child_count ==
-                  0u)                                                    &&
+                  0u) &&
                  (d_internal_offer(_search,
                                    node->first_family + f) != 0)        )
             {
@@ -889,7 +889,7 @@ d_internal_search_run(
                                                   due.size);
 
             // the family's last child: its owner offered the derivation
-            if ( (--_search->pending[family] == 0u)            &&
+            if ( (--_search->pending[family] == 0u) &&
                  (d_internal_offer(_search,
                                    family) != 0)              )
             {
@@ -1087,7 +1087,7 @@ d_internal_ambiguous(
                                 : D_INTERNAL_READER_NONE;
 
         // a run with no intermediate node left is derived one way
-        if ( (last == D_INTERNAL_READER_NONE)                           ||
+        if ( (last == D_INTERNAL_READER_NONE) ||
              ((_forest->nodes[last].flags &
                D_PARSEGEN_FOREST_INTERMEDIATE) == 0u)                  )
         {
@@ -1264,14 +1264,14 @@ d_internal_push(
          (_walk->reader->report[n->symbol])                     )
     {
         // room for one more match, and for its last child
-        if ( ( (_walk->count == _walk->capacity)                         &&
+        if ( ( (_walk->count == _walk->capacity) &&
                (d_internal_grow(
                     _walk->arena,
                     (void**)&_walk->matches,
                     _walk->count,
                     &_walk->capacity,
                     sizeof(*_walk->matches)) != 0) )                        ||
-             ( (_walk->count == _walk->last_capacity)                    &&
+             ( (_walk->count == _walk->last_capacity) &&
                (d_internal_grow(
                     _walk->arena,
                     (void**)&_walk->last,

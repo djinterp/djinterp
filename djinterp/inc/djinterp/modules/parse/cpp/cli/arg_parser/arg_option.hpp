@@ -41,7 +41,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/cli/arg_parser/arg_option.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -2212,7 +2212,7 @@ int internal::DEachCall<Function>::operator()() const
     const int kind = internal::call_kind1<Function, std::string>::value;
 
     D_INTERNAL_ARG_ASSERT_DEPENDENT(
-        ( (kind == internal::DResultKind::none)   ||
+        ( (kind == internal::DResultKind::none) ||
           (kind == internal::DResultKind::status) ),
         "an each() function returns nothing or a status" );
 

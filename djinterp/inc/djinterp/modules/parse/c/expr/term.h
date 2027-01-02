@@ -44,7 +44,7 @@
 * path:      /inc/djinterp/modules/parse/c/expr/term.h
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -432,7 +432,7 @@ d_parse_expr_term_node(
 )
 {
     // reject a missing term or an index past its nodes
-    if ( (!_term)                       ||
+    if ( (!_term) ||
          (_index >= _term->node_count) )
     {
         return NULL;

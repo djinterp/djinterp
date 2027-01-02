@@ -26,7 +26,7 @@
 * path:      /src/djinterp/modules/parse/c/commonmark/commonmark_block.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.14
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./commonmark_internal.h"  // corresponding header
 // std
@@ -2332,8 +2332,10 @@ d_internal_cm_mark_blank(
     struct dj_internal_cm_block*        _container
 )
 {
-    uint8_t type  = _container->type;
-    bool    blank = false;
+    uint8_t type   = _container->type;
+    bool    fenced = false;
+    bool    opened = false;
+    bool    blank  = false;
 
     // a blank line after the container's last child
     if ( (_p->blank) &&
@@ -2344,16 +2346,20 @@ d_internal_cm_mark_blank(
 
     // a quote's, a heading's, a break's, a fence's or an empty item's first
     // blank line does not count
-    blank =
-        ( (_p->blank)                                                         &&
-          (type != (uint8_t)D_PARSE_COMMONMARK_NODE_BLOCK_QUOTE)              &&
-          (type != (uint8_t)D_PARSE_COMMONMARK_NODE_HEADING)                  &&
-          (type != (uint8_t)D_PARSE_COMMONMARK_NODE_THEMATIC_BREAK)           &&
-          (!( (type == (uint8_t)D_PARSE_COMMONMARK_NODE_CODE_BLOCK) &&
-              ((_container->flags & D_PARSE_COMMONMARK_FLAG_FENCED) != 0u) )) &&
-          (!( (type == (uint8_t)D_PARSE_COMMONMARK_NODE_ITEM)  &&
-              (_container->first == NULL)                      &&
-              (_container->line == _p->number) )) );
+    fenced =
+        ( (type == (uint8_t)D_PARSE_COMMONMARK_NODE_CODE_BLOCK) &&
+          ((_container->flags & D_PARSE_COMMONMARK_FLAG_FENCED) != 0u) );
+    opened =
+        ( (type == (uint8_t)D_PARSE_COMMONMARK_NODE_ITEM)  &&
+          (_container->first == NULL)                      &&
+          (_container->line == _p->number) );
+    blank  =
+        ( (_p->blank)                                                &&
+          (type != (uint8_t)D_PARSE_COMMONMARK_NODE_BLOCK_QUOTE)     &&
+          (type != (uint8_t)D_PARSE_COMMONMARK_NODE_HEADING)         &&
+          (type != (uint8_t)D_PARSE_COMMONMARK_NODE_THEMATIC_BREAK)  &&
+          (!fenced)                                                  &&
+          (!opened) );
 
     _container->last_line_blank = blank ? 1u : 0u;
 

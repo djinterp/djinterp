@@ -9,11 +9,11 @@
 * path:      /tests/djinterp/modules/parsegen/c/settings/parsegen_settings_tests_rows.c
 * link(s):   /docs/djinterp/c/option/knob_and_option.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.27
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./parsegen_settings_tests.h"  // corresponding header
 
-#if ( (D_INTERNAL_PARSEGEN_SETTINGS == 1)  &&                                  \
+#if ( (D_INTERNAL_PARSEGEN_SETTINGS == 1) &&                                   \
       defined(INT64_MAX) )
 
 
@@ -316,7 +316,7 @@ d_internal_resolved(
     uint32_t _from
 )
 {
-    const uint32_t from = ( (_from < D_PARSEGEN_BINARIZE_ALL)  ||
+    const uint32_t from = ( (_from < D_PARSEGEN_BINARIZE_ALL) ||
                             (_from == D_PARSEGEN_BINARIZE_AUTO) )
                           ? D_PARSEGEN_BINARIZE_ALL : _from;
 
@@ -577,7 +577,7 @@ d_tests_parsegen_settings_named(void)
     d_tests_parsegen_settings_close();
 
     D_TEST_REQUIRE(never);
-    D_TEST_REQUIRE( (written > 0u)  &&
+    D_TEST_REQUIRE( (written > 0u) &&
                     (strcmp(text,
                             "never") == 0) );
     D_TEST_REQUIRE(named.binarize_from == D_PARSEGEN_BINARIZE_NEVER);
@@ -585,10 +585,10 @@ d_tests_parsegen_settings_named(void)
     D_TEST_REQUIRE(automatic.binarize_from == D_PARSEGEN_BINARIZE_AUTO);
     D_TEST_REQUIRE(low);
     D_TEST_REQUIRE(high);
-    D_TEST_REQUIRE( (!zero.is_ok)  &&
+    D_TEST_REQUIRE( (!zero.is_ok) &&
                     (zero.payload.error ==
                      D_OPTION_STATUS_INVALID_ARGUMENT) );
-    D_TEST_REQUIRE( (!wide.is_ok)  &&
+    D_TEST_REQUIRE( (!wide.is_ok) &&
                     (wide.payload.error ==
                      D_OPTION_STATUS_INVALID_ARGUMENT) );
     D_TEST_REQUIRE(ends.binarize_from == 1u);
@@ -817,7 +817,7 @@ d_tests_parsegen_settings_unregister(void)
     d_internal_fixture_close(&fixture);
 
     D_TEST_REQUIRE(off);
-    D_TEST_REQUIRE( (!again.is_ok)  &&
+    D_TEST_REQUIRE( (!again.is_ok) &&
                     (again.payload.error == D_OPTION_STATUS_KEY_ABSENT) );
     D_TEST_REQUIRE(d_internal_knobs(&in_force));
     D_TEST_REQUIRE(parsed);

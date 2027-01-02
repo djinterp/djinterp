@@ -18,7 +18,7 @@
 * path:      /src/djinterp/modules/parse/cpp/parsers/cpp/clang_util.cpp
 * link(s):   https://clang.llvm.org/doxygen/group__CINDEX.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.18
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../../../../inc/djinterp/modules/parse/cpp/parsers/cpp/clang_util.hpp"  // corresponding header
 
@@ -1215,7 +1215,7 @@ cx_is_noexcept_implied(
     if ( ( (cx_plain_kind(_cursor) != CXCursor_Destructor)  &&
            (!cx_begins_with(cx_to_string(clang_getCursorSpelling(_cursor)),
                             "operator delete"))             &&
-           (!cx_has_no_body(_cursor)) )                    ||
+           (!cx_has_no_body(_cursor)) ) ||
          (cx_length(cx_place(name), cx_place(last)) == 0u) )
     {
         return false;

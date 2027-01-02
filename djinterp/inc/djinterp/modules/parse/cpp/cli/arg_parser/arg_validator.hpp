@@ -47,7 +47,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/cli/arg_parser/arg_validator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -156,8 +156,8 @@ TABLE OF CONTENTS
                                                               // to_text
 #include "../../../c/cli/arg_parser/arg_validator.h"  // dj_arg_validator,
                                                       // dj_arg_validation
-#include "../../../c/cli/arg_parser/arg_validator_extra.h"    // CLI11's extra validators
-#include "../../../c/cli/arg_parser/arg_validator_path.h"     // CLI11's path validators
+#include "../../../c/cli/arg_parser/arg_validator_extra.h"  // CLI11's extra validators
+#include "../../../c/cli/arg_parser/arg_validator_path.h"  // CLI11's path validators
 // re_std
 #include "../../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t,
                                                              // re_std::uint64_t
@@ -659,16 +659,24 @@ DValidator checked_transformer(
 );
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 DValidator transformer(
-    std::initializer_list<std::pair<std::string, std::string> > _pairs,
-    const DFilter&                                               _first = DFilter(),
-    const DFilter&                                               _second = DFilter(),
-    const DFilter&                                               _third = DFilter()
+    std::initializer_list<std::pair<std::string, std::string> >
+        _pairs,
+    const DFilter&
+        _first  = DFilter(),
+    const DFilter&
+        _second = DFilter(),
+    const DFilter&
+        _third  = DFilter()
 );
 DValidator checked_transformer(
-    std::initializer_list<std::pair<std::string, std::string> > _pairs,
-    const DFilter&                                               _first = DFilter(),
-    const DFilter&                                               _second = DFilter(),
-    const DFilter&                                               _third = DFilter()
+    std::initializer_list<std::pair<std::string, std::string> >
+        _pairs,
+    const DFilter&
+        _first  = DFilter(),
+    const DFilter&
+        _second = DFilter(),
+    const DFilter&
+        _third  = DFilter()
 );
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 

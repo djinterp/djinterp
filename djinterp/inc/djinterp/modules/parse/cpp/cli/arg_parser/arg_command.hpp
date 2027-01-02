@@ -46,7 +46,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/cli/arg_parser/arg_command.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -154,7 +154,7 @@ TABLE OF CONTENTS
                                                               // enable_if,
                                                               // is_const
 #include "../../../c/cli/arg_parser/arg_command.h"            // dj_arg_command
-#include "../../../c/cli/arg_parser/arg_config.h"             // d_arg_command_config_to_sink
+#include "../../../c/cli/arg_parser/arg_config.h"  // d_arg_command_config_to_sink
 #include "../../../c/cli/arg_parser/arg_formatter.h"  // d_arg_help,
                                                       // d_arg_command_formatter
 #include "../../../c/cli/arg_parser/arg_parser.h"  // dj_arg_parser,
@@ -4463,7 +4463,7 @@ int internal::DCommandCall<Function>::operator()() const
     const int kind = internal::call_kind0<Function>::value;
 
     D_INTERNAL_ARG_ASSERT_DEPENDENT(
-        ( (kind == internal::DResultKind::none)   ||
+        ( (kind == internal::DResultKind::none) ||
           (kind == internal::DResultKind::status) ),
         "a command callback returns nothing or a status" );
 
@@ -4501,7 +4501,7 @@ int internal::DPreparseCall<Function>::operator()() const
     const int kind = internal::call_kind1<Function, std::size_t>::value;
 
     D_INTERNAL_ARG_ASSERT_DEPENDENT(
-        ( (kind == internal::DResultKind::none)   ||
+        ( (kind == internal::DResultKind::none) ||
           (kind == internal::DResultKind::status) ),
         "a pre-parse callback returns nothing or a status" );
 
@@ -4617,7 +4617,7 @@ int internal::DFlagCall<Function>::operator()() const
     const int kind = internal::call_kind0<Function>::value;
 
     D_INTERNAL_ARG_ASSERT_DEPENDENT(
-        ( (kind == internal::DResultKind::none)   ||
+        ( (kind == internal::DResultKind::none) ||
           (kind == internal::DResultKind::status) ),
         "a flag callback returns nothing or a status" );
 
@@ -4659,7 +4659,7 @@ int internal::DCountCall<Function>::operator()() const
     const int kind = internal::call_kind1<Function, flag_count>::value;
 
     D_INTERNAL_ARG_ASSERT_DEPENDENT(
-        ( (kind == internal::DResultKind::none)   ||
+        ( (kind == internal::DResultKind::none) ||
           (kind == internal::DResultKind::status) ),
         "a flag function returns nothing or a status" );
 
@@ -4711,7 +4711,7 @@ int internal::DTypedCall<Type, Function>::operator()() const
     const int kind = internal::call_kind1<Function, const Type>::value;
 
     D_INTERNAL_ARG_ASSERT_DEPENDENT(
-        ( (kind == internal::DResultKind::none)   ||
+        ( (kind == internal::DResultKind::none) ||
           (kind == internal::DResultKind::status) ),
         "an option function returns nothing or a status" );
 

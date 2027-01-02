@@ -31,7 +31,7 @@
 * path:      /src/djinterp/modules/parsegen/c/lr_ielr.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parsegen/c/lr.h"  // corresponding header
 // std
@@ -434,7 +434,7 @@ d_internal_useful(
     // an annotation is useful while an action has items to depend on
     for (uint32_t at = 0u; at < _annotation->count; at++)
     {
-        if ( (!_annotation->list[at].always)                            &&
+        if ( (!_annotation->list[at].always) &&
              (!d_parsegen_termset_empty(&_annotation->list[at].items)) )
         {
             return 1;
@@ -749,7 +749,7 @@ d_internal_inadequacy(
     annotation->count = used;
 
     // an annotation no action depends on, or one already there, goes no further
-    if ( (!d_internal_useful(annotation))               ||
+    if ( (!d_internal_useful(annotation)) ||
          (!d_internal_attach(_ielr,
                              _state,
                              annotation)) )
@@ -859,7 +859,7 @@ d_internal_state(
                                                          t);
         }
 
-        if ( (actions >= 2u)                                            &&
+        if ( (actions >= 2u) &&
              (d_internal_inadequacy(_ielr,
                                     _work,
                                     _state,

@@ -13,7 +13,7 @@
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_option.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.11
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_option.h"  // corresponding header
 // std
@@ -621,7 +621,7 @@ d_internal_option_name_all(
 
     // the positional name when asked for, or when it is the only one
     if ( ( ((_form & D_ARG_NAME_POSITIONAL) != 0u) &&
-           (_option->positional_name != NULL) )        ||
+           (_option->positional_name != NULL) ) ||
          ( (_option->short_names.count == 0u) &&
            (_option->long_names.count == 0u) ) )
     {

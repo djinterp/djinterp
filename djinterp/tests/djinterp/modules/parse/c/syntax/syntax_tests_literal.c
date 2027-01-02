@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/modules/parse/c/syntax/syntax_tests_literal.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./syntax_tests.h"  // corresponding header
 
@@ -173,7 +173,7 @@ d_internal_verdicts(
             ? ( (decoded.ok)            &&
                 (decoded.tokens == 1u)  &&
                 (decoded.count == 0u) )
-            : ( (decoded.code == row->code)                         &&
+            : ( (decoded.code == row->code) &&
                 ( (decoded.severity >= D_PARSE_SEVERITY_ERROR) ==
                   (!decoded.ok) ) );
 
@@ -467,7 +467,7 @@ d_tests_syntax_literal_values(void)
                       D_LEX_C23,
                       NULL,
                       &decoded);
-    D_TEST_REQUIRE( (decoded.literal.integer == 0x6162u)  &&
+    D_TEST_REQUIRE( (decoded.literal.integer == 0x6162u) &&
                     (decoded.literal.characters == 2u) );
 
     d_internal_decode("0x1'ffu",
@@ -488,7 +488,7 @@ d_tests_syntax_literal_values(void)
                       D_LEX_C23,
                       NULL,
                       &decoded);
-    D_TEST_REQUIRE( (decoded.literal.integer == 15u)  &&
+    D_TEST_REQUIRE( (decoded.literal.integer == 15u) &&
                     (decoded.literal.base == 8u) );
 
     d_internal_decode("1.5e1f",
@@ -516,7 +516,7 @@ d_tests_syntax_literal_values(void)
                       D_LEX_CPP23,
                       NULL,
                       &decoded);
-    D_TEST_REQUIRE( (decoded.ok)  &&
+    D_TEST_REQUIRE( (decoded.ok) &&
                     (decoded.literal.integer == 0x1F600u) );
 
     return true;

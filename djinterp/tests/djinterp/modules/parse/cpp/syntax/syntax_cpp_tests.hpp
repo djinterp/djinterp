@@ -28,7 +28,7 @@
 * path:      /tests/djinterp/modules/parse/cpp/syntax/syntax_cpp_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_CPP_PARSE_SYNTAX_CPP_TESTS_HPP
@@ -42,9 +42,9 @@
     #include <cstddef>  // std::size_t
     #include <cstring>  // std::strcmp, std::strlen
     // djinterp
-    #include "../../../../../../inc/djinterp/modules/parse/c/syntax/syntax_item.h"   // the interface
+    #include "../../../../../../inc/djinterp/modules/parse/c/syntax/syntax_item.h"  // the interface
     #include "../../../../../../inc/djinterp/modules/parse/c/syntax/syntax_group.h"  // d_syntax_group
-    #include "../../../../../../inc/djinterp/modules/parse/c/lang/c/lex_c.h"         // d_lex_c_create
+    #include "../../../../../../inc/djinterp/modules/parse/c/lang/c/lex_c.h"  // d_lex_c_create
 #endif  // DTEST_SPEC_MODE
 
 

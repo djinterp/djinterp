@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/parse/c/syntax/syntax_tests_lexer.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./syntax_tests.h"  // corresponding header
 
@@ -386,7 +386,7 @@ d_tests_syntax_lexer_c_directives(void)
                 D_LEX_OPT_KEYWORDS,
                 D_TOKEN_FLAG_MACRO_NAME,
                 &others);
-    D_TEST_REQUIRE( (names == 3u)  &&
+    D_TEST_REQUIRE( (names == 3u) &&
                     (others == 0u) );
 
     names = d_internal_lexer_flagged("/* note */ #define X 1",
@@ -583,7 +583,7 @@ d_tests_syntax_lexer_cpp_alternatives(void)
                                     D_LEX_CPP23,
                                     D_LEX_OPT_NONE,
                                     tokens);
-    D_TEST_REQUIRE( (count == 3u)  &&
+    D_TEST_REQUIRE( (count == 3u) &&
                     (tokens[1].kind == D_TOKEN_IDENTIFIER) );
 
     count = d_internal_lexer_tokens("R\"(a\\\nb)\"",

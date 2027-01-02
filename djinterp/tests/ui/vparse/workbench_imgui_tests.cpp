@@ -23,7 +23,7 @@
 * path:      /tests/ui/vparse/workbench_imgui_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.06
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../inc/ui/vparse/view.hpp"  // the unit under test
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER  // the floor its header has
@@ -46,7 +46,8 @@
 #include "../../../inc/ui/vparse/elements.hpp"  // install_renderers, heat_type
 #include "../../../inc/djinterp/tools/vparse/heat.hpp"  // DHeatSpace
 #include "../../../inc/djinterp/tools/vparse/run.hpp"   // part_names,
-                                                           // part_title
+                                                        // part_title
+
 
 namespace
 {
@@ -457,7 +458,7 @@ bool tests_workbench_imgui_sweep()
         }
     }
 
-    return ( (ui.errors() == 0)     &&
+    return ( (ui.errors() == 0) &&
              (ui.conflicts() == 0) );
 }
 
@@ -597,7 +598,7 @@ bool tests_workbench_imgui_click()
         }
     }
 
-    return ( (carried)           &&
+    return ( (carried) &&
              (ui.errors() == 0) );
 }
 

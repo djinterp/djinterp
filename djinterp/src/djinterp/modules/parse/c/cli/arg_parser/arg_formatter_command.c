@@ -17,7 +17,7 @@
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_formatter_command.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_formatter.h"  // corresponding header
 // std
@@ -646,7 +646,7 @@ d_internal_help_in_group(
     return ( (d_arg_internal_equal_cstr(groups->group,
                                         d_arg_option_group(_option)))  &&
              (d_arg_option_is_nonpositional(_option))                  &&
-             ( (groups->mode != (int)D_ARG_HELP_SUB)  ||
+             ( (groups->mode != (int)D_ARG_HELP_SUB) ||
                ( (_option != groups->command->help) &&
                  (_option != groups->command->help_all) ) ) );
 }

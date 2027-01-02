@@ -38,7 +38,7 @@
 * path:      /inc/djinterp/modules/parse/env/cli/arg_parser/env_arg_parser.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -451,7 +451,7 @@ TABLE OF CONTENTS
 // block does not compile without exceptions, and an exception crossing a C
 // frame is undefined.
 #ifndef D_ENV_ARG_PARSER_CPP_EXCEPTIONS
-    #if ( (D_ENV_LANG_USING_CPP)                &&                             \
+    #if ( (D_ENV_LANG_USING_CPP) &&                                            \
           ( defined(__cpp_exceptions)  ||                                      \
             defined(__EXCEPTIONS)      ||                                      \
             defined(_CPPUNWIND) ) )

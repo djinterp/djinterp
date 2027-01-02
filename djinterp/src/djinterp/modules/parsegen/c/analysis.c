@@ -8,7 +8,7 @@
 * path:      /src/djinterp/modules/parsegen/c/analysis.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parsegen/c/analysis.h"  // corresponding header
 // std
@@ -133,7 +133,7 @@ d_parsegen_facts_init_heap(
     const struct dj_parsegen_grammar* _grammar
 )
 {
-    if ( (!_facts)   ||
+    if ( (!_facts) ||
          (!_grammar) )
     {
         return -1;
@@ -953,7 +953,7 @@ d_internal_carry(
     const uint16_t                       carried = (uint16_t)(body->flags &
                                                               both);
 
-    if ( ((rule->flags & both) == carried)     &&
+    if ( ((rule->flags & both) == carried) &&
          (d_parse_charset_equal(&rule->first,
                                 &body->first)) )
     {

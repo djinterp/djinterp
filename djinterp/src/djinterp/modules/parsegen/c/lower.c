@@ -13,7 +13,7 @@
 * path:      /src/djinterp/modules/parsegen/c/lower.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parsegen/c/lower.h"  // corresponding header
 // std
@@ -23,7 +23,7 @@
 #include <stdlib.h>  // free
 #endif  // D_INTERNAL_PARSEGEN_GRAMMAR_HEAP
 // djinterp
-#include "../../../../../inc/djinterp/c/util/dhash.h"             // d_hash_fnv1a64_text
+#include "../../../../../inc/djinterp/c/util/dhash.h"  // d_hash_fnv1a64_text
 #include "../../../../../inc/djinterp/modules/parse/c/storage.h"  // d_parse_grow
 
 
@@ -658,7 +658,7 @@ d_internal_block_productions(
     for (uint32_t value = 0u; value < 256u; value++)
     {
         // a byte outside the class has no part in it
-        if ( (set != NULL)                                 &&
+        if ( (set != NULL) &&
              (!d_parse_charset_test(set,
                                     (unsigned char)value)) )
         {
@@ -677,9 +677,9 @@ d_internal_block_productions(
     {
         const uint32_t begin = _lower->sym_count;
 
-        if ( (!seen[id])                                                   ||
+        if ( (!seen[id]) ||
              ( (d_internal_push(_lower,
-                                id))             &&
+                                id)) &&
                (d_internal_production(_lower,
                                       begin,
                                       D_PARSEGEN_NO_HANDLE,
@@ -753,7 +753,7 @@ d_internal_counted(
     // the lead in front, then the run that many times
     if ( ( (_lead != 0u) &&
            (!d_internal_push(_lower,
-                             _lead)) )      ||
+                             _lead)) ) ||
          (!d_internal_repeat_range(_lower,
                                    _begin,
                                    _end,
@@ -958,7 +958,7 @@ d_internal_repeat_productions(
         // each count from the least to the greatest
         for (uint32_t count = minimum;
              ( (ok) &&
-             (count <= maximum) );
+               (count <= maximum) );
              count++)
         {
             ok = d_internal_counted(_lower,
@@ -1045,7 +1045,7 @@ d_internal_helper_productions(
 
         // a capture's one production carries its tag where a handle goes
         return ( (d_internal_items(_lower,
-                                   node->child))       &&
+                                   node->child)) &&
                  (d_internal_production(_lower,
                                         begin,
                                         (uint32_t)node->a,
@@ -1803,7 +1803,7 @@ d_internal_rules(
                    _lower,
                    in->rules[index].body,
                    D_PARSEGEN_NO_HANDLE,
-                   in->rules[index].body))             ||
+                   in->rules[index].body)) ||
              (!d_internal_body(_lower,
                                index,
                                mark))   )

@@ -49,14 +49,14 @@
     #include <stddef.h>   // size_t, NULL
     #include <string.h>   // memset, strcmp, strlen, strncmp
     // djinterp
-    #include "../../../../../../inc/djinterp/modules/parse/c/lang/c/lex_c.h"          // d_lex_c_create
-    #include "../../../../../../inc/djinterp/modules/parse/c/lang/cpp/lex_cpp.h"      // d_lex_cpp_create
-    #include "../../../../../../inc/djinterp/modules/parse/c/lex/lex_literal.h"       // d_lex_literal_decode_token
-    #include "../../../../../../inc/djinterp/modules/parse/c/lex/lex_scan.h"          // d_lex_tokenize
-    #include "../../../../../../inc/djinterp/modules/parse/c/lex/lex_unicode.h"       // d_lex_unicode_is_id_start
+    #include "../../../../../../inc/djinterp/modules/parse/c/lang/c/lex_c.h"  // d_lex_c_create
+    #include "../../../../../../inc/djinterp/modules/parse/c/lang/cpp/lex_cpp.h"  // d_lex_cpp_create
+    #include "../../../../../../inc/djinterp/modules/parse/c/lex/lex_literal.h"  // d_lex_literal_decode_token
+    #include "../../../../../../inc/djinterp/modules/parse/c/lex/lex_scan.h"  // d_lex_tokenize
+    #include "../../../../../../inc/djinterp/modules/parse/c/lex/lex_unicode.h"  // d_lex_unicode_is_id_start
     #include "../../../../../../inc/djinterp/modules/parse/c/source/source_reader.h"  // d_source_init
-    #include "../../../../../../inc/djinterp/modules/parse/c/syntax/syntax_group.h"   // d_syntax_group
-    #include "../../../../../../inc/djinterp/modules/parse/c/syntax/syntax_item.h"    // d_syntax_items_build_with
+    #include "../../../../../../inc/djinterp/modules/parse/c/syntax/syntax_group.h"  // d_syntax_group
+    #include "../../../../../../inc/djinterp/modules/parse/c/syntax/syntax_item.h"  // d_syntax_items_build_with
     // re_std
     #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t,
                                                                  // uint16_t,

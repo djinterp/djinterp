@@ -12,7 +12,7 @@
 * path:      /src/djinterp/modules/parsegen/c/lr_tables.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parsegen/c/lr.h"  // corresponding header
 // std
@@ -21,7 +21,7 @@
 #include <stdlib.h>   // bsearch, qsort, strtoul
 #include <string.h>   // memcmp, memcpy, memset, strcmp, strlen
 // djinterp
-#include "./lr_internal.h"  // the generator's state
+#include "./lr_internal.h"                             // the generator's state
 #include "../../../../../inc/djinterp/c/util/dhash.h"  // d_hash_fnv1a64_u64
 
 
@@ -364,7 +364,7 @@ d_internal_actions(
         // the end of input accepts in a start's accepting state
         for (uint32_t k = 0u; k < _build->g.start_count; k++)
         {
-            if ( (a->accept_state[k] == state)                         &&
+            if ( (a->accept_state[k] == state) &&
                  (d_internal_add_action(
                       _build,
                       &_result->actions,
@@ -378,7 +378,7 @@ d_internal_actions(
         }
 
         // LALR(1) and IELR(1) reduce on their lookaheads
-        if ( (_result->lalr != NULL)                                   &&
+        if ( (_result->lalr != NULL) &&
              (d_internal_reductions(_build,
                                     _result->lalr,
                                     state,
@@ -390,7 +390,7 @@ d_internal_actions(
         }
 
         // SLR(1) and LR(0) on FOLLOW or on everything
-        if ( (_result->lalr == NULL)                                   &&
+        if ( (_result->lalr == NULL) &&
              (d_internal_reduce_on(_build,
                                    _result,
                                    state,
@@ -544,14 +544,14 @@ d_internal_conflicts(
             uint32_t end = at;
 
             // the run's end
-            while ( (end < _result->action_index[state + 1u])     &&
+            while ( (end < _result->action_index[state + 1u]) &&
                     (actions[end].terminal == actions[at].terminal) )
             {
                 end++;
             }
 
             // two or more actions on one terminal conflict
-            if ( (end - at >= 2u)                                     &&
+            if ( (end - at >= 2u) &&
                  (d_internal_pairs(_build,
                                    _result,
                                    state,
@@ -1253,7 +1253,7 @@ d_internal_matches(
     return ( ( (d_internal_names_production(
                     _tables,
                     first,
-                    _conflict->first))                            &&
+                    _conflict->first)) &&
                (d_internal_names_production(
                     _tables,
                     second,
@@ -1261,7 +1261,7 @@ d_internal_matches(
              ( (d_internal_names_production(
                     _tables,
                     first,
-                    _conflict->second))                           &&
+                    _conflict->second)) &&
                (d_internal_names_production(
                     _tables,
                     second,
@@ -1731,7 +1731,7 @@ d_internal_same(
 
     *_what = "their symbols";
 
-    if ( ( (_g->names_size > 0u)                                    &&
+    if ( ( (_g->names_size > 0u) &&
            (memcmp(_tables->names,
                    _g->names,
                    _g->names_size) != 0) )      ||

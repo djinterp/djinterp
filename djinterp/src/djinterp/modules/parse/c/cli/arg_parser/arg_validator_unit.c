@@ -16,7 +16,7 @@
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_validator_unit.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_validator_extra.h"  // corresponding header
 // std
@@ -1225,7 +1225,7 @@ d_internal_units_sort(
         size_t                            place = index;
 
         // the greater names move up
-        while ( (place > 0u)                                         &&
+        while ( (place > 0u) &&
                 (d_internal_units_order(_units,
                                         _units->units[place - 1u].name,
                                         unit.name) > 0) )
@@ -1660,7 +1660,7 @@ d_internal_size_factor(
     }
 
     // a prefix, alone or with `b`, `i` or `ib` after it
-    if ( (!prefix)                                      ||
+    if ( (!prefix) ||
          ( (!binary)            &&
            (after.length > 0u)  &&
            (!d_arg_internal_equal_nocase_cstr(after,

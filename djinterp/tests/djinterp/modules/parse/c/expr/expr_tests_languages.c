@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/parse/c/expr/expr_tests_languages.c
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./expr_tests.h"  // corresponding header
 
@@ -348,15 +348,15 @@ d_tests_expr_dawk_cases(void)
                              &s,
                              "x + (i, j)",
                              D_TESTS_EXPR_LEX_DAWK);
-    ok =
-        d_tests_expr_expect(( (ok)                                            &&
-                              (run.status == D_PARSE_EXPR_ERROR)              &&
-                              (run.result.domain == D_PARSE_DIAG_DOMAIN_USER) &&
-                              (run.result.code == 8u)                         &&
-                              (run.result.span.offset == 4u)                  &&
-                              (run.result.span.length == 6u) ),
-                            "a list anywhere else is refused, at the list",
-                            __LINE__);
+    ok = d_tests_expr_expect(( (ok)                                &&
+                               (run.status == D_PARSE_EXPR_ERROR)  &&
+                               (run.result.domain ==
+                                    D_PARSE_DIAG_DOMAIN_USER)      &&
+                               (run.result.code == 8u)             &&
+                               (run.result.span.offset == 4u)      &&
+                               (run.result.span.length == 6u) ),
+                             "a list anywhere else is refused, at the list",
+                             __LINE__);
     d_parse_expr_term_release(&run.term);
     d_parse_expr_signature_release(&s);
 

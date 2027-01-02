@@ -27,7 +27,7 @@
 * path:      /tests/djinterp/modules/parse/c/settings/settings_tests.h
 * link(s):   /docs/djinterp/c/option/knob_and_option.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_C_PARSE_SETTINGS_TESTS_H
@@ -42,8 +42,8 @@
     #include <stdlib.h>   // setenv, _putenv
     #include <string.h>   // memset, strcmp, strlen
     // djinterp
-    #include "../../../../../../inc/djinterp/modules/parse/c/settings.h"     // the group
-    #include "../../../../../../inc/djinterp/modules/parse/c/expr/expr.h"    // the core
+    #include "../../../../../../inc/djinterp/modules/parse/c/settings.h"  // the group
+    #include "../../../../../../inc/djinterp/modules/parse/c/expr/expr.h"  // the core
     #include "../../../../../../inc/djinterp/c/option/option_env_registry.h"  // registries
     // re_std
     #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t

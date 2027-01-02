@@ -31,7 +31,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/cli/arg_parser/arg_completion.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -66,7 +66,7 @@ TABLE OF CONTENTS
 #include "./arg_command.hpp"  // DCommand, raise_out_of_memory
 #include "./arg_common.hpp"                                   // DStatus, DText,
                                                               // string_sink
-#include "../../../c/cli/arg_parser/arg_completion.h"         // d_arg_completion_script
+#include "../../../c/cli/arg_parser/arg_completion.h"  // d_arg_completion_script
 
 #if (D_INTERNAL_ARG_PARSER_COMPLETION == 1)
 

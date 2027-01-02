@@ -54,7 +54,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/token/token.hpp
 * link(s):   ch-parsing.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -238,7 +238,7 @@ NS_INTERNAL
     template<typename A,
              typename B,
              bool     BothTokens = ( is_token<A>::value &&
-                                      is_token<B>::value ),
+                                     is_token<B>::value ),
              typename             = void>
     struct tokens_compatible_helper : std::false_type
     {};

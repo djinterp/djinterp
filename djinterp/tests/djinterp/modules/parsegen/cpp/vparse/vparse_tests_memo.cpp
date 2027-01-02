@@ -17,7 +17,7 @@
 * path:      /tests/djinterp/modules/parsegen/cpp/vparse/vparse_tests_memo.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./vparse_tests.hpp"  // helpers, and the section declarations
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER  // the floor its header has
@@ -403,7 +403,8 @@ bool agrees_with_trace(
         if ( (ins.m_op == vp::peg::CALL) ||
              (ins.m_op == vp::peg::MEMO) )
         {
-            const int callee = where.m_owner[static_cast<std::size_t>(ins.m_arg)];
+            const int callee =
+                where.m_owner[static_cast<std::size_t>(ins.m_arg)];
 
             // a call of a rule
             if (callee >= 0)
@@ -521,14 +522,15 @@ bool tests_memo_layout()
     // the same program, but for the calls to the chosen rules
     for (std::size_t at = 0u; at < nested.size(); at++)
     {
-        const bool to_chosen = ( (nested[at].m_op == CALL) &&
-                                 (std::find(chosen.begin(),
-                                            chosen.end(),
-                                            nested[at].m_arg) != chosen.end()) );
+        const bool to_chosen =
+            ( (nested[at].m_op == CALL) &&
+              (std::find(chosen.begin(),
+                         chosen.end(),
+                         nested[at].m_arg) != chosen.end()) );
 
         // a MEMO where a chosen call was, and the instruction elsewhere
         if ( (memo[at].m_op != (to_chosen ? static_cast<int>(MEMO)
-                                        : nested[at].m_op))  ||
+                                        : nested[at].m_op)) ||
              (memo[at].m_arg != nested[at].m_arg) )
         {
             return false;
@@ -624,7 +626,7 @@ bool tests_memo_profile()
     const outcome alone = counted(nested,
                                   input);
 
-    return ( (counts.m_steps == alone.counts.m_steps)                &&
+    return ( (counts.m_steps == alone.counts.m_steps) &&
              (counts.m_revisits_at.size() == (input.size() + 1u)) );
 }
 
@@ -867,7 +869,7 @@ bool tests_memo_choice()
                                               "((1+2)*3)/4-5");
 
     // Sum, Prod and Atom, and nothing in the factored grammar
-    if ( (chosen != expected)                                    ||
+    if ( (chosen != expected) ||
          (!vp::peg::worth_memoizing(flat.counts).empty()) )
     {
         return false;

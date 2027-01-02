@@ -14,7 +14,7 @@
 * path:      /src/djinterp/modules/parsegen/c/lr_automaton.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parsegen/c/lr.h"  // corresponding header
 // std
@@ -1286,7 +1286,7 @@ d_internal_walk(
                 d_parsegen_lr_internal_vec_push(_build,
                                                 _lookback);
 
-            if ( (!back)                       ||
+            if ( (!back) ||
                  (state == D_PARSEGEN_LR_NONE) )
             {
                 return -1;
@@ -1309,7 +1309,7 @@ d_internal_walk(
                                                   symbol);
 
             // (state, symbol) includes the goto when the rest is nullable
-            if ( (symbol >= g->terminals)          &&
+            if ( (symbol >= g->terminals) &&
                  (g->item_rest_nullable[item + 1u]) )
             {
                 uint64_t* const pair = (uint64_t*)
@@ -1320,7 +1320,7 @@ d_internal_walk(
                                                    state,
                                                    symbol);
 
-                if ( (!pair)                    ||
+                if ( (!pair) ||
                      (go == D_PARSEGEN_LR_NONE) )
                 {
                     return -1;
@@ -1459,7 +1459,7 @@ d_parsegen_lr_internal_lalr(
                          &includes,
                          gotos,
                          &index,
-                         &edges) != 0)                      ||
+                         &edges) != 0) ||
          (d_parsegen_lr_internal_digraph(_build,
                                          gotos,
                                          index,

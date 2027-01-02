@@ -52,7 +52,7 @@
 * link(s):   /docs/djinterp/c/option/knob_and_option.html
 *            /docs/djinterp/modules/parsegen/c/BINARIZED.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.27
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -73,14 +73,14 @@ TABLE OF CONTENTS
 
 // djinterp
 #include "../../../c/djinterp.h"                    // framework root
-#include "../config/c/cfg_parsegen.h"               // D_INTERNAL_PARSEGEN_SETTINGS
-#include "../../../c/option/option_env.h"           // dj_option_env, the djin's tables
+#include "../config/c/cfg_parsegen.h"  // D_INTERNAL_PARSEGEN_SETTINGS
+#include "../../../c/option/option_env.h"  // dj_option_env, the djin's tables
 #include "../../../c/option/option_env_registry.h"  // dj_option_env_registry
 #include "./glr_options.h"                          // the caps' defaults
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // uint32_t
 
-#if ( (D_INTERNAL_PARSEGEN_SETTINGS == 1)  &&                                  \
+#if ( (D_INTERNAL_PARSEGEN_SETTINGS == 1) &&                                   \
       defined(INT64_MAX) )
 
 

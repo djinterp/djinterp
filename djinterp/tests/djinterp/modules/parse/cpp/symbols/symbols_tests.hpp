@@ -21,7 +21,7 @@
 * path:      /tests/djinterp/modules/parse/cpp/symbols/symbols_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.28
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_PARSE_SYMBOLS_TESTS_HPP
@@ -41,7 +41,7 @@
 #include "../../../../../../inc/djinterp/modules/parse/cpp/parsers/cpp/cross_ref.hpp"  // DCrossRef, DCrossRefEntry
 #include "../../../../../../inc/djinterp/modules/parse/cpp/symbol_model.hpp"  // DSymbolData, symbol_flag
 #include "../../../../../../inc/djinterp/modules/parse/cpp/symbol_sink.hpp"  // DSymbolSink
-#include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"       // D_TEST_REQUIRE
+#include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // D_TEST_REQUIRE
 #endif  // DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
 #include "../../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module

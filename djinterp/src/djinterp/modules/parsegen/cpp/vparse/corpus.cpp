@@ -18,7 +18,7 @@
 * path:      /src/djinterp/modules/parsegen/cpp/vparse/corpus.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "djinterp/modules/parsegen/cpp/vparse/corpus.hpp"  // corresponding header
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER  // the floor its header has
@@ -599,7 +599,7 @@ std::vector<DSample> generate(
                    _rules);
 
     // nothing to walk from
-    if ( (_rules.empty())          ||
+    if ( (_rules.empty()) ||
          (w.m_heights[0] == NONE) )
     {
         return out;
@@ -786,7 +786,7 @@ DComparison compare(
         out.m_first_steps  += one.m_first.m_steps;
         out.m_second_steps += one.m_second.m_steps;
         out.m_matched      += ( (one.m_first.m_ok) &&
-                              (one.m_second.m_ok) ) ? 1u : 0u;
+                                (one.m_second.m_ok) ) ? 1u : 0u;
 
         // the two said different things
         if ( (one.m_first.m_ok != one.m_second.m_ok)              ||

@@ -25,9 +25,9 @@
 * path:      /tests/djinterp/tools/vparse/cli_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.30
 *******************************************************************************/
-#include "../../../../src/djinterp/tools/vparse/cli/cli.hpp"     // the unit under test
+#include "../../../../src/djinterp/tools/vparse/cli/cli.hpp"  // the unit under test
 #include "../../../../src/djinterp/tools/vparse/cli/report.hpp"  // json_quote
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER  // the floor its header has
 
@@ -1733,7 +1733,7 @@ bool tests_cli_compare()
                                                input });
 
         // an input the two do not disagree on
-        if ( (full.status != cli::DExitStatus::PASSED)        ||
+        if ( (full.status != cli::DExitStatus::PASSED) ||
              (short_of.status != cli::DExitStatus::NO_MATCH) )
         {
             return false;
@@ -1860,7 +1860,7 @@ bool tests_cli_memoize()
                                         wb::utf8_from_path(runs[0].m_folder) });
 
     return ( (has(saved.out,
-                  "memo           Sum, Prod; "))              &&
+                  "memo           Sum, Prod; ")) &&
              (has(again.out,
                   "memo           Sum, Prod; ")) );
 }

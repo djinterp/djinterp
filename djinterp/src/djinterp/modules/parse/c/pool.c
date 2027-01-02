@@ -8,14 +8,14 @@
 * path:      /src/djinterp/modules/parse/c/pool.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parse/c/pool.h"  // corresponding header
 // std
 #include <string.h>  // memset, memcpy, memcmp, strlen
 // djinterp
 #include "../../../../../inc/djinterp/c/dckdint.h"                // d_ckd_mul
-#include "../../../../../inc/djinterp/c/util/dhash.h"             // d_hash_fnv1a64_fold
+#include "../../../../../inc/djinterp/c/util/dhash.h"  // d_hash_fnv1a64_fold
 #include "../../../../../inc/djinterp/modules/parse/c/storage.h"  // d_parse_grow
 #if (D_INTERNAL_PARSE_POOL_HEAP == 1)
 #include <stdlib.h>  // malloc, free

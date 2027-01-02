@@ -31,7 +31,7 @@
 * path:      /tests/djinterp/modules/parse/cpp/free/free_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.07
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSE_FREE_TESTS_
@@ -47,7 +47,7 @@
 //   the functional companion), plus the DTest authoring + runner surface.
 //   NOTE: include paths are rooted at the djinterp include directory; adjust to
 //   match your build tree.
-#include "djinterp/modules/parse/cpp/parser/free.hpp"     // the strata
+#include "djinterp/modules/parse/cpp/parser/free.hpp"   // the strata
 #include "djinterp/modules/test/cpp/test_defaults.hpp"  // DTest
 
 NS_DJINTERP
@@ -182,7 +182,13 @@ struct DTimes2  { int operator()(int _x) const { return (_x * 2); } };
 struct DPlus100 { int operator()(int _x) const { return (_x + 100); } };
 
 // to_code : char -> int (the element's code)
-struct to_code { int operator()(char _c) const { return static_cast<int>(_c); } };
+struct to_code
+{
+    int operator()(char _c) const
+    {
+        return static_cast<int>(_c);
+    }
+};
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                V.   SECTION BLOCK-PROVIDERS                             ///

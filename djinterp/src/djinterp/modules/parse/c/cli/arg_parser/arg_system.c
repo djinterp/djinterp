@@ -21,7 +21,7 @@
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_system.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./arg_internal.h"  // corresponding header
 // std
@@ -48,7 +48,7 @@
     #include <wchar.h>      // wchar_t, _wfopen, _wfopen_s
 #endif
 #if ( (D_ENV_ARG_PARSER_COMMAND_LINE ==                                        \
-       D_ENV_ARG_PARSER_COMMAND_LINE_WINDOWS)      &&                          \
+       D_ENV_ARG_PARSER_COMMAND_LINE_WINDOWS) &&                               \
       (D_INTERNAL_ARG_PARSER_WIDE_ARGV == 1) )
     #ifndef WIN32_LEAN_AND_MEAN
         #define WIN32_LEAN_AND_MEAN

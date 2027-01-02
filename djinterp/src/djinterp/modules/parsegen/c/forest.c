@@ -23,7 +23,7 @@
 * path:      /src/djinterp/modules/parsegen/c/forest.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parsegen/c/glr.h"  // corresponding header
 // std
@@ -379,7 +379,7 @@ d_internal_node_value(
         // a family's weight from the hook, or the semiring's one; an
         // intermediate node's weighs one, as its production's is on the
         // family that completes it
-        if ( (_semiring->family != NULL)                              &&
+        if ( (_semiring->family != NULL) &&
              ((node->flags & D_PARSEGEN_FOREST_INTERMEDIATE) == 0u) )
         {
             _semiring->family(_semiring->ctx,
@@ -513,7 +513,7 @@ d_internal_binarized(
     const struct dj_parsegen_forest_family* _family
 )
 {
-    return ( (_family->child_count == 2u)                                &&
+    return ( (_family->child_count == 2u) &&
              ((_forest->nodes[_forest->children[_family->first_child +
                                                 1u]].flags &
                D_PARSEGEN_FOREST_INTERMEDIATE) != 0u) ) ? 1 : 0;
@@ -592,7 +592,7 @@ d_internal_runs_walk(
 
         // a family of an intermediate node has two children, and the run
         // has room for them
-        if ( (f->child_count != 2u)          ||
+        if ( (f->child_count != 2u) ||
              (at->depth + 2u > _longest) )
         {
             return -1;

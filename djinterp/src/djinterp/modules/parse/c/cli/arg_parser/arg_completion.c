@@ -17,7 +17,7 @@
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_completion.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_completion.h"  // corresponding header
 // std
@@ -245,8 +245,8 @@ d_internal_complete_flags(
     }
 
     // extra arguments kept
-    if ( ( (extras != (int)D_ARG_EXTRAS_ERROR)                &&
-           (extras != (int)D_ARG_EXTRAS_ERROR_IMMEDIATELY) )   ||
+    if ( ( (extras != (int)D_ARG_EXTRAS_ERROR) &&
+           (extras != (int)D_ARG_EXTRAS_ERROR_IMMEDIATELY) ) ||
          (_command->prefix_command != (int)D_ARG_PREFIX_OFF) )
     {
         _out[length++] = 'e';

@@ -18,7 +18,7 @@
 * path:      /src/djinterp/modules/parsegen/c/kbest.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parsegen/c/glr.h"  // corresponding header
 // std
@@ -218,7 +218,7 @@ d_internal_push(
     n->heap_count++;
 
     // sift up: the entry rises past every parent it comes before
-    while ( (at > 0u)                                                &&
+    while ( (at > 0u) &&
             (d_internal_before(_kb,
                                _entry,
                                &n->heap[(at - 1u) / 2u])) )
@@ -264,7 +264,7 @@ d_internal_pop(
         }
 
         // the better of the two children
-        if ( (child + 1u < n->heap_count)                     &&
+        if ( (child + 1u < n->heap_count) &&
              (d_internal_before(_kb,
                                 &n->heap[child + 1u],
                                 &n->heap[child])) )
@@ -290,7 +290,7 @@ d_internal_pop(
     }
 
     // room for one more found derivation
-    if ( (n->found_count == n->found_capacity)               &&
+    if ( (n->found_count == n->found_capacity) &&
          (d_internal_grow(_kb->arena,
                           (void**)&n->found,
                           n->found_count,
@@ -504,7 +504,7 @@ d_internal_successors(
         const uint32_t child = _kb->forest->children[family->first_child + c];
         const uint32_t rank  = _kb->pool[last.ranks + c] + 1u;
 
-        if ( (_kb->nodes[child].found_count > rank)            &&
+        if ( (_kb->nodes[child].found_count > rank) &&
              (d_internal_candidate(_kb,
                                    _node,
                                    last.family,
@@ -722,7 +722,7 @@ d_parsegen_kbest_get(
     }
 
     // the rank asked for, found on demand
-    if ( (kb->nodes[_node].found_count == 0u)           ||
+    if ( (kb->nodes[_node].found_count == 0u) ||
          (d_internal_ensure(kb,
                             _node,
                             _rank) != 0) )

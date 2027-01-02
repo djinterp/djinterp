@@ -8,7 +8,7 @@
 * path:      /src/djinterp/modules/parsegen/c/rulesets.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parsegen/c/rulesets.h"  // corresponding header
 // std
@@ -74,7 +74,7 @@ d_internal_terminal(
                    (value < 256u) );
                  value++)
             {
-                if ( (!_sets->tokens)                                 &&
+                if ( (!_sets->tokens) &&
                      (d_parse_charset_test(set,
                                            (unsigned char)value)) )
                 {
@@ -457,7 +457,7 @@ d_internal_bind(
                                                       1u,
                                                       1u);
 
-    if ( (!sets)  ||
+    if ( (!sets) ||
          (!flags) )
     {
         return -1;
@@ -526,7 +526,7 @@ d_internal_firsts(
             changed |= d_parsegen_termset_unite(&_sets->rule_first[index],
                                                 &_sets->node_first[body]);
 
-            if ( (_sets->node_nullable[body])   &&
+            if ( (_sets->node_nullable[body]) &&
                  (!_sets->rule_nullable[index]) )
             {
                 _sets->rule_nullable[index] = 1u;

@@ -23,7 +23,7 @@
 * path:      /src/djinterp/modules/parse/c/mdoc/mdoc_roff.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./mdoc_internal.h"  // corresponding header
 // std
@@ -2059,7 +2059,7 @@ d_internal_md_split(
                                                            word);
 
         // a word a tab touches calls no macro
-        word->bare = (uint8_t)( (_tabs)                                &&
+        word->bare = (uint8_t)( (_tabs) &&
                                 ( ( (word->from > 0u) &&
                                     (_p->line[word->from - 1u] == '\t') ) ||
                                   ( (word->to < _p->size) &&
@@ -2334,11 +2334,13 @@ d_internal_md_strings(
             return;
         }
 
-        string->name        = d_internal_md_copy(_p->reader,
-                                                 _p->line + name,
-                                                 name_size);
-        string->name_size   = name_size;
-        string->next        = (struct dj_internal_md_string*)_p->reader->strings;
+        string->name      = d_internal_md_copy(_p->reader,
+                                               _p->line + name,
+                                               name_size);
+        string->name_size = name_size;
+        string->next      =
+            (struct dj_internal_md_string*)_p->reader->strings;
+
         _p->reader->strings = string;
     }
 

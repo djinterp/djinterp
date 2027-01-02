@@ -24,7 +24,7 @@
 * path:      /tests/djinterp/tools/vparse/workbench_core_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./tool_tests.hpp"  // the suite's harness and grammars
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER  // the floor its header has
@@ -37,7 +37,7 @@
 #include <utility>       // std::pair
 #include <vector>        // std::vector
 // djinterp
-#include "djinterp/modules/parsegen/cpp/vparse/peg.hpp"      // peg::CALL, peg::MEMO
+#include "djinterp/modules/parsegen/cpp/vparse/peg.hpp"  // peg::CALL, peg::MEMO
 #include "djinterp/modules/parsegen/cpp/vparse/session.hpp"  // DSession, for the programs
                                                  // it builds
 // vparse
@@ -495,7 +495,7 @@ bool tests_workbench_store()
                 {
                     for (std::vector<std::string>& row : each->m_rows)
                     {
-                        if ( (row.size() == 2u)      &&
+                        if ( (row.size() == 2u) &&
                              ( (row[0] == "when")  ||
                                (row[0] == "time")  ||
                                (row[0] == "origin") ) )
@@ -770,7 +770,7 @@ bool tests_workbench_profile()
             }
 
             // a count the map does not give
-            if ( (counts.m_rules[index].m_steps != steps)        ||
+            if ( (counts.m_rules[index].m_steps != steps) ||
                  (counts.m_rules[index].m_arrivals != arrivals) )
             {
                 return false;

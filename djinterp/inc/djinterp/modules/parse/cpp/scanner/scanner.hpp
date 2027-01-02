@@ -70,7 +70,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/scanner/scanner.hpp
 * link(s):   ch-parsing.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -575,7 +575,7 @@ NS_INTERNAL
     template<typename A,
              typename B,
              bool     BothScanners = ( is_scanner<A>::value &&
-                                        is_scanner<B>::value ),
+                                       is_scanner<B>::value ),
              typename = void>
     struct scanners_share_input_helper : std::false_type
     {};
@@ -595,7 +595,7 @@ NS_INTERNAL
     template<typename A,
              typename B,
              bool     BothScanners = ( is_scanner<A>::value &&
-                                        is_scanner<B>::value ),
+                                       is_scanner<B>::value ),
              typename = void>
     struct scanners_share_items_helper : std::false_type
     {};

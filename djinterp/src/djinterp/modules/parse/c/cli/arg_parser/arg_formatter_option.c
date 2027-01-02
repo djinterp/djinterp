@@ -16,7 +16,7 @@
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_formatter_option.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_formatter.h"  // corresponding header
 // std
@@ -893,12 +893,12 @@ d_internal_help_short_column(
                  ? d_arg_buffer_append_text(_out,
                                             d_arg_buffer_text(&_names->shorts))
                  : status;
-        status = ( (status == D_ARG_OK)         &&
+        status = ( (status == D_ARG_OK) &&
                    (_names->longs.length == 0u) )
                  ? d_arg_buffer_append_text(_out,
                                             _opts)
                  : status;
-        status = ( (status == D_ARG_OK)        &&
+        status = ( (status == D_ARG_OK) &&
                    (_names->longs.length > 0u) )
                  ? d_arg_buffer_append_char(_out,
                                             ',')

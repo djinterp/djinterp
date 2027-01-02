@@ -13,7 +13,7 @@
 * path:      /src/ui/vparse/view.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.22
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../inc/ui/vparse/view.hpp"  // corresponding header
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER  // the floor the header has
@@ -413,8 +413,10 @@ element_template detail(
     return column({
         row({ label("Run " + std::to_string(run.m_id),
                     with("tone", "heading")),
-              label(((run.m_request.m_frontend == "ebnf") ? "EBNF" : "notation") +
-                        std::string(", ") + run.m_when,
+              label(std::string((run.m_request.m_frontend == "ebnf")
+                                    ? "EBNF, "
+                                    : "notation, ") +
+                        run.m_when,
                     with("tone", "muted")) }),
         label(headline(run),
               with("tone", succeeded(run) ? "ok" : "error")("wrap", true)),

@@ -19,7 +19,7 @@
 * path:      /src/ui/vparse/elements_imgui.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.08
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../inc/ui/vparse/elements.hpp"  // corresponding header
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER  // the floor the header has
@@ -43,8 +43,9 @@
 #include "uxoxo/cpp/templates/realize.hpp"             // set_renderer
 // vparse
 #include "../../../inc/djinterp/tools/vparse/heat.hpp"  // DHeatSpace,
-                                                              // heat_scene,
-                                                              // heat_overlay
+                                                        // heat_scene,
+                                                        // heat_overlay
+
 
 namespace vparse
 {
@@ -258,7 +259,7 @@ void draw_table(
     const auto     hit   = _run.m_parts.find(_part);
     const DListing  none;
     const DListing& shown = ( (trace) ||
-                             (hit == _run.m_parts.end()) ) ? none
+                              (hit == _run.m_parts.end()) ) ? none
                                                          : hit->second;
 
     static const std::vector<std::string> trace_columns = {
@@ -708,7 +709,8 @@ void draw_tape(
                                                : _run.m_request.m_input;
     const DParsePass&       pass    = _grammar ? _run.m_reading
                                                : _run.m_recognition;
-    const vp::peg::DProgram& program = _grammar ? _run.m_reader : _run.m_program;
+    const vp::peg::DProgram& program = _grammar ? _run.m_reader
+                                                : _run.m_program;
 
     ImGui::PushID(_grammar ? "grammar_tape" : "input_tape");
 
@@ -832,8 +834,9 @@ void draw_tape(
     const bool hovered = ImGui::IsItemHovered();
     const bool clicked = ImGui::IsItemClicked();
 
-    const int far    = ( (pass.m_ran) && (!pass.m_matched) ) ? pass.m_far.m_offset
-                                                         : -1;
+    const int far    = ( (pass.m_ran) && (!pass.m_matched) )
+                           ? pass.m_far.m_offset
+                           : -1;
     const int cursor = (step >= 0)
                            ? pass.m_trace[static_cast<std::size_t>(step)].m_off
                            : -1;
@@ -1103,8 +1106,9 @@ heat_click draw_heat(
 
     const ui::DFieldCell           cell = hit.hovered.value();
     const std::vector<std::size_t> at   = { cell.col, cell.row };
-    const std::size_t from = static_cast<std::size_t>(cell.col) * space.m_bucket;
-    std::string       place;
+    const std::size_t              from =
+        static_cast<std::size_t>(cell.col) * space.m_bucket;
+    std::string                    place;
 
     // one character per column: where it is; otherwise the range
     if (space.m_bucket == 1)

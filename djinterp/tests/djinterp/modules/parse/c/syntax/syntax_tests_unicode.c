@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/parse/c/syntax/syntax_tests_unicode.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./syntax_tests.h"  // corresponding header
 
@@ -81,7 +81,7 @@ d_internal_utf8_reference(
 )
 {
     // nothing, or one byte of ASCII
-    if ( (_length == 0u)       ||
+    if ( (_length == 0u) ||
          (_bytes[0] < 0x80u) )
     {
         *_point = (_length > 0u) ? _bytes[0] : 0u;
@@ -96,7 +96,7 @@ d_internal_utf8_reference(
             &dj_internal_utf8_rows[at];
 
         // a lead outside the row's
-        if ( (_bytes[0] < row->lead_low)  ||
+        if ( (_bytes[0] < row->lead_low) ||
              (_bytes[0] > row->lead_high) )
         {
             continue;
@@ -157,8 +157,8 @@ d_internal_utf8_agree(
                                                        _length,
                                                        &reference);
 
-    return ( (got == want)        &&
-             ( (got == 0u)        ||
+    return ( (got == want) &&
+             ( (got == 0u) ||
                (decoded == reference) ) );
 }
 
@@ -212,7 +212,7 @@ d_internal_scan(
                           &_scan->sink);
 
     // each token, while there is room
-    while ( (_scan->count < D_INTERNAL_SCAN_TOKENS)               &&
+    while ( (_scan->count < D_INTERNAL_SCAN_TOKENS) &&
             (d_lex_next(lexer,
                         &_scan->tokens[_scan->count])) )
     {
@@ -241,7 +241,7 @@ d_internal_has(
     for (uint32_t at = 0u; at < _scan->sink.count; ++at)
     {
         // the code, from the lexer
-        if ( ((int)_scan->items[at].code == _code)                     &&
+        if ( ((int)_scan->items[at].code == _code) &&
              (_scan->items[at].domain == D_PARSE_DIAG_DOMAIN_LEX) )
         {
             return true;
@@ -424,7 +424,7 @@ d_tests_syntax_unicode_names(void)
                     true,
                     D_LEX_CPP23,
                     0u);
-    D_TEST_REQUIRE( (scan.count == 1u)                  &&
+    D_TEST_REQUIRE( (scan.count == 1u) &&
                     (d_internal_has(&scan,
                                     D_LEX_ERR_NOT_NFC)) );
 
@@ -433,7 +433,7 @@ d_tests_syntax_unicode_names(void)
                     false,
                     D_LEX_C11,
                     0u);
-    D_TEST_REQUIRE( (scan.count == 1u)                   &&
+    D_TEST_REQUIRE( (scan.count == 1u) &&
                     (!d_internal_has(&scan,
                                      D_LEX_ERR_NOT_NFC)) );
 
@@ -454,7 +454,7 @@ d_tests_syntax_unicode_names(void)
                     false,
                     D_LEX_C23,
                     0u);
-    D_TEST_REQUIRE( (scan.count == 1u)                          &&
+    D_TEST_REQUIRE( (scan.count == 1u) &&
                     (d_internal_has(&scan,
                                     D_LEX_ERR_UNIVERSAL_NAME)) );
 
@@ -473,7 +473,7 @@ d_tests_syntax_unicode_names(void)
                     true,
                     D_LEX_CPP23,
                     0u);
-    D_TEST_REQUIRE( (scan.count == 1u)  &&
+    D_TEST_REQUIRE( (scan.count == 1u) &&
                     (scan.sink.count == 0u) );
 
     d_internal_scan(&scan,
@@ -488,7 +488,7 @@ d_tests_syntax_unicode_names(void)
                     true,
                     D_LEX_CPP23,
                     0u);
-    D_TEST_REQUIRE( (scan.count == 1u)  &&
+    D_TEST_REQUIRE( (scan.count == 1u) &&
                     (scan.sink.count == 0u) );
 
     return true;
@@ -529,7 +529,7 @@ d_tests_syntax_unicode_encoding(void)
                     false,
                     D_LEX_C23,
                     0u);
-    D_TEST_REQUIRE( (scan.count == 3u)                           &&
+    D_TEST_REQUIRE( (scan.count == 3u) &&
                     (d_internal_has(&scan,
                                     D_LEX_ERR_STRAY_CHARACTER)) );
 

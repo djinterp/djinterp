@@ -20,7 +20,7 @@
 * path:      /tests/ui/vparse/workbench_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.06
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../inc/ui/vparse/view.hpp"  // the unit under test
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER  // the floor its header has
@@ -39,8 +39,9 @@
 #include "../../../inc/ui/vparse/elements.hpp"  // listing_type, tape_type, heat_type
 #include "../../djinterp/tools/vparse/tool_tests.hpp"  // the suite's harness and grammars
 #include "../../../inc/djinterp/tools/vparse/run.hpp"  // execute,
-                                                          // headline,
-                                                          // part_listing
+                                                       // headline,
+                                                       // part_listing
+
 
 namespace
 {
@@ -412,7 +413,7 @@ bool tests_workbench_face()
     }
 
     // run 2 is selected, and compared with run 1
-    return ( (listed(two, wb::heat_type()->name, "run=2"))  &&
+    return ( (listed(two, wb::heat_type()->name, "run=2")) &&
              (listed(two, wb::heat_type()->name, "other=1")) );
 }
 

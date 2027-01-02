@@ -31,7 +31,7 @@
 * path:      /src/ui/vparse/plugin.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.22
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../inc/ui/vparse/view.hpp"  // model, make_model, view,
                                             // update, find_run
@@ -55,12 +55,11 @@
                                                        // imgui_frame
 #include <uxoxo/cpp/templates/realize.hpp>             // realize
 // vparse
-#include "../../../inc/ui/vparse/elements.hpp"  // install_renderers,
-                                                // apply_theme
-#include "../../../inc/ui/vparse/host.hpp"      // host_open, host_name,
-                                                // host_begin_frame
-#include "../../../inc/djinterp/tools/vparse/run.hpp"    // the frontend a
-                                                         // file names
+#include "../../../inc/ui/vparse/elements.hpp"           // install_renderers,
+                                                         // apply_theme
+#include "../../../inc/ui/vparse/host.hpp"  // host_open, host_name,
+                                            // host_begin_frame
+#include "../../../inc/djinterp/tools/vparse/run.hpp"    // frontend_for_file
 #include "../../../inc/djinterp/tools/vparse/store.hpp"  // list_saved,
                                                          // files by name
 

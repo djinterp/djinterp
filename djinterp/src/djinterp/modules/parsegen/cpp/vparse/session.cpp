@@ -16,7 +16,7 @@
 * path:      /src/djinterp/modules/parsegen/cpp/vparse/session.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "djinterp/modules/parsegen/cpp/vparse/session.hpp"  // corresponding header
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER  // the floor its header has
@@ -235,7 +235,7 @@ bool compile_ebnf(
                                  &compiled,
                                  &_error);
 
-    if ( (!compiled)      &&
+    if ( (!compiled) &&
          (_error.empty()) )
     {
         _error = "could not compile the grammar";

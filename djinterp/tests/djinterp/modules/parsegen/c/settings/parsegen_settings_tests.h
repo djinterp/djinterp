@@ -30,7 +30,7 @@
 * link(s):   /docs/djinterp/c/option/knob_and_option.html
 *            /docs/djinterp/modules/parsegen/c/BINARIZED.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.27
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_C_PARSEGEN_SETTINGS_TESTS_H
@@ -46,9 +46,9 @@
     #include <string.h>   // memset, strcmp, strlen
     // djinterp
     #include "../../../../../../inc/djinterp/modules/parsegen/c/settings.h"  // the group
-    #include "../../../../../../inc/djinterp/modules/parsegen/c/abnf.h"      // the fixtures' tables
-    #include "../../../../../../inc/djinterp/modules/parsegen/c/glr.h"       // the parse
-    #include "../../../../../../inc/djinterp/c/memory/arena.h"               // the parse's arena
+    #include "../../../../../../inc/djinterp/modules/parsegen/c/abnf.h"  // the fixtures' tables
+    #include "../../../../../../inc/djinterp/modules/parsegen/c/glr.h"  // the parse
+    #include "../../../../../../inc/djinterp/c/memory/arena.h"  // the parse's arena
     #include "../../../../../../inc/djinterp/c/option/option_env_registry.h"  // registries
     // re_std
     #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t

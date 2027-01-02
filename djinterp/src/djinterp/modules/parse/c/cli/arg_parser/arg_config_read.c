@@ -27,7 +27,7 @@
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_config_read.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_config.h"  // corresponding header
 // std
@@ -213,7 +213,7 @@ d_internal_config_ml_close(
         // not three quotes here, or escaped ones
         if ( (!d_internal_config_triple(_text,
                                         pos,
-                                        _quote))      ||
+                                        _quote)) ||
              ( (_quote == '"') &&
                (d_internal_config_ml_escaped(_text,
                                              pos)) ) )
@@ -230,7 +230,7 @@ d_internal_config_ml_close(
         size_t       rest  = end;
 
         // past the blanks after them
-        while ( (rest < _text.length)          &&
+        while ( (rest < _text.length) &&
                 ( (_text.data[rest] == ' ')   ||
                   (_text.data[rest] == '\t')  ||
                   (_text.data[rest] == '\r') ) )
@@ -750,7 +750,7 @@ d_internal_config_merge(
 
     // a separator between the groups
     if ( ( (several) ||
-           (_duplicates) )                                  &&
+           (_duplicates) ) &&
          (d_internal_config_separated(_match,
                                       _entry)) )
     {
@@ -976,7 +976,7 @@ d_internal_config_unquote(
                                           _error);
     }
     else if ( ( (front == _quoting->literal_quote) ||
-                (front == '`') )                     &&
+                (front == '`') ) &&
               (back == front) )
     {
         status = d_arg_buffer_append_text(_out,
@@ -1338,7 +1338,7 @@ d_internal_config_open(
     // after a section's end, or not
     if (status == D_ARG_OK)
     {
-        status = ( (items->count > 0u)                         &&
+        status = ( (items->count > 0u) &&
                    (d_arg_internal_equal_cstr(
                         items->items[items->count - 1u].name,
                         "--")) )
@@ -1867,7 +1867,7 @@ d_internal_config_values(
                          (_reader->ini_array) );
 
     // a list, split at the separator
-    if ( (lists)                                         &&
+    if ( (lists) &&
          (d_pack_text_find(_value,
                            _reader->array_separator,
                            0u) != NPOS) )
@@ -1878,7 +1878,7 @@ d_internal_config_values(
     }
 
     // a list, split at whitespace
-    if ( (lists)                            &&
+    if ( (lists) &&
          (d_pack_text_find(_value,
                            ' ',
                            0u) != NPOS) )
@@ -2507,7 +2507,7 @@ d_internal_config_place(
         (format->max_layers > 0) ? (size_t)format->max_layers : 0u;
 
     // nested too deeply, or outside the section asked for
-    if ( (_item->parents.count > layers)          ||
+    if ( (_item->parents.count > layers) ||
          (!d_internal_config_enter(_reader,
                                    _item)) )
     {
@@ -2713,7 +2713,7 @@ d_internal_config_start(
 {
     const bool                ini =
         ( ( (_format->array_start == '\0') ||
-            (_format->array_start == ' ') )                &&
+            (_format->array_start == ' ') ) &&
           (_format->array_start == _format->array_end) );
     const struct dj_pack_text top =
         d_arg_internal_span(dj_internal_default_section,
@@ -2784,7 +2784,7 @@ d_arg_config_from_text_default(
     int                                  status = D_ARG_OK;
 
     // each line in turn
-    while ( (status == D_ARG_OK)                         &&
+    while ( (status == D_ARG_OK) &&
             (d_internal_config_getline(&reader.lines,
                                        &line)) )
     {

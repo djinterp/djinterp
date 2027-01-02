@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/modules/parsegen/cpp/vparse/vparse_tests_corpus.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./vparse_tests.hpp"  // helpers, and the section declarations
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER  // the floor its header has
@@ -178,15 +178,18 @@ bool tests_corpus_generate()
     how.m_walks  = 40u;
     how.m_length = 64u;
 
-    const std::vector<vp::corpus::DSample> first  = vp::corpus::generate(grammar,
-                                                                         how);
-    const std::vector<vp::corpus::DSample> again  = vp::corpus::generate(grammar,
-                                                                         how);
+    const std::vector<vp::corpus::DSample> first =
+        vp::corpus::generate(grammar,
+                             how);
+    const std::vector<vp::corpus::DSample> again =
+        vp::corpus::generate(grammar,
+                             how);
 
     how.m_seed = 2u;
 
-    const std::vector<vp::corpus::DSample> other  = vp::corpus::generate(grammar,
-                                                                         how);
+    const std::vector<vp::corpus::DSample> other  =
+        vp::corpus::generate(grammar,
+                             how);
     const vp::peg::DProgram                parser = vp::gen::compile(grammar);
 
     // one seed, one corpus; two seeds, two

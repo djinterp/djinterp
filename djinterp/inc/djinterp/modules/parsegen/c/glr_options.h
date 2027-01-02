@@ -69,7 +69,7 @@
 * path:      /inc/djinterp/modules/parsegen/c/glr_options.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -110,9 +110,8 @@ TABLE OF CONTENTS
 #define DJINTERP_C_PARSEGEN_GLR_OPTIONS_H 1
 
 // djinterp
-#include "../../../c/djinterp.h"            // framework root
-#include "../config/c/cfg_parsegen.h"       // D_INTERNAL_PARSEGEN_GLR_*, the
-                                            // slider's names
+#include "../../../c/djinterp.h"       // framework root
+#include "../config/c/cfg_parsegen.h"  // D_INTERNAL_PARSEGEN_GLR_*
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // uint32_t, uint64_t
 
@@ -318,28 +317,28 @@ typedef void (*dj_parsegen_parse_settings_fn)(
 // stock value _stock, for #if alone; the parse measures in 64 bits.
 #define D_INTERNAL_PARSEGEN_EXTREME(_value,                                    \
                                     _stock)                                    \
-    ( ((_value) < ((_stock) / D_PARSEGEN_PARSE_EXTREME_FACTOR))  ||            \
+    ( ((_value) < ((_stock) / D_PARSEGEN_PARSE_EXTREME_FACTOR)) ||             \
       ((_value) > ((_stock) * D_PARSEGEN_PARSE_EXTREME_FACTOR)) )
 
-#if ( (D_INTERNAL_PARSEGEN_GLR_WARN == 1)  &&                                  \
+#if ( (D_INTERNAL_PARSEGEN_GLR_WARN == 1) &&                                   \
       (D_INTERNAL_PARSEGEN_EXTREME(D_PARSEGEN_PARSE_DEFAULT_NODES,             \
                                    D_PARSEGEN_PARSE_STOCK_NODES)) )
 #   pragma message("djinterp: extreme D_PARSEGEN_PARSE_DEFAULT_NODES")
 #endif
 
-#if ( (D_INTERNAL_PARSEGEN_GLR_WARN == 1)  &&                                  \
+#if ( (D_INTERNAL_PARSEGEN_GLR_WARN == 1) &&                                   \
       (D_INTERNAL_PARSEGEN_EXTREME(D_PARSEGEN_PARSE_DEFAULT_FOREST,            \
                                    D_PARSEGEN_PARSE_STOCK_FOREST)) )
 #   pragma message("djinterp: extreme D_PARSEGEN_PARSE_DEFAULT_FOREST")
 #endif
 
-#if ( (D_INTERNAL_PARSEGEN_GLR_WARN == 1)  &&                                  \
+#if ( (D_INTERNAL_PARSEGEN_GLR_WARN == 1) &&                                   \
       (D_INTERNAL_PARSEGEN_EXTREME(D_PARSEGEN_PARSE_DEFAULT_EMPTY_VALUES,      \
                                    D_PARSEGEN_PARSE_STOCK_EMPTY_VALUES)) )
 #   pragma message("djinterp: extreme D_PARSEGEN_PARSE_DEFAULT_EMPTY_VALUES")
 #endif
 
-#if ( (D_INTERNAL_PARSEGEN_GLR_WARN == 1)  &&                                  \
+#if ( (D_INTERNAL_PARSEGEN_GLR_WARN == 1) &&                                   \
       (D_INTERNAL_PARSEGEN_EXTREME(D_PARSEGEN_PARSE_DEFAULT_PARTIALS,          \
                                    D_PARSEGEN_PARSE_STOCK_PARTIALS)) )
 #   pragma message("djinterp: extreme D_PARSEGEN_PARSE_DEFAULT_PARTIALS")

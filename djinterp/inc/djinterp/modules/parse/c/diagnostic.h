@@ -40,7 +40,8 @@
 * d_parse_diag_sink_facts for its facts) or on the heap
 * (d_parse_diag_sink_init_heap), and hand it to each stage. A stage reports
 * with d_parse_diag_report, with d_parse_diag_emit_core for a core code and its
-* facts, or with d_parse_diag_emit for a plain message. Read the results with d_parse_diag_failed, d_parse_diag_at, d_parse_diag_message and
+* facts, or with d_parse_diag_emit for a plain message. Read the results with
+* d_parse_diag_failed, d_parse_diag_at, d_parse_diag_message and
 * d_parse_diag_fact_at; set a hook with d_parse_diag_sink_hook, or a streaming
 * hook with d_parse_diag_sink_stream.
 *
@@ -64,7 +65,7 @@
 * path:      /inc/djinterp/modules/parse/c/diagnostic.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*

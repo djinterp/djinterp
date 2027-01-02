@@ -21,7 +21,7 @@
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_validator_member.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_validator_extra.h"  // corresponding header
 // std
@@ -396,7 +396,7 @@ d_internal_member_builtin(
 
         // a character a filter drops
         if ( ( (underscores) &&
-               (character == '_') )   ||
+               (character == '_') ) ||
              ( (spaces) &&
                ( (character == ' ') ||
                  (character == '\t') ) ) )
@@ -1338,7 +1338,7 @@ d_internal_member_listed(
         if ( (d_arg_internal_equal(
                   d_internal_member_text(_set,
                                          member->from),
-                  _text))                                        ||
+                  _text)) ||
              ( (other < _index) &&
                (d_arg_internal_equal(d_internal_member_text(_set,
                                                             member->to),
@@ -1536,7 +1536,7 @@ d_internal_member_given(
     // an array for the count, and a count that can be allocated
     if ( ( (_source->values == NULL)  &&
            (_source->pairs == NULL)   &&
-           (_source->count > 0u) )                         ||
+           (_source->count > 0u) ) ||
          (_source->count >
           ((size_t)-1 / sizeof(struct dj_arg_internal_member))) )
     {

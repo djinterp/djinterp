@@ -17,7 +17,7 @@
 * path:      /src/djinterp/modules/parsegen/c/abnf_check.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parsegen/c/abnf.h"  // corresponding header
 // std
@@ -64,7 +64,7 @@ d_internal_core(
 
         // a name no rule defines and the core has is added from the core
         if ( (d_parsegen_rule_index(_grammar,
-                                    name) < 0)               &&
+                                    name) < 0) &&
              (d_parsegen_abnf_internal_core(_grammar,
                                             name,
                                             _diag) < 0) )
@@ -290,9 +290,9 @@ d_internal_unit(
 
     // a repetition of at most zero, or of two or more of a member that cannot
     // be empty, is no unit
-    if ( (n->kind == (uint16_t)D_PARSEGEN_NODE_REPEAT)                 &&
-         ( ((uint32_t)n->b == 0u)                                    ||
-           ( ((uint32_t)n->a > 1u)                                   &&
+    if ( (n->kind == (uint16_t)D_PARSEGEN_NODE_REPEAT) &&
+         ( ((uint32_t)n->b == 0u) ||
+           ( ((uint32_t)n->a > 1u) &&
              (!d_internal_nullable(_cycles,
                                    n->child)) ) ) )
     {

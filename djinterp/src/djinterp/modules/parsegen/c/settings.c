@@ -14,11 +14,11 @@
 * path:      /src/djinterp/modules/parsegen/c/settings.c
 * link(s):   /docs/djinterp/modules/parsegen/c/BINARIZED.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.27
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parsegen/c/settings.h"  // corresponding header
 
-#if ( (D_INTERNAL_PARSEGEN_SETTINGS == 1)  &&                                  \
+#if ( (D_INTERNAL_PARSEGEN_SETTINGS == 1) &&                                   \
       defined(INT64_MAX) )
 
 // std
@@ -80,7 +80,7 @@ d_internal_parsegen_row(
                             &dj_internal_parsegen.cache[_place])->integer;
 
     // a value outside a row's range is not one it holds
-    return ( (value < 0)                      ||
+    return ( (value < 0) ||
              (value > INT64_C(4294967295)) )
            ? 0u : (uint32_t)value;
 }

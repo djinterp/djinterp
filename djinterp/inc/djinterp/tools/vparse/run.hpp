@@ -42,7 +42,7 @@
 * path:      /inc/djinterp/tools/vparse/run.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.22
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -107,7 +107,7 @@ namespace workbench
 namespace vp = ::djinterp::parsegen::vparse;
 
 // DHeatSpace
-//   struct: where a run spent its work; defined in workbench_heat.hpp.
+//   struct: where a run spent its work; defined in heat.hpp.
 struct DHeatSpace;
 
 

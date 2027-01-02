@@ -58,7 +58,7 @@
 * path:      /src/djinterp/modules/parsegen/c/glr.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parsegen/c/glr.h"  // corresponding header
 // std
@@ -433,7 +433,7 @@ d_internal_map_insert(
 )
 {
     // the table is kept at most half full
-    if ( ((_map->count + 1u) * 2u > _map->capacity)    &&
+    if ( ((_map->count + 1u) * 2u > _map->capacity) &&
          (d_internal_map_grow(_glr,
                               _map) != 0) )
     {
@@ -668,7 +668,7 @@ d_internal_counted(
 )
 {
     // a node or a forest node past its cap limits the parse
-    if ( (_glr->gnodes.count >= _glr->max_nodes)                        ||
+    if ( (_glr->gnodes.count >= _glr->max_nodes) ||
          (_glr->fnodes.count + _glr->families.count >= _glr->max_forest) )
     {
         _glr->limited = 1;
@@ -707,7 +707,7 @@ d_internal_gnode(
            D_INTERNAL_GLR_NONE)
     {
         // the same state at the same position is the same node
-        if ( (D_INTERNAL_GLR_GNODE(_glr, found).state == _state)       &&
+        if ( (D_INTERNAL_GLR_GNODE(_glr, found).state == _state) &&
              (D_INTERNAL_GLR_GNODE(_glr, found).position == _position) )
         {
             // the caller may ask whether the node is new
@@ -730,7 +730,7 @@ d_internal_gnode(
                                           &_glr->gnodes);
 
     // the new node, made and keyed
-    if ( (made == D_INTERNAL_GLR_NONE)                                   ||
+    if ( (made == D_INTERNAL_GLR_NONE) ||
          (d_internal_map_insert(_glr,
                                 &_glr->gnode_map,
                                 key,
@@ -899,7 +899,7 @@ d_internal_fnode(
                            : D_INTERNAL_GLR_NONE;
 
     // the new forest node, made and keyed
-    if ( (made == D_INTERNAL_GLR_NONE)                                   ||
+    if ( (made == D_INTERNAL_GLR_NONE) ||
          (d_internal_map_insert(_glr,
                                 &_glr->fnode_map,
                                 key,
@@ -1010,7 +1010,7 @@ d_internal_family(
     }
 
     // the new family, made, keyed and chained to its node
-    if ( (made == D_INTERNAL_GLR_NONE)                                   ||
+    if ( (made == D_INTERNAL_GLR_NONE) ||
          (d_internal_map_insert(_glr,
                                 &_glr->family_map,
                                 key,
@@ -1093,7 +1093,7 @@ d_internal_leaf(
                            : D_INTERNAL_GLR_NONE;
 
     // the new leaf, made and keyed
-    if ( (made == D_INTERNAL_GLR_NONE)                                    ||
+    if ( (made == D_INTERNAL_GLR_NONE) ||
          (d_internal_map_insert(_glr,
                                 &_glr->leaf_map,
                                 key,
@@ -1172,7 +1172,7 @@ d_internal_schedule(
                                           &_glr->reductions);
 
     // the new reduction, made and queued at its position
-    if ( (made == D_INTERNAL_GLR_NONE)                             ||
+    if ( (made == D_INTERNAL_GLR_NONE) ||
          (d_internal_map_insert(_glr,
                                 &_glr->reduction_map,
                                 key,
@@ -1528,7 +1528,7 @@ d_internal_memo_child(
     struct dj_parsegen_internal_glr_table* const map = &_glr->memo_map;
 
     // the table is kept at most half full
-    if ( ((map->count + 1u) * 2u > map->capacity)  &&
+    if ( ((map->count + 1u) * 2u > map->capacity) &&
          (d_internal_table_grow(_glr,
                                 map) != 0) )
     {
@@ -1802,7 +1802,7 @@ d_internal_apply(
                          : 0u);
 
     // the forest node and its family, made
-    if ( (node == D_INTERNAL_GLR_NONE)                                    ||
+    if ( (node == D_INTERNAL_GLR_NONE) ||
          (d_internal_family(_glr,
                             node,
                             p,
@@ -1814,7 +1814,7 @@ d_internal_apply(
     }
 
     // a path met first in its reduction keeps the node, for its likes
-    if ( (_glr->recording != D_INTERNAL_GLR_NONE)  &&
+    if ( (_glr->recording != D_INTERNAL_GLR_NONE) &&
          (d_internal_memo_note(_glr,
                                node) != 0) )
     {
@@ -2000,7 +2000,7 @@ d_internal_deliver(
 
     // the path before, with the same first child too, is the same path's
     // entry, found with no lookup
-    if ( (*_last == D_INTERNAL_GLR_NONE)                          ||
+    if ( (*_last == D_INTERNAL_GLR_NONE) ||
          (D_INTERNAL_GLR_MEMO(_glr, *_last).label != _children[0]) )
     {
         *_last = d_internal_memo_child(_glr,
@@ -2009,7 +2009,7 @@ d_internal_deliver(
     }
 
     // a new path, or an entry the arena refused
-    if ( (*_last == D_INTERNAL_GLR_NONE)                                 ||
+    if ( (*_last == D_INTERNAL_GLR_NONE) ||
          (D_INTERNAL_GLR_MEMO(_glr, *_last).start == D_INTERNAL_GLR_NONE) )
     {
         return d_internal_record(_glr,
@@ -2263,7 +2263,7 @@ d_internal_binarized(
     uint32_t                               _production
 )
 {
-    return ( (_glr->from != D_PARSEGEN_BINARIZE_NEVER)               &&
+    return ( (_glr->from != D_PARSEGEN_BINARIZE_NEVER) &&
              (d_parsegen_tables_rhs_length(_glr->t,
                                            _production) >= _glr->from) )
            ? 1 : 0;
@@ -2474,7 +2474,7 @@ d_internal_inter(
                            : D_INTERNAL_GLR_NONE;
 
     // the new node, made and keyed
-    if ( (made == D_INTERNAL_GLR_NONE)                                    ||
+    if ( (made == D_INTERNAL_GLR_NONE) ||
          (d_internal_map_insert(_glr,
                                 &_glr->inter_map,
                                 key,
@@ -2733,7 +2733,7 @@ d_internal_tail(
     *_head = D_INTERNAL_GLR_NONE;
 
     // a list made since the empty derivations settled is kept
-    if ( (_glr->settled)                                     &&
+    if ( (_glr->settled) &&
          (_glr->tails[base + _dot] != D_INTERNAL_GLR_NONE) )
     {
         *_head = _glr->tails[base + _dot];
@@ -2877,7 +2877,7 @@ d_internal_table_find(
 )
 {
     // the table is kept at most half full
-    if ( ((_map->count + 1u) * 2u > _map->capacity)  &&
+    if ( ((_map->count + 1u) * 2u > _map->capacity) &&
          (d_internal_table_grow(_glr,
                                 _map) != 0) )
     {
@@ -3807,7 +3807,7 @@ d_internal_edges(
 
         // and carry a terminal of the tables, or be a skip
         if ( (edge->terminal != D_PARSEGEN_SKIP)                      &&
-             ( (edge->terminal == D_PARSEGEN_LR_END)               ||
+             ( (edge->terminal == D_PARSEGEN_LR_END) ||
                (edge->terminal >= _glr->t->terminal_count) )          )
         {
             return d_internal_bad_input(
@@ -4706,7 +4706,7 @@ d_internal_refine(
         uint32_t high = low + 1u;
 
         // the stretch's end
-        while ( (high < _count)                         &&
+        while ( (high < _count) &&
                 (_keys[high].value == _keys[low].value) )
         {
             high++;
@@ -5021,7 +5021,7 @@ d_internal_extremes(
     };
 
     // a quiet parse hears nothing, nor one whose row says not to warn
-    if ( ( (_options != NULL)                                       &&
+    if ( ( (_options != NULL) &&
            ((_options->flags & D_PARSEGEN_PARSE_QUIET) != 0u) )     ||
          (_settings->warnings == 0u)                                )
     {
@@ -5047,7 +5047,7 @@ d_internal_extremes(
                                     : ((cap > high) ? above[i] : NULL);
 
         // a cap at the build's default, or inside its band, is ordinary
-        if ( (cap != 0u)         &&
+        if ( (cap != 0u) &&
              (message != NULL) )
         {
             (void)d_parse_diag_emit(_glr->diag,
@@ -5101,7 +5101,7 @@ d_internal_slider(
 )
 {
     const uint32_t knob  = (uint32_t)D_INTERNAL_PARSEGEN_GLR_BINARIZE_FROM;
-    const uint32_t asked = ( (_options != NULL)               &&
+    const uint32_t asked = ( (_options != NULL) &&
                              (_options->binarize_from != 0u) )
                            ? _options->binarize_from
                            : ((_settings->binarize_from != knob)

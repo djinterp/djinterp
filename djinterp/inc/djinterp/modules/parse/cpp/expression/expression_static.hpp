@@ -54,7 +54,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/expression/expression_static.hpp
 * link(s):   ch-recursion.tex, ch-synthesis.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -66,8 +66,8 @@ I.    CRTP BASE                             (static_expr<Derived>)
 II.   NODES                                 (static_leaf / static_apply)
       ------------------------------------------------------------------
 
-III.  FACTORIES                             (make_static_leaf / make_static_apply)
-      ----------------------------------------------------------------------------
+III.  FACTORIES                             (make_static_leaf / _apply)
+      -----------------------------------------------------------------
 
 IV.   COMPILE-TIME SHAPE                     (static_arity / _size / _depth)
       ----------------------------------------------------------------------
@@ -101,8 +101,7 @@ VII.  DETECTION                              (is_static_expr / _leaf / _apply)
 // djinterp
 #include "./expression.hpp"  // DExpression
 // re_std
-#include "../../../../../re_std/cpp/utility/make_integer_sequence.hpp"  // re_std::index_sequence,
-                                                                        // make_index_sequence
+#include "../../../../../re_std/cpp/utility/make_integer_sequence.hpp"  // index_sequence
 
 
 NS_DJINTERP

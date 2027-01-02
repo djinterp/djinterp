@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/parsegen/cpp/vparse/vparse_tests_captures.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.08
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./vparse_tests.hpp"  // helpers, and the section declarations
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER  // the floor its header has
@@ -41,9 +41,18 @@ bool tests_captures_backtrack()
     {
         pr::DParseState<char>     st(c.in.data(), c.in.size(), 0);
         std::vector<DCapture>      caps;
-        if (!run(st, p, peg_ops(), &caps))                         { return false; }
-        if ((caps.size() != 1) || (caps[0].m_tag != 7))              { return false; }
-        if (c.in.substr(caps[0].m_start, caps[0].m_end - caps[0].m_start) != c.want)
+
+        // the match, and its one capture
+        if ( (!run(st, p, peg_ops(), &caps))  ||
+             (caps.size() != 1)               ||
+             (caps[0].m_tag != 7) )
+        {
+            return false;
+        }
+
+        // the capture's text
+        if (c.in.substr(caps[0].m_start,
+                        caps[0].m_end - caps[0].m_start) != c.want)
         {
             return false;
         }
@@ -62,8 +71,10 @@ bool tests_captures_generated()
     vp::DRuleset g;
     g.m_rules.push_back(vp::DRule{ "S",
         { { vp::ref("Digits", false, 1) }, { vp::ref("Lowers", false, 2) } } });
-    g.m_rules.push_back(vp::DRule{ "Digits", { { vp::cls(D), vp::cls(D, true) } } });
-    g.m_rules.push_back(vp::DRule{ "Lowers", { { vp::cls(L), vp::cls(L, true) } } });
+    g.m_rules.push_back(vp::DRule{ "Digits",
+        { { vp::cls(D), vp::cls(D, true) } } });
+    g.m_rules.push_back(vp::DRule{ "Lowers",
+        { { vp::cls(L), vp::cls(L, true) } } });
 
     vp::peg::DProgram prog = vp::gen::compile(g);
 
@@ -74,9 +85,18 @@ bool tests_captures_generated()
     {
         pr::DParseState<char>         st(c.in.data(), c.in.size(), 0);
         std::vector<vp::peg::DCapture> caps;
-        if (!vp::peg::run(st, prog, peg_ops(), &caps))             { return false; }
-        if ((caps.size() != 1) || (caps[0].m_tag != c.tag))         { return false; }
-        if (c.in.substr(caps[0].m_start, caps[0].m_end - caps[0].m_start) != c.want)
+
+        // the match, and its one capture
+        if ( (!vp::peg::run(st, prog, peg_ops(), &caps))  ||
+             (caps.size() != 1)                           ||
+             (caps[0].m_tag != c.tag) )
+        {
+            return false;
+        }
+
+        // the capture's text
+        if (c.in.substr(caps[0].m_start,
+                        caps[0].m_end - caps[0].m_start) != c.want)
         {
             return false;
         }

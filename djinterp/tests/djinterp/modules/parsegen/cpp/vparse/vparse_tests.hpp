@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/parsegen/cpp/vparse/vparse_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.08
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSEGEN_VPARSE_VPARSE_TESTS_HPP
@@ -29,14 +29,14 @@
 #include <string>   // std::string
 #include <vector>   // std::vector
 // djinterp
-#include "../../../../../../inc/djinterp/modules/parsegen/cpp/vparse/adapter.hpp"   // as_parser
-#include "../../../../../../inc/djinterp/modules/parsegen/cpp/vparse/ebnf.hpp"      // ebnf::parse, compile
-#include "../../../../../../inc/djinterp/modules/parsegen/cpp/vparse/gen.hpp"       // gen::compile
-#include "../../../../../../inc/djinterp/modules/parsegen/cpp/vparse/lr.hpp"        // the LR family
+#include "../../../../../../inc/djinterp/modules/parsegen/cpp/vparse/adapter.hpp"  // as_parser
+#include "../../../../../../inc/djinterp/modules/parsegen/cpp/vparse/ebnf.hpp"  // ebnf::parse, compile
+#include "../../../../../../inc/djinterp/modules/parsegen/cpp/vparse/gen.hpp"  // gen::compile
+#include "../../../../../../inc/djinterp/modules/parsegen/cpp/vparse/lr.hpp"  // the LR family
 #include "../../../../../../inc/djinterp/modules/parsegen/cpp/vparse/notation.hpp"  // parse_grammar
-#include "../../../../../../inc/djinterp/modules/parsegen/cpp/vparse/peg.hpp"       // the PEG family
-#include "../../../../../../inc/djinterp/modules/parsegen/cpp/vparse/ruleset.hpp"   // DRuleset, DRule, DTerm
-#include "../../../../../../inc/djinterp/modules/parsegen/cpp/vparse/session.hpp"   // DSession, DFrontend
+#include "../../../../../../inc/djinterp/modules/parsegen/cpp/vparse/peg.hpp"  // the PEG family
+#include "../../../../../../inc/djinterp/modules/parsegen/cpp/vparse/ruleset.hpp"  // DRuleset, DRule, DTerm
+#include "../../../../../../inc/djinterp/modules/parsegen/cpp/vparse/session.hpp"  // DSession, DFrontend
 
 
 namespace djinterp

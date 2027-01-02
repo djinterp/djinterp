@@ -72,7 +72,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/parser/combinators.hpp
 * link(s):   ch-parsing.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSE_PARSER_COMBINATORS_HPP
@@ -1337,7 +1337,7 @@ public:
 
     static_assert(
         std::is_same<internal::child_input<Open>,
-                     internal::child_input<P>>::value     &&
+                     internal::child_input<P>>::value &&
         std::is_same<internal::child_input<P>,
                      internal::child_input<Close>>::value,
         "between_parser: branches must share input_type");

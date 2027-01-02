@@ -16,7 +16,7 @@
 * path:      /src/djinterp/modules/parsegen/c/lr_io.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parsegen/c/lr.h"  // corresponding header
 // std
@@ -24,7 +24,7 @@
 #include <stdio.h>   // snprintf, vsnprintf
 #include <string.h>  // memcpy, memset, strlen
 // djinterp
-#include "./lr_internal.h"  // the generator's state
+#include "./lr_internal.h"                             // the generator's state
 #include "../../../../../inc/djinterp/c/util/dhash.h"  // d_hash_fnv1a64_bytes
 
 
@@ -1166,7 +1166,7 @@ d_internal_read_productions(
                                                      P,
                                                      _tables->names_size);
 
-    if ( (!_bytes->ok)                                                  ||
+    if ( (!_bytes->ok) ||
          (!d_internal_monotone(_tables->production_rhs,
                                P,
                                _counts->rhs))            )
@@ -1319,7 +1319,7 @@ d_internal_read_states(
     // each kernel item: a production of the tables, a dot within it
     for (uint32_t at = 0u; at < _counts->kernels; at++)
     {
-        if ( (items[2u * at] >= _tables->production_count)  ||
+        if ( (items[2u * at] >= _tables->production_count) ||
              (items[(2u * at) + 1u] >
               d_parsegen_tables_rhs_length(_tables,
                                            items[2u * at])) )

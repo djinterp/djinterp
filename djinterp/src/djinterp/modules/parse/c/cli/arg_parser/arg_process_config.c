@@ -15,7 +15,7 @@
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_process_config.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.11
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./arg_internal.h"  // corresponding header
 // std
@@ -309,7 +309,7 @@ d_internal_process_flag_several(
     *_handled = true;
 
     // too many, for an option taking several or allowing overrides
-    if ( (d_arg_option_items_expected_max(_option) > 1)                 ||
+    if ( (d_arg_option_items_expected_max(_option) > 1) ||
          (!d_arg_option_has_flag(_option,
                                  D_ARG_OPTION_DISABLE_FLAG_OVERRIDE)) )
     {
@@ -453,7 +453,7 @@ d_internal_process_configurable(
         struct dj_arg_option* const option = _command->options.items[index];
 
         if ( (d_arg_option_has_flag(option,
-                                    D_ARG_OPTION_CONFIGURABLE))   &&
+                                    D_ARG_OPTION_CONFIGURABLE)) &&
              ( (d_arg_option_check_name(option,
                                         _name))       ||
                (d_arg_option_check_long_name(option,
@@ -535,7 +535,7 @@ d_internal_process_short_first(
                                                _option)
                    : D_ARG_OK;
     }
-    else if ( (found != NULL)                                     &&
+    else if ( (found != NULL) &&
               (d_arg_option_has_flag(found,
                                      D_ARG_OPTION_CONFIGURABLE)) )
     {
@@ -584,7 +584,7 @@ d_internal_process_item_option(
     }
 
     // nothing configurable yet: any configurable option of the name
-    if ( (status == D_ARG_OK)                                       &&
+    if ( (status == D_ARG_OK) &&
          ( (!(*_option)) ||
            (!d_arg_option_has_flag(*_option,
                                    D_ARG_OPTION_CONFIGURABLE)) ) )
@@ -959,7 +959,7 @@ d_internal_process_item_to(
                                                                   _item,
                                                                   &option);
 
-    *_handled = ( (option != NULL)                                     &&
+    *_handled = ( (option != NULL) &&
                   (d_arg_option_has_flag(option,
                                          D_ARG_OPTION_CONFIGURABLE)) );
 
@@ -1345,7 +1345,7 @@ d_internal_process_config_count(
                                   &count);
 
     // a lone `{}` names nothing
-    if ( (count == 1u)                              &&
+    if ( (count == 1u) &&
          (d_arg_internal_equal_cstr((*_files)[0],
                                     "{}")) )
     {

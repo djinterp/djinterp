@@ -23,7 +23,7 @@
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_parse.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.11
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_parser.h"  // corresponding header
 // std
@@ -1078,7 +1078,7 @@ d_internal_parse_numeric(
 )
 {
     // not a number
-    if ( (!d_arg_internal_is_digit(_name.data[0]))   &&
+    if ( (!d_arg_internal_is_digit(_name.data[0])) &&
          ( (_name.data[0] != '.')  ||
            (_rest.length == 0u)    ||
            (!d_arg_internal_is_digit(_rest.data[0])) ) )
@@ -1492,7 +1492,7 @@ d_arg_internal_parse_rest_to_missing(
     int status = D_ARG_OK;
 
     // each argument left, in order
-    while ( (status == D_ARG_OK)                       &&
+    while ( (status == D_ARG_OK) &&
             (d_arg_internal_parse_left(_command) > 0u) )
     {
         status = d_internal_parse_keep(_command,
@@ -1569,7 +1569,7 @@ d_internal_parse_has_remaining(
         const struct dj_arg_option* const option =
             _command->options.items[index];
 
-        if ( (d_arg_option_is_positional(option))           &&
+        if ( (d_arg_option_is_positional(option)) &&
              ((int)d_arg_option_count(option) <
               d_arg_option_items_expected_min(option)) )
         {
@@ -2282,7 +2282,7 @@ d_arg_internal_parse_command(
     }
 
     // a failure, or a subcommand without completion callbacks
-    if ( (status != D_ARG_OK)           ||
+    if ( (status != D_ARG_OK) ||
          ( (_command->parent != NULL) &&
            (!_command->parse_complete_fn) ) )
     {
