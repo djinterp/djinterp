@@ -95,7 +95,7 @@
 * path:      /inc/djinterp/c/option/option_env.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -1734,7 +1734,9 @@ d_option_env_set_value(
  * @param[in]     _value  the text; need not end in a NUL.
  * @param[in]     _size   its length.
  * @return D_OPTION_STATUS_OK, or BUFFER_TOO_SMALL when even a compacted
- *         arena cannot hold it, or as d_option_env_set_text.
+ *         arena cannot hold it, or INVALID_ARGUMENT for a text that holds a
+ *         NUL, which would be read back cut short, or as
+ *         d_option_env_set_text.
  * @post A compaction may move every copy the frame holds; it bumps the
  *       generation, so a machine holding pointers to them knows.
  */
@@ -1919,7 +1921,8 @@ d_option_env_report_write(
  * @brief Binds a variable from text, read as its kind reads it.
  *
  * @note The name may carry a scope, "cpp_features.key_width". TEXT is copied
- *       as it is; FLAGS starting with '+' or '-' edits the value in force.
+ *       as it is, but refused where it holds a NUL, which would cut it
+ *       short; FLAGS starting with '+' or '-' edits the value in force.
  *
  * @param[in,out] _env         the frame.
  * @param[in]     _name        the name; need not end in a NUL.
@@ -1968,8 +1971,8 @@ d_option_env_assign(
  *
  * @note Space around the name and the value is ignored. A value in double
  *       quotes is read with C's escapes - a backslash before a quote, an
- *       apostrophe, a backslash, n, r, t, 0, or x and two hexadecimal
- *       digits - and may hold anything; otherwise it runs to the end.
+ *       apostrophe, a backslash, n, r, t, or x and two hexadecimal digits -
+ *       and may hold anything but a NUL; otherwise it runs to the end.
  *
  * @param[in,out] _env        the frame.
  * @param[in]     _statement  the statement, NUL-terminated.

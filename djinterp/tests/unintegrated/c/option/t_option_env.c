@@ -23,7 +23,7 @@
 * path:      /tests/unintegrated/c/option/t_option_env.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
 #include <locale.h>   // setlocale, LC_NUMERIC
@@ -757,7 +757,7 @@ d_internal_option_env_text_more(
                                                "entry=\"\\q\"").is_ok);
     D_TESTS_OPTION_ENV_CHECK(d_option_env_put(
                                  _env,
-                                 "entry=\"\\\\\\'\\r|\\0hidden\"").is_ok);
+                                 "entry=\"\\\\\\'\\r|\"").is_ok);
     D_TESTS_OPTION_ENV_CHECK(strcmp(d_option_env_text(_env,
                                                       0u,
                                                       D_TESTS_ENTRY),

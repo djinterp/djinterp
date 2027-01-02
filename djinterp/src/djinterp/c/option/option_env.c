@@ -4628,6 +4628,27 @@ d_option_env_set_value(
 }
 
 /**
+ * @brief Whether a counted text holds a NUL: a TEXT, which ends at one, would
+ *        read it back cut short.
+ *
+ * @param[in] _text  the text; may be null when _size is 0.
+ * @param[in] _size  its length.
+ * @return true when it does.
+ */
+static
+bool
+d_internal_option_env_has_nul(
+    const char* _text,
+    size_t      _size
+)
+{
+    return ( (_size != 0u) &&
+             (memchr(_text,
+                     '\0',
+                     _size) != NULL) );
+}
+
+/**
  * @brief Binds a TEXT variable from a source to a copy of some text, kept in
  *        the frame's arena.
  *
@@ -4640,9 +4661,9 @@ d_option_env_set_value(
  * @return as d_option_env_set_text_copy.
  *
  * The copy is admitted before the arena is touched, so a refused copy - the
- * kind, the source, a source the row refuses - costs no room. The source
- * may be in the arena itself - another binding's text - so the compaction
- * an allocation may run follows it.
+ * kind, the source, a source the row refuses, a NUL in it - costs no room.
+ * The source may be in the arena itself - another binding's text - so the
+ * compaction an allocation may run follows it.
  */
 static
 struct dj_option_result
@@ -4677,6 +4698,13 @@ d_internal_option_env_text_copy(
     if (status != (int32_t)D_OPTION_STATUS_OK)
     {
         return d_option_fail(status);
+    }
+
+    // a text it would read back cut short
+    if (d_internal_option_env_has_nul(_value,
+                                      _size))
+    {
+        return d_option_fail((int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
     }
 
     const char* source = _value;
@@ -5672,10 +5700,6 @@ d_internal_option_env_escape(
             *_out = '\t';
 
             return 1;
-        case '0':
-            *_out = '\0';
-
-            return 1;
         case 'x':
             break;
         default:
@@ -5813,11 +5837,14 @@ d_internal_option_env_quoted(
             return d_option_fail((int32_t)D_OPTION_STATUS_BUFFER_TOO_SMALL);
         }
 
-        // a refused escape leaves an empty string, reclaimed by compaction
-        if (d_internal_option_env_unescape(source,
-                                           _size,
-                                           room,
-                                           &length) == 0)
+        // an escape that is none, or a NUL, leaves an empty string, reclaimed
+        // by compaction
+        if ( (d_internal_option_env_unescape(source,
+                                             _size,
+                                             room,
+                                             &length) == 0) ||
+             (d_internal_option_env_has_nul(room,
+                                            length)) )
         {
             room[0] = '\0';
 
@@ -6654,13 +6681,8 @@ d_internal_option_env_reason_of_unlocked(
         return (int32_t)D_OPTION_ENV_REASON_CHOICE;
     }
 
-    // a text could only be refused for its argument
-    if (decl->kind == D_OPTION_ENV_KIND_TEXT)
-    {
-        return (int32_t)D_OPTION_ENV_REASON_ARGUMENT;
-    }
-
-    // an int read whole was refused by its range; otherwise by its reader
+    // an int read whole was refused by its range; otherwise by its reader,
+    // as a text is for a NUL in it or an escape that is none
     return ( (decl->kind == D_OPTION_ENV_KIND_INT) &&
              (d_internal_option_env_parse(_env,
                                           _scope,
@@ -7980,6 +8002,15 @@ d_internal_option_env_check_read(
                      integral ? D_OPTION_ENV_KIND_INT : decl->kind,
                      offered ? &_out->integer : NULL,
                      &decl);
+    }
+
+    // a text that binding would refuse, as read cut short
+    if ( (status == (int32_t)D_OPTION_STATUS_OK)  &&
+         (decl->kind == D_OPTION_ENV_KIND_TEXT)   &&
+         (d_internal_option_env_has_nul(_value,
+                                        _value_size)) )
+    {
+        status = (int32_t)D_OPTION_STATUS_INVALID_ARGUMENT;
     }
 
     *_decl = decl;

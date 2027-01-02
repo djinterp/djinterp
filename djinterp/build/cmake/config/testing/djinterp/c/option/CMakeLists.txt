@@ -1,7 +1,7 @@
 # =============================================================================
 # djinterp [test]  -  build/cmake/config/testing/djinterp/c/option/CMakeLists.txt
 #
-#   Test leaf for c/option's suites, twelve CTest tests:
+#   Test leaf for c/option's suites, thirteen CTest tests:
 #     - c_option_conformance_tests: each claim of body-options.tex's table,
 #       its stated non-properties among them, a named check, in DTest's C
 #       face (modules/test/c/test_suite.h) with its runner in this
@@ -14,6 +14,9 @@
 #       option_set_common.h held to its header, likewise.
 #     - c_option_diff_contracts_tests: the difference's contracts, each
 #       function of option_diff_common.h held to its header, likewise.
+#     - c_option_env_text_contracts_tests: the environment's contracts for
+#       text, what option_env.h says of scripts, values and checks, held to
+#       it over random ones, likewise.
 #     - c_option_set_tests: t_option_set.c, option_set.h's pristine mark
 #       and by-value status.
 #     - c_option_set_compact_tests: t_option_set_compact.c, removal and
@@ -41,7 +44,7 @@
 #
 # path:      /build/cmake/config/testing/djinterp/c/option/CMakeLists.txt
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.14
-#                                                            revised: 2026.12.28
+#                                                            revised: 2026.12.29
 # =============================================================================
 
 set(_tests_dir "${DJINTERP_TESTS_ROOT}/djinterp/c/option")
@@ -84,6 +87,16 @@ djinterp_add_test_executable(c_option_diff_contracts_tests
         "${_c}/option/option_common.c"
         "${_c}/option/option_set_common.c"
         "${_c}/option/option_diff_common.c"
+        "${_dtest}"
+    INCLUDES  "${_tests_dir}")
+
+djinterp_add_test_executable(c_option_env_text_contracts_tests
+    SOURCES
+        "${CMAKE_CURRENT_SOURCE_DIR}/option_env_text_contracts_tests_runner.c"
+        "${_tests_dir}/option_env_text_contracts_tests.c"
+        "${_c}/option/option_common.c"
+        "${_c}/option/option_set_common.c"
+        "${_c}/option/option_env.c"
         "${_dtest}"
     INCLUDES  "${_tests_dir}")
 
