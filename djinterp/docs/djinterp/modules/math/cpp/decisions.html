@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="generator" content="pandoc" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <title>djinterp math: the lane's decisions, S1 to S720</title>
+  <title>djinterp math: the lane's decisions, S1 to S727</title>
   <style>
     html {
       color: #1a1a1a;
@@ -165,8 +165,8 @@
   </style>
 </head>
 <body>
-<h1 id="djinterp-math-the-lanes-decisions-s1-to-s720">djinterp math: the
-lane's decisions, S1 to S720</h1>
+<h1 id="djinterp-math-the-lanes-decisions-s1-to-s727">djinterp math: the
+lane's decisions, S1 to S727</h1>
 <p>Every decision the math lane has taken, in the words of the record
 that took it, with the alternative it set aside. The numbers run across
 the lane's records from S1 (slice 3, 2026.10.08); each record's section
@@ -331,8 +331,10 @@ twice, the caller's choice, as his notes asked, which stand by his
 rulings of 10:33, each as recommended; S700 to S710 chunk 99's, step 26
 (4b), the numeric calculus, which stand by his word of 21:31,
 "continue", each as recommended. S711 to S720 are chunk 100's, step 27
-(4c), its first part, sums, series, limits and Taylor polynomials, open.
-His word of 2026.11.14 on the language's names, which kept them flat in
+(4c), its first part, sums, series, limits and Taylor polynomials, and
+S721 to S727 chunk 101's, a test of the owner's main of 2026.12.21
+mended for rc.1 and the held chunks cut again over it, open. His word of
+2026.11.14 on the language's names, which kept them flat in
 <code>djinterp::math</code>, is S397's. Where a later decision changes
 an earlier one, the later one says so; the earlier one stays here as it
 was taken.</p>
@@ -380,9 +382,9 @@ review recommends, judged on accuracy and functionality, the best
 solution rather than the cheapest. A review ends "Taken" where the path
 taken is the one it recommends, or "Ruled" where the owner ruled it; it
 ends in a flag where the path taken is not the one it recommends, or has
-a significant drawback. The 31 flagged decisions, the outstanding ones,
-come first, in nine groups by what they concern, the most urgent first
-in each (section 1); then every decision, by record (section 2).</p>
+a significant drawback. The 32 flagged decisions, the outstanding ones,
+come first, in ten groups by what they concern, the most urgent first in
+each (section 1); then every decision, by record (section 2).</p>
 <p>The questions put to the owner before the S numbers began, M0 to M3,
 C1 to C6 and N1 to N6, are in the consolidation's record
 (<code>_handoffs/consolidate_2026.10.07/README.md</code>, section 5) and
@@ -390,20 +392,22 @@ the notes that followed it; his rulings on them are the roadmap's
 principles and items (<code>roadmap.html</code>). From chunk 34 on, each
 chunk's delivery brings this file, its own decisions added at the end.
 This file is made by
-<code>_handoffs/math98_chunk100_2026.12.21/tools/decisions_c100.py</code>.</p>
+<code>_handoffs/math98_chunk101_2026.12.22/tools/decisions_c101.py</code>.</p>
 <h2 id="1-outstanding-decisions">1. Outstanding decisions</h2>
-<p>The 31 flagged decisions: those whose review recommends what is not
+<p>The 32 flagged decisions: those whose review recommends what is not
 yet done, or names a significant drawback of what was. Each gives when
 it is due, by the roadmap's steps, its flag and its review's
 recommendation; the decision itself and its whole review are in its
 record's part of section 2. The groups and the steps are
-<code>decisions_outstanding_c100.md</code>'s, in chunk 100's record.</p>
-<h3 id="11-the-expression-language">1.1 The expression language</h3>
+<code>decisions_outstanding_c101.md</code>'s, in chunk 101's record.</p>
+<h3 id="11-the-releases-gates">1.1 The release's gates</h3>
 <ul>
-<li>S689. When: before the first window after 0.9.0 (2026.12.30). Chunks
-92 to 96 to be cut again over Monday's main, each to its rules, before
-the first window after 0.9.0. Recommended: as taken. Taken. Ruled
-2026.12.21 (08:41): A, as recommended.</li>
+<li>S726. When: before the next candidate, the owner's to add. A gate
+that builds the tests, the owner's to add. Recommended: the face tests
+compiled in the window, and the smoke tier run before a candidate.</li>
+</ul>
+<h3 id="12-the-expression-language">1.2 The expression language</h3>
+<ul>
 <li>S652. When: a plan under way: 4a done in chunks 92, 94, 95 and 96,
 4b in chunk 99, 4c's first part in chunk 100; its second part next
 (S718). A plan under way: 4a done, its first part in chunk 92 (S654 to
@@ -414,9 +418,9 @@ fourth, the declarations in the text the owner ruled for S661, in chunk
 part in chunk 100 (S711 to S720); 4c's second part, the calls in the
 language, next (S718). Recommended: the plan, Phase 4 next. Ruled
 2026.12.19 (08:43): A, as recommended.</li>
-<li>S718. When: step 27 (4c), its second part: the chunk after chunk
-100. 4c's second part, the calls in the language, the chunk after chunk
-100. Recommended: a chunk of its own, next.</li>
+<li>S718. When: step 27 (4c), its second part: the next chunk of code.
+4c's second part, the calls in the language, the chunk after chunk 100.
+Recommended: a chunk of its own, next.</li>
 <li>S697. When: after step 27 (4c), in a chunk of its own. A djin of the
 language, its settings these options, in a chunk of its own after 4c.
 Recommended: as taken. Taken. Ruled 2026.12.21 (10:33): A, as
@@ -461,7 +465,7 @@ simplification collects like factors, x * x as x ^ 2 and (t ^ a) ^ n as
 t ^ (a * n). Ruled 2026.12.20 (12:07): A, as recommended. Recommended:
 as taken. Taken.</li>
 </ul>
-<h3 id="12-precision-and-one-answer">1.2 Precision and one answer</h3>
+<h3 id="13-precision-and-one-answer">1.3 Precision and one answer</h3>
 <ul>
 <li>S15. When: step 36 (6a), where one answer becomes bit-identity;
 sooner at no cost. Not the recommendation; two answers across levels.
@@ -508,7 +512,7 @@ is fast, as the roadmap's seventh principle has it; chunk 42's squaring
 in the family's own type, the faster, kept for a <code>_fast</code> form
 at step 40 (6e), where measured demand asks for one.</li>
 </ul>
-<h3 id="13-linear-algebra-and-eigenvalues">1.3 Linear algebra and
+<h3 id="14-linear-algebra-and-eigenvalues">1.4 Linear algebra and
 eigenvalues</h3>
 <ul>
 <li>S392. When: step 40 (6e), or sooner on demand:
@@ -543,7 +547,7 @@ faces take; the plain forms carrying |v| as a pair, as the product's
 double pairs do, at the next step that touches <code>quat.h</code>'s
 kernels.</li>
 </ul>
-<h3 id="14-number-types-and-the-values-kinds">1.4 Number types and the
+<h3 id="15-number-types-and-the-values-kinds">1.5 Number types and the
 value's kinds</h3>
 <ul>
 <li>S130. When: step 45 (P3), big rationals, as planned. Significant
@@ -551,7 +555,7 @@ drawback until P3. Recommended: as taken as an interim, big rationals in
 P3, as planned. Ruled 2026.11.04: the interim stands; big rationals at
 P3, step 45.</li>
 </ul>
-<h3 id="15-speed">1.5 Speed</h3>
+<h3 id="16-speed">1.6 Speed</h3>
 <ul>
 <li>S523. When: from step 55 on, each group with the step that touches
 it: the double sine and cosine and the far reduction done in chunk 71
@@ -571,7 +575,7 @@ phases; the double log1p in chunk 85 (S626 to S629), on log's phases
 too; the double expm1 in chunk 87 (S633 to S636), on exp's; the double
 pow in chunk 88 (S638 to S641), on log's and exp's.</li>
 </ul>
-<h3 id="16-the-reduction-and-the-wraps">1.6 The reduction and the
+<h3 id="17-the-reduction-and-the-wraps">1.7 The reduction and the
 wraps</h3>
 <ul>
 <li>S561. When: when Lefèvre's lists for the sine on [2.57, 2^11) and
@@ -586,7 +590,7 @@ Lefèvre's lists, with S561's. Recommended: as taken; the runs of the
 tangent there read with the sine's when Lefèvre's lists are to hand.
 Ruled 2026.12.05 (18:57): A, as recommended.</li>
 </ul>
-<h3 id="17-the-exponentials-and-logarithms">1.7 The exponentials and
+<h3 id="18-the-exponentials-and-logarithms">1.8 The exponentials and
 logarithms</h3>
 <ul>
 <li>S624. When: when a published list of log10's hardest cases is to
@@ -610,7 +614,7 @@ published search, with S636's. Recommended: as taken; pow's runs read
 from a published search when one is to hand. Taken. Ruled 2026.12.18
 (07:42): A, as recommended.</li>
 </ul>
-<h3 id="18-the-stumpff-functions">1.8 The Stumpff functions</h3>
+<h3 id="19-the-stumpff-functions">1.9 The Stumpff functions</h3>
 <ul>
 <li>S573. When: when the doubles whose square root lies nearest a
 multiple of pi/2 are searched for, if the claim is to be proven; minor.
@@ -619,7 +623,7 @@ Recommended: as taken; a search for the doubles whose s lies nearest a
 multiple of pi/2, if the claim is to be proven. Ruled 2026.12.05
 (07:27): A, as recommended.</li>
 </ul>
-<h3 id="19-the-c-cores-layout">1.9 The C core's layout</h3>
+<h3 id="110-the-c-cores-layout">1.10 The C core's layout</h3>
 <ul>
 <li>S596. When: at the next step that touches <code>tangent.h</code> or
 the exponential's helpers; minor. Minor; the plan's two files and the
@@ -632,6 +636,10 @@ when a step next touches <code>tangent.h</code>. Ruled 2026.12.05
 split, the double family's checks by phase in a harness of their own, by
 the next chunk that adds to it. Recommended: as taken. Taken. Ruled
 2026.12.12 (15:25): A, as recommended.</li>
+<li>S727. When: once the held chunks are in, a chunk of its own; minor.
+The generator to write the banner's <code>requires:</code> line and the
+last empty lines. Recommended: a chunk of its own after the held ones
+are in.</li>
 </ul>
 <h2 id="2-every-decision-by-record">2. Every decision, by record</h2>
 <h3 id="s1-to-s3-slice-3-20261008">S1 to S3: slice 3, 2026.10.08</h3>
@@ -20804,9 +20812,9 @@ resolves.</li>
 they go into, each to its rules. Against: a chunk's work, after Monday's
 kit, before the held chunks can land. The alternative: the zips as they
 are, with conflicts a hand resolves. Recommended: as taken. Taken. Ruled
-2026.12.21 (08:41): A, as recommended. <strong>Flag:</strong> chunks 92
-to 96 to be cut again over Monday's main, each to its rules, before the
-first window after 0.9.0.</p>
+2026.12.21 (08:41): A, as recommended. Done in chunk 101 (S724), over
+main <code>7571baf76</code>, chunks 97 and 98 to 100 with them, chunk 97
+not being on that main (S723).</p>
 </blockquote>
 <p><strong>S690. Chunk 97's zip,
 <code>math98_chunk97_2026.12.21.zip</code>, lies over main
@@ -21522,7 +21530,145 @@ window has.</li>
 100's zip cut once, with the others, over the main it goes into.
 Against: no zip of it until Monday's kit comes to the lane. The
 alternative: a zip now over a base no window has. Recommended: as taken.
-Taken.</p>
+Taken. Its zip is chunk 101's cut (S724).</p>
+</blockquote>
+<h3 id="s721-to-s727-chunk-101-20261222">S721 to S727: chunk 101,
+2026.12.22</h3>
+<p>The record:
+<code>_handoffs/math98_chunk101_2026.12.22/README.md</code>.</p>
+<p>Chunk 101's decisions, S721 to S727: the held chunks cut again over
+the owner's main of 2026.12.21, <code>7571baf76</code>, which holds
+Monday's kit, and a test of that main's mended for rc.1. His word of
+2026.12.22 at 07:23, "Let's resume where this left off.", opened the
+session; it is no bare "continue", so chunk 100's decisions, S711 to
+S720, stay open.</p>
+<p><strong>S721. Two of math's face tests compile at no level from C++11
+on main <code>7571baf76</code>: the old names went for rc.1, and each
+still names one. <code>t_expr_face_types.hpp</code> checks
+<code>expr_result</code>'s type against <code>dj::result</code>, which
+is <code>DResult</code> now; it names <code>DResult</code>, in a zip of
+its own over that main, one file, for rc.1 if its window is open and the
+next one if not. No header is wrong: 520 checks, by g++ and clang++ at
+C++11 to C++23, as before the names went.</strong></p>
+<ul>
+<li>Alternative: with the held chunks, after 0.9.0: a release whose own
+test of the language does not build.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, the release's own test of the
+language builds and passes again, by one file that no header reads.
+Against: a zip more for a window that is near its candidate. The
+alternative: with the held chunks, after 0.9.0. Recommended: as taken,
+in rc.1 if its window is open and in the next if not. Taken.</p>
+</blockquote>
+<p><strong>S722. The other, <code>t_parse_expression_face.cpp</code>,
+names <code>dj::maybe</code> in two return types, <code>DMaybe</code>
+now. The file is parse's line of work to edit, as the owner's rule has
+it, so the zip leaves it, and the two lines come as a patch beside it,
+checked: 4,143 checks at C++11 to C++23.</strong></p>
+<ul>
+<li>Alternative: both files in the zip: a file two lines of work edit at
+once, against the rule.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, the owner's rule kept, and the
+two lines to hand, checked at every level. Against: until they are put
+in, that test does not build. The alternative: both files in the zip.
+Recommended: as taken. Taken.</p>
+</blockquote>
+<p><strong>S723. Chunk 97, the options in files of their own, is not on
+main: the kit of 2026.12.21 was made without its zip. It is cut again,
+the first of the held chunks, for the first window after 0.9.0. The
+guides, as that kit wrote them, have the headers whose options are not
+yet in a file of their own move after v0.9.0, so nothing is due at
+rc.1.</strong></p>
+<ul>
+<li>Alternative: chunk 97 alone for rc.2's window: two more headers in
+the release, one of them generated, for a rule that does not ask it
+yet.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, no header moves between the
+candidate and the release, and the guides ask the move after it.
+Against: <code>check_style.py</code> warns of the two headers until
+then. The alternative: chunk 97 alone for rc.2's window. Recommended: as
+taken. Taken.</p>
+</blockquote>
+<p><strong>S724. Chunks 97, 92 to 96 and 98 to 100 are cut again over
+main with S721's zip, in that order, nine zips, each on the one before;
+they replace chunks 92 to 97's zips. What the kit of 2026.12.21 did to
+the module's files is done to the held ones: the two renames, the
+banners' <code>requires:</code> line, one symbol a line in the contents,
+two empty lines before the last <code>#endif</code>, by main's own
+<code>toc_symbols.py</code> and <code>blank_lines.py</code>. Done to the
+old main's copies of the 25 files both change, it gives the new main's,
+line for line, but for two comments the kit left with an old name.
+Nothing else changes but what S725 says: the stack's difference from
+main is the old stack's from its main, and <code>t_expr_face</code>
+counts at each chunk what its record has.</strong></p>
+<ul>
+<li>Alternative: the zips as they were, merged in the window by hand:
+nine files conflict in chunk 92's alone.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, each zip lies over main as it
+is, with the kit's names and layout, and the way it was done is checked
+against the kit's own result. Against: a window before the release that
+changes the same files asks for the cut once more, which the tools make
+a command. The alternative: a merge by hand in the window. Recommended:
+as taken. Taken.</p>
+</blockquote>
+<p><strong>S725. <code>cfg_expr.h</code>'s banner names its knobs by
+family from chunk 99 on, as the guides' limit of five asks, and says of
+each what it decides and its default; the values are left to the options
+headers, where each is described. The README's count of
+<code>expr/</code>'s headers is the tree's at each chunk, 28 with chunk
+97 and 32 with chunk 100; it was one short.</strong></p>
+<ul>
+<li>Alternative: the fifteen knobs by name: past the limit, a
+warning.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, the guides' limit kept, and the
+README's count the tree's. Against: a knob's name is found in the file's
+contents, not its banner. The alternative: the fifteen by name.
+Recommended: as taken. Taken.</p>
+</blockquote>
+<p><strong>S726. Proposed: the merge window builds the tests a change
+can break. Its gates compile the changed units and no test, so S721's
+and S722's two tests passed Monday's window without being built. Math's
+46 face tests compile, without running, at C++98, C++14 and C++20 in
+three and a half minutes on two cores: a gate for the owner to add, or
+<code>scripts/ci/check_math_tests.sh smoke</code> run before each
+candidate.</strong></p>
+<ul>
+<li>Alternative: the gates as they are: a test that does not build is
+found by the next line of work that runs it.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Proposed: for, a rename that misses a test
+is seen in the window that makes it. Against: three and a half minutes
+more for math's alone. The alternative: the gates as they are.
+Recommended: the face tests compiled in the window, and the smoke tier
+run before a candidate. <strong>Flag:</strong> a gate that builds the
+tests, the owner's to add.</p>
+</blockquote>
+<p><strong>S727. Proposed: math's generator writes the guides' two new
+forms, the banner's <code>requires:</code> line and the two empty lines
+before the last <code>#endif</code>, in the 114 headers it makes, in a
+chunk of its own once the held ones are in. The guides leave a generated
+file its generator's ending until the generator writes the new one, so
+no check asks it.</strong></p>
+<ul>
+<li>Alternative: the generated headers as they are: 114 of the module's
+headers without the line every other banner has.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Proposed: for, the module's banners all
+alike. Against: 114 headers change in their layout alone. The
+alternative: as they are. Recommended: a chunk of its own after the held
+ones are in. <strong>Flag:</strong> the generator to write the banner's
+<code>requires:</code> line and the last empty lines.</p>
 </blockquote>
 </body>
 </html>
