@@ -57,7 +57,7 @@
 * path:      /inc/djinterp/cpp/container/traits/constexpr_container_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.25
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -88,6 +88,7 @@ TABLE OF CONTENTS
 #include <tuple>        // std::tuple_size
 #include <type_traits>  // std::integral_constant, std::decay_t,
                         // std::is_signed_v
+#include <utility>      // std::declval
 // djinterp
 #include "../../djinterp.hpp"                         // framework root
 #include "../../meta/trait_detect.hpp"                // D_TYPE_TRAIT_* macros
@@ -161,9 +162,12 @@ NS_INTERNAL
     // size is not a constant (C2975), and could not resolve a call (C2672).
     // It is called, not named in decltype: for an unevaluated operand, GCC
     // does not define a type's implicit constructor, and a struct holding a
-    // std::string would then read as not constant.
+    // std::string would then read as not constant. Value, which is a type
+    // alone, asks std::declval and not Type{}: GCC 13 for Windows stops with
+    // an internal error at a Type{} there that holds a std::unique_ptr.
     template<typename Type,
-             typename Value = std::decay_t<decltype(Type{}.size())>,
+             typename Value = std::decay_t<
+                 decltype(std::declval<Type>().size())>,
              std::enable_if_t<
                  ( std::is_integral_v<Value> &&
                    !std::is_same_v<Value, bool> ),
