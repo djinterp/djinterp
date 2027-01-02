@@ -52,6 +52,10 @@
 * of numbers alone have as many elements each, its first row's number; rows
 * that may hold a matrix, of a variable, a constant or a literal, have their
 * shapes only as values.
+*   A CALL THAT BINDS A VARIABLE, sum(f, k, a, b), product, series(f, k, a),
+* limit(f, x, a) or taylor(f, x, a, n), is read as any call is, its second
+* argument the variable; limit's fourth, left, right or both, is a word
+* there, and names a variable elsewhere (binder.hpp).
 *   PIECEWISE is read in the vocabulary of math/function/function.hpp:
 * piecewise(when(c1, v1), when(c2, v2), otherwise(d)) is the call
 * piecewise(c1, v1, c2, v2, d), each branch's arguments put in its place
@@ -77,7 +81,10 @@
 * unexpected at its name; and, of piecewise's arguments with no error in
 * them, one that is no branch, unexpected, an otherwise before the last,
 * unexpected, and a branch of a number of arguments it does not take, a wrong
-* arity, each at its first token. The language's checks read the tokens and
+* arity, each at its first token. A call that binds a variable is checked
+* once its term is made: a second argument that is no variable, or a side of
+* limit that is none, is bad_binding, at the argument. The language's checks
+* read the tokens and
 * their brackets, as core v2's recovery from an error leaves them, so that no
 * check is made of a term core v2 built of tokens it passed over.
 *   DECLARATIONS follow the term, each after a semicolon in no bracket, as
@@ -116,7 +123,8 @@
 * (3c) for the empty literal and blocks; step 25 (4a) moved it onto core v2:
 * no token answers expr_status::not_yet. The names mod, and, or and not are
 * operators: none of the four names a variable. Step 25's fourth part added
-* the declarations after the term, and chunk 98 their other places.
+* the declarations after the term, and chunk 98 their other places; step 27
+* (4c), its second part, the check of what a call binds.
 *
 * HOW TO USE
 * ----------
@@ -183,8 +191,9 @@ TABLE OF CONTENTS
          1.  expr_arena
          2.  expr_term_of
     5.  The error
-         1.  Messages
-         2.  expr_first_error
+         1.  expr_bad_binding
+         2.  Messages
+         3.  expr_first_error
     6.  The parse
          1.  expr_parse_core
     7.  The declarations
@@ -222,6 +231,7 @@ TABLE OF CONTENTS
 #include "../../../parse/cpp/expr/signature.hpp"     // DSignature, DMixfix
 #include "../math_common.hpp"                        // NS_MATH
 #include "../value.hpp"                              // value
+#include "./binder.hpp"                              // expr_binding_of
 #include "./domain.hpp"                              // expr_declarations
 #include "./expr_common.hpp"                         // expr_result
 #include "./function_table.hpp"                      // the constants
@@ -1617,6 +1627,82 @@ NS_END  // internal
 NS_INTERNAL
 
     // 2.5.1
+    // expr_bad_binding
+    //   function: whether a call that binds a variable (binder.hpp), in a
+    // parse with no other error, names none second, or a limit's side that
+    // is none fourth; with _error the leftmost, at the argument. A number of
+    // arguments it does not take is the fold's to find, as any call's is.
+    inline bool
+    expr_bad_binding(
+        const expr_arena& _arena,
+        re_std::uint32_t  _root,
+        expr_error&       _error
+    )
+    {
+        bool found = false;
+
+        // each call of a name that binds
+        for (re_std::uint32_t i = 0u; i <= _root; ++i)
+        {
+            const ::dj_parse_expr_node& node = _arena.node(i);
+
+            if ( (node.kind != D_PARSE_EXPR_NODE_APPLY)       ||
+                 (node.op != expr_core_id(expr_op_kind::call)) )
+            {
+                continue;
+            }
+
+            const std::string& name    = _arena.text(_arena.child(i, 0u));
+            const expr_binding binding =
+                expr_binding_of(expr_op::call(name));
+
+            // its second argument, then a limit's fourth
+            for (re_std::uint32_t k = 2u; k <= 4u; k += 2u)
+            {
+                if ( (binding == expr_binding::none)  ||
+                     (node.count <= k)                ||
+                     ( (k == 4u) && (binding != expr_binding::limit) ) )
+                {
+                    continue;
+                }
+
+                const re_std::uint32_t      child    = _arena.child(i, k);
+                const ::dj_parse_expr_node& argument = _arena.node(child);
+                const bool                  leaf     =
+                    (argument.kind != D_PARSE_EXPR_NODE_APPLY);
+                const std::size_t           offset   =
+                    ( (leaf) ? _arena.tokens[argument.first].offset
+                             : argument.offset );
+                expr_limit_side             side     = expr_limit_side::both;
+                const bool                  fine     =
+                    ( (leaf) &&
+                      ( (k == 2u)
+                            ? expr_is_variable(
+                                  expr_atom_of_leaf(_arena, child))
+                            : expr_side_named(
+                                  expr_atom_of_leaf(_arena, child),
+                                  side) ) );
+
+                if ( (!fine) &&
+                     ( (!found) || (offset < _error.offset) ) )
+                {
+                    _error = expr_error(
+                        expr_status::bad_binding,
+                        offset,
+                        ( (k == 2u)
+                              ? name + " binds its second argument, which "
+                                       "must be a variable"
+                              : std::string("a limit's side is left, right "
+                                            "or both") ));
+                    found  = true;
+                }
+            }
+        }
+
+        return found;
+    }
+
+    // 2.5.2
     // Messages
     //   each of core v2's errors as the language says it, at its place: a
     // token, by its text; a bracket, by the open one never closed or the
@@ -1688,7 +1774,7 @@ NS_INTERNAL
                                      record.offset);
     }
 
-    // 2.5.2
+    // 2.5.3
     // expr_first_error
     //   function: the parse's error, where it has one: the one further left
     // of core v2's and the language's; of two at one place, the language's,
@@ -1818,9 +1904,15 @@ NS_INTERNAL
             return err<expr_term, expr_error>(error);
         }
 
-        return ok<expr_term, expr_error>(
-            expr_term_of(expr_arena(_tokens, *parsed.term().get()),
-                         parsed.root()));
+        const expr_arena arena(_tokens, *parsed.term().get());
+
+        // a call that binds no variable
+        if (expr_bad_binding(arena, parsed.root(), error))
+        {
+            return err<expr_term, expr_error>(error);
+        }
+
+        return ok<expr_term, expr_error>(expr_term_of(arena, parsed.root()));
     }
 
 NS_END  // internal

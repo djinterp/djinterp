@@ -38,8 +38,15 @@
 * integers, or -x or +x of one; a power of a base known an integer to an
 * exact integer of 0 or more; floor, ceil, round or trunc of an argument
 * known real, and abs of one known an integer.
+*   A CALL THAT BINDS A VARIABLE (binder.hpp) is known by its body, in which
+* the variable is an integer where it is an index and real where a limit is
+* taken in it, whatever the term declares of that name: real, a sum, a
+* product, a series or a limit of a body known real; an integer, a sum or a
+* product of one known an integer; and positive, a product of one known
+* positive, as a sum of no term is 0.
 *   STEPS. Step 25 (4a), its second part, made this header: the domains the
-* rewrites of simplify.hpp read, as its third part's derivative will.
+* rewrites of simplify.hpp read, as its third part's derivative will. Step
+* 27 (4c), its second part, added the calls that bind a variable.
 *
 * HOW TO USE
 * ----------
@@ -89,6 +96,8 @@ TABLE OF CONTENTS
          2.  expr_exact_whole
              expr_whole_at_least
          3.  expr_real_leaf
+         4.  expr_declared_inside
+             expr_known_bound
     2.  Of a term
          1.  expr_known_real
          2.  expr_known_positive
@@ -111,6 +120,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../math_common.hpp"    // NS_MATH
 #include "../value.hpp"          // value
+#include "./binder.hpp"          // expr_binding_of, expr_bound_of
 #include "./complex_kind.hpp"    // expr_complex_real_number
 #include "./operator.hpp"        // expr_op_kind
 #include "./term.hpp"            // expr_term
@@ -583,6 +593,74 @@ NS_INTERNAL
                      (expr_atom_of(_term).text == "e") ) ) );
     }
 
+    // 2.1.4
+    // expr_declared_inside
+    //   function: the domains of the variables of a binding call's body: the
+    // term's, _declared, but the call's own variable's: an integer, a sum's,
+    // a product's and a series' index; real, a limit's, which nears its
+    // point along the real line; and a Taylor polynomial's as declared.
+    inline expr_declarations
+    expr_declared_inside(
+        const expr_bound&        _bound,
+        const expr_declarations& _declared
+    )
+    {
+        expr_declarations inside = _declared;
+
+        // by call
+        switch (_bound.binding)
+        {
+            case expr_binding::sum:
+            case expr_binding::product:
+            case expr_binding::series:
+                inside.at(_bound.variable, expr_domain::integer);
+                break;
+            case expr_binding::limit:
+                inside.at(_bound.variable, expr_domain::real);
+                break;
+            case expr_binding::taylor:
+            case expr_binding::none:
+            default:
+                break;
+        }
+
+        return inside;
+    }
+
+    // expr_known_bound
+    //   function: whether _term is a binding call, and its body known to be
+    // what _known asks, by the domains inside it.
+    inline bool
+    expr_known_bound(
+        const expr_term&         _term,
+        const expr_declarations& _declared,
+        bool                     _products,
+        bool                     _sums,
+        bool                     _limits,
+        bool                   (*_known)(const expr_term&,
+                                         const expr_declarations&)
+    )
+    {
+        const expr_binding binding = expr_binding_of(expr_op_of(_term));
+
+        // a call the question's answer carries through
+        if ( !( ( (_products) && (binding == expr_binding::product) )  ||
+                ( (_sums)     && (binding == expr_binding::sum) )      ||
+                ( (_limits)   &&
+                  ( (binding == expr_binding::series) ||
+                    (binding == expr_binding::limit) ) ) ) )
+        {
+            return false;
+        }
+
+        const expr_result<expr_bound> bound = expr_bound_of(_term);
+
+        return ( (bound.is_ok()) &&
+                 (_known(bound.value().body,
+                         expr_declared_inside(bound.value(),
+                                              _declared))) );
+    }
+
 NS_END  // internal
 
 // 2.2    Of a term
@@ -681,7 +759,9 @@ expr_known_real(
                                    _declared);
     }
 
-    return false;
+    // a sum, a product, a series or a limit of real values
+    return internal::expr_known_bound(_term, _declared, true, true, true,
+                                      &expr_known_real);
 }
 
 // 2.2.2
@@ -757,7 +837,10 @@ expr_known_positive(
                                    _declared);
     }
 
-    return false;
+    // a product of positive factors, of none too; a sum of no term is 0,
+    // and a limit of positive values may be
+    return internal::expr_known_bound(_term, _declared, true, false, false,
+                                      &expr_known_positive);
 }
 
 // 2.2.3
@@ -825,7 +908,9 @@ expr_known_integer(
                                   _declared);
     }
 
-    return false;
+    // a sum or a product of integers
+    return internal::expr_known_bound(_term, _declared, true, true, false,
+                                      &expr_known_integer);
 }
 
 NS_END  // math

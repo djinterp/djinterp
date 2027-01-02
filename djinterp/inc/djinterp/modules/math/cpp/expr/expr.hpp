@@ -31,9 +31,12 @@
 * expr_evaluate's, compile expr_compile's, subs expr_substitute's, simplify
 * expr_simplify's, diff expr_derivative's, integrate expr_integrate's,
 * derivative_at expr_derivative_at's, sum expr_sum's, product
-* expr_product's, series expr_series's, limit expr_limit's and taylor
-* expr_taylor's; parse and try_parse are
-* expr_parse_declared's. Each answers as its entry does, so that a step that
+* expr_product's, series expr_series's, limit expr_limit's, taylor
+* expr_taylor's and expand expr_expand's; parse and try_parse are
+* expr_parse_declared's. A text's own calls of sum, product, series, limit
+* and taylor (binder.hpp) are parts of its term: a member that computes,
+* simplifies or differentiates writes taylor's out first, and str() writes
+* each as the text did. Each answers as its entry does, so that a step that
 * fills an entry fills its member too.
 *   STEPS. Step 17 (2e) filled the handle and the entries, and step 18 (2f) the
 * entries subs and simplify are: subs("x", t) puts t in place of x, and
@@ -45,7 +48,8 @@
 * any order, with declarations as simplify takes them; its fourth part gave the
 * handle the declarations its text gives (parse.hpp). Step 26 (4b) added
 * integrate and derivative_at, the numeric calculus (numeric.hpp); step 27 (4c),
-* its first part, sum, product, series, limit and taylor (summation.hpp). Step
+* its first part, sum, product, series, limit and taylor (summation.hpp), and
+* its second the same as calls in a text (binder.hpp), and expand. Step
 * 24 (3f), its second part, named complex.hpp and quaternion.hpp among the
 * headers this one includes, which it had read only through the others. Chunk 47
 * added compile, a term compiled once for a type, and program.hpp among the
@@ -62,15 +66,19 @@
 * math::parse(text) gives a handle, math::expr, whose members chain, diff,
 * simplify, subs, taylor, str and eval<T>, integrate<T>, derivative_at<T>,
 * sum<T>, product<T>, series<T> and limit<T>; math::try_parse gives a
-* result to branch on.
+* result to branch on. A text may sum, take a series or a limit itself:
+*     m::parse("sum(x ^ k / k!, k, 0, n)").eval<double>(
+*         m::at("x", 1).at("n", 20));                            // e
+*     m::parse("limit(sin(x) / x, x, 0)").eval<double>();         // 1
 * A text declares its variables' domains after the term, "...; x: real";
 * math::declare gives them to simplify and diff in code.
 *
 * OPTIONS
 * -------
 *   parse takes an expr_syntax, implied multiplication and absolute bars each
-* off by default; eval takes an expr_context, its real_results off by default
-* (expr_common.hpp); integrate and derivative_at take their options
+* off by default; eval takes an expr_context, its real_results off by default,
+* and the options of a text's sums, series and limits
+* (expr_common_options.hpp); integrate and derivative_at take their options
 * (numeric_options.hpp), and sum, series and limit theirs
 * (summation_options.hpp).
 *
@@ -115,6 +123,7 @@ TABLE OF CONTENTS
 #include "../value.hpp"           // value
 #include "./antiderivative.hpp"   // expr_antiderivative
 #include "./arithmetic.hpp"       // the arithmetic: ^, mod, the functions
+#include "./binder.hpp"           // the calls that bind: expr_fold, ...
 #include "./complex_kind.hpp"     // complex numbers
 #include "./derivative.hpp"       // expr_derivative, expr_gradient
 #include "./domain.hpp"           // expr_declarations, declare
@@ -137,6 +146,7 @@ TABLE OF CONTENTS
 #include "./simplify.hpp"         // expr_simplify
 #include "./substitute.hpp"       // expr_substitute
 #include "./summation.hpp"        // expr_sum, expr_limit, expr_taylor
+#include "./summation_method.hpp" // the sums' and limits' methods
 #include "./term.hpp"             // expr_term
 #include "./token.hpp"            // expr_tokenize
 
@@ -292,13 +302,15 @@ public:
         const expr_context&  _context  = expr_context()
     ) const
     {
+        const expr_result<expr_term> source = written(m_declared);
+
         // an error: passed on
-        if (!m_ok)
+        if (source.is_err())
         {
-            return err<Type, expr_error>(m_error);
+            return err<Type, expr_error>(source.error());
         }
 
-        return expr_evaluate<Type>(m_term,
+        return expr_evaluate<Type>(source.value(),
                                    _bindings,
                                    _context);
     }
@@ -319,13 +331,15 @@ public:
         const std::vector<std::string>& _variables
     ) const
     {
+        const expr_result<expr_term> source = written(m_declared);
+
         // an error: passed on
-        if (!m_ok)
+        if (source.is_err())
         {
-            return err<expr_program<Type>, expr_error>(m_error);
+            return err<expr_program<Type>, expr_error>(source.error());
         }
 
-        return expr_compile<Type>(m_term,
+        return expr_compile<Type>(source.value(),
                                   _variables);
     }
 
@@ -333,13 +347,15 @@ public:
     D_NODISCARD expr_result<expr_program<Type> >
     compile() const
     {
+        const expr_result<expr_term> source = written(m_declared);
+
         // an error: passed on
-        if (!m_ok)
+        if (source.is_err())
         {
-            return err<expr_program<Type>, expr_error>(m_error);
+            return err<expr_program<Type>, expr_error>(source.error());
         }
 
-        return expr_compile<Type>(m_term);
+        return expr_compile<Type>(source.value());
     }
 
     /**
@@ -365,13 +381,15 @@ public:
         const expr_quadrature_options& _options  = expr_quadrature_options()
     ) const
     {
+        const expr_result<expr_term> source = written(m_declared);
+
         // an error: passed on
-        if (!m_ok)
+        if (source.is_err())
         {
-            return err<Type, expr_error>(m_error);
+            return err<Type, expr_error>(source.error());
         }
 
-        return expr_integrate<Type>(m_term,
+        return expr_integrate<Type>(source.value(),
                                     _variable,
                                     _from,
                                     _to,
@@ -400,13 +418,15 @@ public:
         const expr_difference_options& _options  = expr_difference_options()
     ) const
     {
+        const expr_result<expr_term> source = written(m_declared);
+
         // an error: passed on
-        if (!m_ok)
+        if (source.is_err())
         {
-            return err<Type, expr_error>(m_error);
+            return err<Type, expr_error>(source.error());
         }
 
-        return expr_derivative_at<Type>(m_term,
+        return expr_derivative_at<Type>(source.value(),
                                         _variable,
                                         _point,
                                         _bindings,
@@ -435,13 +455,15 @@ public:
         const expr_sum_options& _options  = expr_sum_options()
     ) const
     {
+        const expr_result<expr_term> source = written(m_declared);
+
         // an error: passed on
-        if (!m_ok)
+        if (source.is_err())
         {
-            return err<Type, expr_error>(m_error);
+            return err<Type, expr_error>(source.error());
         }
 
-        return expr_sum<Type>(m_term,
+        return expr_sum<Type>(source.value(),
                               _index,
                               _from,
                               _to,
@@ -469,13 +491,15 @@ public:
         const expr_bindings& _bindings = expr_bindings()
     ) const
     {
+        const expr_result<expr_term> source = written(m_declared);
+
         // an error: passed on
-        if (!m_ok)
+        if (source.is_err())
         {
-            return err<Type, expr_error>(m_error);
+            return err<Type, expr_error>(source.error());
         }
 
-        return expr_product<Type>(m_term,
+        return expr_product<Type>(source.value(),
                                   _index,
                                   _from,
                                   _to,
@@ -503,13 +527,15 @@ public:
         const expr_series_options& _options  = expr_series_options()
     ) const
     {
+        const expr_result<expr_term> source = written(m_declared);
+
         // an error: passed on
-        if (!m_ok)
+        if (source.is_err())
         {
-            return err<Type, expr_error>(m_error);
+            return err<Type, expr_error>(source.error());
         }
 
-        return expr_series<Type>(m_term,
+        return expr_series<Type>(source.value(),
                                  _index,
                                  _from,
                                  _bindings,
@@ -537,13 +563,15 @@ public:
         const expr_limit_options& _options  = expr_limit_options()
     ) const
     {
+        const expr_result<expr_term> source = written(m_declared);
+
         // an error: passed on
-        if (!m_ok)
+        if (source.is_err())
         {
-            return err<Type, expr_error>(m_error);
+            return err<Type, expr_error>(source.error());
         }
 
-        return expr_limit<Type>(m_term,
+        return expr_limit<Type>(source.value(),
                                 _variable,
                                 _point,
                                 _bindings,
@@ -577,7 +605,15 @@ public:
         }
 
         const expr_declarations      declared   = joined(_declared);
-        const expr_result<expr_term> polynomial = expr_taylor(m_term,
+        const expr_result<expr_term> source     = written(declared);
+
+        // a call of taylor that cannot be written out
+        if (source.is_err())
+        {
+            return expr(source.error());
+        }
+
+        const expr_result<expr_term> polynomial = expr_taylor(source.value(),
                                                               _variable,
                                                               _point,
                                                               _order,
@@ -625,13 +661,15 @@ public:
         const expr_context&  _context  = expr_context()
     ) const
     {
+        const expr_result<expr_term> source = written(m_declared);
+
         // an error: passed on
-        if (!m_ok)
+        if (source.is_err())
         {
-            return err<value, expr_error>(m_error);
+            return err<value, expr_error>(source.error());
         }
 
-        return expr_evaluate(m_term,
+        return expr_evaluate(source.value(),
                              _bindings,
                              _context);
     }
@@ -701,9 +739,16 @@ public:
             return *this;
         }
 
-        const expr_declarations declared = joined(_declared);
+        const expr_declarations      declared = joined(_declared);
+        const expr_result<expr_term> source   = written(declared);
 
-        return expr(expr_simplify(m_term,
+        // a call of taylor that cannot be written out
+        if (source.is_err())
+        {
+            return expr(source.error());
+        }
+
+        return expr(expr_simplify(source.value(),
                                   declared),
                     declared);
     }
@@ -732,9 +777,18 @@ public:
         }
 
         const expr_declarations      declared   = joined(_declared);
-        const expr_result<expr_term> derivative = expr_derivative(m_term,
-                                                                  _variable,
-                                                                  declared);
+        const expr_result<expr_term> source     = written(declared);
+
+        // a call of taylor that cannot be written out
+        if (source.is_err())
+        {
+            return expr(source.error());
+        }
+
+        const expr_result<expr_term> derivative =
+            expr_derivative(source.value(),
+                            _variable,
+                            declared);
 
         return ( (derivative.is_ok()) ? expr(derivative.value(),
                                              declared)
@@ -782,10 +836,19 @@ public:
         }
 
         const expr_declarations      declared   = joined(_declared);
-        const expr_result<expr_term> derivative = expr_derivative(m_term,
-                                                                  _variable,
-                                                                  _order,
-                                                                  declared);
+        const expr_result<expr_term> source     = written(declared);
+
+        // a call of taylor that cannot be written out
+        if (source.is_err())
+        {
+            return expr(source.error());
+        }
+
+        const expr_result<expr_term> derivative =
+            expr_derivative(source.value(),
+                            _variable,
+                            _order,
+                            declared);
 
         return ( (derivative.is_ok()) ? expr(derivative.value(),
                                              declared)
@@ -812,7 +875,44 @@ public:
                     expr_declarations());
     }
 
+    /**
+     * @brief The expression with each call of taylor in it written out as
+     *        its polynomial, as every member that computes, simplifies or
+     *        differentiates takes it.
+     *
+     * @return a handle of expr_expand's term and this one's declarations, or
+     *         of its error; this handle where it holds an error.
+     */
+    D_NODISCARD expr
+    expand() const
+    {
+        // an error: passed on
+        if (!m_ok)
+        {
+            return *this;
+        }
+
+        const expr_result<expr_term> source = written(m_declared);
+
+        return ( (source.is_ok()) ? expr(source.value(),
+                                         m_declared)
+                                  : expr(source.error()) );
+    }
+
 private:
+    // written
+    //   the term, its calls of taylor written out, its variables of the
+    // domains _declared; or expr_expand's error, or the one held.
+    D_NODISCARD expr_result<expr_term>
+    written(
+        const expr_declarations& _declared
+    ) const
+    {
+        return ( (m_ok) ? expr_expand(m_term,
+                                      _declared)
+                        : err<expr_term, expr_error>(m_error) );
+    }
+
     // joined
     //   its declarations, then _more's, _more's where both declare a name.
     D_NODISCARD expr_declarations

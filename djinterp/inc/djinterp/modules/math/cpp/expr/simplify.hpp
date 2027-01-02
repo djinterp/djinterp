@@ -56,6 +56,14 @@
 * Declared a quaternion, it keeps its place as jm does; declared a matrix,
 * as a literal does, and is never well formed, so that A - A is 0 * A and
 * A ^ 0 and 0 * A stay.
+*   CALLS THAT BIND A VARIABLE (binder.hpp). A body is simplified with its
+* call's own variable an integer, where it is an index, or real, where a
+* limit is taken in it, whatever the term declares of that name; then the
+* bounds. A sum or a product that then reads no variable, from one integer to
+* another, of no more terms than D_CFG_MATH_EXPR_SUM_FOLD_TERMS, is its
+* value where that is exact: sum(k ^ 2, k, 1, 10) is 385. A series and a
+* limit stay, as their values are not exact; a call of taylor is written out
+* first (summation.hpp, expr_expand).
 *   A sum or a product is collected once, at the root of its chain, and in the
 * first order of its terms and factors. Each rule makes the term it rewrites
 * smaller, or as small with fewer terms, as x + x and 2 * x are; so a pass of
@@ -89,7 +97,8 @@
 * beside them (S277); step 25 (4a), its second part, gave its variables
 * declared domains, a variable not declared a complex number, and beside a
 * quaternion kept every factor not known real in its place (S274); its
-* third part adds what the derivative needs.
+* third part adds what the derivative needs; step 27 (4c), its second part,
+* the calls that bind a variable.
 *
 * HOW TO USE
 * ----------
@@ -104,8 +113,10 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no knob of its own changes it. It compiles from C++11, as the run-time
-* language does, and is empty below it.
+*   D_CFG_MATH_EXPR_SUM_FOLD_TERMS (modules/math/config/cpp/expr/cfg_expr.h):
+* the most terms of a sum or a product it folds, 1024 by default, 0 for any
+* number. It compiles from C++11, as the run-time language does, and is empty
+* below it.
 *
 *
 * requires:  C++11 <--> C++26
@@ -151,7 +162,9 @@ TABLE OF CONTENTS
     --------------
     1.  A pass
          1.  expr_chain
-         2.  expr_simplify_pass
+         2.  expr_fold_bound
+         3.  expr_simplify_bound
+         4.  expr_simplify_pass
     2.  The entry
          1.  expr_simplify
 */
@@ -168,18 +181,21 @@ TABLE OF CONTENTS
 #include <cstddef>  // std::size_t
 #include <vector>   // std::vector
 // djinterp
-#include "../../../parse/cpp/expression/expression_ops.hpp" // atoms, size,
+// D_CFG_MATH_EXPR_SUM_FOLD_TERMS
+#include "../../config/cpp/expr/cfg_expr.h"
+#include "../../../parse/cpp/expression/expression_ops.hpp" // size,
                                                        // structural_equal
 #include "../math_common.hpp"                          // NS_MATH
 #include "../value.hpp"                                // value
+#include "./binder.hpp"                                // expr_bound_of
 #include "./domain.hpp"                                // expr_declarations
 #include "./evaluate.hpp"                              // expr_evaluate
 #include "./expr_common.hpp"                           // expr_result
 #include "./matrix_kind.hpp"                           // expr_is_matrix
 #include "./quaternion_kind.hpp"                       // expr_is_quaternion
 #include "./operator.hpp"                              // expr_op_kind
+#include "./program.hpp"                               // expr_compile
 #include "./term.hpp"                                  // expr_term
-
 
 NS_DJINTERP
 NS_MATH
@@ -404,38 +420,18 @@ NS_INTERNAL
     // arguments it takes; each constant the table's; each operator of a kind
     // steps 14 to 20 filled, applied to its number of operands; and no
     // vector or matrix, which has no value in a type, a variable _declared
-    // one among them. The fold in double fails for nothing else, so that
-    // this is whether it answers, each variable of _term bound to 0, and
-    // _term holds no matrix.
+    // one among them. The fold in double fails for nothing else, and what it
+    // fails for its compiler finds without running it (program.hpp), so that
+    // this is whether _term compiles, and holds no matrix.
     inline bool
     expr_well_formed(
         const expr_term&         _term,
         const expr_declarations& _declared
     )
     {
-        const std::vector<expr_atom> leaves =
-            ::djinterp::atoms<expr_op, expr_atom>(_term);
-        expr_bindings                zeros;
-
         // no matrix a fold made, or declared, which a type takes for a NaN
-        if (expr_holds_matrix(_term,
-                              _declared))
-        {
-            return false;
-        }
-
-        // each variable bound
-        for (std::size_t i = 0; i < leaves.size(); ++i)
-        {
-            if (leaves[i].kind == expr_atom_kind::variable)
-            {
-                zeros.at(leaves[i].text,
-                         value(0));
-            }
-        }
-
-        return expr_evaluate<double>(_term,
-                                     zeros).is_ok();
+        return ( (!expr_holds_matrix(_term, _declared)) &&
+                 (expr_compile<double>(_term).is_ok()) );
     }
 
 NS_END  // internal
@@ -1329,7 +1325,95 @@ NS_INTERNAL
     // point long before.
     D_CONSTEXPR_VAR std::size_t expr_simplify_passes = 1024;
 
+    inline expr_term
+    expr_simplify_pass(
+        const expr_term&         _term,
+        expr_chain               _parent,
+        const expr_declarations& _declared
+    );
+
     // 3.1.2
+    // expr_fold_bound
+    //   function: the value of _bound, a sum or a product that reads no
+    // variable, from one exact integer to another, of no more terms than
+    // D_CFG_MATH_EXPR_SUM_FOLD_TERMS, where that value is exact, written to
+    // _out; false otherwise.
+    inline bool
+    expr_fold_bound(
+        const expr_bound& _bound,
+        value&            _out
+    )
+    {
+        const expr_term call = expr_bound_term(_bound);
+        expr_context    context;
+
+        // a sum or a product, closed
+        if ( ( (_bound.binding != expr_binding::sum) &&
+               (_bound.binding != expr_binding::product) )  ||
+             (!expr_exact_whole(_bound.bounds[0]))          ||
+             (!expr_exact_whole(_bound.bounds[1]))          ||
+             (!expr_variables(call).empty()) )
+        {
+            return false;
+        }
+
+        context.most_terms = D_CFG_MATH_EXPR_SUM_FOLD_TERMS;
+
+        const expr_result<value> folded = expr_evaluate(call,
+                                                        expr_bindings(),
+                                                        context);
+
+        // no value, or none exact
+        if ( (folded.is_err()) ||
+             (!folded.value().is_exact()) )
+        {
+            return false;
+        }
+
+        _out = folded.value();
+
+        return true;
+    }
+
+    // 3.1.3
+    // expr_simplify_bound
+    //   function: one pass over _term, a binding call (binder.hpp): its body
+    // in the domains inside it, its index an integer, then its bounds, each
+    // a term of its own; and a sum or a product that is then an exact number
+    // written as it. A call that binds badly is left as it is.
+    inline expr_term
+    expr_simplify_bound(
+        const expr_term&         _term,
+        const expr_declarations& _declared
+    )
+    {
+        const expr_result<expr_bound> read = expr_bound_of(_term);
+
+        if (read.is_err())
+        {
+            return _term;
+        }
+
+        expr_bound bound = read.value();
+        value      folded;
+
+        bound.body = expr_simplify_pass(bound.body,
+                                        expr_chain::none,
+                                        expr_declared_inside(bound,
+                                                             _declared));
+
+        for (std::size_t i = 0; i < bound.bounds.size(); ++i)
+        {
+            bound.bounds[i] = expr_simplify_pass(bound.bounds[i],
+                                                 expr_chain::none,
+                                                 _declared);
+        }
+
+        return ( (expr_fold_bound(bound, folded)) ? expr_number(folded)
+                                                  : expr_bound_term(bound) );
+    }
+
+    // 3.1.4
     // expr_simplify_pass
     //   function: one pass of the rules over _term, bottom up: its operands
     // first, then at its node the constants folded, the powers' identities
@@ -1347,6 +1431,13 @@ NS_INTERNAL
         if (!expr_is_application(_term))
         {
             return _term;
+        }
+
+        // a call that binds a variable: its body apart
+        if (expr_binding_of(expr_op_of(_term)) != expr_binding::none)
+        {
+            return expr_simplify_bound(_term,
+                                       _declared);
         }
 
         const expr_op                 op       = expr_op_of(_term);

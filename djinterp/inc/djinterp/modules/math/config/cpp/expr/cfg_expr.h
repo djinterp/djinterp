@@ -13,7 +13,8 @@
 * derivative at a point's difference; and the defaults of the sums',
 * series' and limits' options (expr/summation_options.hpp, chunk 100): a
 * finite sum's summation, an infinite series' method and most terms, and a
-* limit's side.
+* limit's side; and what a text's own calls of sum, product and taylor may
+* ask for (expr/binder.hpp, S728).
 *   The stack's, the subintervals', the levels' and the terms' knobs are of
 * the value model, numbers validated as such; the places' are each 0 or 1;
 * the word is a string literal; the redeclaration's, the rule's, the
@@ -31,6 +32,12 @@
 *             modules/math/cpp/expr/summation_options.hpp ->
 *             D_CFG_MATH_EXPR_SUMMATION, D_CFG_MATH_EXPR_SERIES*,
 *             D_CFG_MATH_EXPR_LIMIT_SIDE
+*             modules/math/cpp/expr/expr_common_options.hpp ->
+*             D_CFG_MATH_EXPR_SUM_TERMS
+*             modules/math/cpp/expr/simplify.hpp ->
+*             D_CFG_MATH_EXPR_SUM_FOLD_TERMS
+*             modules/math/cpp/expr/summation.hpp ->
+*             D_CFG_MATH_EXPR_TAYLOR_ORDER
 *   requires: cfg_common.h (user overrides, the testing preset,
 *             D_CFG_IS_INT_LITERAL, D_CFG_IS_BOOL)
 *
@@ -55,15 +62,26 @@
 *
 * CONFIGURATION
 * -------------
-*   The D_CFG_MATH_EXPR_* knobs, each described where it is defined below: the
-* operands a compiled term keeps in the caller's frame before it asks the
-* heap, 32 by default (S395); the places a text may declare in, after the term
-* by default, the word before them in one place, "where", and what a name
-* declared twice does, refused by default; a definite integral's rule,
-* Romberg's by default, its subintervals, 128, and Romberg's most levels, 20;
-* the derivative at a point's difference, Ridders' by default; a finite sum's
-* summation, compensated by default; an infinite series' method, Levin's by
-* default, and most terms, 2^20; and a limit's side, both by default.
+*   The knobs, all by name, as the owner ruled (2026.12.22); each is
+* described where it is defined below, its default here:
+*     D_CFG_MATH_EXPR_PROGRAM_STACK            32 operands in the frame
+*     D_CFG_MATH_EXPR_DECLARE_AFTER            1, after the term
+*     D_CFG_MATH_EXPR_DECLARE_WHERE            0, after a word
+*     D_CFG_MATH_EXPR_DECLARE_BEFORE           0, before the term
+*     D_CFG_MATH_EXPR_DECLARE_INLINE           0, at a variable's place
+*     D_CFG_MATH_EXPR_DECLARE_WORD             "where"
+*     D_CFG_MATH_EXPR_REDECLARE                refused
+*     D_CFG_MATH_EXPR_QUADRATURE               Romberg's
+*     D_CFG_MATH_EXPR_QUADRATURE_SUBINTERVALS  128
+*     D_CFG_MATH_EXPR_QUADRATURE_LEVELS        20
+*     D_CFG_MATH_EXPR_DIFFERENCE               Ridders'
+*     D_CFG_MATH_EXPR_SUMMATION                compensated
+*     D_CFG_MATH_EXPR_SERIES                   Levin's
+*     D_CFG_MATH_EXPR_SERIES_TERMS             2^20
+*     D_CFG_MATH_EXPR_LIMIT_SIDE               both
+*     D_CFG_MATH_EXPR_SUM_TERMS                2^24, 0 for no limit
+*     D_CFG_MATH_EXPR_SUM_FOLD_TERMS           1024, 0 for no limit
+*     D_CFG_MATH_EXPR_TAYLOR_ORDER             64, 0 for no limit
 *
 *
 * requires:  C99   <--> C23, or
@@ -125,6 +143,10 @@ TABLE OF CONTENTS
          2.  D_CFG_MATH_EXPR_SERIES
          3.  D_CFG_MATH_EXPR_SERIES_TERMS
          4.  D_CFG_MATH_EXPR_LIMIT_SIDE
+    5.  The calls in a text
+         1.  D_CFG_MATH_EXPR_SUM_TERMS
+         2.  D_CFG_MATH_EXPR_SUM_FOLD_TERMS
+         3.  D_CFG_MATH_EXPR_TAYLOR_ORDER
 */
 
 #ifndef DJINTERP_CONFIG_CPP_MATH_EXPR_CFG_EXPR_H
@@ -509,6 +531,54 @@ TABLE OF CONTENTS
       (D_CFG_MATH_EXPR_LIMIT_SIDE < 1)                     ||                 \
       (D_CFG_MATH_EXPR_LIMIT_SIDE > 3) )
     #error "cfg_expr.h: D_CFG_MATH_EXPR_LIMIT_SIDE must name one of its values"
+#endif
+
+// 2.5    The calls in a text
+//------------------------------------------------------------------------------
+// What a text's own calls of sum, product and taylor may ask for
+// (expr/binder.hpp, S728), so that a text from outside cannot ask for a
+// computation without end. Each is a number, 0 for no limit.
+
+// 2.5.1
+// D_CFG_MATH_EXPR_SUM_TERMS
+//   knob: the most terms a call of sum or product takes in a fold or a run,
+// 2^24 by default; one of more is a domain error, a NaN in a type. An
+// expr_context's most_terms sets it at run time. summation.hpp's entries,
+// whose bounds the caller's code gives, take any number.
+#ifndef D_CFG_MATH_EXPR_SUM_TERMS
+    #define D_CFG_MATH_EXPR_SUM_TERMS 16777216
+#endif  // D_CFG_MATH_EXPR_SUM_TERMS
+
+// validated: a number from 0
+#if ( (D_CFG_MATH_EXPR_SUM_TERMS) < 0 )
+    #error "cfg_expr.h: D_CFG_MATH_EXPR_SUM_TERMS must be a number from 0"
+#endif
+
+// 2.5.2
+// D_CFG_MATH_EXPR_SUM_FOLD_TERMS
+//   knob: the most terms of a sum or a product of no variable that
+// simplification writes as its exact number, 1024 by default:
+// sum(k ^ 2, k, 1, 10) simplifies to 385.
+#ifndef D_CFG_MATH_EXPR_SUM_FOLD_TERMS
+    #define D_CFG_MATH_EXPR_SUM_FOLD_TERMS 1024
+#endif  // D_CFG_MATH_EXPR_SUM_FOLD_TERMS
+
+// validated: a number from 0
+#if ( (D_CFG_MATH_EXPR_SUM_FOLD_TERMS) < 0 )
+    #error "cfg_expr.h: D_CFG_MATH_EXPR_SUM_FOLD_TERMS must be a number from 0"
+#endif
+
+// 2.5.3
+// D_CFG_MATH_EXPR_TAYLOR_ORDER
+//   knob: the greatest order a call of taylor is written out to, 64 by
+// default: each order takes one derivative more.
+#ifndef D_CFG_MATH_EXPR_TAYLOR_ORDER
+    #define D_CFG_MATH_EXPR_TAYLOR_ORDER 64
+#endif  // D_CFG_MATH_EXPR_TAYLOR_ORDER
+
+// validated: a number from 0
+#if ( (D_CFG_MATH_EXPR_TAYLOR_ORDER) < 0 )
+    #error "cfg_expr.h: D_CFG_MATH_EXPR_TAYLOR_ORDER must be a number from 0"
 #endif
 
 

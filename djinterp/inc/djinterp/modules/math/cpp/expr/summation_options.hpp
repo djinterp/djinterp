@@ -3,7 +3,8 @@
 *
 * The options of summation.hpp's sums, series and limits, in a file of their
 * own, as the guides' rule of 2026.12.20 has options another header reads:
-* summation.hpp and the handle's members, expr.hpp's, read them. A finite
+* summation.hpp and the handle's members, expr.hpp's, read them, and an
+* expr_context carries them to a text's own calls (binder.hpp). A finite
 * sum's: its summation. An infinite series': its method, its most terms and
 * its tolerance. A limit's: its side, its first step and its tolerance. Each
 * default is cfg_expr.h's knob's, or chosen for the type where it is a

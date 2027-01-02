@@ -1018,7 +1018,7 @@ taken for a number, no matrix variable declared</td>
 </tr>
 <tr class="odd">
 <td>The symbolic derivative, partial derivatives, gradient</td>
-<td>step 25</td>
+<td>done (step 25, chunk 95, S668 to S676)</td>
 <td>yes</td>
 <td>yes</td>
 <td>yes</td>
@@ -1026,7 +1026,8 @@ taken for a number, no matrix variable declared</td>
 </tr>
 <tr class="even">
 <td>Series: Taylor</td>
-<td>step 27</td>
+<td>done, exact coefficients, about a number or a variable (step 27,
+chunks 100 and 102, S715, S734)</td>
 <td>yes, Laurent and Puiseux too</td>
 <td>yes</td>
 <td>yes</td>
@@ -1034,7 +1035,8 @@ taken for a number, no matrix variable declared</td>
 </tr>
 <tr class="odd">
 <td>Limits</td>
-<td>step 27, numeric first</td>
+<td>numeric, from either side and at infinity (step 27, chunk 100,
+S714); symbolic rules in chunk 104</td>
 <td>yes, symbolic (Gruntz)</td>
 <td>no</td>
 <td>no</td>
@@ -1042,7 +1044,9 @@ taken for a number, no matrix variable declared</td>
 </tr>
 <tr class="even">
 <td>Sums and products</td>
-<td>step 27</td>
+<td>done: exact as values, and in each type; infinite series
+numerically; calls in the language, <code>sum(f, k, a, b)</code>; no
+closed forms (step 27, chunks 100 and 102, S711, S732, S736)</td>
 <td>yes, closed forms</td>
 <td>no</td>
 <td>no</td>
@@ -1058,7 +1062,7 @@ taken for a number, no matrix variable declared</td>
 </tr>
 <tr class="even">
 <td>Numeric integrals and derivatives of a term</td>
-<td>step 26 (<code>calculus/</code> has the quadrature)</td>
+<td>done: four rules of each (step 26, chunk 99, S700 to S710)</td>
 <td>yes (mpmath)</td>
 <td>no</td>
 <td>integrals (<code>integral</code>)</td>
@@ -1083,7 +1087,9 @@ taken for a number, no matrix variable declared</td>
 </tr>
 <tr class="odd">
 <td>Assumptions (x real, positive, finite)</td>
-<td>none</td>
+<td>done: declared domains, real, positive, integer, quaternion, matrix,
+in code or in the text (step 25, chunks 94, 96 and 98, S661 to
+S699)</td>
 <td>yes</td>
 <td>unclear</td>
 <td>part (<code>realsymbol</code>, <code>possymbol</code>)</td>

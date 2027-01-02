@@ -38,6 +38,13 @@
 * fold takes a bound value; run(bindings) finds them by name, as the fold
 * does, and is unbound_variable for the first variable read, in the fold's
 * order, that no binding names.
+*   CALLS THAT BIND A VARIABLE (binder.hpp): the body of a sum, a product, a
+* series or a limit is a program of its own, whose first slot is the variable
+* the call binds, compiled once with the term; a run of the term runs it at
+* each index or point, with the values of the term's variables it reads. A
+* finite sum or product allocates nothing in its loop where its body's run
+* does not. A call that has no value is a NaN, as the fold's is
+* (evaluate.hpp); one of taylor is not_expanded, as the fold's.
 *   THE CONTEXT is given to each run, and from it to each function's
 * evaluator, as the fold gives it (S340).
 *   IN A COMPLEX TYPE a program computes as the fold does there (S339): a
@@ -52,7 +59,8 @@
 * value's arithmetic allocates as it goes, matrices among its results, and
 * its errors are values.
 *
-*   STEPS. 2026.11.13 S395: new.
+*   STEPS. 2026.11.13 S395: new. Step 27 (4c), its second part: the calls
+* that bind a variable, a program in a program.
 *
 *   Build: included, as the language is, through expr/expr.hpp, from C++11.
 *
@@ -64,7 +72,8 @@
 *
 * OPTIONS
 * -------
-*   The variables' order and values are the caller's, per run.
+*   The variables' order and values are the caller's, per run, and so is the
+* expr_context (evaluate.hpp's OPTIONS).
 *
 * CONFIGURATION
 * -------------
@@ -77,7 +86,7 @@
 * path:      /inc/djinterp/modules/math/cpp/expr/program.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -88,9 +97,11 @@ TABLE OF CONTENTS
     1.  Its steps
          1.  expr_program_code
          2.  expr_program_step
+         3.  expr_program_binding
     2.  How it computes in each type
          1.  expr_program_ops
          2.  expr_program_ops<math::complex<Type> >
+         3.  expr_bound_function
     3.  expr_program
 2.  COMPILING
     ---------
@@ -99,6 +110,8 @@ TABLE OF CONTENTS
     2.  The compiler
          1.  expr_program_builder
     3.  expr_compile
+    4.  For the folds
+         1.  expr_bound_in
 */
 
 #ifndef DJINTERP_MATH_EXPR_PROGRAM_HPP
@@ -110,19 +123,23 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
+#include <cmath>    // std::isinf
 #include <cstddef>  // std::size_t
+#include <memory>   // std::shared_ptr, std::make_shared
 #include <string>   // std::string
 #include <vector>   // std::vector
 // djinterp
 // D_CFG_MATH_EXPR_PROGRAM_STACK
 #include "../../config/cpp/expr/cfg_expr.h"
-#include "../../../parse/cpp/expression/expression_ops.hpp" // evaluate
-#include "../math_common.hpp"                           // NS_MATH
-#include "../value.hpp"                                 // value
-#include "./evaluate.hpp"                               // the fold's steps
-#include "./expr_common.hpp"                            // expr_result
-#include "./function_table.hpp"                         // expr_function
-#include "./term.hpp"                                   // expr_term
+#include "../../c/core/math_common.h"  // dj_math_imax, dj_math_umax
+#include "../math_common.hpp"          // NS_MATH
+#include "../value.hpp"                // value
+#include "./binder.hpp"                // expr_fold, expr_bound
+#include "./evaluate.hpp"              // the fold's steps
+#include "./expr_common.hpp"           // expr_result
+#include "./function_table.hpp"        // expr_function
+#include "./summation_method.hpp"      // expr_compensated, ...
+#include "./term.hpp"                  // expr_term
 
 NS_DJINTERP
 NS_MATH
@@ -140,20 +157,23 @@ NS_INTERNAL
     // expr_program_code
     //   enum: what a step does: push a constant, push a variable's value, or
     // take its operands from the stack and push what an operator, a
-    // function's evaluator, or indexing gives of them.
+    // function's evaluator, a call that binds a variable, or indexing gives
+    // of them.
     enum class expr_program_code
     {
         constant,
         variable,
         apply,
         call,
+        bind,
         nan
     };
 
     // 1.1.2
     // expr_program_step
-    //   struct: one step: its code; an operator's kind; the constant's or
-    // the variable's index; the operands it takes from the stack; and a
+    //   struct: one step: its code; an operator's kind; the constant's, the
+    // variable's or the binding's index; the operands it takes from the
+    // stack, a binding call's its bounds; and a
     // call's function, the standard table's, which lives as long as the
     // program.
     struct expr_program_step
@@ -167,6 +187,32 @@ NS_INTERNAL
 
 NS_END  // internal
 
+template<typename Type>
+class expr_program;
+
+NS_INTERNAL
+
+    // 1.1.3
+    // expr_program_binding
+    //   struct: a call that binds a variable, compiled: which it is; its
+    // body, a program whose first variable is the one it binds; the slots
+    // of the caller's variables the body reads, in the order of the body's
+    // from the second; the variable's name; and a limit's side, where the
+    // call names one. The copies of a program share its bodies, which no
+    // run changes.
+    template<typename Type>
+    struct expr_program_binding
+    {
+        expr_binding                               binding;
+        std::shared_ptr<const expr_program<Type> > body;
+        std::vector<std::size_t>                   slots;
+        std::string                                variable;
+        bool                                       sided;
+        expr_limit_side                            side;
+    };
+
+NS_END  // internal
+
 // 1.2    How it computes in each type
 //------------------------------------------------------------------------------
 NS_INTERNAL
@@ -176,14 +222,57 @@ NS_INTERNAL
     //   struct: how a program computes in Type, a floating-point type, the
     // fold's operations on operands where they lie on the stack, with no
     // vector: an operator of the table's (expr_apply_in), a function's
-    // evaluator, given the context (S340); and the run's answer, the
-    // number carried.
+    // evaluator, given the context (S340); the run's answer, the number
+    // carried; and for a call that binds a variable, a number's real and
+    // imaginary parts, whether it is real, and the number of two parts.
     template<typename Type>
     struct expr_program_ops
     {
         typedef expr_typed<Type> typed;
         typedef Type             carrier;
         typedef Type             answer;
+        typedef Type             part;
+
+        static part
+        real_of(
+            const carrier& _x
+        )
+        {
+            return _x;
+        }
+
+        static part
+        imaginary_of(
+            const carrier& _x
+        )
+        {
+            static_cast<void>(_x);
+
+            return part(0.0);
+        }
+
+        static bool
+        is_real(
+            const carrier& _x
+        )
+        {
+            static_cast<void>(_x);
+
+            return true;
+        }
+
+        static carrier
+        of_parts(
+            part _real,
+            part _imaginary,
+            bool _is_real
+        )
+        {
+            static_cast<void>(_imaginary);
+            static_cast<void>(_is_real);
+
+            return _real;
+        }
 
         static carrier
         apply(
@@ -231,6 +320,43 @@ NS_INTERNAL
         typedef expr_typed<math::complex<Type> > typed;
         typedef expr_complex_carrier<Type>       carrier;
         typedef math::complex<Type>              answer;
+        typedef Type                             part;
+
+        static part
+        real_of(
+            const carrier& _x
+        )
+        {
+            return _x.z.real();
+        }
+
+        static part
+        imaginary_of(
+            const carrier& _x
+        )
+        {
+            return ( (_x.real) ? part(0.0) : _x.z.imag() );
+        }
+
+        static bool
+        is_real(
+            const carrier& _x
+        )
+        {
+            return _x.real;
+        }
+
+        static carrier
+        of_parts(
+            part _real,
+            part _imaginary,
+            bool _is_real
+        )
+        {
+            return ( (_is_real)
+                         ? typed::of_real(_real)
+                         : typed::of_complex(answer(_real, _imaginary)) );
+        }
 
         static carrier
         apply(
@@ -267,6 +393,59 @@ NS_INTERNAL
     template<typename Type>
     class expr_program_builder;
 
+    // 1.2.3
+    // expr_bound_function
+    //   struct: a binding call's body as a function of the variable it
+    // binds, for summation_method.hpp's methods: its program, its slots, the
+    // variable's first, and the run's context; whether every value it gave
+    // is real; and which part of a value a call gives, the real one unless
+    // imaginary is set, as a series and a limit of complex numbers are those
+    // of their parts.
+    template<typename Type>
+    struct expr_bound_function
+    {
+        typedef expr_program_ops<Type> ops;
+        typedef typename ops::carrier  carrier;
+        typedef typename ops::part     part;
+
+        const expr_program<Type>& body;
+        carrier*                  slots;
+        const expr_context&       context;
+        bool                      real;
+        bool                      imaginary;
+
+        // run
+        //   the answer of _program at the carriers _x, as the fold carries
+        // it.
+        static carrier
+        run(
+            const expr_program<Type>& _program,
+            const carrier*            _x,
+            const expr_context&       _context
+        )
+        {
+            return _program.run_carried(_x, _context);
+        }
+
+        // at
+        //   the body's value where its variable is _point.
+        carrier
+        at(
+            part _point
+        );
+
+        part
+        operator()(
+            part _point
+        )
+        {
+            const carrier found = at(_point);
+
+            return ( (imaginary) ? ops::imaginary_of(found)
+                                 : ops::real_of(found) );
+        }
+    };
+
 NS_END  // internal
 
 // 1.3    expr_program
@@ -292,6 +471,7 @@ public:
           m_constants(),
           m_variables(),
           m_first(),
+          m_bindings(),
           m_depth(1)
     {
         const internal::expr_program_step nan = {
@@ -340,7 +520,7 @@ public:
                         "in a complex type, run takes math::values, which "
                         "say which numbers are real.");
 
-        return run_carried(_values, _context);
+        return ops::answer_of(run_carried(_values, _context));
     }
 
     D_NODISCARD answer_type
@@ -357,7 +537,7 @@ public:
             carried[i] = ops::typed::bound(_values[i]);
         }
 
-        return run_carried(carried.data(), _context);
+        return ops::answer_of(run_carried(carried.data(), _context));
     }
 
     D_NODISCARD answer_type
@@ -396,7 +576,7 @@ public:
             {
                 carried[i] = ops::typed::nan();
 
-                if ( (m_first[i] < m_steps.size()) &&
+                if ( (m_first[i] != never()) &&
                      ( (missing == m_variables.size()) ||
                        (m_first[i] < m_first[missing]) ) )
                 {
@@ -412,17 +592,26 @@ public:
                 internal::expr_unbound(m_variables[missing]));
         }
 
-        return ok<answer_type, expr_error>(run_carried(carried.data(),
-                                                       _context));
+        return ok<answer_type, expr_error>(
+            ops::answer_of(run_carried(carried.data(), _context)));
     }
 
 private:
     friend class internal::expr_program_builder<Type>;
+    friend struct internal::expr_bound_function<Type>;
+
+    // never
+    //   the place in the order of reads of a variable no step reads.
+    static std::size_t
+    never()
+    {
+        return static_cast<std::size_t>(-1);
+    }
 
     // run_carried
     //   the steps, on the variables' carriers _x: the stack in the frame
     // where the depth allows, else in a vector.
-    answer_type
+    carrier
     run_carried(
         const carrier*      _x,
         const expr_context& _context
@@ -443,7 +632,7 @@ private:
 
     // steps_on
     //   each step in turn on _stack, from empty; the answer, its one entry.
-    answer_type
+    carrier
     steps_on(
         carrier*            _stack,
         const carrier*      _x,
@@ -479,6 +668,13 @@ private:
                                                step.arity, _context);
                     ++top;
                     break;
+                case code::bind:
+                    top           -= step.arity;
+                    _stack[top]    = bound(m_bindings[step.index],
+                                           &_stack[top], step.arity, _x,
+                                           _context);
+                    ++top;
+                    break;
                 case code::nan:
                 default:
                     top           -= step.arity;
@@ -487,15 +683,257 @@ private:
             }
         }
 
-        return ops::answer_of(_stack[0]);
+        return _stack[0];
     }
 
-    std::vector<internal::expr_program_step> m_steps;
-    std::vector<carrier>                     m_constants;
-    std::vector<std::string>                 m_variables;
-    std::vector<std::size_t>                 m_first;
-    std::size_t                              m_depth;
+    // bound
+    //   the call _binding at its _n bounds _at, the variables' carriers _x:
+    // its body's slots filled from them, then its sum, product, series or
+    // limit. A NaN, the type's domain error, where a bound is not real, a
+    // sum's or a series' is not whole, a sum has more terms than _context
+    // allows, or a series or a limit does not converge.
+    carrier
+    bound(
+        const internal::expr_program_binding<Type>& _binding,
+        const carrier*                              _at,
+        std::size_t                                 _n,
+        const carrier*                              _x,
+        const expr_context&                         _context
+    ) const
+    {
+        typedef typename ops::part part;
+
+        internal::expr_operands<carrier> slots(_binding.slots.size() + 1);
+
+        // the caller's variables the body reads
+        for (std::size_t i = 0; i < _binding.slots.size(); ++i)
+        {
+            slots[i + 1] = _x[_binding.slots[i]];
+        }
+
+        // a bound off the real line
+        for (std::size_t i = 0; i < _n; ++i)
+        {
+            if (!ops::is_real(_at[i]))
+            {
+                return ops::typed::nan();
+            }
+        }
+
+        internal::expr_bound_function<Type> body = { *_binding.body,
+                                                     slots.data(), _context,
+                                                     true, false };
+        const part                          from = ops::real_of(_at[0]);
+        const part                          to   = ops::real_of(_at[_n - 1]);
+        dj_math_imax                        first = 0;
+        dj_math_imax                        last  = 0;
+
+        // a limit
+        if (_binding.binding == expr_binding::limit)
+        {
+            return bound_limit(_binding, body, from, _context);
+        }
+
+        // a first index that is none
+        if (!internal::expr_index_in(from, first))
+        {
+            return ops::typed::nan();
+        }
+
+        // a series, or a sum to infinity
+        if ( (_binding.binding == expr_binding::series)  ||
+             ( (_binding.binding == expr_binding::sum)  &&
+               (std::isinf(to))                         &&
+               (to > part(0.0)) ) )
+        {
+            return bound_series(body, first, _context);
+        }
+
+        // a last index that is none, or too many terms
+        if ( (!internal::expr_index_in(to, last))  ||
+             ( (_context.most_terms != 0)  &&
+               (last >= first)             &&
+               (static_cast<dj_math_umax>(last) -
+                    static_cast<dj_math_umax>(first) >=
+                    _context.most_terms) ) )
+        {
+            return ops::typed::nan();
+        }
+
+        return ( (_binding.binding == expr_binding::sum)
+                     ? bound_sum(body, first, last, _context)
+                     : bound_product(body, first, last, _context) );
+    }
+
+    // bound_sum, bound_product
+    //   the sum and the product of _body's values from _first to _last, the
+    // sum of each part as summation.hpp's entry adds, plainly or
+    // compensated.
+    static carrier
+    bound_sum(
+        internal::expr_bound_function<Type>& _body,
+        dj_math_imax                         _first,
+        dj_math_imax                         _last,
+        const expr_context&                  _context
+    )
+    {
+        typedef typename ops::part               part;
+        typedef internal::expr_compensated<part> running;
+
+        const bool compensated = ( _context.sums.summation ==
+                                       expr_summation::compensated );
+        running    real(compensated);
+        running    imaginary(compensated);
+
+        // each index, the last checked before it is passed
+        for (dj_math_imax k = _first; _first <= _last; ++k)
+        {
+            const carrier term = _body.at(static_cast<part>(k));
+
+            real.add(ops::real_of(term));
+            imaginary.add(ops::imaginary_of(term));
+
+            if (k == _last)
+            {
+                break;
+            }
+        }
+
+        return ops::of_parts(real.total(), imaginary.total(), _body.real);
+    }
+
+    static carrier
+    bound_product(
+        internal::expr_bound_function<Type>& _body,
+        dj_math_imax                         _first,
+        dj_math_imax                         _last,
+        const expr_context&                  _context
+    )
+    {
+        typedef typename ops::part part;
+
+        carrier factors[2] = { ops::of_parts(part(1.0), part(0.0), true),
+                               ops::of_parts(part(1.0), part(0.0), true) };
+
+        // each index, the last checked before it is passed
+        for (dj_math_imax k = _first; _first <= _last; ++k)
+        {
+            factors[1] = _body.at(static_cast<part>(k));
+            factors[0] = ops::apply(expr_op_kind::mul, factors, 2, _context);
+
+            if (k == _last)
+            {
+                break;
+            }
+        }
+
+        return factors[0];
+    }
+
+    // bound_series, bound_limit
+    //   the series of _body from _first on, and its limit at _point, of its
+    // real parts, and of its imaginary ones where a value was not real; a
+    // NaN where either does not converge.
+    static carrier
+    bound_series(
+        internal::expr_bound_function<Type>& _body,
+        dj_math_imax                         _first,
+        const expr_context&                  _context
+    )
+    {
+        typedef typename ops::part part;
+
+        part parts[2] = { part(0.0), part(0.0) };
+
+        for (int i = 0; i < 2; ++i)
+        {
+            _body.imaginary = (i == 1);
+
+            if (!internal::expr_series_with(_body, _first, _context.series,
+                                            parts[i]))
+            {
+                return ops::typed::nan();
+            }
+
+            // every value real: no imaginary part to sum
+            if (_body.real)
+            {
+                break;
+            }
+        }
+
+        return ops::of_parts(parts[0], parts[1], _body.real);
+    }
+
+    static carrier
+    bound_limit(
+        const internal::expr_program_binding<Type>& _binding,
+        internal::expr_bound_function<Type>&        _body,
+        typename ops::part                          _point,
+        const expr_context&                         _context
+    )
+    {
+        typedef typename ops::part part;
+
+        part               parts[2] = { part(0.0), part(0.0) };
+        expr_limit_options options  = _context.limits;
+
+        options.side = ( (_binding.sided) ? _binding.side
+                                          : options.side );
+
+        for (int i = 0; i < 2; ++i)
+        {
+            _body.imaginary = (i == 1);
+
+            const expr_result<part> found =
+                internal::expr_limit_with(_body, _point, options,
+                                          _binding.variable);
+
+            if (found.is_err())
+            {
+                return ops::typed::nan();
+            }
+
+            parts[i] = found.value();
+
+            // every value real: no imaginary part to find
+            if (_body.real)
+            {
+                break;
+            }
+        }
+
+        return ops::of_parts(parts[0], parts[1], _body.real);
+    }
+
+    std::vector<internal::expr_program_step>           m_steps;
+    std::vector<carrier>                               m_constants;
+    std::vector<std::string>                           m_variables;
+    std::vector<std::size_t>                           m_first;
+    std::vector<internal::expr_program_binding<Type> > m_bindings;
+    std::size_t                                        m_depth;
 };
+
+NS_INTERNAL
+
+    // at
+    //   the body's value where its variable is _point.
+    template<typename Type>
+    typename expr_bound_function<Type>::carrier
+    expr_bound_function<Type>::at(
+        part _point
+    )
+    {
+        slots[0] = ops::of_parts(_point, part(0.0), true);
+
+        const carrier found = body.run_carried(slots, context);
+
+        real = ( (real) && (ops::is_real(found)) );
+
+        return found;
+    }
+
+NS_END  // internal
 
 
 //==============================================================================
@@ -508,7 +946,8 @@ private:
 // expr_variables
 /**
  * @brief A term's variables, each once, in the order the fold first reads
- *        them, left to right: the slots expr_compile gives them.
+ *        them, left to right: the slots expr_compile gives them. A variable
+ *        a call binds, as sum's index, is the call's, not the term's.
  *
  * @param[in] _term  the term.
  * @return the names, none for a term made by default.
@@ -521,39 +960,10 @@ expr_variables(
     std::vector<std::string> names;
 
     // no term: no variable
-    if (_term.empty())
+    if (!_term.empty())
     {
-        return names;
+        internal::expr_read_variables(_term, names);
     }
-
-    static_cast<void>(::djinterp::evaluate<int, expr_op, expr_atom>(
-        _term,
-        // a leaf: a variable's name, where it is new
-        [&names](const expr_atom& _atom) -> int
-        {
-            if (_atom.kind == expr_atom_kind::variable)
-            {
-                bool seen = false;
-
-                for (std::size_t i = 0; i < names.size(); ++i)
-                {
-                    seen = ( (seen) ||
-                             (names[i] == _atom.text) );
-                }
-
-                if (!seen)
-                {
-                    names.push_back(_atom.text);
-                }
-            }
-
-            return 0;
-        },
-        // an application: nothing of its own
-        [](const expr_op&, const std::vector<int>&) -> int
-        {
-            return 0;
-        }));
 
     return names;
 }
@@ -580,12 +990,137 @@ NS_INTERNAL
             const std::vector<std::string>& _variables
         )
             : m_program(),
+              m_reads(0),
               m_failed(false),
               m_error()
         {
             m_program.m_steps.clear();
             m_program.m_variables = _variables;
-            m_program.m_first.assign(_variables.size(), npos());
+            m_program.m_first.assign(_variables.size(),
+                                     expr_program<Type>::never());
+        }
+
+        // term
+        //   the steps of _term, each operand's before its operation's, or
+        // its first error; the stack's depth they reach.
+        std::size_t
+        term(
+            const expr_term& _term
+        )
+        {
+            return expr_fold<std::size_t>(
+                _term,
+                // a leaf: its value, or its slot
+                [this](const expr_atom& _atom) -> std::size_t
+                {
+                    return leaf(_atom);
+                },
+                // an application: its step, after its operands'
+                [this](const expr_op&                  _op,
+                       const std::vector<std::size_t>& _depths)
+                    -> std::size_t
+                {
+                    return application(_op, _depths);
+                },
+                // a binding call: its body's program, then its step
+                [this](const expr_term&               _call,
+                       const expr_result<expr_bound>& _bound) -> std::size_t
+                {
+                    static_cast<void>(_call);
+
+                    return binding(_bound);
+                });
+        }
+
+        // binding
+        //   a binding call: its body compiled, a program of its own whose
+        // first variable is the one it binds, then its bounds' steps and
+        // its own; or the first error, its body's before its bounds'. A
+        // Taylor polynomial is a term's work, not a program's (S734).
+        std::size_t
+        binding(
+            const expr_result<expr_bound>& _bound
+        )
+        {
+            // a call that binds badly
+            if (_bound.is_err())
+            {
+                fail(_bound.error());
+
+                return 1;
+            }
+
+            const expr_bound& bound = _bound.value();
+
+            if (bound.binding == expr_binding::taylor)
+            {
+                fail(expr_error(expr_status::not_expanded,
+                                expr_no_offset,
+                                "taylor is written out by expr_expand "
+                                "before a fold"));
+
+                return 1;
+            }
+
+            const std::size_t          n     = bound.bounds.size();
+            std::size_t                depth = 1;
+            std::vector<std::string>   read;
+            std::vector<std::string>   names(1, bound.variable);
+            expr_program_binding<Type> made  = {
+                bound.binding, std::shared_ptr<const expr_program<Type> >(),
+                std::vector<std::size_t>(), bound.variable, bound.sided,
+                bound.side };
+
+            expr_read_variables(bound.body, read);
+
+            // the variables of this program's the body reads; one of no slot
+            // is left out, for the body's compiler to find unbound
+            for (std::size_t i = 0; i < read.size(); ++i)
+            {
+                const std::size_t slot = slot_of(read[i]);
+
+                if ( (read[i] != bound.variable) &&
+                     (slot != expr_program<Type>::never()) )
+                {
+                    names.push_back(read[i]);
+                    made.slots.push_back(slot);
+                    note_read(slot);
+                }
+            }
+
+            expr_program_builder<Type>              inner(names);
+            const std::size_t                       reached =
+                inner.term(bound.body);
+            const expr_result<expr_program<Type> >  body    =
+                inner.made(reached);
+
+            if (body.is_err())
+            {
+                fail(body.error());
+
+                return 1;
+            }
+
+            made.body = std::make_shared<const expr_program<Type> >(
+                body.value());
+
+            // the bounds, each above those before it
+            for (std::size_t i = 0; i < n; ++i)
+            {
+                const std::size_t of = i + term(bound.bounds[i]);
+
+                depth = ( (of > depth) ? of : depth );
+            }
+
+            push(expr_program_code::bind, expr_op_kind::call,
+                 m_program.m_bindings.size(), n, D_NULLPTR);
+
+            if (!m_failed)
+            {
+                m_program.m_bindings.push_back(made);
+            }
+
+            return depth;
         }
 
         // leaf
@@ -669,10 +1204,42 @@ NS_INTERNAL
         }
 
     private:
-        static std::size_t
-        npos()
+        // slot_of
+        //   the slot of the variable _name, or never() where it has none.
+        std::size_t
+        slot_of(
+            const std::string& _name
+        ) const
         {
-            return static_cast<std::size_t>(-1);
+            const std::vector<std::string>& names = m_program.m_variables;
+
+            for (std::size_t i = 0; i < names.size(); ++i)
+            {
+                if (names[i] == _name)
+                {
+                    return i;
+                }
+            }
+
+            return expr_program<Type>::never();
+        }
+
+        // note_read
+        //   the variable in _slot read, its place in the order of reads
+        // noted where it is its first.
+        void
+        note_read(
+            std::size_t _slot
+        )
+        {
+            if (m_program.m_first[_slot] == expr_program<Type>::never())
+            {
+                m_program.m_first[_slot] = m_reads;
+            }
+
+            ++m_reads;
+
+            return;
         }
 
         // fail
@@ -728,32 +1295,25 @@ NS_INTERNAL
         }
 
         // push_variable
-        //   a variable's slot, the first step that reads it noted; a name
-        // without a slot unbound, as the fold's is without a binding.
+        //   a variable's slot, its read noted; a name without a slot
+        // unbound, as the fold's is without a binding.
         void
         push_variable(
             const std::string& _name
         )
         {
-            const std::vector<std::string>& names = m_program.m_variables;
+            const std::size_t slot = slot_of(_name);
 
-            for (std::size_t i = 0; i < names.size(); ++i)
+            if (slot == expr_program<Type>::never())
             {
-                if (names[i] == _name)
-                {
-                    if (m_program.m_first[i] == npos())
-                    {
-                        m_program.m_first[i] = m_program.m_steps.size();
-                    }
+                fail(expr_unbound(_name));
 
-                    push(expr_program_code::variable, expr_op_kind::pos, i,
-                         0, D_NULLPTR);
-
-                    return;
-                }
+                return;
             }
 
-            fail(expr_unbound(_name));
+            note_read(slot);
+            push(expr_program_code::variable, expr_op_kind::pos, slot, 0,
+                 D_NULLPTR);
 
             return;
         }
@@ -828,6 +1388,7 @@ NS_INTERNAL
         }
 
         expr_program<Type> m_program;
+        std::size_t        m_reads;
         bool               m_failed;
         expr_error         m_error;
     };
@@ -871,21 +1432,7 @@ expr_compile(
 
     internal::expr_program_builder<Type> builder(_variables);
 
-    const std::size_t depth =
-        ::djinterp::evaluate<std::size_t, expr_op, expr_atom>(
-            _term,
-            // a leaf: its value, or its slot
-            [&builder](const expr_atom& _atom) -> std::size_t
-            {
-                return builder.leaf(_atom);
-            },
-            // an application: its step, after its operands'
-            [&builder](const expr_op&                  _op,
-                       const std::vector<std::size_t>& _depths)
-                -> std::size_t
-            {
-                return builder.application(_op, _depths);
-            });
+    const std::size_t depth = builder.term(_term);
 
     return builder.made(depth);
 }
@@ -898,6 +1445,69 @@ expr_compile(
 {
     return expr_compile<Type>(_term, expr_variables(_term));
 }
+
+// 2.4    For the folds
+//------------------------------------------------------------------------------
+NS_INTERNAL
+
+    // 2.4.1
+    // expr_bound_in
+    //   function: the value in Type of a binding call the fold meets, _bound,
+    // its other variables _bindings': the call compiled and run once, so
+    // that its body is folded once and run at each index or point. The
+    // first error of the call, a variable no binding gives among them.
+    template<typename Type>
+    typename expr_typed<Type>::carried
+    expr_bound_in(
+        const expr_result<expr_bound>& _bound,
+        const expr_bindings&           _bindings,
+        const expr_context&            _context
+    )
+    {
+        typedef expr_typed<Type>        typed;
+        typedef typename typed::carrier carrier;
+
+        std::vector<std::string> read;
+        std::vector<std::string> names;
+
+        // the variables it reads that have a value: any other is unbound
+        if (_bound.is_ok())
+        {
+            expr_read_variables(expr_bound_term(_bound.value()), read);
+        }
+
+        for (std::size_t i = 0; i < read.size(); ++i)
+        {
+            if (_bindings.find(read[i]) != D_NULLPTR)
+            {
+                names.push_back(read[i]);
+            }
+        }
+
+        expr_program_builder<Type>             builder(names);
+        const std::size_t                      depth   =
+            builder.binding(_bound);
+        const expr_result<expr_program<Type> > program = builder.made(depth);
+
+        if (program.is_err())
+        {
+            return err<carrier, expr_error>(program.error());
+        }
+
+        expr_operands<carrier> slots(names.size() + 1);
+
+        for (std::size_t i = 0; i < names.size(); ++i)
+        {
+            slots[i] = typed::bound(*_bindings.find(names[i]));
+        }
+
+        return ok<carrier, expr_error>(
+            expr_bound_function<Type>::run(program.value(),
+                                           slots.data(),
+                                           _context));
+    }
+
+NS_END  // internal
 
 NS_END  // math
 NS_END  // djinterp

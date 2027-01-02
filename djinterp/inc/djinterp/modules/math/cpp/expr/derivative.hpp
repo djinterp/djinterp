@@ -25,6 +25,15 @@
 * trace(inv(A) * dA); -(inv(A) * dA * inv(A)); dot(da, b) + dot(a, db);
 * cross(da, b) + cross(a, db); and solve(A, db) - solve(A, dA * solve(A, b));
 * quat's quat(dw, dx, dy, dz).
+*   A CALL THAT BINDS A VARIABLE (binder.hpp), by a variable outside it: a
+* finite sum's is the sum of its body's derivative; and a product's the sum,
+* over an index of its own, of the factors before it, its factor's
+* derivative and the factors after it, in their order, or, of a body known
+* positive (domain.hpp), the product times the sum of its body's derivative
+* over its body, which costs one pass where the other costs one a factor. A
+* series' and a limit's are not always those of their terms, and have none;
+* nor has a call whose bounds hold the variable. A call of taylor is
+* not_expanded, as the folds' is (summation.hpp).
 *   NOT DIFFERENTIABLE (expr_status::not_differentiable). A function with no
 * complex derivative - abs, sign, real, imag, conj, arg, the roundings, min,
 * max, atan2, hypot, fmod, remainder, the operator mod, A' that conjugates
@@ -43,7 +52,8 @@
 * branch cut, a jump or a condition's boundary, the derivative's value is
 * the term's derivative's: the limit of its difference quotient.
 *   STEPS. Step 25 (4a), its third part, filled every entry; until then each
-* answered expr_status::not_yet.
+* answered expr_status::not_yet. Step 27 (4c), its second part, added the
+* calls that bind a variable.
 *
 * HOW TO USE
 * ----------
@@ -93,7 +103,9 @@ TABLE OF CONTENTS
     3.  The calls
          1.  expr_differentiate_extreme
          2.  expr_differentiate_algebra
-         3.  expr_differentiate_call
+         3.  expr_differentiate_product
+         4.  expr_differentiate_bound
+         5.  expr_differentiate_call
 3.  DERIVATIVES
     -----------
     1.  The entries
@@ -116,6 +128,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../math_common.hpp"     // NS_MATH
 #include "../value.hpp"           // value
+#include "./binder.hpp"           // expr_bound_of, expr_fresh_name
 #include "./domain.hpp"           // expr_declarations, expr_known_real
 #include "./evaluate.hpp"         // expr_function_of
 #include "./expr_common.hpp"      // expr_result
@@ -123,7 +136,7 @@ TABLE OF CONTENTS
 #include "./operator.hpp"         // expr_op_kind
 #include "./partial.hpp"          // expr_partial_rule
 #include "./simplify.hpp"         // expr_simplify, expr_holds_matrix
-#include "./substitute.hpp"       // expr_holds_variable
+#include "./substitute.hpp"       // expr_substitute
 #include "./term.hpp"             // expr_term
 
 
@@ -224,6 +237,17 @@ NS_INTERNAL
             if (function.is_err())
             {
                 return err<bool, expr_error>(function.error());
+            }
+        }
+
+        // and what it binds
+        if (expr_binding_of(expr_op_of(_term)) != expr_binding::none)
+        {
+            const expr_result<expr_bound> bound = expr_bound_of(_term);
+
+            if (bound.is_err())
+            {
+                return err<bool, expr_error>(bound.error());
             }
         }
 
@@ -744,6 +768,159 @@ NS_INTERNAL
     }
 
     // 2.3.3
+    // expr_differentiate_product
+    //   function: the derivative by _name of _bound, a finite product whose
+    // body's is _derivative: of a body known positive in _inside, the
+    // product times the sum of _derivative over the body, one pass over the
+    // index; and of any other, whose factors may be 0 or may not commute,
+    // the product rule itself, the sum over an index of its own of the
+    // factors before it, its factor's derivative, and the factors after it.
+    inline expr_term
+    expr_differentiate_product(
+        const expr_bound&        _bound,
+        const expr_term&         _derivative,
+        const std::string&       _name,
+        const expr_declarations& _inside
+    )
+    {
+        expr_bound sum = _bound;
+
+        sum.binding = expr_binding::sum;
+
+        // of its logarithm
+        if (expr_known_positive(_bound.body, _inside))
+        {
+            sum.body = expr_application(expr_op(expr_op_kind::div),
+                                        _derivative,
+                                        _bound.body);
+
+            return expr_application(expr_op(expr_op_kind::mul),
+                                    expr_bound_term(_bound),
+                                    expr_bound_term(sum));
+        }
+
+        // an index of its own, that nothing in the product reads
+        std::vector<std::string> taken(1, _name);
+
+        expr_read_variables(_bound.body, taken);
+        expr_read_variables(_derivative, taken);
+        expr_read_variables(_bound.bounds[0], taken);
+        expr_read_variables(_bound.bounds[1], taken);
+
+        const std::string index  = expr_fresh_name(_bound.variable, taken);
+        const expr_term   at     = expr_variable(index);
+        const expr_term   one    = expr_number(value(1));
+        expr_bound        before = _bound;
+        expr_bound        after  = _bound;
+
+        before.bounds[1] = expr_application(expr_op(expr_op_kind::sub),
+                                            at,
+                                            one);
+        after.bounds[0]  = expr_application(expr_op(expr_op_kind::add),
+                                            at,
+                                            one);
+        sum.variable     = index;
+        sum.body         =
+            expr_application(
+                expr_op(expr_op_kind::mul),
+                expr_application(expr_op(expr_op_kind::mul),
+                                 expr_bound_term(before),
+                                 expr_substitute(_derivative,
+                                                 _bound.variable,
+                                                 at)),
+                expr_bound_term(after));
+
+        return expr_bound_term(sum);
+    }
+
+    // 2.3.4
+    // expr_differentiate_bound
+    //   function: the derivative of _term, a call that binds a variable, by
+    // _name, which it reads outside what it binds: a finite sum's, the sum
+    // of its body's derivative; and a product's, expr_differentiate_product.
+    // A series' and a limit's are not, in general, those of its terms, and
+    // are refused, as is a call whose bounds hold _name; and a Taylor
+    // polynomial's waits for it to be written out, not_expanded.
+    inline expr_differential_result
+    expr_differentiate_bound(
+        const expr_term&         _term,
+        const std::string&       _name,
+        const expr_declarations& _declared
+    )
+    {
+        const expr_result<expr_bound> read     = expr_bound_of(_term);
+        const std::string&            function = expr_op_of(_term).function;
+
+        if (read.is_err())
+        {
+            return err<expr_differential, expr_error>(read.error());
+        }
+
+        expr_bound              bound  = read.value();
+        const expr_declarations inside = expr_declared_inside(bound,
+                                                              _declared);
+
+        // a Taylor polynomial: written out first
+        if (bound.binding == expr_binding::taylor)
+        {
+            return err<expr_differential, expr_error>(
+                expr_error(expr_status::not_expanded,
+                           expr_no_offset,
+                           "taylor is written out by expr_expand before a "
+                           "derivative"));
+        }
+
+        // a bound that holds the variable
+        for (std::size_t i = 0; i < bound.bounds.size(); ++i)
+        {
+            if (expr_holds_variable(bound.bounds[i], _name))
+            {
+                return expr_not_differentiable<expr_differential>(
+                    "a bound of " + function + " that holds the variable "
+                    "has no derivative");
+            }
+        }
+
+        // a series or a limit
+        if ( (bound.binding == expr_binding::series)  ||
+             (bound.binding == expr_binding::limit)   ||
+             ( (bound.binding == expr_binding::sum)  &&
+               (expr_is_constant(bound.bounds[1]))   &&
+               (expr_atom_of(bound.bounds[1]).text == "inf") ) )
+        {
+            return expr_not_differentiable<expr_differential>(
+                "the derivative of an infinite series or a limit is not "
+                "always its terms'");
+        }
+
+        const expr_differential_result derivative =
+            expr_differentiate(bound.body, _name, inside);
+
+        // its error, or none of the body's
+        if ( (derivative.is_err()) ||
+             (derivative.value().zero) )
+        {
+            return derivative;
+        }
+
+        // a sum: term by term
+        if (bound.binding == expr_binding::sum)
+        {
+            bound.body = derivative.value().term;
+
+            return expr_differential_ok(
+                expr_differential(expr_bound_term(bound)));
+        }
+
+        return expr_differential_ok(
+            expr_differential(
+                expr_differentiate_product(bound,
+                                           derivative.value().term,
+                                           _name,
+                                           inside)));
+    }
+
+    // 2.3.5
     // expr_differentiate_call
     //   function: the derivative of _term, a call, by _name: piecewise's,
     // max's and min's, linear algebra's, or the chain rule's of the
@@ -924,6 +1101,12 @@ NS_INTERNAL
         const std::vector<expr_term>&  operands = expr_operands_of(_term);
         std::vector<expr_differential> derivatives;
         bool                           none     = true;
+
+        // a call that binds a variable: its body's
+        if (expr_binding_of(expr_op_of(_term)) != expr_binding::none)
+        {
+            return expr_differentiate_bound(_term, _name, _declared);
+        }
 
         // a call: its own rules
         if (kind == expr_op_kind::call)

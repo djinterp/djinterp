@@ -1176,11 +1176,12 @@ namespace
                         (d_tests_standard_function("rotmat", 1))   &&
                         (d_tests_standard_function("rotquat", 1))  &&
                         (d_tests_standard_function("slerp", 3))    &&
-                        (m::expr_standard_functions().size() == 58),
+                        (m::expr_standard_functions().size() == 63),
                         "the quaternions' quat of four arguments, parts of "
                         "one and rotate of two (S275), rotmat and rotquat "
                         "of one and slerp of three (S391), each with its "
-                        "seven evaluators: 58 functions");
+                        "seven evaluators; with the five calls that bind a "
+                        "variable, 63 functions");
         D_TESTS_EXPECT( (m::expr_standard_functions().find("ln") ==
                              D_NULLPTR)  &&
                         (m::expr_standard_functions().find("gamma") ==
@@ -1252,10 +1253,10 @@ namespace
                              units[2]->as_long_double)                      &&
                         (m::expr_standard_constants().find("pi")->not_yet
                              .empty())                                      &&
-                        (m::expr_standard_constants().size() == 7),
+                        (m::expr_standard_constants().size() == 8),
                         "im the exact unit, a NaN in each type; jm and km "
                         "the exact units of the quaternions, NaNs in each "
-                        "type; 7 constants");
+                        "type; with inf, 8 constants");
         D_TESTS_EXPECT( (&m::expr_standard_functions() ==
                              &m::expr_standard_functions()) &&
                         (&m::expr_standard_constants() ==

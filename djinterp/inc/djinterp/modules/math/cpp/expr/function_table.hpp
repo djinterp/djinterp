@@ -43,11 +43,13 @@
 * inv, trace, norm and eig of one argument and dot, cross and solve of two
 * (S256, S350); and the quaternions' quat(w, x, y, z), parts of one argument
 * and rotate of two (S275, quaternion_kind.hpp), and rotmat and rotquat of one
-* and slerp of three (S391, rotation.hpp): 58 in all. log is the natural
-* logarithm, as in C (gate G5). The constants are pi and e, as G5 says, and
-* the booleans true and false; im, the imaginary unit, so that 3 + 4im is a
-* complex number (S271); and jm and km, the quaternions' units, so that 1 +
-* 2jm - km is a quaternion (S275).
+* and slerp of three (S391, rotation.hpp); and the calls that bind a variable,
+* sum, product, series, limit and taylor (binder.hpp), of an arity and no
+* evaluator: 63 in all. log is the natural logarithm, as in C (gate G5). The
+* constants are pi and e, as G5 says, inf, infinity, and the booleans true
+* and false; im, the imaginary unit, so that 3 + 4im is a complex number
+* (S271); and jm and km, the quaternions' units, so that 1 + 2jm - km is a
+* quaternion (S275).
 *   WHERE THEY ARE COMPUTED. A standard function's evaluators in a type and
 * as a value are arithmetic.hpp's, beside the operators' ^ and mod; the
 * relations', logic's and piecewise's are logic.hpp's; linear algebra's and
@@ -97,8 +99,8 @@
 * third part, gave each scalar function its rule of partial derivatives
 * (partial.hpp), factorial, min and max apart; linear algebra's and the
 * quaternions' have none, the derivative's own rules giving theirs
-* (derivative.hpp). A function that binds a variable of its own,
-* as sum(f, k, a, b) does, is step 27's (4c) to shape.
+* (derivative.hpp); step 27 (4c), its second part, the calls that bind a
+* variable of their own, sum(f, k, a, b) and the rest, and inf.
 *
 * HOW TO USE
 * ----------
@@ -187,6 +189,7 @@ TABLE OF CONTENTS
 #include "../math_common.hpp"        // NS_MATH
 #include "../value.hpp"              // value
 #include "./arithmetic.hpp"          // expr_fn, expr_fn_in, expr_value_fn
+#include "./binder.hpp"              // expr_binding, expr_binding_arity
 #include "./complex_kind.hpp"        // expr_complex
 #include "./expr_common.hpp"         // expr_result, expr_context
 #include "./logic.hpp"               // expr_all_of_in, expr_piecewise_in, ...
@@ -247,7 +250,8 @@ typedef expr_result<expr_term> (*expr_partial)(
 // real type's evaluator where every argument is real, and is a NaN
 // otherwise, as a function of the real line is there (S339). Each standard
 // function has its seven evaluators, which the folds call, and, where its
-// derivative is a sum of partials, its rule (partial.hpp).
+// derivative is a sum of partials, its rule (partial.hpp); but the calls that
+// bind a variable, which have an arity alone (binder.hpp).
 struct expr_function
 {
     std::string                                 name;
@@ -1316,6 +1320,37 @@ NS_INTERNAL
         return;
     }
 
+    // expr_define_bindings
+    //   function: the calls that bind a variable (binder.hpp), each with its
+    // arity and no evaluator: a fold computes one of its body, not of its
+    // arguments' values, and never asks its entry for one.
+    inline void
+    expr_define_bindings(
+        expr_function_table& _table
+    )
+    {
+        static const struct
+        {
+            const char*  name;
+            expr_binding binding;
+        } calls[] = { { "sum",     expr_binding::sum     },
+                      { "product", expr_binding::product },
+                      { "series",  expr_binding::series  },
+                      { "limit",   expr_binding::limit   },
+                      { "taylor",  expr_binding::taylor  } };
+
+        for (std::size_t i = 0; i < 5; ++i)
+        {
+            std::size_t least    = 0;
+            std::size_t greatest = 0;
+
+            expr_binding_arity(calls[i].binding, least, greatest);
+            _table.define(expr_function(calls[i].name, least, greatest));
+        }
+
+        return;
+    }
+
     // expr_build_functions
     //   function: the standard function table, in the banner's order: the
     // C core's and the language's first, the complex numbers' and the
@@ -1384,6 +1419,7 @@ NS_INTERNAL
         expr_define_extensions(table);
         expr_define_algebra(table);
         expr_define_rotations(table);
+        expr_define_bindings(table);
 
         return table;
     }
@@ -1392,7 +1428,7 @@ NS_END  // internal
 
 // 4.1.1
 // expr_standard_functions
-//   function: the language's functions, the banner's 58, built once.
+//   function: the language's functions, the banner's 63, built once.
 inline const expr_function_table&
 expr_standard_functions()
 {
@@ -1420,6 +1456,20 @@ NS_INTERNAL
                                    static_cast<double>(_nearest),
                                    _nearest,
                                    value(_nearest));
+    }
+
+    // expr_infinity_entry
+    //   function: inf, infinity: a sum's last index and a limit's point,
+    // infinity in each floating-point type, and as a value a double's.
+    inline expr_named_constant
+    expr_infinity_entry()
+    {
+        return expr_named_constant(
+            "inf",
+            std::numeric_limits<float>::infinity(),
+            std::numeric_limits<double>::infinity(),
+            std::numeric_limits<long double>::infinity(),
+            value(std::numeric_limits<double>::infinity()));
     }
 
     // expr_unit_entry
@@ -1496,10 +1546,10 @@ NS_END  // internal
 // 4.2.1
 // expr_standard_constants
 //   function: the language's named constants: pi and e, from the literals
-// of constants::of<T>; true and false; im, the imaginary unit, exact, and a
-// NaN in each floating-point type (S271); and jm and km, the quaternions'
-// units, exact, and a NaN in each floating-point type, real or complex
-// (S275). Built once.
+// of constants::of<T>; inf, infinity; true and false; im, the imaginary
+// unit, exact, and a NaN in each floating-point type (S271); and jm and km,
+// the quaternions' units, exact, and a NaN in each floating-point type, real
+// or complex (S275). Built once.
 inline const expr_constant_table&
 expr_standard_constants()
 {
@@ -1511,6 +1561,7 @@ expr_standard_constants()
             .define(internal::expr_constant_entry(
                         "e",
                         2.718281828459045235360287471352662497757L))
+            .define(internal::expr_infinity_entry())
             .define(internal::expr_boolean_entry("true", true))
             .define(internal::expr_boolean_entry("false", false))
             .define(internal::expr_unit_entry())

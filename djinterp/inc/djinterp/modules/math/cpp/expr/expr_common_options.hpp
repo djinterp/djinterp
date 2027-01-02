@@ -15,6 +15,10 @@
 * twice is refused by default, or its last or first declaration kept, or
 * kept where both say the same (S693). cfg_expr.h's knobs give the defaults
 * an expr_syntax made by default takes (S694).
+*   A TEXT'S OWN SUMS, SERIES AND LIMITS (binder.hpp) take their options from
+* the expr_context they are folded or run under, as they have no place for
+* them: summation_options.hpp's three, each made by default, and the most
+* terms a finite sum or product reads.
 *   LEVELS. C++11 and up, by the owner's ruling N1: below C++11 every header
 * of math/expr/ is empty.
 *
@@ -36,14 +40,18 @@
 * declarations after it; and redeclaration, what a name declared twice does,
 * an expr_redeclaration. expr_context: real_results, off by default, where a
 * real function outside its real domain gives its principal complex value;
-* on, a domain error (S272, S340).
+* on, a domain error (S272, S340); sums, series and limits, the
+* expr_sum_options, expr_series_options and expr_limit_options of a text's
+* own; and most_terms, the most terms of a text's finite sum or product, 0
+* for any number.
 *
 * CONFIGURATION
 * -------------
 *   cfg_expr.h's D_CFG_MATH_EXPR_DECLARE_* and D_CFG_MATH_EXPR_REDECLARE give
 * an expr_syntax's declarations, declaration_word and redeclaration made by
-* default: after the term alone, "where", and refused. It compiles from
-* C++11, as the run-time language does, and is empty below it.
+* default: after the term alone, "where", and refused; and
+* D_CFG_MATH_EXPR_SUM_TERMS an expr_context's most_terms, 2^24. It compiles
+* from C++11, as the run-time language does, and is empty below it.
 *
 *
 * requires:  C++11 <--> C++26
@@ -77,10 +85,13 @@ TABLE OF CONTENTS
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
+// std
+#include <cstddef>  // std::size_t
 // djinterp
 #include "../../config/cpp/expr/cfg_expr.h"  // D_CFG_MATH_EXPR_DECLARE_*,
                                              // D_CFG_MATH_EXPR_REDECLARE
 #include "../math_common.hpp"                // NS_MATH
+#include "./summation_options.hpp"           // expr_sum_options, ...
 
 
 NS_DJINTERP
@@ -190,20 +201,38 @@ struct expr_syntax
 // there. A caller's evaluator reads the option as its function needs. A big
 // float's precision, the rounding mode and the error policy come with the
 // first kind that reads them.
+//   The rest are the options of the calls that bind a variable (binder.hpp):
+// how sum adds, how series is summed and limit found, as the entries of
+// summation.hpp take them; and the most terms a call of sum or product
+// takes, 0 for no limit, so that a text from outside cannot ask for a sum
+// without end. Made by default, each is cfg_expr.h's knob's.
 struct expr_context
 {
-    bool real_results;
+    bool                real_results;
+    expr_sum_options    sums;
+    expr_series_options series;
+    expr_limit_options  limits;
+    std::size_t         most_terms;
 
-    // complex results where no real one is.
+    // complex results where no real one is; the calls' options the knobs'.
     expr_context() D_NOEXCEPT
-        : real_results(false)
+        : real_results(false),
+          sums(),
+          series(),
+          limits(),
+          most_terms(D_CFG_MATH_EXPR_SUM_TERMS)
     {}
 
-    // real results only where _real_results is true.
+    // real results only where _real_results is true, the rest as made by
+    // default.
     explicit expr_context(
         bool _real_results
     ) D_NOEXCEPT
-        : real_results(_real_results)
+        : real_results(_real_results),
+          sums(),
+          series(),
+          limits(),
+          most_terms(D_CFG_MATH_EXPR_SUM_TERMS)
     {}
 };
 

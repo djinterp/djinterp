@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="generator" content="pandoc" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <title>djinterp math: the lane's decisions, S1 to S727</title>
+  <title>djinterp math: the lane's decisions, S1 to S740</title>
   <style>
     html {
       color: #1a1a1a;
@@ -165,15 +165,15 @@
   </style>
 </head>
 <body>
-<h1 id="djinterp-math-the-lanes-decisions-s1-to-s727">djinterp math: the
-lane's decisions, S1 to S727</h1>
+<h1 id="djinterp-math-the-lanes-decisions-s1-to-s740">djinterp math: the
+lane's decisions, S1 to S740</h1>
 <p>Every decision the math lane has taken, in the words of the record
 that took it, with the alternative it set aside. The numbers run across
 the lane's records from S1 (slice 3, 2026.10.08); each record's section
 of decisions is here as its README has it, its own first lines among it.
 A decision was the lane's to take within the owner's rulings, and stands
 once his next word on its delivery, his "continue", has accepted it: S1
-to S710 stand, his own rulings of 2026.10.27 on complex numbers and
+to S727 stand, his own rulings of 2026.10.27 on complex numbers and
 quaternions, S265 to S278, the design of steps 22 to 24, and his choice
 of 2026.11.07, S383, among them. His rulings of 2026.11.03 and
 2026.11.04 on the flagged decisions are in the reviews they rule, each
@@ -333,11 +333,16 @@ rulings of 10:33, each as recommended; S700 to S710 chunk 99's, step 26
 "continue", each as recommended. S711 to S720 are chunk 100's, step 27
 (4c), its first part, sums, series, limits and Taylor polynomials, and
 S721 to S727 chunk 101's, a test of the owner's main of 2026.12.21
-mended for rc.1 and the held chunks cut again over it, open. His word of
-2026.11.14 on the language's names, which kept them flat in
-<code>djinterp::math</code>, is S397's. Where a later decision changes
-an earlier one, the later one says so; the earlier one stays here as it
-was taken.</p>
+mended for rc.1 and the held chunks cut again over it, which stand by
+his rulings of 2026.12.22 at 10:05: eleven as recommended; S712 and S715
+as recommended, each with his note; S714 as C, a symbolic limit beside
+the numeric one; S723 as B, chunk 97 alone in rc.2's window; S724 as B,
+the zips of chunks 92 to 96 as they were, merged; and S725 as B, every
+knob by name. S728 to S740 are chunk 102's, step 27 (4c), its second
+part, the same as calls in a text, open. His word of 2026.11.14 on the
+language's names, which kept them flat in <code>djinterp::math</code>,
+is S397's. Where a later decision changes an earlier one, the later one
+says so; the earlier one stays here as it was taken.</p>
 <p>A decision names files and functions as they were when it was taken.
 Chunk 79 put the C core's headers in nine submodules' folders and gave
 the family files <code>_dbl</code> and <code>_ldbl</code> (S591, S594):
@@ -382,7 +387,7 @@ review recommends, judged on accuracy and functionality, the best
 solution rather than the cheapest. A review ends "Taken" where the path
 taken is the one it recommends, or "Ruled" where the owner ruled it; it
 ends in a flag where the path taken is not the one it recommends, or has
-a significant drawback. The 32 flagged decisions, the outstanding ones,
+a significant drawback. The 34 flagged decisions, the outstanding ones,
 come first, in ten groups by what they concern, the most urgent first in
 each (section 1); then every decision, by record (section 2).</p>
 <p>The questions put to the owner before the S numbers began, M0 to M3,
@@ -392,42 +397,57 @@ the notes that followed it; his rulings on them are the roadmap's
 principles and items (<code>roadmap.html</code>). From chunk 34 on, each
 chunk's delivery brings this file, its own decisions added at the end.
 This file is made by
-<code>_handoffs/math98_chunk101_2026.12.22/tools/decisions_c101.py</code>.</p>
+<code>_handoffs/math98_chunk102_2026.12.22/tools/decisions_c102.py</code>.</p>
 <h2 id="1-outstanding-decisions">1. Outstanding decisions</h2>
-<p>The 32 flagged decisions: those whose review recommends what is not
+<p>The 34 flagged decisions: those whose review recommends what is not
 yet done, or names a significant drawback of what was. Each gives when
 it is due, by the roadmap's steps, its flag and its review's
 recommendation; the decision itself and its whole review are in its
 record's part of section 2. The groups and the steps are
-<code>decisions_outstanding_c101.md</code>'s, in chunk 101's record.</p>
+<code>decisions_outstanding_c102.md</code>'s, in chunk 102's record.</p>
 <h3 id="11-the-releases-gates">1.1 The release's gates</h3>
 <ul>
-<li>S726. When: before the next candidate, the owner's to add. A gate
-that builds the tests, the owner's to add. Recommended: the face tests
-compiled in the window, and the smoke tier run before a candidate.</li>
+<li>S726. When: ruled A: the window's to add, before the next candidate.
+A gate that builds the tests, the owner's to add. Recommended: the face
+tests compiled in the window, and the smoke tier run before a candidate.
+Ruled 2026.12.22 (10:05): A, as recommended.</li>
 </ul>
 <h3 id="12-the-expression-language">1.2 The expression language</h3>
 <ul>
 <li>S652. When: a plan under way: 4a done in chunks 92, 94, 95 and 96,
-4b in chunk 99, 4c's first part in chunk 100; its second part next
-(S718). A plan under way: 4a done, its first part in chunk 92 (S654 to
-S658), its second, declared domains, in chunk 94 (S661 to S667), its
-third, the symbolic derivative, in chunk 95 (S668 to S677), and its
-fourth, the declarations in the text the owner ruled for S661, in chunk
-96 (S678 to S684); 4b done in chunk 99 (S700 to S710), and 4c's first
-part in chunk 100 (S711 to S720); 4c's second part, the calls in the
-language, next (S718). Recommended: the plan, Phase 4 next. Ruled
-2026.12.19 (08:43): A, as recommended.</li>
-<li>S718. When: step 27 (4c), its second part: the next chunk of code.
-4c's second part, the calls in the language, the chunk after chunk 100.
-Recommended: a chunk of its own, next.</li>
-<li>S697. When: after step 27 (4c), in a chunk of its own. A djin of the
+4b in chunk 99, 4c in chunks 100 and 102; what the rulings of 2026.12.22
+add next, then 4d (S740). A plan under way: 4a done, its first part in
+chunk 92 (S654 to S658), its second, declared domains, in chunk 94 (S661
+to S667), its third, the symbolic derivative, in chunk 95 (S668 to
+S677), and its fourth, the declarations in the text the owner ruled for
+S661, in chunk 96 (S678 to S684); 4b done in chunk 99 (S700 to S710),
+and 4c's first part in chunk 100 (S711 to S720); 4c's second part, the
+calls in the language, done in chunk 102 (S728 to S739); what the
+rulings of 2026.12.22 add, then 4d, next (S740). Recommended: the plan,
+Phase 4 next. Ruled 2026.12.19 (08:43): A, as recommended.</li>
+<li>S712. When: chunk 103, the next chunk of code. A series' accuracy,
+chunk 103. Recommended: as taken. Taken. Ruled 2026.12.22 (10:05): A, as
+recommended, with the owner's note: "A, but fix the accuracy issues by
+any means necessary."</li>
+<li>S714. When: chunk 104, after a series' accuracy. A limit by symbolic
+rules, the numeric one beside it, the caller's choice, chunk 104.
+Recommended: as taken. Taken. Ruled 2026.12.22 (10:05): C, against the
+recommendation: a symbolic limit; with the owner's note: either allowed,
+by compile-time knobs or run-time options, and djins where they fit, the
+widest range of configuration, with sensible defaults.</li>
+<li>S715. When: chunk 104, beside the limit's. A Taylor polynomial's
+coefficients symbolic, the default, or numbers of a type, chunk 104.
+Recommended: as taken. Taken. Ruled 2026.12.22 (10:05): A, as
+recommended, with the owner's note: either allowed, by compile-time
+knobs or run-time options, and djins where they fit, the widest range of
+configuration, with sensible defaults.</li>
+<li>S697. When: after chunk 104, in a chunk of its own. A djin of the
 language, its settings these options, in a chunk of its own after 4c.
 Recommended: as taken. Taken. Ruled 2026.12.21 (10:33): A, as
 recommended.</li>
-<li>S708. When: after step 27 (4c), beside its limits. An adaptive Gauss
-and Kronrod rule and infinite bounds, a chunk of their own after 4c.
-Recommended: as taken. Taken. Ruled 2026.12.21 (21:31): A, as
+<li>S708. When: after chunk 104, in a chunk of its own. An adaptive
+Gauss and Kronrod rule and infinite bounds, a chunk of their own after
+4c. Recommended: as taken. Taken. Ruled 2026.12.21 (21:31): A, as
 recommended.</li>
 <li>S203. When: step 36 (6a): <code>gamma</code>, <code>lgamma</code>,
 <code>erf</code> and <code>erfc</code> with their kernels and the
@@ -639,7 +659,7 @@ the next chunk that adds to it. Recommended: as taken. Taken. Ruled
 <li>S727. When: once the held chunks are in, a chunk of its own; minor.
 The generator to write the banner's <code>requires:</code> line and the
 last empty lines. Recommended: a chunk of its own after the held ones
-are in.</li>
+are in. Ruled 2026.12.22 (10:05): A, as recommended.</li>
 </ul>
 <h2 id="2-every-decision-by-record">2. Every decision, by record</h2>
 <h3 id="s1-to-s3-slice-3-20261008">S1 to S3: slice 3, 2026.10.08</h3>
@@ -19800,7 +19820,8 @@ to S667), its third, the symbolic derivative, in chunk 95 (S668 to
 S677), and its fourth, the declarations in the text the owner ruled for
 S661, in chunk 96 (S678 to S684); 4b done in chunk 99 (S700 to S710),
 and 4c's first part in chunk 100 (S711 to S720); 4c's second part, the
-calls in the language, next (S718).</p>
+calls in the language, done in chunk 102 (S728 to S739); what the
+rulings of 2026.12.22 add, then 4d, next (S740).</p>
 </blockquote>
 <p><strong>S653. Chunk 91's zip holds the module's pages alone, with
 S652 and S653, over chunk 90's tip, for the first window after the
@@ -21334,7 +21355,8 @@ the term compiled once, and the compensated sum the default, a hundred
 times nearer than the plain one where many small terms meet a large sum.
 Against: the compensated sum adds three operations a term. The
 alternatives: plain summation by default; Kahan's compensation.
-Recommended: as taken. Taken.</p>
+Recommended: as taken. Taken. Ruled 2026.12.22 (10:05): A, as
+recommended.</p>
 </blockquote>
 <p><strong>S712. An infinite series is summed from a bound on, by
 default by Levin's u-transformation, beta 1, of its partial sums: the
@@ -21363,7 +21385,10 @@ precision, each answer one whose estimated error is within the
 tolerance. Against: the tolerance is looser than a sum's, 1.5e-8 in
 double, as an estimate of a series' error is; a series that converges as
 slowly as 1 / (k log^2 k) has no answer. The alternatives: the direct
-test alone; Wynn's epsilon algorithm. Recommended: as taken. Taken.</p>
+test alone; Wynn's epsilon algorithm. Recommended: as taken. Taken.
+Ruled 2026.12.22 (10:05): A, as recommended, with the owner's note: "A,
+but fix the accuracy issues by any means necessary."
+<strong>Flag:</strong> a series' accuracy, chunk 103.</p>
 </blockquote>
 <p><strong>S713. A series' edges. A term that is not finite ends it, the
 sum with that term the answer, so that terms growing past the type give
@@ -21382,7 +21407,8 @@ it.</li>
 that has no sum, and the arithmetic's infinity where its terms grow past
 the type. Against: sixty-four terms of 0 in a row are a convention: a
 series with a longer run of zeros ends early. The alternative: the
-antilimit. Recommended: as taken. Taken.</p>
+antilimit. Recommended: as taken. Taken. Ruled 2026.12.22 (10:05): A, as
+recommended.</p>
 </blockquote>
 <p><strong>S714. A limit is found numerically: the term at steps halving
 towards the point, the first an eighth of the greater of 1 and the
@@ -21412,7 +21438,12 @@ limit said as one, and no answer where the sides differ or the values
 settle on none. Against: an approach that is no power series in the
 step, as x log(x) at 0, does not settle within the tolerance in double.
 The alternatives: the term at the point; a symbolic limit. Recommended:
-as taken. Taken.</p>
+as taken. Taken. Ruled 2026.12.22 (10:05): C, against the
+recommendation: a symbolic limit; with the owner's note: either allowed,
+by compile-time knobs or run-time options, and djins where they fit, the
+widest range of configuration, with sensible defaults.
+<strong>Flag:</strong> a limit by symbolic rules, the numeric one beside
+it, the caller's choice, chunk 104.</p>
 </blockquote>
 <p><strong>S715. A Taylor polynomial is symbolic: for k from 0 to the
 order, the kth derivative (derivative.hpp) at the point, by substitution
@@ -21432,7 +21463,12 @@ coefficients, and no polynomial about a variable.</li>
 coefficients rationals, about a number or a variable, from the
 derivative 4a made. Against: a high order takes as many derivatives,
 each simplified, and past 20 a factorial is a floating value. The
-alternative: coefficients in a type. Recommended: as taken. Taken.</p>
+alternative: coefficients in a type. Recommended: as taken. Taken. Ruled
+2026.12.22 (10:05): A, as recommended, with the owner's note: either
+allowed, by compile-time knobs or run-time options, and djins where they
+fit, the widest range of configuration, with sensible defaults.
+<strong>Flag:</strong> a Taylor polynomial's coefficients symbolic, the
+default, or numbers of a type, chunk 104.</p>
 </blockquote>
 <p><strong>S716. Their options are <code>summation_options.hpp</code>'s,
 a file of their own, as the guides' rule of 2026.12.20 has options
@@ -21457,7 +21493,8 @@ another header reads, against the rule.</li>
 choice the caller's, the knobs the defaults, as the owner's notes of
 2026.12.21 asked of options. Against: four knobs more in cfg_expr.h,
 fifteen in all. The alternative: the options in summation.hpp.
-Recommended: as taken. Taken.</p>
+Recommended: as taken. Taken. Ruled 2026.12.22 (10:05): A, as
+recommended.</p>
 </blockquote>
 <p><strong>S717. The handle gains <code>sum&lt;T&gt;</code>,
 <code>product&lt;T&gt;</code>, <code>series&lt;T&gt;</code>,
@@ -21471,7 +21508,8 @@ hand.</li>
 <blockquote>
 <p><strong>Review.</strong> Taken: for, the handle's chain reaching
 sums, series, limits and Taylor polynomials. Against: none. The
-alternative: the entries alone. Recommended: as taken. Taken.</p>
+alternative: the entries alone. Recommended: as taken. Taken. Ruled
+2026.12.22 (10:05): A, as recommended.</p>
 </blockquote>
 <p><strong>S718. 4c's second part: each of these a call in the language,
 binding a variable of its own: <code>sum(f, k, a, b)</code>,
@@ -21493,8 +21531,8 @@ summation.hpp's banner name it, the calls a text writes, on entries
 already taken and tested. Against: a kind of call new to the parser, the
 folds, simplification, the derivative and the renderer, a chunk of its
 own. The alternative: the calls now. Recommended: a chunk of its own,
-next. <strong>Flag:</strong> 4c's second part, the calls in the
-language, the chunk after chunk 100.</p>
+next. Ruled 2026.12.22 (10:05): A, as recommended. Done in chunk 102
+(S728 to S739).</p>
 </blockquote>
 <p><strong>S719. The tests. <code>t_expr_face</code> gains section 19,
 <code>t_expr_face_summation.hpp</code>: the options' defaults; finite
@@ -21514,7 +21552,7 @@ sees.</li>
 <p><strong>Review.</strong> Taken: for, each entry checked in each type,
 and the module check reading every header the test does. Against: none.
 The alternative: the module check as it was. Recommended: as taken.
-Taken.</p>
+Taken. Ruled 2026.12.22 (10:05): A, as recommended.</p>
 </blockquote>
 <p><strong>S720. Step 27 (4c), its first part, is done: the roadmap
 marks 4c under way, the calls in the language left (S718). Chunk 100 is
@@ -21530,7 +21568,8 @@ window has.</li>
 100's zip cut once, with the others, over the main it goes into.
 Against: no zip of it until Monday's kit comes to the lane. The
 alternative: a zip now over a base no window has. Recommended: as taken.
-Taken. Its zip is chunk 101's cut (S724).</p>
+Taken. Its zip is chunk 101's cut (S724). Ruled 2026.12.22 (10:05): A,
+as recommended.</p>
 </blockquote>
 <h3 id="s721-to-s727-chunk-101-20261222">S721 to S727: chunk 101,
 2026.12.22</h3>
@@ -21559,7 +21598,8 @@ test of the language does not build.</li>
 language builds and passes again, by one file that no header reads.
 Against: a zip more for a window that is near its candidate. The
 alternative: with the held chunks, after 0.9.0. Recommended: as taken,
-in rc.1 if its window is open and in the next if not. Taken.</p>
+in rc.1 if its window is open and in the next if not. Taken. Ruled
+2026.12.22 (10:05): A, as recommended.</p>
 </blockquote>
 <p><strong>S722. The other, <code>t_parse_expression_face.cpp</code>,
 names <code>dj::maybe</code> in two return types, <code>DMaybe</code>
@@ -21574,7 +21614,8 @@ once, against the rule.</li>
 <p><strong>Review.</strong> Taken: for, the owner's rule kept, and the
 two lines to hand, checked at every level. Against: until they are put
 in, that test does not build. The alternative: both files in the zip.
-Recommended: as taken. Taken.</p>
+Recommended: as taken. Taken. Ruled 2026.12.22 (10:05): A, as
+recommended.</p>
 </blockquote>
 <p><strong>S723. Chunk 97, the options in files of their own, is not on
 main: the kit of 2026.12.21 was made without its zip. It is cut again,
@@ -21592,7 +21633,10 @@ yet.</li>
 candidate and the release, and the guides ask the move after it.
 Against: <code>check_style.py</code> warns of the two headers until
 then. The alternative: chunk 97 alone for rc.2's window. Recommended: as
-taken. Taken.</p>
+taken. Taken. Ruled 2026.12.22 (10:05): B: chunk 97 alone, in rc.2's
+window, that of Monday 2026.12.28. Its zip, over main
+<code>5626c770e</code>, passes the window's gates alone and after chunk
+101's.</p>
 </blockquote>
 <p><strong>S724. Chunks 97, 92 to 96 and 98 to 100 are cut again over
 main with S721's zip, in that order, nine zips, each on the one before;
@@ -21616,7 +21660,10 @@ is, with the kit's names and layout, and the way it was done is checked
 against the kit's own result. Against: a window before the release that
 changes the same files asks for the cut once more, which the tools make
 a command. The alternative: a merge by hand in the window. Recommended:
-as taken. Taken.</p>
+as taken. Taken. Ruled 2026.12.22 (10:05): B: the zips of 2026.12.19 and
+2026.12.20 merged in the window, chunks 92 to 96's cut of 2026.12.22
+withdrawn. Tried over main <code>5626c770e</code>: 17 files conflict;
+the note to the window says how each is settled, from that cut.</p>
 </blockquote>
 <p><strong>S725. <code>cfg_expr.h</code>'s banner names its knobs by
 family from chunk 99 on, as the guides' limit of five asks, and says of
@@ -21632,7 +21679,8 @@ warning.</li>
 <p><strong>Review.</strong> Taken: for, the guides' limit kept, and the
 README's count the tree's. Against: a knob's name is found in the file's
 contents, not its banner. The alternative: the fifteen by name.
-Recommended: as taken. Taken.</p>
+Recommended: as taken. Taken. Ruled 2026.12.22 (10:05): B: every knob by
+name. Done in chunk 102 (S738).</p>
 </blockquote>
 <p><strong>S726. Proposed: the merge window builds the tests a change
 can break. Its gates compile the changed units and no test, so S721's
@@ -21650,8 +21698,9 @@ found by the next line of work that runs it.</li>
 is seen in the window that makes it. Against: three and a half minutes
 more for math's alone. The alternative: the gates as they are.
 Recommended: the face tests compiled in the window, and the smoke tier
-run before a candidate. <strong>Flag:</strong> a gate that builds the
-tests, the owner's to add.</p>
+run before a candidate. Ruled 2026.12.22 (10:05): A, as recommended.
+<strong>Flag:</strong> a gate that builds the tests, the owner's to
+add.</p>
 </blockquote>
 <p><strong>S727. Proposed: math's generator writes the guides' two new
 forms, the banner's <code>requires:</code> line and the two empty lines
@@ -21667,8 +21716,268 @@ headers without the line every other banner has.</li>
 <p><strong>Review.</strong> Proposed: for, the module's banners all
 alike. Against: 114 headers change in their layout alone. The
 alternative: as they are. Recommended: a chunk of its own after the held
-ones are in. <strong>Flag:</strong> the generator to write the banner's
+ones are in. Ruled 2026.12.22 (10:05): A, as recommended.
+<strong>Flag:</strong> the generator to write the banner's
 <code>requires:</code> line and the last empty lines.</p>
+</blockquote>
+<h3 id="s728-to-s740-chunk-102-20261222">S728 to S740: chunk 102,
+2026.12.22</h3>
+<p>The record:
+<code>_handoffs/math98_chunk102_2026.12.22/README.md</code>.</p>
+<p>Chunk 102's decisions, S728 to S740: 4c's second part, the sums,
+series, limits and Taylor polynomials as calls in the language (S718),
+which the owner's "continue onto chunk102" of 2026.12.22 asked for and
+his rulings of the same day at 10:05 took (decisions 290 to 306, S711 to
+S727: thirteen as recommended, S714 as C, S723, S724 and S725 as B, with
+notes on S712, S714 and S715).</p>
+<p>**S728. A text may write <code>sum(f, k, a, b)</code>,
+<code>product(f, k, a, b)</code>, <code>series(f, k, a)</code>,
+<code>limit(f, x, a)</code> and <code>taylor(f, x, a, n)</code>. The
+second argument names a variable that is the call's own: k in `sum(k ^
+2, k, 1, n)</p>
+<ul>
+<li>k<code>is two variables.</code>limit<code>takes a fourth argument, the word left, right or both, and</code>taylor<code>a fifth, the place its polynomial is read.</code>inf<code>, infinity, is a constant of the language, so that </code>sum(f,
+k, a, inf)<code>is the series and</code>limit(f, x,
+inf)<code>the limit there. A second argument that is no variable, or a side that is none, is a new error,</code>bad_binding`,
+at its place in the text.**</li>
+</ul>
+<ul>
+<li>Alternative: the range as one argument, <code>k = a..b</code>, as
+Maple writes it: a token and a level of the grammar that nothing else
+uses.</li>
+<li>Alternative: infinity a word in these calls alone: <code>inf</code>
+left free to name a variable, and <code>1 / inf</code> no term.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, the calls 4c's text of the
+roadmap names, written as any call is, each argument in the order the
+handle's members take it; a sum to infinity and a limit there written as
+they are said. Against: a text can no longer name a variable inf, and
+right, left and both are words in limit's fourth place alone. The
+alternatives: a range as one argument; infinity in these calls alone.
+Recommended: as taken. Taken.</p>
+</blockquote>
+<p><strong>S729. The new header <code>binder.hpp</code> says what such a
+call binds, and holds the language's own fold, <code>expr_fold</code>:
+parse/expression's, but that it hands each binding call over whole, so
+that a body is never folded with the outer variable's value. The folds,
+the compiler, substitution, simplification, the known domains and the
+derivative each answer it. It costs less than the fold it replaces: by
+callgrind, for one term of fourteen operations, a fold in double 11%
+fewer instructions, as a value 31% fewer, compiling 19% fewer; a
+compiled run 3% more.</strong></p>
+<ul>
+<li>Alternative: a node of its own kind in parse/expression's term: the
+shared core changed for one language's calls.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, one place that knows what a call
+binds, met by every pass the same way, the shared core untouched, and
+the folds cheaper than before. Against: a caller who folds a term with
+parse/expression's own evaluate meets such a call as any other, its body
+folded with the outer variable. The alternative: a node of its own in
+the shared core. Recommended: as taken. Taken.</p>
+</blockquote>
+<p><strong>S730. One set of methods. What sums, series and limits are
+computed by moves from <code>summation.hpp</code> to the new
+<code>summation_method.hpp</code>, below the folds, so that a call in a
+text, the handle's member and a compiled term give the same bits. A
+call's body is compiled once, its first slot the variable it binds, and
+run at each index or point; a body in a body, too.
+<code>evaluate.hpp</code> includes <code>program.hpp</code> at its end,
+as each needs the other.</strong></p>
+<ul>
+<li>Alternative: the body folded at each index: no compiler in the
+folds, and some 37 times the instructions for the term S729
+measures.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, one answer however a sum is
+asked for, and a body compiled once for however many terms. Against: two
+headers that include each other, one at its end. The alternative: the
+body folded at each index. Recommended: as taken. Taken.</p>
+</blockquote>
+<p><strong>S731. A call with no value is a value, not an error of the
+text: a NaN in a type and a domain error as a value, as arithmetic's own
+errors are. So are a series or a limit that does not converge, a sum's
+bound that is no whole number, and more terms than the context allows. A
+branch of piecewise not taken may then hold one. The text's own errors,
+an unknown name or an unbound variable, come first, the body's even
+where no index reaches it. The handle's members still answer
+<code>no_convergence</code>.</strong></p>
+<ul>
+<li>Alternative: <code>no_convergence</code> from the fold: a branch not
+taken fails the term it stands in.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, a text's sums behave as its
+divisions and logarithms do, and piecewise can guard one. Against: a NaN
+does not say why, where the handle's member does. The alternative:
+no_convergence from the fold. Recommended: as taken. Taken.</p>
+</blockquote>
+<p><strong>S732. As a value, a finite sum or product is exact where its
+terms are: <code>sum(1 / k, k, 1, 10)</code> is 7381/2520. It takes
+every kind + or * does, vectors, matrices, complex numbers and
+quaternions, a product's factors in their order; a sum of floating terms
+is compensated. A series and a limit are taken in long double, as a
+function's value of exact arguments is; and of a complex term, in its
+real and its imaginary part.</strong></p>
+<ul>
+<li>Alternative: a series' exact value where one is known, as a
+geometric one's: a table of closed forms, a step of its own.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, exact where the value layer can
+be, and every kind the language has. Against: an exact sum of many
+fractions grows long numbers until it leaves the exact kinds for a
+floating one, as any exact arithmetic of the value layer does. The
+alternative: exact values of known series. Recommended: as taken.
+Taken.</p>
+</blockquote>
+<p><strong>S733. The options of a text's calls are the context's, as a
+text has no place for them: <code>expr_context</code> gains
+<code>sums</code>, <code>series</code> and <code>limits</code>, S716's
+three, and <code>most_terms</code>, the most a finite sum or product
+reads. Three knobs more, each 0 for no limit:
+<code>D_CFG_MATH_EXPR_SUM_TERMS</code>, that limit's default, 2^24;
+<code>D_CFG_MATH_EXPR_SUM_FOLD_TERMS</code>, the most terms
+simplification folds, 1024; <code>D_CFG_MATH_EXPR_TAYLOR_ORDER</code>,
+the greatest order written out, 64.</strong></p>
+<ul>
+<li>Alternative: no limit by default: one line of a text,
+<code>sum(1, k, 1, 10^15)</code>, holds its program for more than a
+year.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, every choice the caller's, by
+option or knob, as the owner's notes ask, and no one sum of a text from
+outside running without end. Against: sums in sums multiply, each within
+the limit; three knobs more in cfg_expr.h, eighteen in all. The
+alternative: no limit by default. Recommended: as taken. Taken.</p>
+</blockquote>
+<p><strong>S734. A call of <code>taylor</code> is symbolic, so no fold
+computes it. <code>expr_expand</code> writes each out as its polynomial,
+the innermost first; every member of the handle that computes,
+simplifies or differentiates does so before anything else, and the new
+member <code>expand()</code> gives the term written out. str() writes
+the call as the text did. An entry handed a term that still holds one
+answers a new error, <code>not_expanded</code>.</strong></p>
+<ul>
+<li>Alternative: written out by the parser: the text not read back as it
+was written, and an order given by substitution impossible.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, the call kept in the text and
+exact when written out, by one entry for every use. Against: a caller of
+the term-level entries calls expr_expand first, or meets not_expanded.
+The alternative: written out by the parser. Recommended: as taken.
+Taken.</p>
+</blockquote>
+<p><strong>S735. Substitution leaves a call's own variable alone, and
+renames it where the term put in reads a variable of its name: k + 1 for
+x in <code>sum(x * k, k, 1, n)</code> gives
+<code>sum((k + 1) * k_1, k_1, 1, n)</code>. 2,000 random terms of nested
+calls: substitution and evaluation agree on each.</strong></p>
+<ul>
+<li>Alternative: such a substitution refused: subs fails on a name the
+caller may not have written.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, no answer changed by a name that
+happens to be the same, checked on random terms. Against: a name the
+caller did not write, k_1, may stand in the text he reads. The
+alternative: refused. Recommended: as taken. Taken.</p>
+</blockquote>
+<p><strong>S736. Simplification simplifies a call's body with its index
+an integer, or a limit's variable real, whatever the term declares of
+that name. A finite sum or product of no variable, of no more terms than
+the knob, is folded to its exact value; series and limits stay. What a
+call is known to be follows from its body: an integer, real, or, a
+product alone, positive. A term is now judged well formed by compiling
+it rather than by folding it, so that no sum runs to answer
+that.</strong></p>
+<ul>
+<li>Alternative: closed forms, <code>sum(k, k, 1, n)</code> as
+<code>n * (n + 1) / 2</code>: a table of its own, if it is wanted.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, a body simplified by all that is
+known of its index, and what is constant folded, exactly and within a
+bound. Against: sums to a variable bound stay sums. The alternative:
+closed forms. Recommended: as taken; closed forms if the owner asks.
+Taken.</p>
+</blockquote>
+<p><strong>S737. A finite sum's derivative is the sum of its terms'. A
+finite product's is the product rule over an index of its own: the
+factors before, the factor's derivative and the factors after, in their
+order, so that factors of 0 and matrices are right; or, of factors known
+positive, the product times the sum of f' / f, one pass where the other
+takes one a factor. A series' and a limit's derivative is refused, as it
+is not always its terms', and so is one by a variable a bound
+holds.</strong></p>
+<ul>
+<li>Alternative: a series differentiated term by term: wrong for a
+series whose derivative's terms do not converge, with nothing to say
+so.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, every finite sum and product
+differentiable, factors of 0 and matrices too, and the cheap form where
+it is sound. Against: the general product's derivative takes as many
+passes as it has factors; power series, whose derivative is their terms'
+within their circle, are refused with the others. The alternative: a
+series term by term. Recommended: as taken. Taken.</p>
+</blockquote>
+<p><strong>S738. The owner's ruling B on S725: <code>cfg_expr.h</code>'s
+banner names every knob, eighteen now, each with what it decides and its
+default. The style check warns of a banner of more than five; the ruling
+stands over it.</strong></p>
+<ul>
+<li>Alternative: the row of the warning on <code>check_style.py</code>'s
+known list: the owner's list, his to add to.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, the ruling, a knob found where
+the file begins. Against: one warning of check_style.py's, L, that
+stands. The alternative: its row on the known list. Recommended: as
+taken. Taken.</p>
+</blockquote>
+<p><strong>S739. The tests. <code>t_expr_face</code> gains section 20,
+<code>t_expr_face_calls.hpp</code>: the calls in each type, in a complex
+one and as values, nested; what has no value; the bounds and options;
+the compiled term; each error at its place; Taylor; the rewrites; and
+2,000 random terms of nested calls, each read back from its text,
+compiled, substituted in and simplified. 654 checks, 624 before. The
+table's counts are 63 functions and 8 constants.</strong></p>
+<ul>
+<li>Alternative: a face test of its own: a second program of the same
+headers.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, each call in each pass checked,
+and nested calls at random. Against: t_expr_face takes a second more to
+run. The alternative: a face test of its own. Recommended: as taken.
+Taken.</p>
+</blockquote>
+<p><strong>S740. Step 27 (4c) is done but for what the rulings add, each
+in a chunk of its own, in this order. Chunk 103, a series' accuracy, by
+the note on S712. It has a fault to mend too, found here:
+<code>series(k ^ -0.5, k, 1)</code> gives -1.4604, the value the
+transformation continues to, where the series diverges, against S713.
+Chunk 104, by the ruling on S714 and the notes: a limit by symbolic
+rules, the numeric one beside it, and a Taylor polynomial's coefficients
+symbolic or numbers of a type, each the caller's choice by option and
+knob. Then the language's djin (S697) and the adaptive rule and infinite
+ranges (S708). Then 4d.</strong></p>
+<ul>
+<li>Alternative: 4d first: the roadmap's order, the ruled work after
+it.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, the owner's rulings first, the
+accuracy he asked for by any means before what is new, and the fault
+with it. Against: 4d waits for four chunks. The alternative: 4d first.
+Recommended: as taken. Taken.</p>
 </blockquote>
 </body>
 </html>

@@ -14,7 +14,9 @@
 *                       function_table.hpp's functions and constants,
 *                       arithmetic.hpp's arithmetic and logic.hpp's
 *                       relations and logic; program.hpp, a term compiled
-*                       once for a type; render.hpp, to text
+*                       once for a type; render.hpp, to text;
+*                       binder.hpp, the calls that bind a variable, and
+*                       the fold that meets them whole
 *     5. the rewrites   substitute.hpp, simplify.hpp, with domain.hpp's
 *                       declared domains; Phase 4's derivative.hpp,
 *                       with partial.hpp's partial derivatives
@@ -22,11 +24,12 @@
 *                       but reify.hpp.
 * Beside them stand Phase 3's kinds, complex_kind.hpp, quaternion_kind.hpp
 * and matrix_kind.hpp, with matrix_function.hpp and rotation.hpp, and Phase
-* 4's numeric.hpp, summation.hpp and antiderivative.hpp. Step 13 (2a) made
-* every header, with its declarations; each step from 14 on fills one or
-* two. reify.hpp, step 32's (5d), makes a compile-time expression
-* (expression.hpp) a term; math.hpp includes it, and expr.hpp does not, so
-* that the language needs no compile-time core.
+* 4's numeric.hpp, summation.hpp, with summation_method.hpp's methods, and
+* antiderivative.hpp. Step 13 (2a) made every header of the first steps, with
+* its declarations; each step from 14 on fills one or two. reify.hpp, step
+* 32's (5d), makes a compile-time expression (expression.hpp) a term;
+* math.hpp includes it, and expr.hpp does not, so that the language needs no
+* compile-time core.
 *   ERRORS. A step that can fail returns expr_result<T>, which is DResult<T,
 * expr_error> (core/functional/result.hpp): its answer, or an expr_error,
 * which says what went wrong, where in the text when there is a place, and in
@@ -41,8 +44,8 @@
 * its term by default, and what a name declared twice does (parse.hpp).
 *   THE CONTEXT, expr_context, is what a fold computes under, and what it
 * gives each function's evaluator with the arguments (S340): whether the
-* results stay real (S272), the one option until Phase 8's kinds bring
-* theirs.
+* results stay real (S272), and how a text's own sums, series and limits are
+* computed; Phase 8's kinds bring theirs.
 *   OPTIONS FILE. expr_syntax and expr_context are expr_common_options.hpp's,
 * a header of their own, as the guides' rule of 2026.12.20 has options
 * another header reads; this header includes it.
@@ -65,7 +68,8 @@
 * and what a name declared twice does, cfg_expr.h's knobs' by default.
 * expr_context: real_results, off by default, where a real function outside
 * its real domain gives its principal complex value; on, a domain error
-* (S272, S340).
+* (S272, S340); and sums, series, limits and most_terms, for the calls that
+* bind a variable.
 *
 * CONFIGURATION
 * -------------
@@ -161,8 +165,14 @@ enum class expr_status
                               // real (4a)
     no_convergence     = 11,  // a numeric method stopped at its limit
                               // without converging (4b, 4c)
-    no_closed_form     = 12   // an antiderivative the table of elementary
+    no_closed_form     = 12,  // an antiderivative the table of elementary
                               // forms does not give (4d)
+    bad_binding        = 13,  // a call that binds a variable, whose second
+                              // argument is none, or a limit whose side is
+                              // none (4c)
+    not_expanded       = 14   // a Taylor polynomial's call, which a fold
+                              // meets only once expr_expand has written it
+                              // out (4c)
 };
 
 // 1.1.2

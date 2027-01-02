@@ -1055,64 +1055,74 @@ chunk 96; their places, chunk 98)</td>
 <td>2d; 3b (relations of matrices)</td>
 </tr>
 <tr class="even">
+<td><code>binder.hpp</code></td>
+<td>4, the calls that bind a variable, and the fold that meets them</td>
+<td>4c (chunk 102)</td>
+</tr>
+<tr class="odd">
 <td><code>render.hpp</code></td>
 <td>4, to text</td>
 <td>2b; 2c; 2d; 3a; 3b (indexing); 4a (declarations, chunk 96; at a
 syntax's place, chunk 98)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>substitute.hpp</code></td>
 <td>5</td>
 <td>2f</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>simplify.hpp</code></td>
 <td>5</td>
 <td>2f; 3b (matrix factors in order); 3c (blocks never square by
 structure); 4a (declared domains, chunk 94)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>domain.hpp</code></td>
 <td>5, the declared domains</td>
 <td>4a (chunks 94 and 96)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>expr.hpp</code></td>
 <td>6, the handle, and every header</td>
 <td>2e; 4a (its declarations, chunk 96); 4b (<code>integrate</code>,
 <code>derivative_at</code>, chunk 99); 4c (<code>sum</code>,
 <code>product</code>, <code>series</code>, <code>limit</code>,
-<code>taylor</code>, chunk 100)</td>
+<code>taylor</code>, chunk 100; <code>expand</code>, chunk 102)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>matrix_kind.hpp</code></td>
 <td>Phase 3, the matrix kind</td>
 <td>3a, 3b, 3c (blocks, the empty matrix, negative powers)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>matrix_function.hpp</code></td>
 <td>Phase 3, linear algebra's functions</td>
 <td>3c</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>derivative.hpp</code></td>
 <td>Phase 4</td>
 <td>4a (chunk 95)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>numeric.hpp</code></td>
 <td>Phase 4</td>
 <td>4b (chunk 99)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>numeric_options.hpp</code></td>
 <td>Phase 4, the numeric calculus's options</td>
 <td>4b (chunk 99)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>summation.hpp</code></td>
 <td>Phase 4</td>
-<td>4c (its first part, chunk 100)</td>
+<td>4c (chunks 100 and 102)</td>
+</tr>
+<tr class="even">
+<td><code>summation_method.hpp</code></td>
+<td>Phase 4, the sums', series' and limits' methods</td>
+<td>4c (chunk 102)</td>
 </tr>
 <tr class="odd">
 <td><code>summation_options.hpp</code></td>
@@ -1700,8 +1710,11 @@ S684), and with it 4a is done. The owner's notes of 2026.12.21 made the
 declarations' places and a name declared twice the caller's choice,
 chunk 98 (S691 to S699). 4b is done in chunk 99 (S700 to S710): the
 numeric calculus. 4c's first part is done in chunk 100 (S711 to S720):
-sums, series, limits and Taylor polynomials; its second part, the calls
-in the language, is next (S718).</p>
+sums, series, limits and Taylor polynomials; its second part, the same
+as calls in a text, in chunk 102 (S728 to S740). The owner's rulings of
+2026.12.22 add to 4c a series' accuracy, chunk 103 (S712), and symbolic
+limits with either kind of Taylor coefficient, chunk 104 (S714, S715);
+then 4d.</p>
 <ul class="task-list">
 <li><label><input type="checkbox" checked="" /><strong>4a</strong> (step
 25) (chunks 92, 94, 95 and 96) The symbolic derivative: rules for each
@@ -1729,8 +1742,8 @@ four differences, Ridders' by default; their options and knobs; the
 handle's <code>integrate</code> and <code>derivative_at</code>. An
 adaptive rule and infinite ranges are proposed after 4c
 (S708).</label></li>
-<li><label><input type="checkbox" /><strong>4c</strong> (step 27) (chunk
-100, its first part) Sums, products, sequences and series. Taylor series
+<li><label><input type="checkbox" /><strong>4c</strong> (step 27)
+(chunks 100 and 102) Sums, products, sequences and series. Taylor series
 from 4a. Limits, numeric first. Chunk 100's (S711 to S720):
 <code>expr_sum&lt;T&gt;</code> and <code>expr_product&lt;T&gt;</code>,
 compensated by default; <code>expr_series&lt;T&gt;</code>, by Levin's
@@ -1739,9 +1752,12 @@ it does not settle; <code>expr_limit&lt;T&gt;</code>, by Richardson's
 extrapolation from either side or both, at an infinity in 1/x, an
 infinite limit said as one; a sequence's limit is a limit at an
 infinity; <code>expr_taylor</code>, exact coefficients about a number or
-a variable; their options and knobs; the handle's members. Left: the
-calls in the language, <code>sum(f, k, a, b)</code> and the rest
-(S718).</label></li>
+a variable; their options and knobs; the handle's members. Chunk 102's
+(S728 to S739): the same as calls in a text,
+<code>sum(f, k, a, b)</code> and the rest, each binding a variable of
+its own; <code>inf</code>; <code>expand</code>. Left, as ruled on
+2026.12.22: a series' accuracy (chunk 103), and symbolic limits and
+Taylor coefficients in a type (chunk 104).</label></li>
 <li><label><input type="checkbox" /><strong>4d</strong> (step 28)
 Antiderivatives from a table of elementary forms. This is later work:
 symbolic integration in general is large.</label></li>
