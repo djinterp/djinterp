@@ -964,7 +964,7 @@ d_tests_desc_french(
         "Empilez 1,5.",
         "La pile était vide.",
         "La pile contenait 5.",
-        "Je ne voulais pas un nombre.",
+        "Je ne voulais pas de nombre.",
         "Je l'aimais.",
         "Insérez 5 dans la pile.",
         "La pile sera pleine.",
@@ -1288,7 +1288,7 @@ d_tests_desc_french_writes(
     static const char* const past[] =
     {
         "I wanted a number",                "Je voulais un nombre.",
-        "I did not want a number",          "Je ne voulais pas un nombre.",
+        "I did not want a number",          "Je ne voulais pas de nombre.",
         "I had three numbers",              "J'avais trois nombres.",
         "the stack held 5",                 "La pile tenait 5.",
         "I liked it",                       "Je l'aimais.",
@@ -3833,6 +3833,48 @@ static const char* const dj_internal_tests_desc_fr_perfect_asked[] =
     NULL
 };
 
+// dj_internal_tests_desc_fr_when_written
+//   constant: when and how often, in its place beside the verb (DS222 A).
+static const char* const dj_internal_tests_desc_fr_when_written[] =
+{
+    "the stack is always empty",      "La pile est toujours vide.",
+    "the stack is never empty",       "La pile n'est jamais vide.",
+    "I never push 5",                 "Je n'empile jamais 5.",
+    "I have never pushed 5",          "Je n'ai jamais empilé 5.",
+    "I have already pushed 5",        "J'ai déjà empilé 5.",
+    "you have not pushed 5 yet",      "Vous n'avez pas encore empilé 5.",
+    "the stack is still empty",       "La pile est encore vide.",
+    "is the stack still empty?",      "Est-ce que la pile est encore vide ?",
+    "the file must still be saved",   "Le fichier doit encore être sauvegardé.",
+    "the test often fails",           "Le test échoue souvent.",
+    "you usually push 5",             "Vous empilez habituellement 5.",
+    "you now push 5",                 "Vous empilez maintenant 5.",
+    "you also pushed 5",              "Vous avez aussi empilé 5.",
+    "first push 5",                   "Empilez 5 d'abord.",
+    "the stack has never been empty", "La pile n'a jamais été vide.",
+    "I do not delete files",          "Je ne supprime pas de fichiers.",
+    "I never delete files",           "Je ne supprime jamais de fichiers.",
+    "do not delete a file",           "Ne supprimez pas de fichier.",
+    "it is not a file",               "Cela n'est pas un fichier.",
+    NULL
+};
+
+// dj_internal_tests_desc_fr_when_read
+//   constant: the same read.
+static const char* const dj_internal_tests_desc_fr_when_read[] =
+{
+    "la pile n'est plus vide",        "the stack is no longer empty",
+    "la pile est-elle toujours vide ?", "is the stack still empty?",
+    "la pile est-elle vide maintenant ?", "is the stack empty now?",
+    "vous avez toujours empilé 5",    "you always pushed 5",
+    "maintenant, la pile est vide",   "now the stack is empty",
+    "vous empilez toujours 5",        "you always push 5",
+    "la pile contient-elle encore 5 ?", "does the stack still contain 5?",
+    "je n'ai pas de fichier",         "I do not have a file",
+    "la pile ne tient pas de nombres", "the stack does not hold numbers",
+    NULL
+};
+
 // dj_internal_tests_desc_french_cards
 //   constant: the cards, in the order they were built.
 static const struct dj_tests_desc_french_card
@@ -3894,18 +3936,25 @@ static const struct dj_tests_desc_french_card
       dj_internal_tests_desc_fr_ing_written,
       dj_internal_tests_desc_fr_ing_read,
       dj_internal_tests_desc_fr_ing_asked },
-    { "the phrases any verb may take, at a thing à and at a person chez (DS221 A)",
+    { "the phrases any verb may take, at a thing à and at a person chez "
+      "(DS221 A)",
       dj_internal_tests_desc_fr_phrase_written,
       dj_internal_tests_desc_fr_phrase_read,
       NULL },
-    { "who, what, which, how many, when and where, and a clause about a noun, in each form (DS222 A)",
+    { "who, what, which, how many, when and where, and a clause about a "
+      "noun, in each form (DS222 A)",
       dj_internal_tests_desc_fr_asked_written,
       dj_internal_tests_desc_fr_asked_read,
       dj_internal_tests_desc_fr_asked_asked },
-    { "the perfect and the progressive, in each tense and after a modal (DS222 A)",
+    { "the perfect and the progressive, in each tense and after a modal "
+      "(DS222 A)",
       dj_internal_tests_desc_fr_perfect_written,
       dj_internal_tests_desc_fr_perfect_read,
-      dj_internal_tests_desc_fr_perfect_asked }
+      dj_internal_tests_desc_fr_perfect_asked },
+    { "when and how often, in its place beside the verb (DS222 A)",
+      dj_internal_tests_desc_fr_when_written,
+      dj_internal_tests_desc_fr_when_read,
+      NULL }
 };
 
 /*
@@ -6482,7 +6531,8 @@ static const char* const dj_internal_tests_desc_kind_many[] =
 };
 
 // dj_internal_tests_desc_kind_join
-//   constant: two clauses or complements joined, neither, and what one may not be in.
+//   constant: two clauses or complements joined, neither, and what one may not
+// be in.
 static const char* const dj_internal_tests_desc_kind_join[] =
 {
     "if the file is open and the box is full, stop",

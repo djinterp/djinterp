@@ -14,7 +14,7 @@
 * path:      /src/djinterp/c/desc/desc_pack.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.07
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/desc/desc_pack.h"  // corresponding header
 // std
@@ -2004,7 +2004,8 @@ d_desc_internal_pack_scope(
 
         // not a base category, or one that is not open
         if ( (i == _base) ||
-             (!(g->open & ((uint64_t)1u << (unsigned)i))) )
+             (!d_desc_internal_category_in(&g->open,
+                                           i)) )
         {
             return d_internal_desc_pack_why(_why,
                                             _why_capacity,

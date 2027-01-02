@@ -608,7 +608,9 @@ d_internal_desc_reset(
     g->category_count    = 0;
     g->texts             = 0;
     g->left              = 0;
-    g->open              = 0;
+    memset(&g->open,
+           0,
+           sizeof(g->open));
     (void)d_desc_internal_grammar_category(_session,
                                            "S",
                                            1);
@@ -5157,9 +5159,9 @@ d_desc_internal_given(
 
 /**
  * @brief Whether the question in a meaning is asked with a not: each clause it
- *        asks has one of its own, as it was said, "isn't 5 on the stack?" (DS218
- *        A). One asked under a verb, "tell me whether 5 is not on the stack",
- *        is that question.
+ *        asks has one of its own, as it was said, "isn't 5 on the stack?"
+ *        (DS218 A). One asked under a verb, "tell me whether 5 is not on the
+ *        stack", is that question.
  *
  * @param[in] _session  the session.
  * @param[in] _term     the meaning, or a part of it.
@@ -5176,8 +5178,8 @@ d_internal_desc_asked_not(
     const int clause = d_desc_term_is(_session,
                                       _term,
                                       "clause");
-    const int within = ( (!clause)   &&
-                         ( (_asked)  ||
+    const int within = ( (!clause) &&
+                         ( (_asked) ||
                            (d_desc_term_is(_session,
                                            _term,
                                            "question")) ) ) ? 1 : 0;

@@ -269,10 +269,11 @@ TABLE OF CONTENTS
 // 1.2.7
 // D_CFG_DESC_CATEGORIES
 //   configuration: the most categories (S, NP, CL, ...) a session's grammars
-// name; a grammar that names more is refused when loaded. At most 64, since
-// what each category may begin with is a set of 64 bits. 64 by default.
+// name; a grammar that names more is refused when loaded. At most 128: what
+// each category may begin with is a set of them, a bit each. 96 by default,
+// French's core having some 70 (DS222 A).
 #ifndef D_CFG_DESC_CATEGORIES
-    #define D_CFG_DESC_CATEGORIES 64
+    #define D_CFG_DESC_CATEGORIES 96
 #endif  // D_CFG_DESC_CATEGORIES
 
 // 1.2.8
@@ -912,8 +913,8 @@ TABLE OF CONTENTS
     #error "D_CFG_DESC_SUGGEST_DISTANCE must be 1 to 4"
 #endif
 #if ( (D_CFG_DESC_CATEGORIES < 8) ||                                           \
-      (D_CFG_DESC_CATEGORIES > 64) )
-    #error "D_CFG_DESC_CATEGORIES must be 8 to 64"
+      (D_CFG_DESC_CATEGORIES > 128) )
+    #error "D_CFG_DESC_CATEGORIES must be 8 to 128"
 #endif
 #if ( (D_CFG_DESC_LEMMA_WORDS < 1) ||                                          \
       (D_CFG_DESC_LEMMA_WORDS > 16) )

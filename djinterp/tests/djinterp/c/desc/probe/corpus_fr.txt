@@ -119,7 +119,7 @@ la pile contient au moins 2 nombres
 la pile contient moins de 4 nombres
 il y avait trois nombres sur la pile
 il n'y a pas de nombres sur la pile
-la pile contient toujours 5
+la pile contient toujours 5 => la pile contient encore 5
 la pile contient souvent 5
 la pile contient le nombre 5 => la pile contient 5
 la pile contient les nombres 5 et 6 => la pile contient 5 et 6
@@ -252,10 +252,10 @@ la pile est autour du nombre
 une autre pile est vide
 empilez 5 sur une autre pile
 sa pile est vide
-maintenant, vous empilez 5 => vous empilez 5 maintenant
+maintenant, vous empilez 5 => vous empilez maintenant 5
 maintenant vous dépilez => vous dépilez maintenant
-vous avez maintenant empilé 5 => vous avez empilé 5 maintenant
-vous l'avez maintenant dépilé => vous l'avez dépilé maintenant
+vous avez maintenant empilé 5
+vous l'avez maintenant dépilé
 vous êtes en train d'empiler 5
 vous êtes en train de dépiler
 vous êtes en train de l'empiler
@@ -551,7 +551,7 @@ voulez-vous que le programme dépile ? => est-ce que vous voulez que le programm
 empilez 5 d'abord
 empilez 5 en dernier
 dépilez ensuite
-vous avez empilé 5 d'abord
+vous avez empilé 5 d'abord => vous avez d'abord empilé 5
 
 ## aller et l'infinitif, le futur proche, l'aspect prospectif (DS204 A)
 vous allez empiler 5
@@ -803,3 +803,32 @@ vous étiez en train d'empiler 5
 vous l'aviez empilé
 vous l'aurez aidé à empiler 5
 il y avait eu 5
+
+## when and how often, and what a denied verb is done to (DS222 A)
+la pile est toujours vide => la pile est encore vide
+la pile n'est jamais vide
+je n'empile jamais 5
+je n'ai jamais empilé 5
+j'ai déjà empilé 5
+vous n'avez pas encore empilé 5
+la pile est encore vide
+est-ce que la pile est encore vide ?
+le fichier doit encore être sauvegardé
+le test échoue souvent
+vous empilez habituellement 5
+vous empilez maintenant 5
+vous avez aussi empilé 5
+la pile n'a jamais été vide
+je ne supprime pas de fichiers
+je ne supprime jamais de fichiers
+ne supprimez pas de fichier
+cela n'est pas un fichier
+la pile n'est pas encore vide
+la pile est-elle toujours vide ? => est-ce que la pile est encore vide ?
+la pile est-elle vide maintenant ? => est-ce que la pile est maintenant vide ?
+vous avez toujours empilé 5
+maintenant, la pile est vide => la pile est maintenant vide
+vous empilez toujours 5
+la pile contient-elle encore 5 ? => est-ce que la pile contient encore 5 ?
+je n'ai pas de fichier
+la pile ne contient pas de nombres

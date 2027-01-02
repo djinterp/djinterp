@@ -47,6 +47,61 @@
 //==============================================================================
 
 /*
+d_desc_internal_category_in
+  The category's bit.
+*/
+int
+d_desc_internal_category_in(
+    const struct dj_desc_category_set* _set,
+    size_t                             _category
+)
+{
+    return ((_set->words[_category / 64u] >> (_category % 64u)) & 1u) != 0u;
+}
+
+/**
+ * @brief Puts a category in a set.
+ *
+ * @param[in,out] _set       the set.
+ * @param[in]     _category  the category's index.
+ */
+static void
+d_internal_desc_set_add(
+    struct dj_desc_category_set* _set,
+    size_t                       _category
+)
+{
+    _set->words[_category / 64u] |= (uint64_t)1u << (_category % 64u);
+
+    return;
+}
+
+/**
+ * @brief Puts each category of a set in another.
+ *
+ * @param[in,out] _set   the set.
+ * @param[in]     _with  the other, which may be the same.
+ * @return 1 when it had not every one, else 0.
+ */
+static int
+d_internal_desc_set_unite(
+    struct dj_desc_category_set*       _set,
+    const struct dj_desc_category_set* _with
+)
+{
+    int more = 0;
+
+    // each 64 of them
+    for (size_t w = 0; w < D_DESC_CATEGORY_WORDS; ++w)
+    {
+        more           |= ((_with->words[w] & ~_set->words[w]) != 0u);
+        _set->words[w] |= _with->words[w];
+    }
+
+    return more;
+}
+
+/*
 d_desc_internal_grammar_category
   A category by its name: the grammar's, or a new one at the end; -1 past
 D_DESC_CATEGORIES_MOST.
@@ -2470,27 +2525,21 @@ d_internal_desc_construction(
 //==============================================================================
 
 /**
- * @brief A category's bit among a grammar's: the slot's category, for one that
- *        takes a category.
+ * @brief The category a slot, a list or a run takes.
  *
  * @param[in] _e  the element.
- * @return the bit, or 0 for another element.
+ * @return its index, or -1 for another element, or one that takes none.
  */
-static uint64_t
-d_internal_desc_category_bit(
+static int
+d_internal_desc_category_taken(
     const struct dj_desc_elem* _e
 )
 {
-    // a slot, list or run of a category: its bit
-    if ( ( (_e->type == D_DESC_ELEM_SLOT)  ||
-           (_e->type == D_DESC_ELEM_LIST)  ||
-           (_e->type == D_DESC_ELEM_MANY) ) &&
-         (_e->take & D_DESC_TAKE_CATEGORY) )
-    {
-        return (uint64_t)1 << (_e->take & 0xFFu);
-    }
-
-    return 0u;
+    return ( ( (_e->type == D_DESC_ELEM_SLOT)  ||
+               (_e->type == D_DESC_ELEM_LIST)  ||
+               (_e->type == D_DESC_ELEM_MANY) ) &&
+             ((_e->take & D_DESC_TAKE_CATEGORY) != 0u) )
+               ? (int)(_e->take & 0xFFu) : -1;
 }
 
 /**
@@ -2504,10 +2553,12 @@ d_internal_desc_category_bit(
  */
 static int
 d_internal_desc_reads_none(
-    const struct dj_desc_elem* _e,
-    uint64_t                   _empty
+    const struct dj_desc_elem*         _e,
+    const struct dj_desc_category_set* _empty
 )
 {
+    const int category = d_internal_desc_category_taken(_e);
+
     // an optional or a run may read none
     if ( (_e->type == D_DESC_ELEM_OPT) ||
          (_e->type == D_DESC_ELEM_MANY) )
@@ -2516,8 +2567,10 @@ d_internal_desc_reads_none(
     }
 
     return ( ( (_e->type == D_DESC_ELEM_SLOT) ||
-               (_e->type == D_DESC_ELEM_LIST) ) &&
-             ( (d_internal_desc_category_bit(_e) & _empty) != 0u ) );
+               (_e->type == D_DESC_ELEM_LIST) )  &&
+             (category >= 0)                     &&
+             (d_desc_internal_category_in(_empty,
+                                          (size_t)category)) );
 }
 
 /**
@@ -2532,7 +2585,7 @@ d_internal_desc_one_of(
     const struct dj_desc_elem* _e
 )
 {
-    return ( (d_internal_desc_category_bit(_e) != 0u) &&
+    return ( (d_internal_desc_category_taken(_e) >= 0) &&
              ( (_e->type != D_DESC_ELEM_LIST) ||
                ((_e->mode & D_DESC_MODE_ONE) != 0u) ) );
 }
@@ -2556,14 +2609,15 @@ static int
 d_internal_desc_walk(
     const struct dj_desc_grammar*      _g,
     const struct dj_desc_construction* _x,
-    uint64_t                           _empty,
-    uint64_t*                          _firsts,
-    uint64_t*                          _alone
+    const struct dj_desc_category_set* _empty,
+    struct dj_desc_category_set*       _firsts,
+    struct dj_desc_category_set*       _alone
 )
 {
     const struct dj_desc_elem*   e = NULL;
     size_t                       words = 0;   // elements that must read some
     int                          leading = 1;
+    int                          category = -1;
 
     // each element, as reading takes it
     for (size_t i = _x->lo;
@@ -2571,15 +2625,20 @@ d_internal_desc_walk(
          i = d_desc_internal_piece_end(_g,
                                        i))
     {
-        e = &_g->elems[i];
+        e        = &_g->elems[i];
+        category = d_internal_desc_category_taken(e);
 
         // before a word: a category it may begin with
-        if (leading)
+        if ( (leading) &&
+             (category >= 0) )
         {
-            *_firsts |= d_internal_desc_category_bit(e);
-            leading   = d_internal_desc_reads_none(e,
-                                                   _empty);
+            d_internal_desc_set_add(_firsts,
+                                    (size_t)category);
         }
+
+        leading = ( (leading) &&
+                    (d_internal_desc_reads_none(e,
+                                                _empty)) );
 
         words += d_internal_desc_reads_none(e,
                                             _empty) ? 0u : 1u;
@@ -2598,7 +2657,9 @@ d_internal_desc_walk(
              (words == (d_internal_desc_reads_none(e,
                                                    _empty) ? 0u : 1u)) )
         {
-            *_alone |= d_internal_desc_category_bit(e);
+            d_internal_desc_set_add(
+                _alone,
+                (size_t)d_internal_desc_category_taken(e));
         }
     }
 
@@ -2612,21 +2673,23 @@ d_internal_desc_walk(
  *        that may read no words, whose items would be nothing.
  *
  * @param[in,out] _c      the compiling.
- * @param[out]    _empty  the categories' bits.
+ * @param[out]    _empty  the categories.
  * @return 0, or -1 with why.
  */
 static int
 d_internal_desc_empties(
     struct dj_internal_desc_compile* _c,
-    uint64_t*                        _empty
+    struct dj_desc_category_set*     _empty
 )
 {
-    const struct dj_desc_grammar*   g = &_c->session->grammar;
-    uint64_t                        firsts = 0u;
-    uint64_t                        ones = 0u;
+    const struct dj_desc_grammar*   g       = &_c->session->grammar;
+    struct dj_desc_category_set     others  = { { 0u } };
     int                             changed = 1;
+    int                             taken   = -1;
 
-    *_empty = 0u;
+    memset(_empty,
+           0,
+           sizeof(*_empty));
 
     // until a round finds no more
     while (changed)
@@ -2636,21 +2699,20 @@ d_internal_desc_empties(
         // each construction that reads
         for (size_t i = 0; i < g->count; ++i)
         {
-            firsts = 0u;
-            ones   = 0u;
-
             // one of a category not found yet that may read none
-            if ( (g->constructions[i].use != D_DESC_USE_SAY)         &&
-                 (!(*_empty &
-                    ((uint64_t)1 << g->constructions[i].category)))  &&
+            if ( (g->constructions[i].use != D_DESC_USE_SAY)  &&
+                 (!d_desc_internal_category_in(
+                      _empty,
+                      g->constructions[i].category))          &&
                  (d_internal_desc_walk(g,
                                        &g->constructions[i],
-                                       *_empty,
-                                       &firsts,
-                                       &ones)) )
+                                       _empty,
+                                       &others,
+                                       &others)) )
             {
-                *_empty |= (uint64_t)1 << g->constructions[i].category;
-                changed  = 1;
+                d_internal_desc_set_add(_empty,
+                                        g->constructions[i].category);
+                changed = 1;
             }
         }
     }
@@ -2661,10 +2723,14 @@ d_internal_desc_empties(
         // each element
         for (size_t k = g->constructions[i].lo; k < g->constructions[i].hi; ++k)
         {
+            taken = d_internal_desc_category_taken(&g->elems[k]);
+
             // a run, list or join of a category that may read none
             if ( ( (g->elems[k].type == D_DESC_ELEM_MANY) ||
-                   (g->elems[k].type == D_DESC_ELEM_LIST) ) &&
-                 (d_internal_desc_category_bit(&g->elems[k]) & *_empty) )
+                   (g->elems[k].type == D_DESC_ELEM_LIST) )  &&
+                 (taken >= 0)                                &&
+                 (d_desc_internal_category_in(_empty,
+                                              (size_t)taken)) )
             {
                 const char* name =
                     d_desc_symbol_text(_c->session,
@@ -2700,10 +2766,9 @@ d_internal_desc_left(
 )
 {
     struct dj_desc_grammar*   g = &_c->session->grammar;
-    uint64_t                  reach[D_DESC_CATEGORIES_MOST] = { 0 };
-    uint64_t                  alone[D_DESC_CATEGORIES_MOST] = { 0 };
-    uint64_t                  empty = 0u;
-    uint64_t                  before = 0u;
+    struct dj_desc_category_set  reach[D_DESC_CATEGORIES_MOST];
+    struct dj_desc_category_set  alone[D_DESC_CATEGORIES_MOST];
+    struct dj_desc_category_set  empty = { { 0u } };
 
     // a run of nothing refused
     if (d_internal_desc_empties(_c,
@@ -2713,11 +2778,12 @@ d_internal_desc_left(
     }
 
     // no category reaches any yet
-    for (size_t i = 0; i < D_DESC_CATEGORIES_MOST; ++i)
-    {
-        reach[i] = 0u;
-        alone[i] = 0u;
-    }
+    memset(reach,
+           0,
+           sizeof(reach));
+    memset(alone,
+           0,
+           sizeof(alone));
 
     // each construction that reads: what it may begin with
     for (size_t i = 0; i < g->count; ++i)
@@ -2726,7 +2792,7 @@ d_internal_desc_left(
         {
             (void)d_internal_desc_walk(g,
                                        &g->constructions[i],
-                                       empty,
+                                       &empty,
                                        &reach[g->constructions[i].category],
                                        &alone[g->constructions[i].category]);
         }
@@ -2743,19 +2809,19 @@ d_internal_desc_left(
             for (size_t k = 0; k < g->category_count; ++k)
             {
                 // one it reaches: what that one reaches
-                if (reach[i] & ((uint64_t)1 << k))
+                if (d_desc_internal_category_in(&reach[i],
+                                                k))
                 {
-                    before    = reach[i];
-                    reach[i] |= reach[k];
-                    changed  |= (reach[i] != before);
+                    changed |= d_internal_desc_set_unite(&reach[i],
+                                                         &reach[k]);
                 }
 
                 // one it reads alone: what that one reads alone
-                if (alone[i] & ((uint64_t)1 << k))
+                if (d_desc_internal_category_in(&alone[i],
+                                                k))
                 {
-                    before    = alone[i];
-                    alone[i] |= alone[k];
-                    changed  |= (alone[i] != before);
+                    changed |= d_internal_desc_set_unite(&alone[i],
+                                                         &alone[k]);
                 }
             }
         }
@@ -2770,7 +2836,8 @@ d_internal_desc_left(
                                               g->categories[i]);
 
         // one that may read itself alone, endlessly
-        if (alone[i] & ((uint64_t)1 << i))
+        if (d_desc_internal_category_in(&alone[i],
+                                        i))
         {
             d_internal_desc_refuse(_c,
                                    "a category that can read itself and "
@@ -2783,7 +2850,8 @@ d_internal_desc_left(
 
         // the first that may begin with itself: left recursion
         if ( (g->left == 0u) &&
-             (reach[i] & ((uint64_t)1 << i)) )
+             (d_desc_internal_category_in(&reach[i],
+                                          i)) )
         {
             g->left = g->categories[i];
         }
@@ -4271,7 +4339,8 @@ d_internal_desc_open(
             return -1;
         }
 
-        g->open |= (uint64_t)1u << (unsigned)i;
+        d_internal_desc_set_add(&g->open,
+                                i);
         ++opened;
     }
 

@@ -1300,6 +1300,17 @@ struct dj_desc_construction
 //   constant: the most categories a grammar has (D_CFG_DESC_CATEGORIES).
 #define D_DESC_CATEGORIES_MOST ((unsigned)D_CFG_DESC_CATEGORIES)
 
+// D_DESC_CATEGORY_WORDS
+//   constant: how many 64 bits a set of them is.
+#define D_DESC_CATEGORY_WORDS ((D_DESC_CATEGORIES_MOST + 63u) / 64u)
+
+// dj_desc_category_set
+//   struct: some of a grammar's categories, a bit each by its index.
+struct dj_desc_category_set
+{
+    uint64_t words[D_DESC_CATEGORY_WORDS];
+};
+
 // 4.3    Expect lines
 //------------------------------------------------------------------------------
 // dj_desc_expect
@@ -1394,9 +1405,8 @@ struct dj_desc_grammar
                                                   // 5's parser reads it; the
                                                   // chart reader, the
                                                   // oracle, refuses it
-    uint64_t                       open;          // the categories a pack
-                                                  // may add to, a bit each
-                                                  // by its index ("open"
+    struct dj_desc_category_set    open;          // the categories a pack
+                                                  // may add to ("open"
                                                   // lines)
     struct dj_desc_adjunct*        adjuncts;      // the phrases any verb
                                                   // may take (4.8)
@@ -1438,6 +1448,19 @@ d_desc_internal_grammar_category(
     struct dj_desc* _session,
     const char*     _name,
     size_t          _size
+);
+
+/**
+ * @brief Whether a set of categories has one.
+ *
+ * @param[in] _set       the set.
+ * @param[in] _category  the category's index.
+ * @return 1 when it has, else 0.
+ */
+int
+d_desc_internal_category_in(
+    const struct dj_desc_category_set* _set,
+    size_t                             _category
 );
 
 /**

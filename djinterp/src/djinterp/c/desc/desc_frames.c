@@ -1166,8 +1166,8 @@ d_internal_desc_frames_free(
         if ( ( (n == p->head_size) &&
                (memcmp(at,
                        p->head,
-                       n) == 0) )        ||
-             ( (n == strlen(marks))  &&
+                       n) == 0) ) ||
+             ( (n == strlen(marks)) &&
                (memcmp(at,
                        marks,
                        n) == 0) ) )
@@ -2382,9 +2382,13 @@ d_desc_internal_clause_made(
         return NULL;
     }
 
-    // each part of the clause, for the gap, or for one of the same head
+    // each part of the clause, for the gap, or for one of the same head, which
+    // only an adverb may have beside it
     while ( (at < _clause->count) &&
-            ( _add ? (_clause->items[at]->kind != D_DESC_TERM_LIST)  ||
+            ( _add ? (d_desc_term_is(_session,
+                                     _part,
+                                     "adv"))                         ||
+                     (_clause->items[at]->kind != D_DESC_TERM_LIST)  ||
                      (_clause->items[at]->items[0]->symbol !=
                       _part->items[0]->symbol)
                    : (_clause->items[at]->kind != D_DESC_TERM_LIST)  ||
@@ -2608,6 +2612,40 @@ d_desc_internal_frames_let(
 }
 
 /**
+ * @brief The preposition an adjunct line marks a role with: a passive line's
+ *        first in a passive clause, and none of them in an active one; last
+ *        given first.
+ *
+ * @param[in] _grammar  the grammar, with its adjunct lines.
+ * @param[in] _role     the role.
+ * @param[in] _passive  1 for a passive clause.
+ * @return the preposition's symbol, 0 when no line has the role.
+ */
+static uint32_t
+d_internal_desc_frames_adjunct_marker(
+    const struct dj_desc_grammar* _grammar,
+    uint32_t                      _role,
+    int                           _passive
+)
+{
+    // the passive's adjuncts first, then the active's
+    for (int pass = _passive ? 1 : 0; pass >= 0; --pass)
+    {
+        // each line, the last given first, for the role
+        for (size_t k = _grammar->adjunct_count; k > 0u; --k)
+        {
+            if ( (_grammar->adjuncts[k - 1u].role == _role) &&
+                 (_grammar->adjuncts[k - 1u].passive == (uint8_t)pass) )
+            {
+                return _grammar->adjuncts[k - 1u].marker;
+            }
+        }
+    }
+
+    return 0u;
+}
+
+/**
  * @brief The preposition to write a role with, as a verb's frames mark it:
  *        none where a frame marks it with itself ("onto>onto") and the
  *        language has a preposition for it, else the first a frame marks it
@@ -2633,7 +2671,6 @@ d_internal_desc_frames_marker(
     const char*                   role = d_desc_symbol_text(_session,
                                                             _role);
     const size_t                  size = strlen(role);
-    const struct dj_desc_grammar* g = &_session->grammar;
     struct dj_desc_frame          frame;  // filled before it is read
     uint32_t                      first = 0u;
     const char*                   marker = NULL;  // the first mark's
@@ -2713,23 +2750,12 @@ d_internal_desc_frames_marker(
                               marker_size);
     }
 
-    // the passive's adjuncts first, then the active's
-    for (int pass = _passive ? 1 : 0;
-         ( (first == 0u) &&
-           (pass >= 0) );
-         --pass)
+    // else an adjunct line's
+    if (first == 0u)
     {
-        for (size_t k = g->adjunct_count;
-             ( (first == 0u) &&
-               (k > 0u) );
-             --k)
-        {
-            if ( (g->adjuncts[k - 1u].role == _role) &&
-                 (g->adjuncts[k - 1u].passive == (uint8_t)pass) )
-            {
-                first = g->adjuncts[k - 1u].marker;
-            }
-        }
+        first = d_internal_desc_frames_adjunct_marker(&_session->grammar,
+                                                      _role,
+                                                      _passive);
     }
 
     return (first == _role) ? 0u : first;

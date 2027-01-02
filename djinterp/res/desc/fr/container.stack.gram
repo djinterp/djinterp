@@ -27,3 +27,7 @@ fold holds.one : (clause exist (subj (np number (det a) (apposition $2))) (on $1
 fold holds.there : (clause exist (subj (np number $2...)) (on $1)) => (clause hold (subj $1) (obj (np number $2...)))
 fold holds.has : (clause have (subj $1) (obj (np number $2...))) => (clause hold (subj $1) (obj (np number $2...)))
 fold holds.contains : (clause contain (subj $1) (obj (np number $2...))) => (clause hold (subj $1) (obj (np number $2...)))
+
+# "todo est toujours 5", a name where what a thing is may stand: always, or
+# still, as the core's own (DS222 A)
+expect freq.always shift on {name} # always so, or still so
