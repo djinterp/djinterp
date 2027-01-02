@@ -18,7 +18,7 @@
 * path:      /tests/djinterp/modules/math/cpp/geometry/t_shape_2d_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.06
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 // tested
 #include "../../../../../../inc/djinterp/modules/math/cpp/geometry/shape_2d.hpp"
@@ -126,6 +126,23 @@ namespace
                         (dm::polygon<car, 3>(flat).closed_form_area() ==
                          static_cast<T>(0)),
                         "a degenerate polygon");
+
+        // the square far from the origin: its area and its centroid are the
+        // square's still
+#if (D_CFG_MATH_GEOMETRY == D_CFG_MATH_GEOMETRY_EXACT)
+        const T far_off = static_cast<T>(4194304);
+
+        for (std::size_t i = 0; i < 4; ++i)
+        {
+            sq[i] = p2(sq[i][0] + far_off, sq[i][1] - far_off);
+        }
+
+        D_TESTS_EXPECT( (dm::polygon<car, 4>(sq).closed_form_area() ==
+                         static_cast<T>(4))                              &&
+                        (dm::polygon<car, 4>(sq).closed_form_centroid() ==
+                         p2(far_off + 1, 1 - far_off)),
+                        "a square far from the origin");
+#endif
 
         return;
     }

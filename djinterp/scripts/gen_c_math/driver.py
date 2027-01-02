@@ -11,6 +11,7 @@ from .exponential import (exponential)
 from .circular import (circular, reduction_options)
 from .big_float import (big_float)
 from .big_functions import (big_functions)
+from .exact_sum import (exact_sum)
 from .stumpff import (stumpff)
 from .tangent import (tangent)
 from .hyperbolic import (hyperbolic)
@@ -51,7 +52,7 @@ _SPEC.loader.exec_module(bool_operators)
 
 # the umbrellas' date (decision 169), and that of one revised since
 UMBRELLA_DATE = "2026.12.05"
-UMBRELLA_REVISED = {"precision.h": "2026.12.26"}
+UMBRELLA_REVISED = {"precision.h": "2026.12.31"}
 
 
 OUTPUTS = {
@@ -63,6 +64,7 @@ OUTPUTS = {
     "exponential.h": exponential,
     "big_float.h": big_float,
     "big_functions.h": big_functions,
+    "exact_sum.h": exact_sum,
     "circular.h": circular,
     "reduction_options.h": reduction_options,
     "stumpff.h": stumpff,

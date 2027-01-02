@@ -25,7 +25,7 @@ FOLDERS = {
     "core": ["math_common.h", "float_order.h", "exact_arithmetic.h",
              "sqrt.h", "scalar.h", "nearest_integer.h", "remainder.h"],
     "precision": ["dd.h", "fixed_point.h", "big_float.h",
-                  "big_functions.h"],
+                  "big_functions.h", "exact_sum.h"],
     "real": ["elementary.h", "elementary_cpp.h", "power.h", "hyperbolic.h",
              "stumpff.h", "self_test.h", "power_kernels.h", "power_f.h",
              "power_dbl.h", "power_ldbl.h", "power_cpp.h"],
@@ -67,7 +67,9 @@ FOLDERS = {
                    "quaternion_dbl.h", "quaternion_ldbl.h", "quaternion_cpp.h"],
     "geometry": ["coord.h", "coord_kernels.h", "coord_big.h",
                  "coord_kernels_dbl.h", "coord_f.h", "coord_dbl.h",
-                 "coord_ldbl.h", "coord_cpp.h", "plane.h", "isect.h"],
+                 "coord_ldbl.h", "coord_cpp.h"] + [
+                 "%s%s.h" % (stem, part) for stem in ("plane", "isect")
+                 for part in ("", "_kernels", "_f", "_dbl", "_ldbl", "_cpp")],
     "number": ["rational.h", "decimal.h", "wide.h", "literal.h", "value.h",
                "value_wide.h"],
     "interval": ["interval.h", "interval_float.h"] +
@@ -105,9 +107,9 @@ UMBRELLAS = {
                    "sqrt.h", "scalar.h", "nearest_integer.h", "remainder.h"]),
     "precision.h": ("precision", "arithmetic past double: double-double, "
                     "the fixed point, the big float and the elementary "
-                    "functions in it",
+                    "functions in it, and exact sums of products",
                     ["dd.h", "fixed_point.h", "big_float.h",
-                     "big_functions.h"]),
+                     "big_functions.h", "exact_sum.h"]),
     "real.h": ("real", "the real elementary functions: square root, "
                "exponentials and logarithms, the circular functions and "
                "their inverses, hyperbolic functions, powers and roots, the "

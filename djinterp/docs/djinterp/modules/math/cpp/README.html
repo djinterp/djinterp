@@ -3271,6 +3271,82 @@ the same point (S841). It was another.</li>
 </tr>
 </tbody>
 </table>
+<p><strong>A polygon and a ray, exactly.</strong> Chunk 117 (S844 to
+S849), by the owner's word on accuracy. <code>geometry/plane.h</code>
+and <code>geometry/isect.h</code> tell on which side of a line, an edge
+or a plane a point or a ray lies by the exact sign of a sum of products
+(<code>precision/exact_sum.h</code>), and round an area, a centroid and
+a ray's parameter once from the exact value:</p>
+<ul>
+<li>A polygon far from the origin keeps its area and its centroid
+(S845). A triangle of area 0.5 at 10^8 had an area of 1.</li>
+<li>No ray passes between two triangles that share an edge (S846); 3 in
+100 that were aimed at one did. No triangle is too small to be met.</li>
+<li>A closed mesh holds each point inside it (S848). A cube of two
+triangles a face did not contain its own center, and a cube of 10^-5
+contained nothing.</li>
+</ul>
+<p>Each comes in two forms by name, <code>_exact</code> and
+<code>_fast</code>, the plain formula; and
+<code>D_CFG_MATH_GEOMETRY</code>, in <code>cfg_geometry.h</code>, picks
+which the plain name and the C++ faces call, the exact one by default
+(S849).</p>
+<table>
+<thead>
+<tr class="header">
+<th>ns a call, <code>double</code></th>
+<th style="text-align: right;"><code>_fast</code></th>
+<th style="text-align: right;"><code>_exact</code></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>a point in a polygon of 8</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">56</td>
+</tr>
+<tr class="even">
+<td>its area</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">114</td>
+</tr>
+<tr class="odd">
+<td>its centroid</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">271</td>
+</tr>
+<tr class="even">
+<td>a ray that misses a triangle</td>
+<td style="text-align: right;">26</td>
+<td style="text-align: right;">24</td>
+</tr>
+<tr class="odd">
+<td>and one that meets it</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">95</td>
+</tr>
+<tr class="even">
+<td>the same in <code>float</code></td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">28</td>
+</tr>
+<tr class="odd">
+<td>a ray that misses a box</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">34</td>
+</tr>
+<tr class="even">
+<td>and one that meets it</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">67</td>
+</tr>
+<tr class="odd">
+<td>a crossing of a closed surface</td>
+<td style="text-align: right;">14</td>
+<td style="text-align: right;">14</td>
+</tr>
+</tbody>
+</table>
 <p><strong>Decimal text.</strong> <code>decimal.h</code> reads a decimal
 number of any length as the nearest <code>float</code>,
 <code>double</code> or <code>long double</code>, ties to even, whatever
@@ -3329,6 +3405,9 @@ is unordered with everything, as a NaN is.</p>
     big_float.h        a float of 256 bits on integers alone, which the
                        Stumpff functions and the tangent share (chunks 77
                        and 78)
+    big_functions.h    the elementary functions in it, and the last phase
+                       of each that is not decided by a pair (chunk 113)
+    exact_sum.h        a sum of products with its exact sign (chunk 117)
   real/                real.h (umbrella)
     elementary.h       umbrella of sqrt, asin, acos, sin and cos and the
                        exact helpers, its parts in core/ and trigonometric/
@@ -3463,6 +3542,9 @@ inc/djinterp/modules/math/config/c/     the C core&#39;s knobs
                        library&#39;s (chunk 68)
   cfg_circular.h       the reduction&#39;s path and limits, and the sine&#39;s
                        first phase (chunk 76)
+  cfg_precision.h      when a function is worked out in 256 bits (chunk 113)
+  cfg_geometry.h       a polygon&#39;s and a ray&#39;s functions: exact or fast
+                       (chunk 117)
 
 inc/djinterp/modules/math/config/cpp/expr/
   cfg_expr.h           the language&#39;s knobs: its options&#39; defaults, a
@@ -4315,8 +4397,10 @@ there do;</li>
 <code>scripts/gen_c_math/</code> (new, S439);</li>
 <li><code>modules/math/config/c/cfg_value_wide.h</code> (new), the wide
 integer's allocation hooks, and its neighbours <code>cfg_value.h</code>,
-<code>cfg_mat.h</code>, <code>cfg_exponential.h</code> (new, chunk 68)
-and <code>cfg_circular.h</code> (new, chunk 76), with
+<code>cfg_mat.h</code>, <code>cfg_exponential.h</code> (new, chunk 68),
+<code>cfg_circular.h</code> (new, chunk 76),
+<code>cfg_precision.h</code> (new, chunk 113) and
+<code>cfg_geometry.h</code> (new, chunk 117), with
 <code>modules/math/config/cpp/expr/cfg_expr.h</code>, math's other
 knobs;</li>
 <li><code>modules/parse/cpp/expression/</code>'s four headers

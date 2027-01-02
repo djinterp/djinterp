@@ -23,7 +23,9 @@
 #            it built with -mlong-double-64 2 more, by gcc at C99: long
 #            double as wide as double, and of 113 bits; and one whose banner
 #            has it built with -DD_CFG_MATH_LAST_PHASE 2 more: the last phase
-#            never, and always (cfg_precision.h). Each face test 64 ways: g++
+#            never, and always (cfg_precision.h); and with
+#            -DD_CFG_MATH_GEOMETRY 1 more: the plain names the fast forms
+#            (cfg_geometry.h). Each face test 64 ways: g++
 #            and clang++, 64- and 32-bit, the C++ ladder's 8 rungs, plain and
 #            testing (-DD_TESTING=1). Needs gcc, g++, clang and clang++ and
 #            their 32-bit libraries.
@@ -94,7 +96,7 @@
 # path:      /scripts/ci/check_math_tests.sh
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.14
-#                                                            revised: 2026.12.26
+#                                                            revised: 2026.12.31
 #*******************************************************************************
 set -u
 export LC_ALL=C
@@ -451,6 +453,10 @@ while read -r src; do
                 echo "$t|gcc-c99-last-${phase#*:}|$src|gcc -std=c99 $warn_c" \
                      "-DD_CFG_MATH_LAST_PHASE=${phase%:*}"
             done
+        fi
+        if grep -q -e '-DD_CFG_MATH_GEOMETRY=' "$src"; then
+            echo "$t|gcc-c99-geometry-fast|$src|gcc -std=c99 $warn_c" \
+                 "-DD_CFG_MATH_GEOMETRY=2"
         fi
     } >> "$tmp/jobs"
 done < "$tmp/harnesses"

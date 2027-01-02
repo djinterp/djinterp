@@ -37,6 +37,16 @@ SETTLED = ("None: no knob of its own changes it. Two knobs reach it: " + LAST +
 PURE = ("None: no knob of its own changes it. It compiles as C, and as C++ "
         "from ISO strict C++98; its functions are constant expressions from "
         "C++14 (the root's D_CONSTEXPR_CPP14_INLINE).")
+# the polygon's and the ray's functions, each with an exact and a fast form
+EXACTLY = ("D_CFG_MATH_GEOMETRY (cfg_geometry.h) picks which form a plain "
+           "name calls: D_CFG_MATH_GEOMETRY_EXACT, the default, or "
+           "D_CFG_MATH_GEOMETRY_FAST; both are there by name. One more knob "
+           "reaches the _exact forms: cfg_precision.h's "
+           "D_CFG_MATH_LAST_PHASE, which says when a sum is taken exactly: "
+           "where a pair cannot tell, the default; never; or always. It "
+           "compiles as C, and as C++ from ISO strict C++98; its functions "
+           "are constant expressions from C++14 (the root's "
+           "D_CONSTEXPR_CPP14_INLINE).")
 WIDE = (" Where double is evaluated wider than double, a 32-bit x87, the "
         "double family's correctly rounded forms need -msse2 -mfpmath=sse "
         "(math_common.h's D_MATH_DBL_EVAL_WIDE).")
@@ -252,6 +262,21 @@ SECTIONS = {
         "D_CFG_MATH_LAST_PHASE_ALWAYS, at every call. It compiles as C, and "
         "as C++ from ISO strict C++98; its functions are constant "
         "expressions from C++14 (the root's D_CONSTEXPR_CPP14_INLINE)."),
+    "exact_sum.h": (
+        "Include it from C or C++: geometry/plane.h and geometry/isect.h do. "
+        "A sum begins as d_internal_math_sum_of_nothing(); while "
+        "d_internal_math_sum_again says so, each of its terms is added by "
+        "d_internal_math_sum_add_ldbl; then d_internal_math_sum_sign gives "
+        "its sign, and d_internal_math_sum_quotient_T the quotient of two, "
+        "rounded once. Internal alone.",
+        "None: nothing in this header is chosen at run time.",
+        "D_CFG_MATH_LAST_PHASE (cfg_precision.h) says when a sum is taken "
+        "exactly: D_CFG_MATH_LAST_PHASE_NEEDED, the default, where a pair "
+        "cannot tell its sign, or which of two values is the nearer; "
+        "D_CFG_MATH_LAST_PHASE_NEVER, the pair's answer whatever it is; "
+        "D_CFG_MATH_LAST_PHASE_ALWAYS, at every call. It compiles as C, and "
+        "as C++ from ISO strict C++98; its functions are constant "
+        "expressions from C++14 (the root's D_CONSTEXPR_CPP14_INLINE)."),
     "stumpff.h": (
         "Include it from C or C++. d_math_stumpff_dbl(k, z) gives the "
         "Stumpff function c_k(z) for 0 <= k <= 7, correctly rounded where its "
@@ -329,20 +354,22 @@ SECTIONS = {
         "in a constant expression.",
         SETTLED),
     "isect.h": (
-        "Include it from C or C++. d_isect_ray_aabb_dbl and "
-        "d_isect_ray_triangle_dbl test a ray, its origin and direction "
-        "3-arrays, against a box or a triangle, with _f and _ld beside "
-        "them; geometry/ray.hpp is its C++ face.",
+        "Include it from C or C++; it includes its five parts. "
+        "d_isect_ray_aabb_dbl and d_isect_ray_triangle_dbl test a ray, its "
+        "origin and direction 3-arrays, against a box or a triangle, with _f "
+        "and _ld beside them, and each with a _fast form, the plain formula "
+        "in the family's own arithmetic; geometry/ray.hpp is its C++ face.",
         NONE_RUN,
-        PURE),
+        EXACTLY),
     "plane.h": (
-        "Include it from C or C++. d_plane_ray_crosses_dbl, "
-        "d_plane_polygon_contains_dbl, _polygon_area and _polygon_centroid "
-        "take a point as an (x, y) pair and a polygon's vertices "
-        "interleaved, with _f and _ld beside them; geometry/shape_2d.hpp's "
-        "polygons are its C++ face.",
+        "Include it from C or C++; it includes its five parts. "
+        "d_plane_ray_crosses_dbl, d_plane_polygon_contains_dbl, "
+        "_polygon_area and _polygon_centroid take a point as an (x, y) pair "
+        "and a polygon's vertices interleaved, with _f and _ld beside them, "
+        "and each with a _fast form, the plain formula in the family's own "
+        "arithmetic; geometry/shape_2d.hpp's polygons are its C++ face.",
         NONE_RUN,
-        PURE),
+        EXACTLY),
     "decomp.h": (
         "Include it from C or C++; it includes its sixteen parts. Matrices "
         "are the caller's row-major arrays: d_decomp_lu_dbl, _cholesky, "

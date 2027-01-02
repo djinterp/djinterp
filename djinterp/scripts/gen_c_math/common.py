@@ -199,6 +199,45 @@ def instantiate(template, suffix, ctype, prefix, prose, work=False):
     return out.replace("long_double", "long double")
 
 
+def by_knob(specs):
+    """one family's plain names of functions that have an _exact and a _fast
+    form, as templates: each (what it returns, its name with @S@ where the
+    family goes, its parameters, each a type and a name), D_CFG_MATH_GEOMETRY
+    picking the form (2026.12.31)."""
+    out = []
+    for returns, name, params in specs:
+        wide = max(len(t) for t, _ in params) + 1
+        listed = ",\n".join("    %s%s" % (t.ljust(wide), n)
+                            for t, n in params)
+        given = ", ".join(n for _, n in params)
+        calls = []
+        for form in ("_fast", "_exact"):
+            call = "    return %s%s(" % (name, form)
+            text = call + given + ");"
+            if len(text) > 76:
+                text = "\n".join(textwrap.wrap(
+                    given + ");", 79, initial_indent=" " * 8,
+                    subsequent_indent=" " * 8))
+                text = call + "\n" + text
+            calls.append(text)
+        out.append("""// %s
+//   %s_exact, or, where D_CFG_MATH_GEOMETRY says so,
+// %s_fast.
+D_CONSTEXPR_CPP14_INLINE %s
+%s(
+%s
+)
+{
+#if (D_CFG_MATH_GEOMETRY == D_CFG_MATH_GEOMETRY_FAST)
+%s
+#else
+%s
+#endif
+}
+""" % ((name,) * 3 + (returns, name, listed) + tuple(calls)))
+    return "\n".join(out)
+
+
 # -----------------------------------------------------------------------------
 # C++ overloads
 # -----------------------------------------------------------------------------

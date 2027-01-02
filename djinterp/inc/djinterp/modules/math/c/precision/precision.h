@@ -2,7 +2,8 @@
 * djinterp [math]                                                    precision.h
 *
 * Every header of arithmetic past double: double-double, the fixed point, the
-* big float and the elementary functions in it: one include for all of it.
+* big float and the elementary functions in it, and exact sums of products: one
+* include for all of it.
 *
 *   The C core is nine submodules, a folder each: core, precision, real,
 * complex, linear_algebra, quaternion, geometry, number and interval
@@ -28,7 +29,7 @@
 * path:      /inc/djinterp/modules/math/c/precision/precision.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.05
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 #ifndef DJINTERP_C_MATH_PRECISION_H
@@ -38,5 +39,6 @@
 #include "./fixed_point.h"
 #include "./big_float.h"
 #include "./big_functions.h"
+#include "./exact_sum.h"
 
 #endif  // DJINTERP_C_MATH_PRECISION_H

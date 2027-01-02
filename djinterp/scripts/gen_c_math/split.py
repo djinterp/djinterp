@@ -261,6 +261,22 @@ SPLITS = {
         ("coord_cpp.h", r"^// 5\.  ONE NAME",
          "one name for every family, and for every level and any type (C++)"),
     ],
+    "plane.h": [
+        ("plane_kernels.h", None, "the kernels every family shares"),
+        ("plane_f.h", r"^// 2\.  THE FLOAT", "the float family"),
+        ("plane_dbl.h", r"^// 3\.  THE DOUBLE", "the double family"),
+        ("plane_ldbl.h", r"^// 4\.  THE LONG DOUBLE", "the long double family"),
+        ("plane_cpp.h", r"^// 5\.  ONE NAME",
+         "one name for every family (C++)"),
+    ],
+    "isect.h": [
+        ("isect_kernels.h", None, "the kernels every family shares"),
+        ("isect_f.h", r"^// 2\.  THE FLOAT", "the float family"),
+        ("isect_dbl.h", r"^// 3\.  THE DOUBLE", "the double family"),
+        ("isect_ldbl.h", r"^// 4\.  THE LONG DOUBLE", "the long double family"),
+        ("isect_cpp.h", r"^// 5\.  ONE NAME",
+         "one name for every family (C++)"),
+    ],
     "matrix.h": [
         ("matrix_f.h", None, "the float family"),
         ("matrix_dbl.h", r"^// 2\.  THE DOUBLE", "the double family"),
@@ -335,16 +351,28 @@ PART_CREATED_AT = {"complex_types.h": "2026.12.26",
                    "power_cpp.h": "2026.12.17",
                    "coord_kernels.h": "2026.12.27",
                    "coord_big.h": "2026.12.27",
-                   "coord_kernels_dbl.h": "2026.12.27"}
+                   "coord_kernels_dbl.h": "2026.12.27",
+                   "plane_kernels.h": "2026.12.31", "plane_f.h": "2026.12.31",
+                   "plane_dbl.h": "2026.12.31", "plane_ldbl.h": "2026.12.31",
+                   "plane_cpp.h": "2026.12.31",
+                   "isect_kernels.h": "2026.12.31", "isect_f.h": "2026.12.31",
+                   "isect_dbl.h": "2026.12.31", "isect_ldbl.h": "2026.12.31",
+                   "isect_cpp.h": "2026.12.31"}
 PART_DATE = "2026.12.03"
 SPLIT_DATE = "2026.11.28"
 # a split header revised since SPLIT_DATE: its own date
 SPLIT_REVISED = {"exponential.h": "2026.12.27", "power.h": "2026.12.27",
                  "circular.h": "2026.12.21", "elementary.h": "2026.12.27",
                  "complex_number.h": "2026.12.27",
-                 "quaternion.h": "2026.12.27", "coord.h": "2026.12.31"}
+                 "quaternion.h": "2026.12.27", "coord.h": "2026.12.31",
+                 "plane.h": "2026.12.31", "isect.h": "2026.12.31"}
 # a part revised since PART_DATE: its own date
-PART_REVISED = {"coord_ldbl.h": "2026.12.31",
+PART_REVISED = {"plane_kernels.h": "2026.12.31", "plane_f.h": "2027.01.01",
+                "plane_dbl.h": "2027.01.01", "plane_ldbl.h": "2026.12.31",
+                "plane_cpp.h": "2026.12.31", "isect_kernels.h": "2026.12.31",
+                "isect_f.h": "2027.01.01", "isect_dbl.h": "2027.01.01",
+                "isect_ldbl.h": "2026.12.31", "isect_cpp.h": "2026.12.31",
+                "coord_ldbl.h": "2026.12.31",
                 "coord_kernels_dbl.h": "2026.12.31",
                 "coord_kernels.h": "2026.12.31", "coord_f.h": "2027.01.01",
                 "coord_dbl.h": "2027.01.01", "coord_big.h": "2026.12.31",

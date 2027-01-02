@@ -17,7 +17,8 @@
 * linalg::vectors, a polygon's vertices a re_std::array (from C++11 a
 * std::array of points converts), and the crossing test, the shoelace
 * area and the centroid are c/math/plane.h's - for float, double and long
-* double, and through double for any other element type. implicit_region
+* double, and through double for any other element type - each exact, or rounded
+* once, wherever the polygon lies. implicit_region
 * evaluates on a std::tuple and shape_from_edges is variadic: both are
 * C++11's.
 *
@@ -33,16 +34,17 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no knob of its own changes it. It compiles at every level from ISO
-* strict C++98, as its LEVELS paragraph above says, which names any form that
-* needs a later level.
+*   None: no knob of its own changes it. One reaches it: cfg_geometry.h's
+* D_CFG_MATH_GEOMETRY, which picks the C core's exact forms, the default, or its
+* fast ones. It compiles at every level from ISO strict C++98, as its LEVELS
+* paragraph above says, which names any form that needs a later level.
 *
 *
 * requires:  C++98 <--> C++26
 * path:      /inc/djinterp/modules/math/cpp/geometry/shape_2d.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -265,7 +267,7 @@ NS_INTERNAL
 
     // plane_edge_crossings
     //   function: the +x ray's crossings of _edge, sampled as Samples
-    // straight pieces in its parameter.
+    // straight pieces in its parameter, the last of them to its very end.
     template<std::size_t Samples,
              typename    System,
              typename    Edge>
@@ -287,8 +289,9 @@ NS_INTERNAL
         for (std::size_t k = 0; k < Samples; ++k)
         {
             const value_type t1 = t_min + (static_cast<value_type>(k) * step);
-            const value_type t2 = t_min +
-                                  (static_cast<value_type>(k + 1) * step);
+            const value_type t2 = ((k + 1) == Samples)
+                ? t_max
+                : (t_min + (static_cast<value_type>(k + 1) * step));
             const point_type a  = System::to_cartesian(_edge.at(t1));
             const point_type b  = System::to_cartesian(_edge.at(t2));
 

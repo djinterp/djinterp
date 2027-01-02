@@ -165,8 +165,8 @@
   </style>
 </head>
 <body>
-<h1 id="djinterp-math-the-lanes-decisions-s1-to-s843">djinterp math: the
-lane's decisions, S1 to S843</h1>
+<h1 id="djinterp-math-the-lanes-decisions-s1-to-s849">djinterp math: the
+lane's decisions, S1 to S849</h1>
 <p>Every decision the math lane has taken, in the words of the record
 that took it, with the alternative it set aside. The numbers run across
 the lane's records from S1 (slice 3, 2026.10.08); each record's section
@@ -381,11 +381,12 @@ more digits than its type has, and memory kept back, which stand by his
 word of 2026.12.31 at 20:19, "continue", each as recommended, S825 as B
 and S829 as C, a step more each. S833 to S837 are chunk 115's, what S811
 asked next, float's and double's functions in double's own arithmetic,
-and S838 to S843 chunk 116's, the coordinates right to the last bit;
-both chunks' are open. His word of 2026.11.14 on the language's names,
-which kept them flat in <code>djinterp::math</code>, is S397's. Where a
-later decision changes an earlier one, the later one says so; the
-earlier one stays here as it was taken.</p>
+S838 to S843 chunk 116's, the coordinates right to the last bit, and
+S844 to S849 chunk 117's, a polygon and a ray exactly; the three chunks'
+are open. His word of 2026.11.14 on the language's names, which kept
+them flat in <code>djinterp::math</code>, is S397's. Where a later
+decision changes an earlier one, the later one says so; the earlier one
+stays here as it was taken.</p>
 <p>A decision names files and functions as they were when it was taken.
 Chunk 79 put the C core's headers in nine submodules' folders and gave
 the family files <code>_dbl</code> and <code>_ldbl</code> (S591, S594):
@@ -440,7 +441,7 @@ the notes that followed it; his rulings on them are the roadmap's
 principles and items (<code>roadmap.html</code>). From chunk 34 on, each
 chunk's delivery brings this file, its own decisions added at the end.
 This file is made by
-<code>_handoffs/math98_chunk116_2026.12.31/tools/decisions_c116.py</code>.</p>
+<code>_handoffs/math98_chunk117_2026.12.31/tools/decisions_c117.py</code>.</p>
 <h2 id="1-outstanding-decisions">1. Outstanding decisions</h2>
 <p>The 34 flagged decisions: those whose review recommends what is not
 yet done, or names a significant drawback of what was. Each gives when
@@ -24873,6 +24874,149 @@ phase.</li>
 is so by proof again, and not by the chance that no function comes as
 near its bound; and it costs no time. Against: none. The alternative:
 halved bounds. Recommended: as taken. Taken.</p>
+</blockquote>
+<h3 id="s844-to-s849-chunk-117-20261231">S844 to S849: chunk 117,
+2026.12.31</h3>
+<p>The record:
+<code>_handoffs/math98_chunk117_2026.12.31/README.md</code>.</p>
+<p>Chunk 117's decisions, S844 to S849: a polygon and a ray, exactly, by
+the owner's word of 2026.12.25 at 17:01, "Any way to offset accuracy
+deficiencies ought to be corrected. Or at least have an option/knob to
+choose between various solutions." Each mends what v0.9.0 has too.</p>
+<p><strong>S844. On which side of a line, of an edge or of a plane a
+point or a ray lies is told by the exact sign of a sum of products,
+<code>precision/exact_sum.h</code>. The terms, of four factors at most,
+are added from the top down, 640 bits at a time, in whole numbers, until
+what they come to is more than all that is left of them could take away;
+so any number of terms of any size has its exact sign, with a
+<code>long double</code> of 53, 64 or 113 bits alike. It is the last of
+three steps: one number each, where its roundings cannot change the
+sign; pairs, whose terms' magnitudes are summed beside them (section 2);
+and the exact sum where neither can tell, which is where the point is on
+the line, or as good as on it.</strong></p>
+<ul>
+<li>Alternative: Shewchuk's expansions, which most libraries use: as
+exact, and quicker at the last step, but only where no product leaves
+the normal numbers.</li>
+<li>Alternative: section 1.6 of <code>big_functions.h</code>, sums of 24
+terms in 256 bits: no polygon, and no product of three
+<code>long double</code>s of 113 bits.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, a sign that is never wrong, for
+any number of terms and at any size, by one text for every platform; and
+nearly every call is answered by one number each. Against: a point on a
+line takes a microsecond or two where its coordinates are no small
+grid's. The alternatives: expansions of floating-point numbers; 256 bits
+for 24 terms. Recommended: as taken. Taken.</p>
+</blockquote>
+<p><strong>S845. A polygon's area and centroid are the exact ones
+rounded once, and a centroid is refused where the area is 0, exactly.
+They were summed from the origin: of a triangle of area 0.5 whose
+corners lie 10^8 from it, the area came out as 1 and the centroid 1.7
+10^7 away; at 10^9 there was no area. Each corner is taken less the
+first now, exactly, in pairs. Whether a point lies inside is exact too:
+of <code>float</code> points put on a side, a third were told to lie on
+its other side. An area of eight corners takes 114 ns where it took 7,
+and whether a point is in them 56 where it took 20.</strong></p>
+<ul>
+<li>Alternative: compensated sums of the same terms: most of the digits
+back at half the time, and a wrong area where more than pairs
+cancel.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, an area and a centroid that do
+not depend on where the polygon lies, and a point that is in just one of
+two polygons beside each other. Against: an area takes some fifteen
+times as long, which its _fast form does not. The alternative:
+compensated sums. Recommended: as taken. Taken.</p>
+</blockquote>
+<p><strong>S846. A ray meets a triangle where it passes its three edges
+on one side, each told from the edge's own two corners and no others; so
+of two triangles that share an edge, no ray passes between them. By
+Moller and Trumbore's formula 3 in 100 rays that were aimed at such an
+edge met neither. An edge and a corner belong to the triangle, as
+before. The parameter is the exact one rounded once.
+<code>_epsilon</code> is the least parameter, and no more: it was also
+the least size of the direction times the triangle's normal, so that
+with <code>ray.hpp</code>'s 10^-9 no ray met a triangle some 10^-5
+across. A ray that misses takes 24 ns where it took 26, and one that
+meets 95 where it took 32, in <code>float</code> 28 where it took
+30.</strong></p>
+<ul>
+<li>Alternative: Woop's, Benthin's and Wald's watertight test: the edges
+in <code>double</code> for a <code>float</code> ray, and a parameter off
+by some steps; it has nothing for a <code>double</code> ray.</li>
+<li>Alternative: <code>_epsilon</code> as it was: who asks with a small
+triangle has to know to pass 0.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, no gap in a surface of
+triangles, and none too small to be met, in the time that Moller and
+Trumbore's formula takes where the ray misses. Against: a double ray
+that meets takes three times as long; and a caller that relied on a
+least size of triangle has to ask for it. The alternatives: a watertight
+test for float alone; _epsilon as it was. Recommended: as taken.
+Taken.</p>
+</blockquote>
+<p><strong>S847. A ray meets a box where its entry is not after its
+exit, exactly, and both are rounded once. A direction's part within
+10^-12 of 0 was taken for 0, so that a ray along (10^-13, 0, 0) had no
+direction; only a 0 is one now. A face may lie at infinity; a part of
+the ray that does, and what is no number, is a miss. A test takes 34 ns
+where it took 7, and one that meets 67 where it took 12.</strong></p>
+<ul>
+<li>Alternative: the tolerance kept: nothing for a caller to notice, and
+a wrong answer for a direction that is small in every part.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, a direction of any size, and a
+box of any size and place, infinite too. Against: none but the time. The
+alternative: the tolerance. Recommended: as taken. Taken.</p>
+</blockquote>
+<p><strong>S848. A solid's containment counts a ray's crossings by a
+rule of its own, <code>d_isect_ray_crosses_triangle_dbl</code>: as if
+the point lay a hair further along z, more than that along y and more
+again along x, so that a ray at an edge or a corner is counted once on
+each side of the surface. <code>triangle_mesh::contains</code> counted
+each triangle that the ray met, two at an edge that two share: a cube of
+two triangles a face did not contain its own center, nor 49 of 1,331
+points of a grid; and by <code>_epsilon</code> a cube of 10^-5 contained
+nothing. Every point of space lies in just one of the solids that fill
+it now. The quads of a sampled surface have the same corners as their
+neighbors, to the bit.</strong></p>
+<ul>
+<li>Alternative: another ray where one meets an edge: no exact rule
+needed, and a loop whose end depends on luck.</li>
+<li>Alternative: the solid angle, or the winding number: right for a
+surface that is not closed too, by an arc-tangent for each
+triangle.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, a solid contains its own center,
+and the count is right at every point. Against: a point on the surface
+itself lies in the solid or not by the rule, and not by a wish. The
+alternatives: another ray; the winding number. Recommended: as taken;
+the winding number for a surface that is not closed when one is asked
+for. Taken.</p>
+</blockquote>
+<p><strong>S849. Each of these functions comes in two forms by name,
+<code>_exact</code> and <code>_fast</code>, the plain formula as it was;
+and <code>D_CFG_MATH_GEOMETRY</code>, in
+<code>config/c/cfg_geometry.h</code>, picks the one that the plain name
+calls, and the C++ faces with it: <code>D_CFG_MATH_GEOMETRY_EXACT</code>
+by default.</strong></p>
+<ul>
+<li>Alternative: the fast forms by default: the times of v0.9.0, and its
+answers.</li>
+<li>Alternative: no knob: the forms by name alone, and no way to change
+a face.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, the owner's word that a choice
+be given: both answers by name, and one knob for a whole program.
+Against: seventeen names more. The alternatives: the fast forms by
+default; no knob. Recommended: as taken. Taken.</p>
 </blockquote>
 </body>
 </html>

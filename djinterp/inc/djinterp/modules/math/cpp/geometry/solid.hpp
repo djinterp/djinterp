@@ -15,9 +15,10 @@
 * LEVELS:
 *   triangle_mesh and parametric_volume compile from C++98: points are
 * linalg::vectors, a mesh's vertices and faces re_std::arrays (from C++11 a
-* mesh is built from std::arrays too), and containment casts a ray through
-* the boundary with the C core's Moller-Trumbore (c/math/isect.h, through
-* ray.hpp), the one ray.hpp's intersect_triangle uses. implicit_volume
+* mesh is built from std::arrays too), and containment counts a ray's
+* crossings of the boundary as the C core does (c/math/isect.h, through
+* ray.hpp): exactly, and by one rule where the ray is at an edge or a corner, so
+* that a closed mesh holds each point inside it. implicit_volume
 * evaluates on a std::tuple and shape_from_surfaces is variadic: both are
 * C++11's.
 *
@@ -33,16 +34,17 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no knob of its own changes it. It compiles at every level from ISO
-* strict C++98, as its LEVELS paragraph above says, which names any form that
-* needs a later level.
+*   None: no knob of its own changes it. One reaches it: cfg_geometry.h's
+* D_CFG_MATH_GEOMETRY, which picks the C core's exact forms, the default, or its
+* fast ones. It compiles at every level from ISO strict C++98, as its LEVELS
+* paragraph above says, which names any form that needs a later level.
 *
 *
 * requires:  C++98 <--> C++26
 * path:      /inc/djinterp/modules/math/cpp/geometry/solid.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -94,8 +96,9 @@ NS_INTERNAL
 
     // solid_ray_hits
     //   function: whether the +x ray from _origin crosses the triangle (_v0,
-    // _v1, _v2) ahead of it (Moller-Trumbore, epsilon 1e-9): the boundary
-    // crossing a containment count adds up.
+    // _v1, _v2) ahead of it: the boundary crossing a containment count adds up,
+    // by the C core's half-open rule, so that a ray at an edge or a corner is
+    // counted right (c/math/isect.h).
     template<typename T>
     D_CONSTEXPR_CPP14 bool
     solid_ray_hits(
@@ -105,25 +108,17 @@ NS_INTERNAL
         const linalg::vector<T, 3>& _v2
     ) D_NOEXCEPT
     {
-        const T                    dir_e[3] = { static_cast<T>(1),
-                                                static_cast<T>(0),
-                                                static_cast<T>(0) };
-        const linalg::vector<T, 3> dir(dir_e);
-        T                          t = T();
-
-        return ray_isect<T>::triangle(_origin.data(),
-                                      dir.data(),
-                                      _v0.data(),
-                                      _v1.data(),
-                                      _v2.data(),
-                                      static_cast<T>(1e-9),
-                                      &t);
+        return ray_isect<T>::crosses(_origin.data(),
+                                     _v0.data(),
+                                     _v1.data(),
+                                     _v2.data());
     }
 
     // solid_surface_hits
     //   function: the boundary crossings of the +x ray from _origin through
     // _surf, sampled as Samples x Samples quads, each split into two
-    // triangles (p00 p10 p11, p00 p11 p01).
+    // triangles (p00 p10 p11, p00 p11 p01); two quads beside each other have
+    // the same corners, to the bit.
     template<std::size_t Samples,
              typename    System,
              typename    Surface>
@@ -152,10 +147,14 @@ NS_INTERNAL
             {
                 const value_type u0  = u_min +
                                        (static_cast<value_type>(i) * du);
-                const value_type u1  = u0 + du;
+                const value_type u1  = ((i + 1) == Samples)
+                    ? u_max
+                    : (u_min + (static_cast<value_type>(i + 1) * du));
                 const value_type v0  = v_min +
                                        (static_cast<value_type>(j) * dv);
-                const value_type v1  = v0 + dv;
+                const value_type v1  = ((j + 1) == Samples)
+                    ? v_max
+                    : (v_min + (static_cast<value_type>(j + 1) * dv));
                 const point_type p00 = System::to_cartesian(_surf.at(u0, v0));
                 const point_type p10 = System::to_cartesian(_surf.at(u1, v0));
                 const point_type p01 = System::to_cartesian(_surf.at(u0, v1));
