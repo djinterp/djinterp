@@ -1,0 +1,709 @@
+/*******************************************************************************
+* djinterp [math]                                                     domain.hpp
+*
+* Declared domains: what a variable stands for, by name, for the rewrites;
+* and what a term is known to be by its form and those declarations.
+*   A DOMAIN is what a variable's values are taken from (S274): a complex
+* number, the domain of every variable not declared; a real number, a
+* positive one or an integer, each a complex number too, of which a rule
+* true only there then holds; a quaternion; or a matrix, of a shape where
+* one is declared (S251). A real, positive or integer variable commutes
+* with every factor; a complex one with every factor but a quaternion's; a
+* quaternion or a matrix keeps its place among the factors that do not
+* commute, as their literals do (S376).
+*   DECLARATIONS give the domains, by name: declare("x", expr_domain::real)
+* declares one, and its at(...) the next, as bindings bind values
+* (evaluate.hpp): declare("A", 2, 2).at("x", expr_domain::positive). A
+* name declared once more takes its last domain. Simplification reads them
+* (simplify.hpp); a fold does not, as a declaration is a promise about the
+* values a term will be given, not a value.
+*   WHAT A TERM IS KNOWN TO BE. A term is known real, positive or an integer
+* by its form alone: its numbers, its constants pi and e, its variables'
+* domains, and what its operators and functions make of those, below;
+* every other term is not known to be, and may be. Known real: a real
+* number, pi, e, a variable declared real, positive or an integer; a sum,
+* difference, product, quotient, mod, -x or +x of terms known real; a
+* power of a base known real to an exponent known an integer, or of a base
+* known positive to an exponent known real; exp, exp2, expm1, sin, cos, tan,
+* sinh, cosh, tanh, atan, asinh, cbrt, floor, ceil, round, trunc, sign,
+* abs, conj, real, imag or arg of an argument known real; atan2, hypot,
+* fmod, remainder, max or min of arguments known real; and sqrt, log,
+* log2 or log10 of an argument known positive, as sqrt(-2) is a complex
+* number, 1.414... im. Known positive: a real number above 0, pi, e, a
+* variable declared positive; a sum, product or quotient of terms known
+* positive, or +x of one; a power of a base known positive to an exponent
+* known real; exp, exp2 or cosh of an argument known real, and sqrt or abs
+* of one known positive. Known an integer: an exact integer, a variable
+* declared an integer; a sum, difference or product of terms known
+* integers, or -x or +x of one; a power of a base known an integer to an
+* exact integer of 0 or more; floor, ceil, round or trunc of an argument
+* known real, and abs of one known an integer.
+*   STEPS. Step 25 (4a), its second part, made this header: the domains the
+* rewrites of simplify.hpp read, as its third part's derivative will.
+*
+* HOW TO USE
+* ----------
+*   Reached through expr.hpp. declare(name, domain) gives declarations of one
+* variable, and declare(name, rows, columns) of a matrix of that shape, to
+* which at adds more; expr_simplify(term, declarations) and
+* expr::simplify(declarations) read them.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no knob of its own changes it. It compiles from C++11, as the run-time
+* language does, and is empty below it.
+*
+*
+* requires:  C++11 <--> C++26
+* path:      /inc/djinterp/modules/math/cpp/expr/domain.hpp
+* link(s):   TBA
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.19
+*                                                            revised: 2026.12.22
+*******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  DOMAINS
+    -------
+    1.  The domain
+         1.  expr_domain
+         2.  expr_declaration
+    2.  Declarations
+         1.  expr_declarations
+         2.  declare
+         3.  expr_domain_of
+2.  WHAT A TERM IS KNOWN TO BE
+    --------------------------
+    1.  Of its leaves and calls
+         1.  expr_call_of_count
+             expr_call_of_one
+             expr_call_of_two
+         2.  expr_exact_whole
+             expr_whole_at_least
+         3.  expr_real_leaf
+    2.  Of a term
+         1.  expr_known_real
+         2.  expr_known_positive
+         3.  expr_known_integer
+*/
+
+#ifndef DJINTERP_MATH_EXPR_DOMAIN_HPP
+#define DJINTERP_MATH_EXPR_DOMAIN_HPP 1
+
+// djinterp
+#include "../../../../cpp/djinterp.hpp" // framework root
+
+#if D_ENV_LANG_IS_CPP11_OR_HIGHER
+
+// std
+#include <cstddef>  // std::size_t
+#include <string>   // std::string
+#include <utility>  // std::pair
+#include <vector>   // std::vector
+// djinterp
+#include "../math_common.hpp"    // NS_MATH
+#include "../value.hpp"          // value
+#include "./complex_kind.hpp"    // expr_complex_real_number
+#include "./operator.hpp"        // expr_op_kind
+#include "./term.hpp"            // expr_term
+
+
+NS_DJINTERP
+NS_MATH
+
+
+//==============================================================================
+// 1.  DOMAINS
+//==============================================================================
+
+// 1.1    The domain
+//------------------------------------------------------------------------------
+// 1.1.1
+// expr_domain
+//   enum: what a variable's values are taken from (S274): a complex number,
+// every variable's that is not declared; a real number, a positive one or
+// an integer; a quaternion; or a matrix (S251).
+enum class expr_domain
+{
+    complex    = 0,    // a complex number: a variable not declared
+    real       = 1,    // a real number
+    positive   = 2,    // a real number above 0
+    integer    = 3,    // an integer
+    quaternion = 4,    // a quaternion
+    matrix     = 5     // a vector or a matrix
+};
+
+// 1.1.2
+// expr_declaration
+//   struct: a variable's domain, and of a matrix its shape: its rows and its
+// columns, each 0 where it is not declared.
+struct expr_declaration
+{
+    expr_domain domain;
+    std::size_t rows;
+    std::size_t columns;
+
+    // a complex number: the domain of a variable not declared.
+    expr_declaration()
+        : domain(expr_domain::complex),
+          rows(0),
+          columns(0)
+    {}
+
+    // _domain, of no shape.
+    explicit expr_declaration(
+        expr_domain _domain
+    )
+        : domain(_domain),
+          rows(0),
+          columns(0)
+    {}
+
+    // a matrix of _rows rows and _columns columns.
+    expr_declaration(
+        std::size_t _rows,
+        std::size_t _columns
+    )
+        : domain(expr_domain::matrix),
+          rows(_rows),
+          columns(_columns)
+    {}
+
+    // whether a variable of this domain is a real number: real, positive or
+    // an integer.
+    D_NODISCARD bool
+    is_real() const D_NOEXCEPT
+    {
+        return ( (domain == expr_domain::real)      ||
+                 (domain == expr_domain::positive)  ||
+                 (domain == expr_domain::integer) );
+    }
+
+    // whether it is a square matrix: a matrix declared of as many rows as
+    // columns, more than none.
+    D_NODISCARD bool
+    is_square() const D_NOEXCEPT
+    {
+        return ( (domain == expr_domain::matrix)  &&
+                 (rows != 0)                      &&
+                 (rows == columns) );
+    }
+};
+
+// 1.2    Declarations
+//------------------------------------------------------------------------------
+// 1.2.1
+// expr_declarations
+//   class: the domains of variables, by name, one each: what the rewrites
+// read a variable's domain from. at declares a name, or declares it anew,
+// and returns the declarations, so that they chain, as bindings do:
+// declare("x", expr_domain::real).at("A", 2, 2).
+class expr_declarations
+{
+public:
+    // no declaration: every variable a complex number.
+    expr_declarations()
+        : m_entries()
+    {}
+
+    // at
+    //   declares _name of _domain, of no shape, in place of any domain it
+    // had. Returns the declarations, for the next.
+    expr_declarations&
+    at(
+        const std::string& _name,
+        expr_domain        _domain
+    )
+    {
+        return put(_name,
+                   expr_declaration(_domain));
+    }
+
+    // at
+    //   declares _name a matrix of _rows rows and _columns columns, in place
+    // of any domain it had. Returns the declarations, for the next.
+    expr_declarations&
+    at(
+        const std::string& _name,
+        std::size_t        _rows,
+        std::size_t        _columns
+    )
+    {
+        return put(_name,
+                   expr_declaration(_rows,
+                                    _columns));
+    }
+
+    // find
+    //   the declaration of _name, or null where none is; the pointer is
+    // good until the declarations next change.
+    D_NODISCARD const expr_declaration*
+    find(
+        const std::string& _name
+    ) const
+    {
+        // the declaration of the name
+        for (std::size_t i = 0; i < m_entries.size(); ++i)
+        {
+            if (m_entries[i].first == _name)
+            {
+                return &m_entries[i].second;
+            }
+        }
+
+        return D_NULLPTR;
+    }
+
+    D_NODISCARD std::size_t
+    size() const D_NOEXCEPT
+    {
+        return m_entries.size();
+    }
+
+    D_NODISCARD bool
+    empty() const D_NOEXCEPT
+    {
+        return m_entries.empty();
+    }
+
+private:
+    // put
+    //   _name declared _declaration, in place of any it had.
+    expr_declarations&
+    put(
+        const std::string&      _name,
+        const expr_declaration& _declaration
+    )
+    {
+        // a declaration of the name already
+        for (std::size_t i = 0; i < m_entries.size(); ++i)
+        {
+            if (m_entries[i].first == _name)
+            {
+                m_entries[i].second = _declaration;
+
+                return *this;
+            }
+        }
+
+        m_entries.push_back(std::pair<std::string, expr_declaration>(
+                                _name,
+                                _declaration));
+
+        return *this;
+    }
+
+    std::vector<std::pair<std::string, expr_declaration> > m_entries;
+};
+
+// 1.2.2
+// declare
+//   functions: declarations of one variable, _name of _domain, or a matrix
+// of _rows rows and _columns columns, to which at adds more:
+// declare("x", expr_domain::real).at("A", 2, 2).
+D_NODISCARD inline expr_declarations
+declare(
+    const std::string& _name,
+    expr_domain        _domain
+)
+{
+    expr_declarations declarations;
+    declarations.at(_name, _domain);
+
+    return declarations;
+}
+
+D_NODISCARD inline expr_declarations
+declare(
+    const std::string& _name,
+    std::size_t        _rows,
+    std::size_t        _columns
+)
+{
+    expr_declarations declarations;
+    declarations.at(_name, _rows, _columns);
+
+    return declarations;
+}
+
+// 1.2.3
+// expr_domain_of
+//   function: the declaration of the variable _name in _declared, or a
+// complex number's where it has none (S274).
+D_NODISCARD inline expr_declaration
+expr_domain_of(
+    const expr_declarations& _declared,
+    const std::string&       _name
+)
+{
+    const expr_declaration* declaration = _declared.find(_name);
+
+    return ( (declaration != D_NULLPTR) ? *declaration
+                                        : expr_declaration() );
+}
+
+
+//==============================================================================
+// 2.  WHAT A TERM IS KNOWN TO BE
+//==============================================================================
+// By its form and the declarations alone: each true only where the term's
+// value, wherever it has one, is so; false of a term that may be so.
+
+// 2.1    Of its leaves and calls
+//------------------------------------------------------------------------------
+NS_INTERNAL
+
+    // 2.1.1
+    // expr_call_of_count, expr_call_of_one, expr_call_of_two
+    //   functions: whether _term is a call of one of _names with _count
+    // arguments, with one, or with two.
+    inline bool
+    expr_call_of_count(
+        const expr_term&                _term,
+        const std::vector<std::string>& _names,
+        std::size_t                     _count
+    )
+    {
+        // a call, of as many arguments
+        if ( (!expr_is_application(_term))                   ||
+             (expr_op_of(_term).kind != expr_op_kind::call)  ||
+             (expr_operands_of(_term).size() != _count) )
+        {
+            return false;
+        }
+
+        // of one of the names
+        for (std::size_t i = 0; i < _names.size(); ++i)
+        {
+            if (expr_op_of(_term).function == _names[i])
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    inline bool
+    expr_call_of_one(
+        const expr_term&                _term,
+        const std::vector<std::string>& _names
+    )
+    {
+        return expr_call_of_count(_term,
+                                  _names,
+                                  1);
+    }
+
+    inline bool
+    expr_call_of_two(
+        const expr_term&                _term,
+        const std::vector<std::string>& _names
+    )
+    {
+        return expr_call_of_count(_term,
+                                  _names,
+                                  2);
+    }
+
+    // 2.1.2
+    // expr_exact_whole, expr_whole_at_least
+    //   functions: whether _term is an exact integer; and whether it is one
+    // of _least or more.
+    inline bool
+    expr_exact_whole(
+        const expr_term& _term
+    )
+    {
+        dj_math_imax whole = 0;
+
+        return ( (expr_is_number(_term))                  &&
+                 (expr_atom_of(_term).number.is_exact())  &&
+                 (expr_atom_of(_term).number.to(whole)) );
+    }
+
+    inline bool
+    expr_whole_at_least(
+        const expr_term& _term,
+        dj_math_imax     _least
+    )
+    {
+        dj_math_imax whole = 0;
+
+        return ( (expr_exact_whole(_term))               &&
+                 (expr_atom_of(_term).number.to(whole))  &&
+                 (whole >= _least) );
+    }
+
+    // 2.1.3
+    // expr_real_leaf
+    //   function: whether _term is a real number, or the constant pi or e.
+    inline bool
+    expr_real_leaf(
+        const expr_term& _term
+    )
+    {
+        return ( ( (expr_is_number(_term)) &&
+                   (expr_complex_real_number(expr_atom_of(_term).number)) ) ||
+                 ( (expr_is_constant(_term)) &&
+                   ( (expr_atom_of(_term).text == "pi") ||
+                     (expr_atom_of(_term).text == "e") ) ) );
+    }
+
+NS_END  // internal
+
+// 2.2    Of a term
+//------------------------------------------------------------------------------
+// Each asks the others of its operands, and so is declared before any is
+// defined.
+D_NODISCARD inline bool
+expr_known_positive(
+    const expr_term&         _term,
+    const expr_declarations& _declared
+);
+
+D_NODISCARD inline bool
+expr_known_integer(
+    const expr_term&         _term,
+    const expr_declarations& _declared
+);
+
+// 2.2.1
+// expr_known_real
+//   function: whether _term is known to be a real number, by its form and
+// _declared (the banner's list).
+D_NODISCARD inline bool
+expr_known_real(
+    const expr_term&         _term,
+    const expr_declarations& _declared
+)
+{
+    // a leaf: a real number, pi or e, or a variable declared real
+    if (!expr_is_application(_term))
+    {
+        return ( (internal::expr_real_leaf(_term)) ||
+                 ( (expr_is_variable(_term)) &&
+                   (expr_domain_of(_declared,
+                                   expr_atom_of(_term).text).is_real()) ) );
+    }
+
+    const expr_op_kind            kind     = expr_op_of(_term).kind;
+    const std::vector<expr_term>& operands = expr_operands_of(_term);
+    bool                          real     = true;
+
+    // the arithmetic of real terms
+    if ( (kind == expr_op_kind::add)  ||
+         (kind == expr_op_kind::sub)  ||
+         (kind == expr_op_kind::mul)  ||
+         (kind == expr_op_kind::div)  ||
+         (kind == expr_op_kind::mod)  ||
+         (kind == expr_op_kind::neg)  ||
+         (kind == expr_op_kind::pos) )
+    {
+        for (std::size_t i = 0; i < operands.size(); ++i)
+        {
+            real = ( (real) &&
+                     (expr_known_real(operands[i],
+                                      _declared)) );
+        }
+
+        return ( (real) && (!operands.empty()) );
+    }
+
+    // a power: real to an integer, or positive to a real
+    if ( (kind == expr_op_kind::pow) &&
+         (operands.size() == 2) )
+    {
+        return ( ( (expr_known_real(operands[0], _declared))  &&
+                   (expr_known_integer(operands[1], _declared)) ) ||
+                 ( (expr_known_positive(operands[0], _declared))  &&
+                   (expr_known_real(operands[1], _declared)) ) );
+    }
+
+    // a function real on the reals, of a real argument
+    if (internal::expr_call_of_one(_term,
+                                   { "exp", "exp2", "expm1", "sin", "cos",
+                                     "tan", "sinh", "cosh", "tanh", "atan",
+                                     "asinh", "cbrt", "floor", "ceil",
+                                     "round", "trunc", "sign", "abs",
+                                     "conj", "real", "imag", "arg" }))
+    {
+        return expr_known_real(operands[0],
+                               _declared);
+    }
+
+    if (internal::expr_call_of_two(_term,
+                                   { "atan2", "hypot", "fmod", "remainder",
+                                     "max", "min" }))
+    {
+        return ( (expr_known_real(operands[0], _declared)) &&
+                 (expr_known_real(operands[1], _declared)) );
+    }
+
+    // a function real on the positive numbers, of a positive argument
+    if (internal::expr_call_of_one(_term,
+                                   { "sqrt", "log", "log2", "log10" }))
+    {
+        return expr_known_positive(operands[0],
+                                   _declared);
+    }
+
+    return false;
+}
+
+// 2.2.2
+// expr_known_positive
+//   function: whether _term is known to be a real number above 0, by its
+// form and _declared (the banner's list).
+D_NODISCARD inline bool
+expr_known_positive(
+    const expr_term&         _term,
+    const expr_declarations& _declared
+)
+{
+    // a leaf: a real number above 0, pi or e, or a variable declared
+    // positive
+    if (!expr_is_application(_term))
+    {
+        if (expr_is_number(_term))
+        {
+            return ( (internal::expr_real_leaf(_term)) &&
+                     (expr_atom_of(_term).number.compare(value(0)) ==
+                          D_MATH_VALUE_GREATER) );
+        }
+
+        return ( ( (expr_is_constant(_term)) &&
+                   (internal::expr_real_leaf(_term)) ) ||
+                 ( (expr_is_variable(_term)) &&
+                   (expr_domain_of(_declared,
+                                   expr_atom_of(_term).text).domain ==
+                        expr_domain::positive) ) );
+    }
+
+    const expr_op_kind            kind     = expr_op_of(_term).kind;
+    const std::vector<expr_term>& operands = expr_operands_of(_term);
+    bool                          positive = true;
+
+    // the sums, products and quotients of positive terms
+    if ( (kind == expr_op_kind::add)  ||
+         (kind == expr_op_kind::mul)  ||
+         (kind == expr_op_kind::div)  ||
+         (kind == expr_op_kind::pos) )
+    {
+        for (std::size_t i = 0; i < operands.size(); ++i)
+        {
+            positive = ( (positive) &&
+                         (expr_known_positive(operands[i],
+                                              _declared)) );
+        }
+
+        return ( (positive) && (!operands.empty()) );
+    }
+
+    // a power: positive to a real
+    if ( (kind == expr_op_kind::pow) &&
+         (operands.size() == 2) )
+    {
+        return ( (expr_known_positive(operands[0], _declared)) &&
+                 (expr_known_real(operands[1], _declared)) );
+    }
+
+    // a function positive on the reals, of a real argument
+    if (internal::expr_call_of_one(_term,
+                                   { "exp", "exp2", "cosh" }))
+    {
+        return expr_known_real(operands[0],
+                               _declared);
+    }
+
+    // a function positive on the positive numbers, of a positive argument
+    if (internal::expr_call_of_one(_term,
+                                   { "sqrt", "abs" }))
+    {
+        return expr_known_positive(operands[0],
+                                   _declared);
+    }
+
+    return false;
+}
+
+// 2.2.3
+// expr_known_integer
+//   function: whether _term is known to be an integer, by its form and
+// _declared (the banner's list).
+D_NODISCARD inline bool
+expr_known_integer(
+    const expr_term&         _term,
+    const expr_declarations& _declared
+)
+{
+    // a leaf: an exact integer, or a variable declared an integer
+    if (!expr_is_application(_term))
+    {
+        return ( (internal::expr_exact_whole(_term)) ||
+                 ( (expr_is_variable(_term)) &&
+                   (expr_domain_of(_declared,
+                                   expr_atom_of(_term).text).domain ==
+                        expr_domain::integer) ) );
+    }
+
+    const expr_op_kind            kind     = expr_op_of(_term).kind;
+    const std::vector<expr_term>& operands = expr_operands_of(_term);
+    bool                          integer  = true;
+
+    // the sums, differences and products of integers
+    if ( (kind == expr_op_kind::add)  ||
+         (kind == expr_op_kind::sub)  ||
+         (kind == expr_op_kind::mul)  ||
+         (kind == expr_op_kind::neg)  ||
+         (kind == expr_op_kind::pos) )
+    {
+        for (std::size_t i = 0; i < operands.size(); ++i)
+        {
+            integer = ( (integer) &&
+                        (expr_known_integer(operands[i],
+                                            _declared)) );
+        }
+
+        return ( (integer) && (!operands.empty()) );
+    }
+
+    // a power: an integer to an exact integer of 0 or more
+    if ( (kind == expr_op_kind::pow) &&
+         (operands.size() == 2) )
+    {
+        return ( (expr_known_integer(operands[0], _declared)) &&
+                 (internal::expr_whole_at_least(operands[1], 0)) );
+    }
+
+    // a rounding of a real argument
+    if (internal::expr_call_of_one(_term,
+                                   { "floor", "ceil", "round", "trunc" }))
+    {
+        return expr_known_real(operands[0],
+                               _declared);
+    }
+
+    // the absolute value of an integer
+    if (internal::expr_call_of_one(_term,
+                                   { "abs" }))
+    {
+        return expr_known_integer(operands[0],
+                                  _declared);
+    }
+
+    return false;
+}
+
+NS_END  // math
+NS_END  // djinterp
+
+#endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
+
+
+#endif  // DJINTERP_MATH_EXPR_DOMAIN_HPP

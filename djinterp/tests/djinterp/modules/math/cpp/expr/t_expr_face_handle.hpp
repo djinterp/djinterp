@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/math/cpp/expr/t_expr_face_handle.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_CPP_MATH_EXPR_T_EXPR_FACE_HANDLE_HPP
@@ -720,10 +720,31 @@ namespace
                           m::expr_result<m::value> >::value),
                          "expr_evaluate");
         D_STATIC_ASSERT( (std::is_same<decltype(m::expr_substitute(t, "x", t)),
-                                       m::expr_term>::value) &&
+                                       m::expr_term>::value)  &&
                          (std::is_same<decltype(m::expr_simplify(t)),
+                                       m::expr_term>::value)  &&
+                         (std::is_same<decltype(m::expr_simplify(
+                                           t, m::expr_declarations())),
                                        m::expr_term>::value),
                          "expr_substitute, expr_simplify");
+        D_STATIC_ASSERT( (std::is_same<decltype(m::declare(
+                                           "x", m::expr_domain::real)),
+                                       m::expr_declarations>::value)  &&
+                         (std::is_same<decltype(m::declare("A", 2, 2)),
+                                       m::expr_declarations>::value)  &&
+                         (std::is_same<decltype(m::expr_domain_of(
+                                           m::expr_declarations(), "x")),
+                                       m::expr_declaration>::value)   &&
+                         (std::is_same<decltype(m::expr_known_real(
+                                           t, m::expr_declarations())),
+                                       bool>::value)                  &&
+                         (std::is_same<decltype(m::expr_known_positive(
+                                           t, m::expr_declarations())),
+                                       bool>::value)                  &&
+                         (std::is_same<decltype(m::expr_known_integer(
+                                           t, m::expr_declarations())),
+                                       bool>::value),
+                         "the declared domains' entries");
         D_STATIC_ASSERT( (std::is_same<decltype(m::expr_derivative(t, "x")),
                                        m::expr_result<m::expr_term> >::value) &&
                          (std::is_same<decltype(m::expr_gradient(
@@ -760,6 +781,9 @@ namespace
                          (std::is_same<decltype(h.subs("x", h)),
                                        m::expr>::value)                    &&
                          (std::is_same<decltype(h.simplify()),
+                                       m::expr>::value)                    &&
+                         (std::is_same<decltype(h.simplify(
+                                           m::expr_declarations())),
                                        m::expr>::value)                    &&
                          (std::is_same<decltype(h.diff("x")),
                                        m::expr>::value)                    &&

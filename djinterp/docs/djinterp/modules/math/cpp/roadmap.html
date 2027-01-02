@@ -1056,39 +1056,44 @@ step fills its part:</p>
 <td><code>simplify.hpp</code></td>
 <td>5</td>
 <td>2f; 3b (matrix factors in order); 3c (blocks never square by
-structure); 4a</td>
+structure); 4a (declared domains, chunk 94)</td>
 </tr>
 <tr class="odd">
+<td><code>domain.hpp</code></td>
+<td>5, the declared domains</td>
+<td>4a (chunk 94)</td>
+</tr>
+<tr class="even">
 <td><code>expr.hpp</code></td>
 <td>6, the handle, and every header</td>
 <td>2e</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>matrix_kind.hpp</code></td>
 <td>Phase 3, the matrix kind</td>
 <td>3a, 3b, 3c (blocks, the empty matrix, negative powers)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>matrix_function.hpp</code></td>
 <td>Phase 3, linear algebra's functions</td>
 <td>3c</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>derivative.hpp</code></td>
 <td>Phase 4</td>
 <td>4a</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>numeric.hpp</code></td>
 <td>Phase 4</td>
 <td>4b</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>summation.hpp</code></td>
 <td>Phase 4</td>
 <td>4c</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>antiderivative.hpp</code></td>
 <td>Phase 4</td>
 <td>4d</td>
@@ -1658,14 +1663,18 @@ in three parts, the language onto expression core v2's parser (S190,
 S209, S252), declared domains (S251, S274, S376) and the symbolic
 derivative, then 4b and 4c; its zips for the first window after 0.9.0.
 The first part is done in chunk 92 (S654 to S658): every text parses to
-the term or the error it gave.</p>
+the term or the error it gave. The second is done in chunk 94 (S661 to
+S667): a variable of simplification is a complex number unless it is
+declared real, positive, an integer, a quaternion or a matrix
+(<code>domain.hpp</code>), and each declaration's identities apply.</p>
 <ul class="task-list">
 <li><label><input type="checkbox" /><strong>4a</strong> (step 25) The
 symbolic derivative: rules for each operator (sum, product, quotient,
 chain) and each registered function, followed by simplification. Partial
 derivatives and the gradient. Simplification's variables of declared
 domains, a variable not declared a complex number, a quaternion or a
-matrix declared kept in order (S274, S251).</label></li>
+matrix declared kept in order (S274, S251), done in chunk 94 (S661 to
+S667).</label></li>
 <li><label><input type="checkbox" /><strong>4b</strong> (step 26)
 Numeric calculus: definite integrals (the quadrature rules of
 <code>calculus/integration.hpp</code>, on typed evaluation) and the
@@ -2208,9 +2217,11 @@ asked when it could start (S652, S653), which his word of 2026.12.19 at
 08:43 took; and chunk 92 moved the language onto expression core v2's
 parser, step 25's first part (S654 to S658), and chunk 93 laid it over
 the owner's main of 2026.12.19, which holds chunks 88 to 91 (S659,
-S660). The work rulings 12 to 15 make is Phase 9, below, in ruling 15's
-order. The outstanding decisions of <code>decisions.html</code>, its
-section 1, by group and urgency, and the suggestions of
+S660), which stand by his word of 2026.12.19 at 20:13; and chunk 94 gave
+simplification declared domains, step 25's second part (S661 to S667).
+The work rulings 12 to 15 make is Phase 9, below, in ruling 15's order.
+The outstanding decisions of <code>decisions.html</code>, its section 1,
+by group and urgency, and the suggestions of
 <code>comparison.html</code>'s section 9 are the owner's to take or leave
 before then.</p>
 </body>

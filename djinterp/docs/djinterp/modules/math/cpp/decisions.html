@@ -165,15 +165,15 @@
   </style>
 </head>
 <body>
-<h1 id="djinterp-math-the-lanes-decisions-s1-to-s660">djinterp math: the
-lane's decisions, S1 to S660</h1>
+<h1 id="djinterp-math-the-lanes-decisions-s1-to-s667">djinterp math: the
+lane's decisions, S1 to S667</h1>
 <p>Every decision the math lane has taken, in the words of the record
 that took it, with the alternative it set aside. The numbers run across
 the lane's records from S1 (slice 3, 2026.10.08); each record's section
 of decisions is here as its README has it, its own first lines among it.
 A decision was the lane's to take within the owner's rulings, and stands
 once his next word on its delivery, his "continue", has accepted it: S1
-to S653 stand, his own rulings of 2026.10.27 on complex numbers and
+to S660 stand, his own rulings of 2026.10.27 on complex numbers and
 quaternions, S265 to S278, the design of steps 22 to 24, and his choice
 of 2026.11.07, S383, among them. His rulings of 2026.11.03 and
 2026.11.04 on the flagged decisions are in the reviews they rule, each
@@ -312,10 +312,14 @@ expressions, to come next, and its pages, which stand by his word of
 S654 to S658 are chunk 92's, step 25's first part, the language onto
 expression core v2's parser, every term and error as before, and S659
 and S660 chunk 93's, chunk 92 laid over the owner's main of 2026.12.19,
-which holds chunks 88 to 91, each open. His word of 2026.11.14 on the
-language's names, which kept them flat in <code>djinterp::math</code>,
-is S397's. Where a later decision changes an earlier one, the later one
-says so; the earlier one stays here as it was taken.</p>
+which holds chunks 88 to 91, which stand by his word of 2026.12.19 at
+20:13, "onto the next chunk!", each as recommended. S661 to S667 are
+chunk 94's, step 25's second part, declared domains: a variable a
+complex number unless declared otherwise, open. His word of 2026.11.14
+on the language's names, which kept them flat in
+<code>djinterp::math</code>, is S397's. Where a later decision changes
+an earlier one, the later one says so; the earlier one stays here as it
+was taken.</p>
 <p>A decision names files and functions as they were when it was taken.
 Chunk 79 put the C core's headers in nine submodules' folders and gave
 the family files <code>_dbl</code> and <code>_ldbl</code> (S591, S594):
@@ -360,9 +364,9 @@ review recommends, judged on accuracy and functionality, the best
 solution rather than the cheapest. A review ends "Taken" where the path
 taken is the one it recommends, or "Ruled" where the owner ruled it; it
 ends in a flag where the path taken is not the one it recommends, or has
-a significant drawback. The 28 flagged decisions, the outstanding ones,
-come first, in ten groups by what they concern, the most urgent first in
-each (section 1); then every decision, by record (section 2).</p>
+a significant drawback. The 26 flagged decisions, the outstanding ones,
+come first, in nine groups by what they concern, the most urgent first
+in each (section 1); then every decision, by record (section 2).</p>
 <p>The questions put to the owner before the S numbers began, M0 to M3,
 C1 to C6 and N1 to N6, are in the consolidation's record
 (<code>_handoffs/consolidate_2026.10.07/README.md</code>, section 5) and
@@ -370,21 +374,22 @@ the notes that followed it; his rulings on them are the roadmap's
 principles and items (<code>roadmap.html</code>). From chunk 34 on, each
 chunk's delivery brings this file, its own decisions added at the end.
 This file is made by
-<code>_handoffs/math98_chunk93_2026.12.19/tools/decisions_c93.py</code>.</p>
+<code>_handoffs/math98_chunk94_2026.12.19/tools/decisions_c94.py</code>.</p>
 <h2 id="1-outstanding-decisions">1. Outstanding decisions</h2>
-<p>The 28 flagged decisions: those whose review recommends what is not
+<p>The 26 flagged decisions: those whose review recommends what is not
 yet done, or names a significant drawback of what was. Each gives when
 it is due, by the roadmap's steps, its flag and its review's
 recommendation; the decision itself and its whole review are in its
 record's part of section 2. The groups and the steps are
-<code>decisions_outstanding_c93.md</code>'s, in chunk 93's record.</p>
+<code>decisions_outstanding_c94.md</code>'s, in chunk 94's record.</p>
 <h3 id="11-the-expression-language">1.1 The expression language</h3>
 <ul>
-<li>S652. When: a plan under way: 4a's first part done in chunk 92;
-declared domains next, then the symbolic derivative, 4b and 4c. A plan
-under way: 4a's first part done in chunk 92 (S654 to S658); declared
-domains next, then the derivative, 4b and 4c. Recommended: the plan,
-Phase 4 next. Ruled 2026.12.19 (08:43): A, as recommended.</li>
+<li>S652. When: a plan under way: 4a's first part done in chunk 92, its
+second, declared domains, in chunk 94; the symbolic derivative next,
+then 4b and 4c. A plan under way: 4a's first part done in chunk 92 (S654
+to S658), its second, declared domains, in chunk 94 (S661 to S667); the
+derivative next, then 4b and 4c. Recommended: the plan, Phase 4 next.
+Ruled 2026.12.19 (08:43): A, as recommended.</li>
 <li>S203. When: step 36 (6a): <code>gamma</code>, <code>lgamma</code>,
 <code>erf</code> and <code>erfc</code> with their kernels and the
 correctly rounded forms (S379). Functionality gap, now
@@ -416,26 +421,7 @@ step 23's second part, chunk 41 (S324), which gave it,
 2026.11.04: S272 follows S340's ruling, the option on each function's
 evaluator, made in chunk 46 (S385).</li>
 </ul>
-<h3 id="12-simplification-and-variables">1.2 Simplification and
-variables</h3>
-<ul>
-<li>S251. When: step 25 (4a), with declared domains (S274), as ruled.
-Significant drawback for variables bound to matrices. Recommended:
-declared domains (S274), declared matrix variables among them, as
-SymPy's <code>MatrixSymbol</code> and its non-commutative symbols are: a
-binding's or the syntax's mark that a name is a matrix, of a shape where
-known, or a quaternion, which simplification then treats as a literal is
-treated now, its powers' identities included; in step 25 (4a), or sooner
-where a user simplifies terms of matrix variables. Ruled 2026.11.04:
-declared domains, matrix variables among them, at step 25 (4a); S376's
-variables beside quaternions with them.</li>
-<li>S376. When: step 25 (4a), with S251's declared domains. Significant
-drawback until 4a: a variable bound to a number that does not commute
-with a quaternion's factors gets another value from a simplified term.
-Recommended: as taken, with S251's declared domains at step 25 (4a), a
-variable declared complex or a quaternion then keeping its place.</li>
-</ul>
-<h3 id="13-precision-and-one-answer">1.3 Precision and one answer</h3>
+<h3 id="12-precision-and-one-answer">1.2 Precision and one answer</h3>
 <ul>
 <li>S15. When: step 36 (6a), where one answer becomes bit-identity;
 sooner at no cost. Not the recommendation; two answers across levels.
@@ -482,7 +468,7 @@ is fast, as the roadmap's seventh principle has it; chunk 42's squaring
 in the family's own type, the faster, kept for a <code>_fast</code> form
 at step 40 (6e), where measured demand asks for one.</li>
 </ul>
-<h3 id="14-linear-algebra-and-eigenvalues">1.4 Linear algebra and
+<h3 id="13-linear-algebra-and-eigenvalues">1.3 Linear algebra and
 eigenvalues</h3>
 <ul>
 <li>S392. When: step 40 (6e), or sooner on demand:
@@ -517,7 +503,7 @@ faces take; the plain forms carrying |v| as a pair, as the product's
 double pairs do, at the next step that touches <code>quat.h</code>'s
 kernels.</li>
 </ul>
-<h3 id="15-number-types-and-the-values-kinds">1.5 Number types and the
+<h3 id="14-number-types-and-the-values-kinds">1.4 Number types and the
 value's kinds</h3>
 <ul>
 <li>S130. When: step 45 (P3), big rationals, as planned. Significant
@@ -525,7 +511,7 @@ drawback until P3. Recommended: as taken as an interim, big rationals in
 P3, as planned. Ruled 2026.11.04: the interim stands; big rationals at
 P3, step 45.</li>
 </ul>
-<h3 id="16-speed">1.6 Speed</h3>
+<h3 id="15-speed">1.5 Speed</h3>
 <ul>
 <li>S523. When: from step 55 on, each group with the step that touches
 it: the double sine and cosine and the far reduction done in chunk 71
@@ -545,7 +531,7 @@ phases; the double log1p in chunk 85 (S626 to S629), on log's phases
 too; the double expm1 in chunk 87 (S633 to S636), on exp's; the double
 pow in chunk 88 (S638 to S641), on log's and exp's.</li>
 </ul>
-<h3 id="17-the-reduction-and-the-wraps">1.7 The reduction and the
+<h3 id="16-the-reduction-and-the-wraps">1.6 The reduction and the
 wraps</h3>
 <ul>
 <li>S561. When: when Lefèvre's lists for the sine on [2.57, 2^11) and
@@ -560,7 +546,7 @@ Lefèvre's lists, with S561's. Recommended: as taken; the runs of the
 tangent there read with the sine's when Lefèvre's lists are to hand.
 Ruled 2026.12.05 (18:57): A, as recommended.</li>
 </ul>
-<h3 id="18-the-exponentials-and-logarithms">1.8 The exponentials and
+<h3 id="17-the-exponentials-and-logarithms">1.7 The exponentials and
 logarithms</h3>
 <ul>
 <li>S624. When: when a published list of log10's hardest cases is to
@@ -584,7 +570,7 @@ published search, with S636's. Recommended: as taken; pow's runs read
 from a published search when one is to hand. Taken. Ruled 2026.12.18
 (07:42): A, as recommended.</li>
 </ul>
-<h3 id="19-the-stumpff-functions">1.9 The Stumpff functions</h3>
+<h3 id="18-the-stumpff-functions">1.8 The Stumpff functions</h3>
 <ul>
 <li>S573. When: when the doubles whose square root lies nearest a
 multiple of pi/2 are searched for, if the claim is to be proven; minor.
@@ -593,7 +579,7 @@ Recommended: as taken; a search for the doubles whose s lies nearest a
 multiple of pi/2, if the claim is to be proven. Ruled 2026.12.05
 (07:27): A, as recommended.</li>
 </ul>
-<h3 id="110-the-c-cores-layout">1.10 The C core's layout</h3>
+<h3 id="19-the-c-cores-layout">1.9 The C core's layout</h3>
 <ul>
 <li>S596. When: at the next step that touches <code>tangent.h</code> or
 the exponential's helpers; minor. Minor; the plan's two files and the
@@ -5325,8 +5311,9 @@ treats as a literal is treated now, its powers' identities included; in
 step 25 (4a), or sooner where a user simplifies terms of matrix
 variables. Ruled 2026.11.04: declared domains, matrix variables among
 them, at step 25 (4a); S376's variables beside quaternions with them.
-<strong>Flag:</strong> significant drawback for variables bound to
-matrices.</p>
+Done in chunk 94 (S661, S665): a variable declared a matrix, of a shape
+where given, keeps its place and is never well formed, as a literal; A ^
+1 is A where it is declared square.</p>
 </blockquote>
 <p><strong>S252. Indexing goes through the shared climber: a [ after an
 operand's end opens the operand's indices, never an implied product
@@ -6116,7 +6103,10 @@ added.</li>
 binding a value can have, and the real rules where a variable is
 declared so; S251's matrix variables one case of a general declaration;
 against, the derivative of <code>abs</code> of a real variable needs its
-declaration. Recommended: as ruled. Ruled; step 25.</p>
+declaration. Recommended: as ruled. Ruled; step 25. Chunk 94 gave the
+declarations (S661 to S665); the derivative's part, <code>abs</code> of
+a variable not declared not_differentiable, comes with the symbolic
+derivative.</p>
 </blockquote>
 <p><strong>S275. Quaternions are a boxed kind of the value, in step 24:
 Hamilton's, w + x im + y jm + z km with im jm = km, of rank 950, past
@@ -9395,9 +9385,9 @@ variables keeping their places, x * jm + jm * x uncollected where x is
 real, the common case; every factor in its place, 2 * jm * 3
 uncollected. Recommended: as taken, with S251's declared domains at step
 25 (4a), a variable declared complex or a quaternion then keeping its
-place. <strong>Flag:</strong> significant drawback until 4a: a variable
-bound to a number that does not commute with a quaternion's factors gets
-another value from a simplified term.</p>
+place. Done in chunk 94 (S662, S663): a variable not declared is a
+complex number and keeps its place beside a quaternion, as every factor
+not known real does; one declared real commutes.</p>
 </blockquote>
 <p><strong>S377. In float, double and long double <code>jm</code> and
 <code>km</code> are NaNs, as <code>im</code> is (S271);
@@ -19753,8 +19743,8 @@ alternatives: ruling 15's order as it stands, calculus after some 6 to
 speed plan by turns, each at half the pace. Recommended: the plan, Phase
 4 next. Ruled 2026.12.19 (08:43): A, as recommended.
 <strong>Flag:</strong> a plan under way: 4a's first part done in chunk
-92 (S654 to S658); declared domains next, then the derivative, 4b and
-4c.</p>
+92 (S654 to S658), its second, declared domains, in chunk 94 (S661 to
+S667); the derivative next, then 4b and 4c.</p>
 </blockquote>
 <p><strong>S653. Chunk 91's zip holds the module's pages alone, with
 S652 and S653, over chunk 90's tip, for the first window after the
@@ -19810,7 +19800,8 @@ kept. Against: the language's programs link core v2's eight C units,
 where its headers were all it needed; the term is made from core v2's
 arena, one node at a time, while the folds stay on the shared term. The
 alternative: the parser layer kept beside core v2 until the folds move
-onto its arena. Recommended: as taken. Taken.</p>
+onto its arena. Recommended: as taken. Taken. Ruled 2026.12.19 (20:13):
+A, as recommended.</p>
 </blockquote>
 <p><strong>S655. Errors stand where the language always placed them. The
 brackets and bars are matched over the tokens before core v2's parse, as
@@ -19835,7 +19826,8 @@ of place opened never named in its stead. Against: the brackets matched
 twice, by the language before the parse and by core v2 in it, and the
 checks reading the tokens, not core v2's nodes. The alternative: core
 v2's own order and the checks over its arena, 74,740 of 421,424 errors
-elsewhere. Recommended: as taken. Taken.</p>
+elsewhere. Recommended: as taken. Taken. Ruled 2026.12.19 (20:13): A, as
+recommended.</p>
 </blockquote>
 <p><strong>S656. A term's depth is unbounded in the language's parse, as
 before: core v2's depth guard is set unbounded, so that a sum of 2,000
@@ -19851,7 +19843,8 @@ folds a term bounds it, as it did.</strong></p>
 parses now. Against: the guard core v2 offers stays unused, and what
 folds a term still recurses. The alternative: the knob's 1,000 and a
 status of its own. Recommended: as taken, the guard to come when the
-folds move onto the arena. Taken.</p>
+folds move onto the arena. Taken. Ruled 2026.12.19 (20:13): A, as
+recommended.</p>
 </blockquote>
 <p><strong>S657. The math tests' script builds expression core v2's
 eight C units, as C99, by the C compiler of each face test's, at its
@@ -19867,7 +19860,8 @@ times in a face's full tier.</li>
 each compiler, width and mode, and a face linking only what it calls;
 the build lines say what to link. Against: the script builds C units,
 where it built each test alone. The alternative: the units in each
-face's command. Recommended: as taken. Taken.</p>
+face's command. Recommended: as taken. Taken. Ruled 2026.12.19 (20:13):
+A, as recommended.</p>
 </blockquote>
 <p><strong>S658. Chunk 92's zip, step 25's first part, is cut over chunk
 91's tip, for the first window after 0.9.0, after chunks 88's to 91's;
@@ -19879,7 +19873,7 @@ its zip names that base.</strong></p>
 <p><strong>Review.</strong> Taken: for, step 25's first part on its own,
 laid after chunks 88's to 91's zips. Against: a zip in a window that
 comes after 0.9.0. The alternative: two parts in one zip. Recommended:
-as taken. Taken.</p>
+as taken. Taken. Ruled 2026.12.19 (20:13): A, as recommended.</p>
 </blockquote>
 <h3 id="s659-and-s660-chunk-93-20261219">S659 and S660: chunk 93,
 2026.12.19</h3>
@@ -19920,7 +19914,7 @@ tiers run again over main's units, every term, error and count the same.
 Against: nothing new in the cut; two of core v2's units changed under
 it, if only in names a program of its own does not see. The alternative:
 chunk 92 held for a later main, with nothing to change. Recommended: as
-taken. Taken.</p>
+taken. Taken. Ruled 2026.12.19 (20:13): A, as recommended.</p>
 </blockquote>
 <p><strong>S660. Chunk 92's zip of 2026.12.19 stands as delivered, its
 15 files byte for byte, laid over <code>ec8e420ee</code>; its message
@@ -19945,7 +19939,196 @@ on, and the pages say where chunk 92 is; the window over main ready.
 Against: a second zip of pages alone, and chunk 92's message given a
 second time. The alternatives: chunk 92's zip made again, the same files
 under a second name; one zip for the two, replacing the morning's.
-Recommended: as taken. Taken.</p>
+Recommended: as taken. Taken. Ruled 2026.12.19 (20:13): A, as
+recommended.</p>
+</blockquote>
+<h3 id="s661-to-s667-chunk-94-20261219">S661 to S667: chunk 94,
+2026.12.19</h3>
+<p>The record:
+<code>_handoffs/math98_chunk94_2026.12.19/README.md</code>.</p>
+<p>Chunk 94's decisions, S661 to S667: step 25's second part, declared
+domains (S251, S274, S376), as the owner's word of 2026.12.19 at 20:13,
+"onto the next chunk!", which took chunks 92's and 93's decisions, S654
+to S660, asked. A variable of simplification is a complex number unless
+it is declared real, positive, an integer, a quaternion or a matrix; the
+rules true only of the reals apply where a declaration says so, and
+beside a quaternion every factor not known real keeps its place. The
+symbolic derivative, step 25's third part, follows.</p>
+<p><strong>S661. Declared domains are given by name, as values are by
+bindings: <code>expr/domain.hpp</code>, new, holds
+<code>expr_domain</code> (complex, the domain of a variable not
+declared; real; positive; integer; quaternion; matrix),
+<code>expr_declaration</code>, a domain and of a matrix its rows and
+columns, 0 where not declared, and <code>expr_declarations</code>, one
+declaration a name, the last kept, <code>at</code> and <code>find</code>
+as <code>expr_bindings</code> has them;
+<code>declare("x", expr_domain::real)</code> and
+<code>declare("A", 2, 2)</code> begin them, and <code>at</code> chains
+the next. <code>expr_simplify(term, declarations)</code> and
+<code>expr::simplify(declarations)</code> read them;
+<code>expr_simplify(term)</code> and <code>simplify()</code> are those
+with none. A declaration is a promise about the values a term will be
+given: simplification reads it, and the folds do not.</strong></p>
+<ul>
+<li>Alternative: a mark in the text, the syntax's mark S251's review
+names, as <code>x: real</code>: a token and a grammar of its own, and a
+text no longer a formula alone.</li>
+<li>Alternative: domains taken from the bindings, a variable bound to a
+matrix a matrix of its shape: a term simplified for one binding, and
+wrong at the next.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, the declarations by name beside
+the bindings, as SymPy's assumptions are given with its symbols, read by
+simplification and by the derivative to come, and nothing in the text or
+the folds changed. Against: a declaration is the caller's promise, which
+no fold checks: x declared real and bound to im gets the value a real
+x's simplification gives. The alternatives: a mark in the text, a
+grammar of its own; domains from the bindings, a simplification for one
+binding. Recommended: as taken. Taken.</p>
+</blockquote>
+<p><strong>S662. A variable not declared is a complex number (S274). Of
+chunk 93's rules, one took a variable for a real number: beside a
+quaternion, it commuted (S376), so that x * jm + jm * x was 2 * x * jm,
+another value at x = im. Now it keeps its place, as im does, and the sum
+stays; declared real, positive or an integer, x commutes, and the sum is
+2 * x * jm. x * y + y * x is 2 * x * y and x ^ 0 is 1 as before, complex
+numbers commuting.</strong></p>
+<ul>
+<li>Alternative: a variable not declared taken for a real number beside
+a quaternion, as S376 had it until step 25, and declared complex to keep
+its place: x * jm + jm * x wrong at x = im unless declared.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, the domain S274 rules, so that
+no rewrite of a variable not declared is wrong at a complex binding, x *
+jm + jm * x among them. Against: a variable bound to real numbers, the
+common case, no longer collected beside a quaternion until it is
+declared real. The alternative: a variable taken for a real number
+beside a quaternion, as S376's review had it, and declared complex to
+keep its place. Recommended: as taken. Taken.</p>
+</blockquote>
+<p><strong>S663. Beside a quaternion, a factor commutes only where it is
+known real, by its form and the declarations (<code>domain.hpp</code>'s
+banner): a real number, pi, e, a variable declared real, positive or an
+integer; sums, differences, products, quotients, mod, -t and +t of terms
+known real; a power of a base known real to an integer, or of a base
+known positive to a real; exp, sin, cos, tan, their hyperbolic forms,
+atan, asinh, cbrt, the roundings, sign, abs, conj, real, imag and arg of
+a real argument, atan2, hypot, fmod, remainder, max and min of real
+arguments, and sqrt and log of a positive one. Every other factor keeps
+its place. This replaces chunk 45's test, a factor holding a complex
+number, under which sqrt(-2) * jm + jm * sqrt(-2), 0, simplified to 2 *
+sqrt(-2) * jm, about 2.83 km; log(-1) * km + km * log(-1), 0, to 2 *
+log(-1) * km, about -6.28 jm; and asin(2) * jm - jm * asin(2), about
+2.63 km, to 0: values changed, as sqrt(-2), log(-1) and asin(2) are
+complex though no im is written. sqrt(2) * jm + jm * sqrt(2) is 2 *
+sqrt(2) * jm still.</strong></p>
+<ul>
+<li>Alternative: chunk 45's test, with a variable not declared real
+counted as holding a complex number: x * jm + jm * x kept, but sqrt(-2)
+beside jm still collected, its value changed.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, no product beside a quaternion
+changed in value by a factor whose value is complex though no im is
+written, sqrt(-2) and log(-1) among them, a fault of chunk 45's found
+here; the same test, known real, the identities read. Against: a real
+factor not known real by its form, as abs(z) of a complex z or acos(x /
+2) of an x in [-2, 2], keeps its place, and two terms that differ in its
+order are not collected. The alternative: chunk 45's test with
+variables, sqrt(-2) beside jm still collected. Recommended: as taken.
+Taken.</p>
+</blockquote>
+<p><strong>S664. The identities of the declared domains, each at a call
+of one argument t, each making the term smaller and true at every
+binding in the domains: sqrt(b ^ 2) is |b| of a b known real; |t| is t
+of a t known positive, so that sqrt(p ^ 2) is p; conj(t) and real(t) are
+t, and imag(t) is 0 where t is well formed too, of a t known real;
+sign(t) is 1 and arg(t) 0 of a t known positive and well formed; and
+floor(t), ceil(t), round(t) and trunc(t) are t of a t known an integer.
+None applies to a variable not declared: sqrt(x ^ 2) stays. A term known
+so by its form needs no declaration: abs(pi) is pi, conj(exp(2)) is
+exp(2). Of 2,000 random terms of x, y, pi, im and jm, none declared, 32
+simplify further so, none less, and the program that simplifies them
+takes 17,811,903 instructions where it took 17,216,739, 3.5% more
+(callgrind).</strong></p>
+<ul>
+<li>Alternative: more of them now, log(exp(t)) = t and |t| ^ 2 = t ^ 2
+of a t known real, (t ^ a) ^ b = t ^ (a * b) of a t known positive: each
+sound, none asked for yet; the derivative's part adds those it
+needs.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, the rules S274 names, sqrt(x ^
+2) of a real and of a positive x, with those of conj, real, imag, sign,
+arg and the roundings, each true in its domain and each smaller, and of
+constants known so with no declaration. Against: a few rules only,
+log(exp(x)) of a real x staying; 3.5% more instructions to simplify
+random terms. The alternative: more now, none asked for. Recommended: as
+taken. Taken.</p>
+</blockquote>
+<p><strong>S665. A variable declared a quaternion holds one: it keeps
+its place, as jm does, and beside it every factor not known real keeps
+its place too; it is well formed, as a quaternion has a value, so that q
+- q is 0 and q ^ 0 is 1. A variable declared a matrix is as a literal is
+(S251): it keeps its place, and it is never well formed, so that A - A
+is 0 * A, 0 * A and A ^ 0 stay, and x - x + A is 0 + A; A ^ 1 is A only
+where A is declared square, its rows and columns given and equal, so
+that a matrix of no shape, or a column, keeps its power
+(S248).</strong></p>
+<ul>
+<li>Alternative: a matrix declared without a shape taken for square, A ^
+1 = A: an error of a matrix not square made a value.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, S251's matrix variables as its
+literals are, and a quaternion variable as jm is, so that a term of them
+keeps its value. Against: A ^ 0 of a square matrix stays, as no rule
+makes it the identity of its shape. The alternative: a matrix of no
+shape taken for square, an error made a value. Recommended: as taken.
+Taken.</p>
+</blockquote>
+<p><strong>S666. The tests. <code>t_expr_face</code>'s section 10 gains
+four: the declarations; what terms are known to be; simplification with
+declarations, each identity, none of a complex variable, quaternions and
+matrices declared, and the handle; and 2,000 random terms of x real, p
+positive, n an integer and z complex, of the arithmetic and the
+functions the identities rewrite, each simplified with the declarations:
+none larger, each a fixed point, its text read back the same, some
+rewritten by their declarations alone, and at three random bindings in
+the domains, z complex, where each part is finite, the value kept,
+compared by the magnitude of the difference where it is inexact.
+<code>t_expr_quaternion_face</code> checks x * jm + jm * x kept, and
+collected of x declared real, sqrt(-2) beside jm kept, and the values at
+x = im. <code>t_expr_face</code> has 538 checks, 524 before; the
+entries' types asserted.</strong></p>
+<ul>
+<li>Alternative: the random terms compared at real bindings alone, as
+chunk 33's are: a rule wrong only at a complex binding, as conj(z) = z
+of a z not declared would be, never seen.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, every identity and every refusal
+checked, and the value kept on 2,000 random terms at bindings in the
+domains, complex ones among them. Against: the comparison of inexact
+values by magnitude, a fold of its own, where chunk 33's compares long
+doubles. The alternative: real bindings alone, a rule wrong only at a
+complex one never seen. Recommended: as taken. Taken.</p>
+</blockquote>
+<p><strong>S667. Chunk 94's zip,
+<code>math98_chunk94_2026.12.19.zip</code>, lies over main
+<code>ec8e420ee</code> after chunks 92's and 93's, for the first window
+after 0.9.0, as they are: one zip of the code, the tests and the
+module's pages.</strong></p>
+<ul>
+<li>Alternative: the code and the pages in two zips, as chunk 93's pages
+went apart: one more zip to lay, with nothing between them.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, one zip for one change, after
+chunks 92's and 93's in the window they wait for. Against: none. The
+alternative: the pages apart. Recommended: as taken. Taken.</p>
 </blockquote>
 </body>
 </html>

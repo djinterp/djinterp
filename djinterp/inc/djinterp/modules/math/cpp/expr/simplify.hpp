@@ -22,31 +22,40 @@
 *       are multiplied into one coefficient, written first: 2 * x * 3 is
 *       6 * x, 1 * x and x / 1 are x, and 0 * x is 0.
 *   MATRICES do not commute: A * B is not B * A. A factor that holds a vector
-* or a matrix, a literal or a matrix a fold made, keeps its place among the
-* others that do, so that two terms are alike only where those stand in the
-* same order, and A * B + B * A stays as it is; a number, a variable or any
-* factor that holds no matrix commutes with every other, so that
-* 2 * A * x + x * A is 3 * A * x, in its first term's order (S251). Nor does a
-* rule make an error of matrices a value: A ^ 1 is A only where A is square by
-* its shape, a literal or a matrix a fold made, a literal of blocks, [A, b],
-* never, as its shape only its value tells (S261); and in a sum that holds a
-* matrix the terms of coefficient 0 it drops are written as one 0, since a
-* matrix plus a number is an error (S246): [1, 2] + 0 stays, and
-* x - x + [1, 2] is 0 + [1, 2]. A variable is taken to be a number here, as a
-* symbol is in SymPy until it is declared a matrix: bound to matrices,
-* x * y + y * x is 2 * x * y all the same, x ^ 0 is 1, and what is kept,
-* below, is kept for numbers.
+* or a matrix, a literal, a matrix a fold made or a variable declared one,
+* keeps its place among the others that do, so that two terms are alike only
+* where those stand in the same order, and A * B + B * A stays as it is; a
+* number, a variable not declared a matrix or any factor that holds no
+* matrix commutes with every other, so that 2 * A * x + x * A is 3 * A * x,
+* in its first term's order (S251). Nor does a rule make an error of
+* matrices a value: A ^ 1 is A only where A is square by its shape, a
+* literal, a matrix a fold made or a variable declared so, a literal of
+* blocks, [A, b], never, as its shape only its value tells (S261); and in a
+* sum that holds a matrix the terms of coefficient 0 it drops are written as
+* one 0, since a matrix plus a number is an error (S246): [1, 2] + 0 stays,
+* and x - x + [1, 2] is 0 + [1, 2].
 *   QUATERNIONS do not commute either (S277): a factor that holds one, jm, km,
-* a call of quat or a quaternion a fold made, keeps its place among the others
-* that do, as a matrix does; and so, in a product that holds a quaternion,
-* does a factor that holds a complex number, im, a call of complex or a
-* complex number a fold made, as im jm is km and jm im -km. So jm * km +
-* km * jm and im * jm - jm * im stay as they are, and an exact quaternion,
-* or an exact complex number beside one, is a factor in its place, never
-* part of the coefficient. A real number commutes with every factor, and so
-* does a variable, taken for a real number here as above: 2 * jm * 3 is
-* 6 * jm, and x * jm + jm * x is 2 * x * jm, which bound to a number that
-* does not commute with jm, as im does not, is another value.
+* a call of quat, a quaternion a fold made or a variable declared one, keeps
+* its place among the others that do, as a matrix does; and so, in a product
+* that holds a quaternion, does every factor not known real (domain.hpp):
+* im, a call of complex, a complex number a fold made, a variable not
+* declared real, and a term such as sqrt(-2), whose value is complex, as im
+* jm is km and jm im -km. So jm * km + km * jm, im * jm - jm * im and
+* x * jm + jm * x stay as they are, and an exact quaternion, or an exact
+* complex number beside one, is a factor in its place, never part of the
+* coefficient. A factor known real commutes with every factor: 2 * jm * 3 is
+* 6 * jm, and of x declared real x * jm + jm * x is 2 * x * jm (S376).
+*   DECLARED DOMAINS (domain.hpp). A variable is a complex number unless it
+* is declared otherwise (S274), so that every rule holds at every complex
+* binding: x * y + y * x is 2 * x * y, x ^ 0 is 1, and what is kept, below,
+* is kept for complex numbers. Declared real, positive or an integer, a
+* variable takes the rules true only there: sqrt(b ^ 2) is |b| of a b known
+* real, |t| is t of a t known positive, conj(t) and real(t) are t and
+* imag(t) is 0 of a t known real, sign(t) is 1 and arg(t) 0 of a t known
+* positive, and floor, ceil, round and trunc of a t known an integer are t.
+* Declared a quaternion, it keeps its place as jm does; declared a matrix,
+* as a literal does, and is never well formed, so that A - A is 0 * A and
+* A ^ 0 and 0 * A stay.
 *   A sum or a product is collected once, at the root of its chain, and in the
 * first order of its terms and factors. Each rule makes the term it rewrites
 * smaller, or as small with fewer terms, as x + x and 2 * x are; so a pass of
@@ -54,11 +63,12 @@
 * parse/expression's rewrite_to_fixpoint makes its passes; the result is no
 * larger than the term; and a term with nothing to simplify comes back as it
 * was, x * 2 as x * 2.
-*   THE VALUE KEPT. At every binding of its variables at which each part of
-* the term has a finite value, a number or a boolean, as in the real
-* numbers, the simplified term's value is the same: exactly, where the
-* term's is exact, and the same real number where it is not, rounded
-* perhaps otherwise, as 2 * x + 3 * x rounds once where it rounded twice.
+*   THE VALUE KEPT. At every binding of its variables in their domains, a
+* variable not declared a complex number, at which each part of the term has
+* a finite value, a number or a boolean, the simplified term's value is the
+* same: exactly, where the term's is exact, and the same number where it is
+* not, rounded perhaps otherwise, as 2 * x + 3 * x rounds once where it
+* rounded twice.
 * In a type, a constant folded is the type's nearest to its exact value,
 * which may be far from what the type computes: 10 mod 0.001 is 0, where in
 * double it is nearly 0.001. Where a part's value is an error, an infinity
@@ -68,20 +78,25 @@
 * error after. A part drops only where it is well formed: each call of a
 * function the standard table has, with a number of arguments it takes, and
 * each operator on a number of operands it takes, so that an unknown name's
-* or a wrong arity's error stays, as in 0 * f(x). A literal, or a matrix a
-* fold made, is never well formed, as it has no value in a type, so that
-* [1, 2] - [1, 2] is 0 * [1, 2], the matrix of zeros, and 0 * A stays: a
-* term of matrices drops nothing, and keeps its value as a matrix.
+* or a wrong arity's error stays, as in 0 * f(x). A literal, a matrix a
+* fold made, or a variable declared a matrix, is never well formed, as it
+* has no value in a type, so that [1, 2] - [1, 2] is 0 * [1, 2], the matrix
+* of zeros, and 0 * A stays: a term of matrices drops nothing, and keeps its
+* value as a matrix.
 *   STEPS. Step 18 (2f) filled expr_simplify, step 20 (3b) kept the order
 * of its matrices, and step 21 (3c) took no literal of blocks for square;
 * step 24 (3f) kept the order of its quaternions, and of complex numbers
-* beside them (S277); step 25 (4a) adds what the derivative needs.
+* beside them (S277); step 25 (4a), its second part, gave its variables
+* declared domains, a variable not declared a complex number, and beside a
+* quaternion kept every factor not known real in its place (S274); its
+* third part adds what the derivative needs.
 *
 * HOW TO USE
 * ----------
 *   Reached through expr.hpp: expr::simplify calls it. expr_simplify(term)
 * gives a term no larger, of the same value wherever each part's value is
-* finite.
+* finite, each variable a complex number; expr_simplify(term, declarations)
+* the same, each variable of its declared domain (domain.hpp).
 *
 * OPTIONS
 * -------
@@ -97,7 +112,7 @@
 * path:      /inc/djinterp/modules/math/cpp/expr/simplify.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -112,7 +127,6 @@ TABLE OF CONTENTS
     2.  Of a term
          1.  expr_holds_matrix
          2.  expr_holds_quaternion
-             expr_holds_complex_number
          3.  expr_square_matrix
          4.  expr_well_formed
 2.  THE RULES
@@ -131,6 +145,8 @@ TABLE OF CONTENTS
          5.  expr_monomial_term
          6.  expr_collect_sum
          7.  expr_collect_product
+    4.  Declared domains
+         1.  expr_domain_identities
 3.  SIMPLIFICATION
     --------------
     1.  A pass
@@ -156,6 +172,7 @@ TABLE OF CONTENTS
                                                        // structural_equal
 #include "../math_common.hpp"                          // NS_MATH
 #include "../value.hpp"                                // value
+#include "./domain.hpp"                                // expr_declarations
 #include "./evaluate.hpp"                              // expr_evaluate
 #include "./expr_common.hpp"                           // expr_result
 #include "./matrix_kind.hpp"                           // expr_is_matrix
@@ -233,20 +250,26 @@ NS_INTERNAL
 
     // 1.2.1
     // expr_holds_matrix
-    //   function: whether _term holds a vector or a matrix: a literal, or a
-    // number a fold made that is a matrix (S251).
+    //   function: whether _term holds a vector or a matrix: a literal, a
+    // number a fold made that is a matrix, or a variable _declared one
+    // (S251).
     inline bool
     expr_holds_matrix(
-        const expr_term& _term
+        const expr_term&         _term,
+        const expr_declarations& _declared
     )
     {
         return ::djinterp::evaluate<bool, expr_op, expr_atom>(
             _term,
-            // a leaf: a matrix a fold made
-            [](const expr_atom& _atom) -> bool
+            // a leaf: a matrix a fold made, or declared
+            [&_declared](const expr_atom& _atom) -> bool
             {
-                return ( (_atom.kind == expr_atom_kind::number) &&
-                         (expr_is_matrix(_atom.number)) );
+                return ( ( (_atom.kind == expr_atom_kind::number) &&
+                           (expr_is_matrix(_atom.number)) ) ||
+                         ( (_atom.kind == expr_atom_kind::variable) &&
+                           (expr_domain_of(_declared,
+                                           _atom.text).domain ==
+                                expr_domain::matrix) ) );
             },
             // an application: a literal, or of an operand that holds one
             [](const expr_op&           _op,
@@ -265,27 +288,29 @@ NS_INTERNAL
     }
 
     // 1.2.2
-    // expr_holds_quaternion, expr_holds_complex_number
-    //   functions: whether _term holds a quaternion: jm or km, a call of
-    // quat, or a quaternion a fold made (S277); and whether it holds a
-    // complex number: im, a call of complex, or a complex number a fold
-    // made, which commutes with every number but a quaternion, im jm being
-    // km and jm im -km.
+    // expr_holds_quaternion
+    //   function: whether _term holds a quaternion: jm or km, a call of
+    // quat, a quaternion a fold made, or a variable _declared one (S277).
     inline bool
     expr_holds_quaternion(
-        const expr_term& _term
+        const expr_term&         _term,
+        const expr_declarations& _declared
     )
     {
         return ::djinterp::evaluate<bool, expr_op, expr_atom>(
             _term,
-            // a leaf: jm, km, or a quaternion a fold made
-            [](const expr_atom& _atom) -> bool
+            // a leaf: jm, km, a quaternion a fold made, or declared
+            [&_declared](const expr_atom& _atom) -> bool
             {
                 return ( ( (_atom.kind == expr_atom_kind::constant) &&
                            ( (_atom.text == "jm") ||
-                             (_atom.text == "km") ) ) ||
+                             (_atom.text == "km") ) )            ||
                          ( (_atom.kind == expr_atom_kind::number) &&
-                           (expr_is_quaternion(_atom.number)) ) );
+                           (expr_is_quaternion(_atom.number)) )  ||
+                         ( (_atom.kind == expr_atom_kind::variable) &&
+                           (expr_domain_of(_declared,
+                                           _atom.text).domain ==
+                                expr_domain::quaternion) ) );
             },
             // an application: a call of quat, or of an operand that holds one
             [](const expr_op&           _op,
@@ -303,50 +328,27 @@ NS_INTERNAL
             });
     }
 
-    inline bool
-    expr_holds_complex_number(
-        const expr_term& _term
-    )
-    {
-        return ::djinterp::evaluate<bool, expr_op, expr_atom>(
-            _term,
-            // a leaf: im, or a complex number a fold made
-            [](const expr_atom& _atom) -> bool
-            {
-                return ( ( (_atom.kind == expr_atom_kind::constant) &&
-                           (_atom.text == "im") ) ||
-                         ( (_atom.kind == expr_atom_kind::number) &&
-                           (expr_is_complex(_atom.number)) ) );
-            },
-            // an application: a call of complex, or of an operand that holds
-            // one
-            [](const expr_op&           _op,
-               const std::vector<bool>& _operands) -> bool
-            {
-                bool holds = ( (_op.kind == expr_op_kind::call) &&
-                               (_op.function == "complex") );
-
-                for (std::size_t i = 0; i < _operands.size(); ++i)
-                {
-                    holds = ( (holds) || (_operands[i]) );
-                }
-
-                return holds;
-            });
-    }
-
     // 1.2.3
     // expr_square_matrix
     //   function: whether _term is a square matrix by its shape alone: a
     // literal of as many rows as each of its rows has elements, the vector
-    // [x] among them, no element of which holds a matrix, a block; or a
-    // square matrix a fold made. Of a term whose shape only a fold tells, as
-    // A * B's, or a literal of blocks (S261), it says nothing: false.
+    // [x] among them, no element of which holds a matrix, a block; a square
+    // matrix a fold made; or a variable _declared a square matrix. Of a term
+    // whose shape only a fold tells, as A * B's, or a literal of blocks
+    // (S261), it says nothing: false.
     inline bool
     expr_square_matrix(
-        const expr_term& _term
+        const expr_term&         _term,
+        const expr_declarations& _declared
     )
     {
+        // a variable: square where it is declared so
+        if (expr_is_variable(_term))
+        {
+            return expr_domain_of(_declared,
+                                  expr_atom_of(_term).text).is_square();
+        }
+
         // a leaf: square where it is a matrix a fold made, of as many rows
         // as columns
         if (!expr_is_application(_term))
@@ -387,7 +389,8 @@ NS_INTERNAL
             for (std::size_t j = 0; j < elements.size(); ++j)
             {
                 square = ( (square) &&
-                           (!expr_holds_matrix(elements[j])) );
+                           (!expr_holds_matrix(elements[j],
+                                               _declared)) );
             }
         }
 
@@ -400,20 +403,23 @@ NS_INTERNAL
     // each call of a function the standard table has, with a number of
     // arguments it takes; each constant the table's; each operator of a kind
     // steps 14 to 20 filled, applied to its number of operands; and no
-    // vector or matrix, which has no value in a type. The fold in double
-    // fails for nothing else, so that this is whether it answers, each
-    // variable of _term bound to 0, and _term holds no matrix.
+    // vector or matrix, which has no value in a type, a variable _declared
+    // one among them. The fold in double fails for nothing else, so that
+    // this is whether it answers, each variable of _term bound to 0, and
+    // _term holds no matrix.
     inline bool
     expr_well_formed(
-        const expr_term& _term
+        const expr_term&         _term,
+        const expr_declarations& _declared
     )
     {
         const std::vector<expr_atom> leaves =
             ::djinterp::atoms<expr_op, expr_atom>(_term);
         expr_bindings                zeros;
 
-        // no matrix a fold made, which a type takes for a NaN
-        if (expr_holds_matrix(_term))
+        // no matrix a fold made, or declared, which a type takes for a NaN
+        if (expr_holds_matrix(_term,
+                              _declared))
         {
             return false;
         }
@@ -504,10 +510,12 @@ NS_INTERNAL
     //   function: _term, a power, by the identities x ^ 1 = x, where x holds
     // no matrix or is a square one, as A ^ 1 is an error of any other
     // matrix (S248); and, where x is well formed, x ^ 0 = 1 and 1 ^ x = 1;
-    // otherwise _term.
+    // otherwise _term. A variable is a matrix, or a square one, where
+    // _declared says so.
     inline expr_term
     expr_power_identities(
-        const expr_term& _term
+        const expr_term&         _term,
+        const expr_declarations& _declared
     )
     {
         // a power, of two operands
@@ -525,8 +533,8 @@ NS_INTERNAL
         // x ^ 1, of no matrix or a square one
         if ( (expr_exact_number(exponent, number))  &&
              (expr_is_exactly(number, 1))           &&
-             ( (!expr_holds_matrix(base)) ||
-               (expr_square_matrix(base)) ) )
+             ( (!expr_holds_matrix(base, _declared)) ||
+               (expr_square_matrix(base, _declared)) ) )
         {
             return base;
         }
@@ -534,7 +542,7 @@ NS_INTERNAL
         // x ^ 0
         if ( (expr_exact_number(exponent, number))  &&
              (expr_is_exactly(number, 0))           &&
-             (expr_well_formed(base)) )
+             (expr_well_formed(base, _declared)) )
         {
             return expr_number(value(1));
         }
@@ -542,7 +550,7 @@ NS_INTERNAL
         // 1 ^ x
         if ( (expr_exact_number(base, number))  &&
              (expr_is_exactly(number, 1))       &&
-             (expr_well_formed(exponent)) )
+             (expr_well_formed(exponent, _declared)) )
         {
             return expr_number(value(1));
         }
@@ -702,6 +710,7 @@ NS_INTERNAL
     expr_summands_of(
         const expr_term&            _term,
         bool                        _negative,
+        const expr_declarations&    _declared,
         std::vector<expr_monomial>& _summands
     )
     {
@@ -717,11 +726,13 @@ NS_INTERNAL
             {
                 return ( (expr_summands_of(operands[0],
                                            _negative,
+                                           _declared,
                                            _summands)) &&
                          (expr_summands_of(operands[1],
                                            ( (kind == expr_op_kind::sub)
                                                  ? !_negative
                                                  : _negative ),
+                                           _declared,
                                            _summands)) );
             }
 
@@ -733,6 +744,7 @@ NS_INTERNAL
                                         ( (kind == expr_op_kind::neg)
                                               ? !_negative
                                               : _negative ),
+                                        _declared,
                                         _summands);
             }
         }
@@ -743,7 +755,8 @@ NS_INTERNAL
         // a term: its coefficient and its factors
         if (!expr_factors_of(_term,
                              false,
-                             expr_holds_quaternion(_term),
+                             expr_holds_quaternion(_term,
+                                                   _declared),
                              summand))
         {
             return false;
@@ -775,14 +788,15 @@ NS_INTERNAL
 
     // expr_keeps_places
     //   function: for each of _factors whether it keeps its place among
-    // them: one that holds a matrix (S251) or a quaternion, and, among
-    // factors one of which holds a quaternion, one that holds a complex
-    // number, as im jm is km and jm im -km (S277); the others commute with
-    // every factor, a variable among them, taken for a number until step 25
-    // (4a) declares its domain (S251, S274).
+    // them: one that holds a matrix (S251) or a quaternion, a variable
+    // _declared one among them; and, among factors one of which holds a
+    // quaternion, every one not known real (domain.hpp), as im jm is km and
+    // jm im -km, and a variable not declared is a complex number (S274,
+    // S277); the others commute with every factor.
     inline std::vector<bool>
     expr_keeps_places(
-        const std::vector<expr_factor>& _factors
+        const std::vector<expr_factor>& _factors,
+        const expr_declarations&        _declared
     )
     {
         std::vector<bool> keeps(_factors.size(),
@@ -792,19 +806,23 @@ NS_INTERNAL
         // a matrix or a quaternion keeps its place
         for (std::size_t i = 0; i < _factors.size(); ++i)
         {
-            const bool held = expr_holds_quaternion(_factors[i].term);
+            const bool held = expr_holds_quaternion(_factors[i].term,
+                                                    _declared);
 
             quaternion = ( (quaternion) || (held) );
             keeps[i]   = ( (held) ||
-                           (expr_holds_matrix(_factors[i].term)) );
+                           (expr_holds_matrix(_factors[i].term,
+                                              _declared)) );
         }
 
-        // beside a quaternion, a complex number keeps its place too
+        // beside a quaternion, any factor not known real keeps its place
+        // too
         for (std::size_t i = 0; ( (quaternion) && (i < _factors.size()) );
              ++i)
         {
             keeps[i] = ( (keeps[i]) ||
-                         (expr_holds_complex_number(_factors[i].term)) );
+                         (!expr_known_real(_factors[i].term,
+                                           _declared)) );
         }
 
         return keeps;
@@ -813,7 +831,8 @@ NS_INTERNAL
     inline bool
     expr_same_factors(
         const std::vector<expr_factor>& _a,
-        const std::vector<expr_factor>& _b
+        const std::vector<expr_factor>& _b,
+        const expr_declarations&        _declared
     )
     {
         // as many
@@ -822,8 +841,10 @@ NS_INTERNAL
             return false;
         }
 
-        const std::vector<bool> matrix_a = expr_keeps_places(_a);
-        const std::vector<bool> matrix_b = expr_keeps_places(_b);
+        const std::vector<bool> matrix_a = expr_keeps_places(_a,
+                                                             _declared);
+        const std::vector<bool> matrix_b = expr_keeps_places(_b,
+                                                             _declared);
         std::vector<bool>       taken(_b.size(),
                                       false);
         std::size_t             j = 0;
@@ -882,16 +903,18 @@ NS_INTERNAL
     }
 
     // expr_well_formed_factors
-    //   function: whether each of _factors is well formed.
+    //   function: whether each of _factors is well formed, by _declared.
     inline bool
     expr_well_formed_factors(
-        const std::vector<expr_factor>& _factors
+        const std::vector<expr_factor>& _factors,
+        const expr_declarations&        _declared
     )
     {
         // each
         for (std::size_t i = 0; i < _factors.size(); ++i)
         {
-            if (!expr_well_formed(_factors[i].term))
+            if (!expr_well_formed(_factors[i].term,
+                                  _declared))
             {
                 return false;
             }
@@ -971,10 +994,12 @@ NS_INTERNAL
     // one 0, where the first stood, since a matrix plus a number is an error
     // (S246): x - x + A is 0 + A, and A + 0 stays. The collected sum
     // where it is smaller than _term, or as small with fewer terms; _term
-    // otherwise, or where a coefficient is no longer exact.
+    // otherwise, or where a coefficient is no longer exact. Its variables'
+    // domains are _declared's.
     inline expr_term
     expr_collect_sum(
-        const expr_term& _term
+        const expr_term&         _term,
+        const expr_declarations& _declared
     )
     {
         std::vector<expr_monomial> summands;
@@ -983,6 +1008,7 @@ NS_INTERNAL
         // the terms, each coefficient exact
         if (!expr_summands_of(_term,
                               false,
+                              _declared,
                               summands))
         {
             return _term;
@@ -996,7 +1022,8 @@ NS_INTERNAL
             for (std::size_t j = 0; ( (j < groups.size()) && (!joined) ); ++j)
             {
                 if (expr_same_factors(groups[j].factors,
-                                      summands[i].factors))
+                                      summands[i].factors,
+                                      _declared))
                 {
                     groups[j].coefficient = ( groups[j].coefficient +
                                               summands[i].coefficient );
@@ -1022,7 +1049,8 @@ NS_INTERNAL
             for (std::size_t j = 0; j < groups[i].factors.size(); ++j)
             {
                 matrices = ( (matrices) ||
-                             (expr_holds_matrix(groups[i].factors[j].term)) );
+                             (expr_holds_matrix(groups[i].factors[j].term,
+                                                _declared)) );
             }
         }
 
@@ -1041,7 +1069,8 @@ NS_INTERNAL
             // a group of coefficient 0, well formed: dropped, or beside a
             // matrix the first such written as 0
             if ( (expr_is_exactly(group.coefficient, 0)) &&
-                 (expr_well_formed_factors(group.factors)) )
+                 (expr_well_formed_factors(group.factors,
+                                           _declared)) )
             {
                 if ( (!matrices) ||
                      (zeroed) )
@@ -1105,9 +1134,11 @@ NS_INTERNAL
     // first, and a coefficient of 0 the product 0, where the other factors
     // are well formed. The collected product where it is smaller than
     // _term; _term otherwise, or where the coefficient is no longer exact.
+    // Its variables' domains are _declared's.
     inline expr_term
     expr_collect_product(
-        const expr_term& _term
+        const expr_term&         _term,
+        const expr_declarations& _declared
     )
     {
         expr_monomial product(value(1));
@@ -1116,7 +1147,8 @@ NS_INTERNAL
         // the factors, the coefficient exact
         if (!expr_factors_of(_term,
                              false,
-                             expr_holds_quaternion(_term),
+                             expr_holds_quaternion(_term,
+                                                   _declared),
                              product))
         {
             return _term;
@@ -1125,7 +1157,8 @@ NS_INTERNAL
         // 0, the other factors well formed
         if (expr_is_exactly(product.coefficient, 0))
         {
-            if (!expr_well_formed_factors(product.factors))
+            if (!expr_well_formed_factors(product.factors,
+                                          _declared))
             {
                 return _term;
             }
@@ -1141,6 +1174,105 @@ NS_INTERNAL
         return ( (::djinterp::size<expr_op, expr_atom>(collected) <
                   ::djinterp::size<expr_op, expr_atom>(_term)) ? collected
                                                                : _term );
+    }
+
+NS_END  // internal
+
+// 2.4    Declared domains
+//------------------------------------------------------------------------------
+NS_INTERNAL
+
+    // 2.4.1
+    // expr_domain_identities
+    //   function: _term, a call of one argument t, by the identities that
+    // hold where t is known real, positive or an integer, by its form and
+    // _declared (domain.hpp, S274): sqrt(b ^ 2) = |b| of a b known real;
+    // |t| = t of a t known positive; conj(t) = t and real(t) = t of a t
+    // known real, and imag(t) = 0 where t is well formed too; sign(t) = 1
+    // and arg(t) = 0 of a t known positive and well formed; and floor(t),
+    // ceil(t), round(t) and trunc(t) = t of a t known an integer. Otherwise
+    // _term, as of a variable not declared, a complex number.
+    inline expr_term
+    expr_domain_identities(
+        const expr_term&         _term,
+        const expr_declarations& _declared
+    )
+    {
+        // a call of one argument
+        if ( (!expr_is_application(_term))                   ||
+             (expr_op_of(_term).kind != expr_op_kind::call)  ||
+             (expr_operands_of(_term).size() != 1) )
+        {
+            return _term;
+        }
+
+        const std::string& name     = expr_op_of(_term).function;
+        const expr_term    argument = expr_operands_of(_term)[0];
+        value              number;
+
+        // sqrt(b ^ 2), of a real b: |b|, itself b where b is positive
+        if ( (name == "sqrt")                                  &&
+             (expr_is_application(argument))                   &&
+             (expr_op_of(argument).kind == expr_op_kind::pow)  &&
+             (expr_operands_of(argument).size() == 2)          &&
+             (expr_exact_number(expr_operands_of(argument)[1],
+                                number))                       &&
+             (expr_is_exactly(number, 2))                      &&
+             (expr_known_real(expr_operands_of(argument)[0],
+                              _declared)) )
+        {
+            return expr_domain_identities(
+                       expr_call("abs",
+                                 std::vector<expr_term>(
+                                     1,
+                                     expr_operands_of(argument)[0])),
+                       _declared);
+        }
+
+        // |t| of a positive t
+        if ( (name == "abs") &&
+             (expr_known_positive(argument, _declared)) )
+        {
+            return argument;
+        }
+
+        // conj(t) and real(t) of a real t
+        if ( ( (name == "conj") ||
+               (name == "real") ) &&
+             (expr_known_real(argument, _declared)) )
+        {
+            return argument;
+        }
+
+        // imag(t) of a real t, well formed
+        if ( (name == "imag")                        &&
+             (expr_known_real(argument, _declared))  &&
+             (expr_well_formed(argument, _declared)) )
+        {
+            return expr_number(value(0));
+        }
+
+        // sign(t) and arg(t) of a positive t, well formed
+        if ( ( (name == "sign") ||
+               (name == "arg") )                         &&
+             (expr_known_positive(argument, _declared))  &&
+             (expr_well_formed(argument, _declared)) )
+        {
+            return expr_number(value( (name == "sign") ? 1
+                                                       : 0 ));
+        }
+
+        // a rounding of an integer
+        if ( ( (name == "floor")  ||
+               (name == "ceil")   ||
+               (name == "round")  ||
+               (name == "trunc") ) &&
+             (expr_known_integer(argument, _declared)) )
+        {
+            return argument;
+        }
+
+        return _term;
     }
 
 NS_END  // internal
@@ -1200,13 +1332,15 @@ NS_INTERNAL
     // 3.1.2
     // expr_simplify_pass
     //   function: one pass of the rules over _term, bottom up: its operands
-    // first, then at its node the constants folded and the powers'
-    // identities, and, where the node is the root of a chain, its parent's
-    // chain, _parent, another, the chain collected.
+    // first, then at its node the constants folded, the powers' identities
+    // and the declared domains', and, where the node is the root of a
+    // chain, its parent's chain, _parent, another, the chain collected; its
+    // variables' domains _declared's.
     inline expr_term
     expr_simplify_pass(
-        const expr_term& _term,
-        expr_chain       _parent
+        const expr_term&         _term,
+        expr_chain               _parent,
+        const expr_declarations& _declared
     )
     {
         // a leaf
@@ -1225,13 +1359,17 @@ NS_INTERNAL
         for (std::size_t i = 0; i < operands.size(); ++i)
         {
             simplified.push_back(expr_simplify_pass(operands[i],
-                                                    expr_chain_of(op.kind)));
+                                                    expr_chain_of(op.kind),
+                                                    _declared));
         }
 
         const expr_term node =
-            expr_power_identities(expr_fold_constants(
-                                      expr_application(op,
-                                                       simplified)));
+            expr_domain_identities(
+                expr_power_identities(expr_fold_constants(
+                                          expr_application(op,
+                                                           simplified)),
+                                      _declared),
+                _declared);
 
         // a leaf now, or no chain's root
         if (!expr_is_application(node))
@@ -1247,8 +1385,11 @@ NS_INTERNAL
             return node;
         }
 
-        return ( (chain == expr_chain::sum) ? expr_collect_sum(node)
-                                            : expr_collect_product(node) );
+        return ( (chain == expr_chain::sum)
+                     ? expr_collect_sum(node,
+                                        _declared)
+                     : expr_collect_product(node,
+                                            _declared) );
     }
 
 NS_END  // internal
@@ -1258,20 +1399,26 @@ NS_END  // internal
 // 3.2.1
 // expr_simplify
 /**
- * @brief A term rewritten to a simpler one with the same value.
+ * @brief A term rewritten to a simpler one with the same value, its
+ *        variables of the domains declared.
  *
- * @param[in] _term  the term.
- * @return _term with its constants folded, its powers' identities applied,
- *         and its sums' terms and its products' factors collected, until
- *         none of these changes it (the banner's rules); no larger than
- *         _term, and _term itself where nothing simplifies, or where it is a
- *         term made by default. Its value is _term's at every binding at
+ * @param[in] _term      the term.
+ * @param[in] _declared  its variables' domains (domain.hpp); a variable
+ *                       not declared is a complex number (S274).
+ * @return _term with its constants folded, its powers' identities and its
+ *         declared domains' applied, and its sums' terms and its products'
+ *         factors collected, until none of these changes it (the banner's
+ *         rules); no larger than _term, and _term itself where nothing
+ *         simplifies, or where it is a term made by default. Its value is
+ *         _term's at every binding of its variables in their domains at
  *         which each part of _term has a finite value: the same exact
- *         number where that is exact, else the same real number.
+ *         number where that is exact, else the same number, rounded
+ *         perhaps otherwise.
  */
 D_NODISCARD inline expr_term
 expr_simplify(
-    const expr_term& _term
+    const expr_term&         _term,
+    const expr_declarations& _declared
 )
 {
     // a term made by default: nothing to rewrite
@@ -1283,7 +1430,8 @@ expr_simplify(
     expr_term   current = _term;
     expr_term   next    = internal::expr_simplify_pass(
                               current,
-                              internal::expr_chain::none);
+                              internal::expr_chain::none,
+                              _declared);
     std::size_t passes  = 1;
 
     // pass after pass, until one changes nothing
@@ -1293,11 +1441,28 @@ expr_simplify(
     {
         current = next;
         next    = internal::expr_simplify_pass(current,
-                                               internal::expr_chain::none);
+                                               internal::expr_chain::none,
+                                               _declared);
         ++passes;
     }
 
     return next;
+}
+
+/**
+ * @brief A term rewritten to a simpler one with the same value, no
+ *        variable declared: each a complex number (S274).
+ *
+ * @param[in] _term  the term.
+ * @return expr_simplify(_term, expr_declarations()).
+ */
+D_NODISCARD inline expr_term
+expr_simplify(
+    const expr_term& _term
+)
+{
+    return expr_simplify(_term,
+                         expr_declarations());
 }
 
 NS_END  // math

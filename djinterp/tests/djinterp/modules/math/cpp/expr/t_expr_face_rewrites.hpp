@@ -2,15 +2,16 @@
 * djinterp [math]                                       t_expr_face_rewrites.hpp
 *
 * One part of t_expr_face.cpp, the expression language's face test (S438), its
-* section 10: substitution and simplification. The test includes the parts in
-* order, one program; each part includes the one before it.
+* section 10: substitution and simplification, with declared domains. The test
+* includes the parts in order, one program; each part includes the one before
+* it.
 *
 *
 * requires:  C++11 <--> C++26
 * path:      /tests/djinterp/modules/math/cpp/expr/t_expr_face_rewrites.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_CPP_MATH_EXPR_T_EXPR_FACE_REWRITES_HPP
@@ -680,6 +681,561 @@ namespace
                         (truths > 0),
                         "among the values compared, exact ones, inexact "
                         "ones and booleans");
+
+        return;
+    }
+
+    // d_tests_simplifies_declared
+    //   whether _text, simplified with _declared, is written _want.
+    bool
+    d_tests_simplifies_declared(
+        const char*                _text,
+        const m::expr_declarations& _declared,
+        const char*                _want
+    )
+    {
+        const m::expr_result<m::expr_term> term = m::expr_parse(_text);
+
+        return ( (term.is_ok()) &&
+                 (m::expr_render(m::expr_simplify(term.value(),
+                                                  _declared)) == _want) );
+    }
+
+    // d_tests_known
+    //   whether _text parses, and is known real, positive and an integer as
+    // _real, _positive and _integer say, by _declared.
+    bool
+    d_tests_known(
+        const char*                 _text,
+        const m::expr_declarations& _declared,
+        bool                        _real,
+        bool                        _positive,
+        bool                        _integer
+    )
+    {
+        const m::expr_result<m::expr_term> term = m::expr_parse(_text);
+
+        return ( (term.is_ok())                                    &&
+                 (m::expr_known_real(term.value(),
+                                     _declared) == _real)          &&
+                 (m::expr_known_positive(term.value(),
+                                         _declared) == _positive)  &&
+                 (m::expr_known_integer(term.value(),
+                                        _declared) == _integer) );
+    }
+
+    // d_tests_declared
+    //   the declarations of the tests below: x real, p positive, n an
+    // integer, z complex, q a quaternion, A and B square matrices, V a
+    // column, and M a matrix of no shape.
+    m::expr_declarations
+    d_tests_declared()
+    {
+        return m::declare("x", m::expr_domain::real)
+                   .at("p", m::expr_domain::positive)
+                   .at("n", m::expr_domain::integer)
+                   .at("z", m::expr_domain::complex)
+                   .at("q", m::expr_domain::quaternion)
+                   .at("A", 2, 2)
+                   .at("B", 2, 2)
+                   .at("V", 2, 1)
+                   .at("M", m::expr_domain::matrix);
+    }
+
+    // d_tests_declarations
+    //   the declarations: a domain by name, the last of a name's kept, a
+    // matrix's shape, and a complex number where none is declared (S274).
+    void
+    d_tests_declarations()
+    {
+        const m::expr_declarations none;
+        const m::expr_declarations declared = d_tests_declared();
+        const m::expr_declarations again    =
+            m::declare("x", m::expr_domain::real)
+                .at("x", m::expr_domain::integer);
+        const m::expr_declaration* a        = declared.find("A");
+        const m::expr_declaration* v        = declared.find("V");
+
+        D_TESTS_EXPECT( (none.empty())                     &&
+                        (none.size() == 0)                 &&
+                        (none.find("x") == D_NULLPTR)      &&
+                        (declared.size() == 9)             &&
+                        (!declared.empty())                &&
+                        (declared.find("y") == D_NULLPTR)  &&
+                        (again.size() == 1)                &&
+                        (again.find("x")->domain ==
+                             m::expr_domain::integer),
+                        "declarations by name, the last of a name's kept");
+        D_TESTS_EXPECT( (a != D_NULLPTR)                       &&
+                        (a->domain == m::expr_domain::matrix)  &&
+                        (a->rows == 2)                         &&
+                        (a->columns == 2)                      &&
+                        (a->is_square())                       &&
+                        (v != D_NULLPTR)                       &&
+                        (!v->is_square())                      &&
+                        (!declared.find("M")->is_square())     &&
+                        (declared.find("M")->rows == 0)        &&
+                        (m::declare("S", 3, 3).find("S")->is_square()),
+                        "a matrix's shape, square where its rows are its "
+                        "columns, of no shape where none is given");
+        D_TESTS_EXPECT( (m::expr_domain_of(none, "x").domain ==
+                             m::expr_domain::complex)                  &&
+                        (!m::expr_domain_of(none, "x").is_real())      &&
+                        (m::expr_domain_of(declared, "x").is_real())   &&
+                        (m::expr_domain_of(declared, "p").is_real())   &&
+                        (m::expr_domain_of(declared, "n").is_real())   &&
+                        (!m::expr_domain_of(declared, "z").is_real())  &&
+                        (!m::expr_domain_of(declared, "q").is_real())  &&
+                        (m::expr_domain_of(declared, "y").domain ==
+                             m::expr_domain::complex),
+                        "a variable not declared a complex number; real, "
+                        "positive and integer variables real");
+
+        return;
+    }
+
+    // d_tests_known_terms
+    //   what a term is known to be, by its form and the declarations: real,
+    // positive, an integer, or not known, as domain.hpp's banner lists.
+    void
+    d_tests_known_terms()
+    {
+        const m::expr_declarations d = d_tests_declared();
+
+        D_TESTS_EXPECT( (d_tests_known("x", d, true, false, false))    &&
+                        (d_tests_known("p", d, true, true, false))     &&
+                        (d_tests_known("n", d, true, false, true))     &&
+                        (d_tests_known("z", d, false, false, false))   &&
+                        (d_tests_known("y", d, false, false, false))   &&
+                        (d_tests_known("q", d, false, false, false))   &&
+                        (d_tests_known("A", d, false, false, false))   &&
+                        (d_tests_known("2", d, true, true, true))      &&
+                        (d_tests_known("0.5", d, true, true, false))   &&
+                        (d_tests_known("-2", d, true, false, true))    &&
+                        (d_tests_known("pi", d, true, true, false))    &&
+                        (d_tests_known("im", d, false, false, false))  &&
+                        (d_tests_known("jm", d, false, false, false)),
+                        "leaves: by the declarations, numbers by their "
+                        "values, pi and e positive, im and jm not real");
+        D_TESTS_EXPECT( (d_tests_known("x + p", d, true, false, false))  &&
+                        (d_tests_known("p + 1", d, true, true, false))   &&
+                        (d_tests_known("p * pi / 2", d, true, true,
+                                       false))                           &&
+                        (d_tests_known("n * 2 - 1", d, true, false,
+                                       true))                            &&
+                        (d_tests_known("n / 2", d, true, false, false))  &&
+                        (d_tests_known("x ^ 2", d, true, false, false))  &&
+                        (d_tests_known("n ^ 3", d, true, false, true))   &&
+                        (d_tests_known("n ^ (-1)", d, true, false,
+                                       false))                           &&
+                        (d_tests_known("x ^ (1/2)", d, false, false,
+                                       false))                           &&
+                        (d_tests_known("p ^ x", d, true, true, false))   &&
+                        (d_tests_known("x * z", d, false, false, false)),
+                        "the arithmetic of known terms; a power real of an "
+                        "integer exponent, or of a positive base");
+        D_TESTS_EXPECT( (d_tests_known("exp(x)", d, true, true, false))   &&
+                        (d_tests_known("cosh(x)", d, true, true, false))  &&
+                        (d_tests_known("sin(x)", d, true, false, false))  &&
+                        (d_tests_known("sqrt(p)", d, true, true, false))  &&
+                        (d_tests_known("sqrt(x)", d, false, false,
+                                       false))                            &&
+                        (d_tests_known("sqrt(2)", d, true, true, false))  &&
+                        (d_tests_known("sqrt(-2)", d, false, false,
+                                       false))                            &&
+                        (d_tests_known("log(-1)", d, false, false,
+                                       false))                            &&
+                        (d_tests_known("floor(x)", d, true, false,
+                                       true))                             &&
+                        (d_tests_known("abs(n)", d, true, false, true))   &&
+                        (d_tests_known("abs(z)", d, false, false,
+                                       false))                            &&
+                        (d_tests_known("atan2(x, p)", d, true, false,
+                                       false))                            &&
+                        (d_tests_known("sin(x, p)", d, false, false,
+                                       false))                            &&
+                        (d_tests_known("f(x)", d, false, false, false)),
+                        "functions: real of real arguments, sqrt and log "
+                        "of positive ones, sqrt(-2) and log(-1) complex; a "
+                        "wrong arity or an unknown function not known");
+
+        return;
+    }
+
+    // d_tests_simplify_declared
+    //   simplification with declared domains: the identities of real,
+    // positive and integer variables, none of a complex one (S274); a
+    // quaternion declared, and beside one, every factor not known real, in
+    // its place (S376); a matrix declared, in its place, never well formed,
+    // and square where its shape says so (S251); and the handle.
+    void
+    d_tests_simplify_declared()
+    {
+        const m::expr_declarations d = d_tests_declared();
+        const m::expr_declarations none;
+
+        D_TESTS_EXPECT( (d_tests_simplifies_declared("sqrt(x ^ 2)", d,
+                                                     "abs(x)"))           &&
+                        (d_tests_simplifies_declared("sqrt(p ^ 2)", d,
+                                                     "p"))                &&
+                        (d_tests_simplifies_declared("sqrt((x - p) ^ 2)",
+                                                     d, "abs(x - p)"))    &&
+                        (d_tests_simplifies_declared("abs(p)", d, "p"))   &&
+                        (d_tests_simplifies_declared("conj(x)", d, "x"))  &&
+                        (d_tests_simplifies_declared("real(x + 1)", d,
+                                                     "x + 1"))            &&
+                        (d_tests_simplifies_declared("imag(x)", d, "0"))  &&
+                        (d_tests_simplifies_declared("sign(p)", d, "1"))  &&
+                        (d_tests_simplifies_declared("arg(p + pi)", d,
+                                                     "0"))                &&
+                        (d_tests_simplifies_declared("floor(n + 1)", d,
+                                                     "n + 1"))            &&
+                        (d_tests_simplifies_declared("round(2 * n)", d,
+                                                     "2 * n"))            &&
+                        (d_tests_simplifies_declared("ceil(floor(x))", d,
+                                                     "floor(x)")),
+                        "the identities of real, positive and integer "
+                        "variables (S274)");
+        D_TESTS_EXPECT( (d_tests_simplifies_declared("sqrt(z ^ 2)", d,
+                                                     "sqrt(z ^ 2)"))  &&
+                        (d_tests_simplifies_declared("sqrt(y ^ 2)", d,
+                                                     "sqrt(y ^ 2)"))  &&
+                        (d_tests_simplifies_declared("sqrt(x ^ 2)", none,
+                                                     "sqrt(x ^ 2)"))  &&
+                        (d_tests_simplifies_declared("abs(x)", d,
+                                                     "abs(x)"))       &&
+                        (d_tests_simplifies_declared("conj(z)", d,
+                                                     "conj(z)"))      &&
+                        (d_tests_simplifies_declared("imag(y)", d,
+                                                     "imag(y)"))      &&
+                        (d_tests_simplifies_declared("sign(x)", d,
+                                                     "sign(x)"))      &&
+                        (d_tests_simplifies_declared("trunc(x)", d,
+                                                     "trunc(x)"))     &&
+                        (d_tests_simplifies_declared("imag(f(x))", d,
+                                                     "imag(f(x))"))   &&
+                        (d_tests_simplifies_declared("sqrt(x ^ 2, 1)", d,
+                                                     "sqrt(x ^ 2, 1)")),
+                        "none of them of a complex variable, declared or "
+                        "not, nor where the term is not known so; imag of "
+                        "an unknown function's call kept");
+        D_TESTS_EXPECT( (d_tests_simplifies_declared("x * jm + jm * x", d,
+                                                     "2 * x * jm"))       &&
+                        (d_tests_simplifies_declared("x * jm + jm * x",
+                                                     none,
+                                                     "x * jm + jm * x"))  &&
+                        (d_tests_simplifies_declared("z * km - km * z", d,
+                                                     "z * km - km * z"))  &&
+                        (d_tests_simplifies_declared(
+                             "sqrt(-2) * jm + jm * sqrt(-2)", none,
+                             "sqrt((-2)) * jm + jm * sqrt((-2))"))        &&
+                        (d_tests_simplifies_declared(
+                             "sqrt(2) * jm + jm * sqrt(2)", none,
+                             "2 * sqrt(2) * jm"))                         &&
+                        (d_tests_simplifies_declared("q * x + x * q", d,
+                                                     "2 * q * x"))        &&
+                        (d_tests_simplifies_declared("q * y + y * q", d,
+                                                     "q * y + y * q"))    &&
+                        (d_tests_simplifies_declared("q * jm + jm * q", d,
+                                                     "q * jm + jm * q"))  &&
+                        (d_tests_simplifies_declared("q - q", d, "0"))    &&
+                        (d_tests_simplifies_declared("q ^ 0", d, "1"))    &&
+                        (d_tests_simplifies_declared("y * z + z * y", d,
+                                                     "2 * y * z")),
+                        "beside a quaternion, jm or one declared, a factor "
+                        "not known real in its place: a variable real "
+                        "commutes, a complex one does not, nor sqrt(-2); "
+                        "complex numbers commute among themselves "
+                        "(S274, S376)");
+        D_TESTS_EXPECT( (d_tests_simplifies_declared("A * B + B * A", d,
+                                                     "A * B + B * A"))  &&
+                        (d_tests_simplifies_declared("A * B + B * A",
+                                                     none,
+                                                     "2 * A * B"))      &&
+                        (d_tests_simplifies_declared("A * B + A * B", d,
+                                                     "2 * A * B"))      &&
+                        (d_tests_simplifies_declared("A * x + x * A", d,
+                                                     "2 * A * x"))      &&
+                        (d_tests_simplifies_declared("A - A", d,
+                                                     "0 * A"))          &&
+                        (d_tests_simplifies_declared("0 * A", d,
+                                                     "0 * A"))          &&
+                        (d_tests_simplifies_declared("A ^ 0", d,
+                                                     "A ^ 0"))          &&
+                        (d_tests_simplifies_declared("x - x + A", d,
+                                                     "0 + A"))          &&
+                        (d_tests_simplifies_declared("A ^ 1", d, "A"))  &&
+                        (d_tests_simplifies_declared("V ^ 1", d,
+                                                     "V ^ 1"))          &&
+                        (d_tests_simplifies_declared("M ^ 1", d,
+                                                     "M ^ 1")),
+                        "a matrix declared: in its place, never well "
+                        "formed, A ^ 1 = A of a square one alone (S251)");
+        D_TESTS_EXPECT( (m::parse("sqrt(x ^ 2)").simplify(d).str() ==
+                             "abs(x)")             &&
+                        (m::parse("sqrt(x ^ 2)").simplify().str() ==
+                             "sqrt(x ^ 2)")        &&
+                        (m::parse("sqrt(x ^ 2)").simplify(none).str() ==
+                             "sqrt(x ^ 2)")        &&
+                        (m::parse("(").simplify(d).str() ==
+                             m::parse("(").str())  &&
+                        (d_tests_same(m::expr_simplify(m::expr_term(), d),
+                                      m::expr_term())),
+                        "the handle's simplify with declarations, an error "
+                        "passed on, and a term made by default");
+
+        return;
+    }
+
+    // d_tests_magnitude
+    //   |_value|, as a long double: where it is a number, abs of it.
+    bool
+    d_tests_magnitude(
+        const m::value& _value,
+        long double&    _out
+    )
+    {
+        const m::expr_result<m::value> magnitude =
+            m::expr_evaluate(m::expr_call("abs",
+                                          std::vector<m::expr_term>(
+                                              1,
+                                              m::expr_variable("w"))),
+                             m::at("w", _value),
+                             m::expr_context());
+
+        return ( (magnitude.is_ok())           &&
+                 (magnitude.value().to(_out))  &&
+                 (std::isfinite(_out)) );
+    }
+
+    // d_tests_complex_finite
+    //   whether each part of _term has a value at _bindings that is a
+    // boolean, or a number of finite magnitude, a complex one among them.
+    bool
+    d_tests_complex_finite(
+        const m::expr_term&     _term,
+        const m::expr_bindings& _bindings
+    )
+    {
+        const m::expr_result<m::value> answer =
+            m::expr_evaluate(_term, _bindings, m::expr_context());
+        bool                           truth     = false;
+        long double                    magnitude = 0.0L;
+
+        // each operand's parts
+        if (m::expr_is_application(_term))
+        {
+            const std::vector<m::expr_term> operands =
+                m::expr_operands_of(_term);
+
+            for (std::size_t i = 0; i < operands.size(); ++i)
+            {
+                if (!d_tests_complex_finite(operands[i], _bindings))
+                {
+                    return false;
+                }
+            }
+        }
+
+        return ( (answer.is_ok()) &&
+                 ( (answer.value().to(truth)) ||
+                   ( (answer.value().is_number()) &&
+                     (d_tests_magnitude(answer.value(), magnitude)) ) ) );
+    }
+
+    // d_tests_complex_kept
+    //   whether a simplified term's value is _was: the same boolean; the
+    // same number, exactly, where _was is exact; and where it is not, a
+    // number within a billionth of it, relatively, by magnitude.
+    bool
+    d_tests_complex_kept(
+        const m::value&                 _was,
+        const m::expr_result<m::value>& _now
+    )
+    {
+        bool        truth_was = false;
+        bool        truth_now = false;
+        long double size      = 0.0L;
+        long double apart     = 0.0L;
+
+        // no value now
+        if (_now.is_err())
+        {
+            return false;
+        }
+
+        if (_was.to(truth_was))
+        {
+            return ( (_now.value().to(truth_now)) &&
+                     (truth_now == truth_was) );
+        }
+
+        if (_was.is_exact())
+        {
+            return m::internal::expr_same_number(_was, _now.value());
+        }
+
+        const m::expr_result<m::value> difference =
+            m::expr_evaluate(m::expr_application(m::expr_op_kind::sub,
+                                                 m::expr_variable("w"),
+                                                 m::expr_variable("v")),
+                             m::at("w", _was).at("v", _now.value()),
+                             m::expr_context());
+
+        return ( (difference.is_ok())                            &&
+                 (d_tests_magnitude(_was, size))                 &&
+                 (d_tests_magnitude(difference.value(), apart))  &&
+                 (apart <= 1e-9L * std::fmax(1.0L, size)) );
+    }
+
+    // d_tests_domains
+    //   the alphabet of the declared domains: x real, p positive, n an
+    // integer and z complex (d_tests_declared), the arithmetic, pi and e,
+    // and the functions the domains' identities rewrite, with exp and sin.
+    d_tests_alphabet
+    d_tests_domains()
+    {
+        static const char* const     literals[]  = { "0", "1", "2", "3",
+                                                     "0.5", "1.25" };
+        static const char* const     names[]     = { "x", "p", "n", "z" };
+        static const m::expr_op_kind kinds[]     = {
+            m::expr_op_kind::add, m::expr_op_kind::sub, m::expr_op_kind::mul,
+            m::expr_op_kind::div, m::expr_op_kind::pow, m::expr_op_kind::neg,
+            m::expr_op_kind::pos };
+        static const char* const     constants[] = { "pi", "e" };
+        static const char* const     functions[] = { "abs", "sqrt", "conj",
+                                                     "real", "imag", "sign",
+                                                     "arg", "floor", "ceil",
+                                                     "round", "trunc", "exp",
+                                                     "sin" };
+        const d_tests_alphabet       alphabet    = { literals, 6,
+                                                     names, 4,
+                                                     kinds, 7,
+                                                     constants, 2,
+                                                     functions, 13 };
+
+        return alphabet;
+    }
+
+    // d_tests_domain_bindings
+    //   x bound to n / d, n from -4 to 4 and d from 1 to 3; p to n / d, n
+    // from 1 to 9; n to an integer from -4 to 4; and z to a complex number
+    // of two such parts; each in its domain, drawn in turn.
+    m::expr_bindings
+    d_tests_domain_bindings(
+        d_tests_rng& _rng
+    )
+    {
+        const dj_math_imax x_top  = static_cast<dj_math_imax>(_rng.below(9));
+        const dj_math_imax x_down = static_cast<dj_math_imax>(_rng.below(3));
+        const dj_math_imax p_top  = static_cast<dj_math_imax>(_rng.below(9));
+        const dj_math_imax p_down = static_cast<dj_math_imax>(_rng.below(3));
+        const dj_math_imax n      = static_cast<dj_math_imax>(_rng.below(9));
+        const dj_math_imax re     = static_cast<dj_math_imax>(_rng.below(9));
+        const dj_math_imax im     = static_cast<dj_math_imax>(_rng.below(9));
+        const dj_math_imax z_down = static_cast<dj_math_imax>(_rng.below(3));
+        const m::expr_result<m::value> z =
+            m::expr_evaluate(m::expr_parse("u + v * im").value(),
+                             m::at("u", m::value::ratio(re - 4, z_down + 1))
+                                 .at("v", m::value::ratio(im - 4,
+                                                          z_down + 1)),
+                             m::expr_context());
+
+        return m::at("x", m::value::ratio(x_top - 4, x_down + 1))
+                   .at("p", m::value::ratio(p_top + 1, p_down + 1))
+                   .at("n", m::value(n - 4))
+                   .at("z", z.value());
+    }
+
+    // d_tests_simplify_declared_random
+    //   random terms of the declared domains' alphabet, each simplified
+    // with their declarations: no larger; a fixed point; its text, read
+    // back and simplified, written the same; at three random bindings in
+    // the domains, z complex, where each part of the term has a finite
+    // value, the value it had; and some of them rewritten where no
+    // declaration would leave them.
+    void
+    d_tests_simplify_declared_random()
+    {
+        const d_tests_alphabet     alphabet = d_tests_domains();
+        const m::expr_declarations declared = d_tests_declared();
+        d_tests_rng                rng(20261219u);
+        std::size_t                smaller  = 0;
+        std::size_t                fixed    = 0;
+        std::size_t                read     = 0;
+        std::size_t                compared = 0;
+        std::size_t                kept     = 0;
+        std::size_t                complex  = 0;
+        std::size_t                rewrote  = 0;
+
+        // 2,000 terms, up to four operators deep
+        for (unsigned i = 0; i < 2000; ++i)
+        {
+            const m::expr_term                 term       =
+                d_tests_random_term(rng,
+                                    alphabet,
+                                    1 + (i % 4));
+            const m::expr_term                 simplified =
+                m::expr_simplify(term, declared);
+            const m::expr_result<m::expr_term> back       =
+                m::expr_parse(m::expr_render(simplified));
+
+            smaller += ( (dj::size<m::expr_op, m::expr_atom>(simplified) <=
+                          dj::size<m::expr_op, m::expr_atom>(term)) ? 1 : 0 );
+            fixed   += ( (d_tests_same(m::expr_simplify(simplified,
+                                                        declared),
+                                       simplified)) ? 1 : 0 );
+            read    += ( ( (back.is_ok()) &&
+                           (m::expr_render(m::expr_simplify(
+                                back.value(),
+                                declared)) ==
+                                m::expr_render(simplified)) ) ? 1 : 0 );
+            rewrote += ( (!d_tests_same(simplified,
+                                        m::expr_simplify(term))) ? 1 : 0 );
+
+            // three bindings in the domains, each where every part is
+            // finite
+            for (unsigned j = 0; j < 3; ++j)
+            {
+                const m::expr_bindings at = d_tests_domain_bindings(rng);
+                bool                   truth = false;
+
+                if (!d_tests_complex_finite(term, at))
+                {
+                    continue;
+                }
+
+                const m::value was = m::expr_evaluate(term,
+                                                      at,
+                                                      m::expr_context())
+                                         .value();
+
+                ++compared;
+                kept    += ( (d_tests_complex_kept(
+                                  was,
+                                  m::expr_evaluate(simplified,
+                                                   at,
+                                                   m::expr_context()))) ? 1
+                                                                        : 0 );
+                complex += ( ( (!was.to(truth)) &&
+                               (m::expr_is_complex(was)) ) ? 1 : 0 );
+            }
+        }
+
+        D_TESTS_EXPECT( (smaller == 2000)  &&
+                        (fixed == 2000)    &&
+                        (read == 2000),
+                        "2,000 random terms of declared variables "
+                        "simplified: none larger, each a fixed point, its "
+                        "text read back the same");
+        D_TESTS_EXPECT( (compared > 0)      &&
+                        (kept == compared)  &&
+                        (complex > 0),
+                        "at random bindings in the domains, z complex, "
+                        "where each part is finite, each simplified term's "
+                        "value the term's; complex values among them");
+        D_TESTS_EXPECT( (rewrote > 0),
+                        "some terms rewritten by their declarations alone");
 
         return;
     }

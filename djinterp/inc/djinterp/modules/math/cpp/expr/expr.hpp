@@ -14,7 +14,7 @@
 * passes through arithmetic, and comes out where the chain ends: str() is
 * its message, eval its error. try_parse gives the parse as an expr_result,
 * for a caller who branches on it (principle 5: steps that can fail chain
-* through result<T, E>).
+* through DResult<T, E>).
 *   ENTRIES. Each member is a term-level entry's: str() expr_render's, eval
 * expr_evaluate's, compile expr_compile's, subs expr_substitute's, simplify
 * expr_simplify's and diff expr_derivative's; parse and try_parse are
@@ -24,7 +24,9 @@
 * (2f) the entries subs and simplify are: subs("x", t) puts t in place of x,
 * and simplify() folds constants, applies identities and collects like
 * terms (simplify.hpp). Until step 25 (4a), diff gives a handle of
-* expr_derivative's error not_yet. Step 24 (3f), its second part, named
+* expr_derivative's error not_yet; its second part added simplify with
+* declarations, simplify(declare("x", expr_domain::real)), and domain.hpp
+* among the headers this one includes. Step 24 (3f), its second part, named
 * complex.hpp and quaternion.hpp among the headers this one includes, which
 * it had read only through the others. Chunk 47 added compile, a term
 * compiled once for a type, and program.hpp among the headers (S395). Chunk
@@ -40,6 +42,7 @@
 *   Include it, or math.hpp, from C++11, for the whole run-time language:
 * math::parse(text) gives a handle, math::expr, whose members chain, diff,
 * simplify, subs, str and eval<T>; math::try_parse gives a result to branch on.
+* math::declare gives simplify its variables' domains.
 *
 * OPTIONS
 * -------
@@ -58,7 +61,7 @@
 * path:      /inc/djinterp/modules/math/cpp/expr/expr.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -90,6 +93,7 @@ TABLE OF CONTENTS
 #include "./arithmetic.hpp"       // the arithmetic: ^, mod, the functions
 #include "./complex_kind.hpp"     // complex numbers
 #include "./derivative.hpp"       // expr_derivative, expr_gradient
+#include "./domain.hpp"           // expr_declarations, declare
 #include "./evaluate.hpp"         // expr_evaluate, expr_bindings, at
 #include "./expr_common.hpp"      // expr_error, expr_result, expr_syntax
 #include "./function_table.hpp"   // the function and constant tables
@@ -321,7 +325,7 @@ public:
     }
 
     /**
-     * @brief The expression simplified.
+     * @brief The expression simplified, each variable a complex number.
      *
      * @return a handle of expr_simplify's term, or of the error held.
      */
@@ -335,6 +339,29 @@ public:
         }
 
         return expr(expr_simplify(m_term));
+    }
+
+    /**
+     * @brief The expression simplified, its variables of the domains
+     *        declared.
+     *
+     * @param[in] _declared  the variables' domains: declare("x",
+     *                       expr_domain::real), and its at(...) the next.
+     * @return a handle of expr_simplify's term, or of the error held.
+     */
+    D_NODISCARD expr
+    simplify(
+        const expr_declarations& _declared
+    ) const
+    {
+        // an error: passed on
+        if (!m_ok)
+        {
+            return *this;
+        }
+
+        return expr(expr_simplify(m_term,
+                                  _declared));
     }
 
     /**

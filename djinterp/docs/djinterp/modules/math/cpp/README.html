@@ -572,7 +572,7 @@ level, constant expressions from C++14 (chunk 46, S336); made from a
 </tr>
 <tr class="even">
 <td><code>expr/</code></td>
-<td>28</td>
+<td>29</td>
 <td>C++11, empty below</td>
 <td>the run-time expression language (chunks 28 to 36 and 39 to 48):
 every header of Phases 2 to 4 in place, its types whole; numbers,
@@ -630,8 +630,11 @@ header named for what it holds, none of a name another math header has,
 <code>reify.hpp</code>, a compile-time expression made a term of the
 language, <code>math::reify(e)</code>, its variables x, y, z and t or
 the names given, its integral constants exact, so that a reified
-derivative simplifies (chunk 59, step 32, S456 to S461); the rest
-stubs</td>
+derivative simplifies (chunk 59, step 32, S456 to S461); declared
+domains, <code>domain.hpp</code>, a variable of simplification a complex
+number unless declared real, positive, an integer, a quaternion or a
+matrix of a shape, and the identities true of each (chunk 94, step 25's
+second part, S661 to S667); the rest stubs</td>
 </tr>
 </tbody>
 </table>
@@ -948,7 +951,8 @@ arithmetic of <code>arithmetic.hpp</code> and the relations and logic of
 <code>logic.hpp</code>), to a program run many times
 (<code>program.hpp</code>), and to text (<code>render.hpp</code>);</li>
 <li>the rewrites (<code>substitute.hpp</code>,
-<code>simplify.hpp</code>, and Phase 4's
+<code>simplify.hpp</code>, with the declared domains of
+<code>domain.hpp</code>, and Phase 4's
 <code>derivative.hpp</code>);</li>
 <li>the handle, <code>math::expr</code> (<code>expr.hpp</code>, which
 includes every header but <code>reify.hpp</code>).</li>
@@ -2554,6 +2558,28 @@ chunk 91's tip, line for line, and its zip stands as delivered. Over
 main's units every text gives the term or the error it gave, and every
 test its count (S659). Chunk 92's zip and chunk 93's, its pages, wait
 for the first window after 0.9.0 (S660).</p>
+<p><strong>Declared domains.</strong> Chunk 94 (S661 to S667), step 25's
+second part (4a). The owner's word of 2026.12.19 at 20:13, "onto the
+next chunk!", took chunks 92's and 93's decisions.
+<code>expr/domain.hpp</code>, new, gives a variable of simplification
+its domain by name, as bindings give values:
+<code>declare("x", expr_domain::real).at("A", 2, 2)</code>, read by
+<code>expr_simplify(term, declarations)</code> and
+<code>expr::simplify(declarations)</code> and by no fold (S661). A
+variable not declared is a complex number (S274), so that beside a
+quaternion it keeps its place, as im does: x * jm + jm * x stays, and is
+2 * x * jm of an x declared real (S662). Beside a quaternion, a factor
+commutes only where it is known real by its form, which mends a fault of
+chunk 45's, sqrt(-2) * jm + jm * sqrt(-2), 0, made 2 * sqrt(-2) * jm
+(S663). A variable declared real, positive or an integer takes the
+identities true there: sqrt(x ^ 2) is |x| of a real x and x of a
+positive one, conj, real and imag of a real, sign and arg of a positive,
+and the roundings of an integer (S664). A quaternion declared keeps its
+place as jm does, and a matrix as a literal does, never well formed, A ^
+1 being A where it is declared square (S665; S251 and S376 done). The
+face test checks each, and 2,000 random terms of declared variables keep
+their values at bindings in their domains, complex ones among them
+(S666). Its zip goes after chunk 93's (S667).</p>
 <p><strong>Decimal text.</strong> <code>decimal.h</code> reads a decimal
 number of any length as the nearest <code>float</code>,
 <code>double</code> or <code>long double</code>, ties to even, whatever
@@ -3321,6 +3347,12 @@ v2's parser, step 25's first part</td>
 2026.12.19 (17:08): chunks 88 to 91 in it; chunk 93, chunk 92 laid over
 it</td>
 </tr>
+<tr class="odd">
+<td>2026.12.19</td>
+<td>"onto the next chunk!" (20:13): chunks 92's and 93's decisions as
+recommended, 233 to 239; chunk 94, declared domains, step 25's second
+part</td>
+</tr>
 </tbody>
 </table>
 <hr />
@@ -3408,13 +3440,14 @@ after chunk 88's (S645), and chunk 90's after chunk 89's (S651), and
 chunk 91's after chunk 90's (S653), and chunk 92's after chunk 91's
 (S658). Chunks 88 to 91 are in his main of 2026.12.19,
 <code>ec8e420ee</code>; chunk 92's zip lies over it as delivered, and
-chunk 93's after chunk 92's (S660). From 2026.11.18 the lane's notes and
-deliveries go out once a day. From 2026.11.26 the module's documents are
-HTML pages in <code>docs/djinterp/modules/math/cpp/</code>, as the
-owner's rule on file kinds has them; the lane keeps their Markdown with
-its records and writes each page from it by pandoc and the tree's hyphen
-pass, as his conversion did, the pages of his main coming out byte for
-byte (S510).</p>
+chunk 93's after chunk 92's (S660), and chunk 94's after chunk 93's
+(S667). From 2026.11.18 the lane's notes and deliveries go out once a
+day. From 2026.11.26 the module's documents are HTML pages in
+<code>docs/djinterp/modules/math/cpp/</code>, as the owner's rule on
+file kinds has them; the lane keeps their Markdown with its records and
+writes each page from it by pandoc and the tree's hyphen pass, as his
+conversion did, the pages of his main coming out byte for byte
+(S510).</p>
 <p>Outside <code>modules/math/cpp/</code>, <code>modules/math/c/</code>
 and their tests, this lane changed:</p>
 <ul>

@@ -81,6 +81,11 @@
 *   - 4a's first part (step 25): the parser on expression core v2, terms
 *     nested past its depth guard's default, each error where the language
 *     always placed it, and a chain's shared operand;
+*   - 4a's second part: declared domains, the declarations, what a term is
+*     known to be by its form, simplification of declared variables, a
+*     variable not declared a complex number, and 2,000 random terms of
+*     them, their values kept at bindings in their domains, complex ones
+*     among them;
 *   - every stub of a later step: the answer its contract names until its
 *     step, the error not_yet with its message;
 *   - each entry's type, by static assertion.
@@ -116,6 +121,8 @@
 #include "../../../../../../inc/djinterp/modules/math/cpp/expr/complex_kind.hpp"
 // expr_derivative
 #include "../../../../../../inc/djinterp/modules/math/cpp/expr/derivative.hpp"
+// expr_declarations, declare, expr_known_real
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/domain.hpp"
 // expr_evaluate, expr_bindings
 #include "../../../../../../inc/djinterp/modules/math/cpp/expr/evaluate.hpp"
 // math::expr, parse
@@ -174,12 +181,13 @@
 
 
 // D_TESTS_MODULE_READ
-//   1 where each of math/expr/'s twenty-six headers was read: at every
+//   1 where each of math/expr/'s twenty-seven headers was read: at every
 // level, as each defines its guard before its floor.
 #if ( defined(DJINTERP_MATH_EXPR_ANTIDERIVATIVE_HPP)          &&               \
       defined(DJINTERP_MATH_EXPR_ARITHMETIC_HPP)              &&               \
       defined(DJINTERP_MATH_EXPR_COMPLEX_KIND_HPP)            &&               \
       defined(DJINTERP_MATH_EXPR_DERIVATIVE_HPP)              &&               \
+      defined(DJINTERP_MATH_EXPR_DOMAIN_HPP)                  &&               \
       defined(DJINTERP_MATH_EXPR_EVALUATE_HPP)                &&               \
       defined(DJINTERP_MATH_EXPR_EXPR_HPP)                    &&               \
       defined(DJINTERP_MATH_EXPR_EXPR_COMMON_HPP)             &&               \
@@ -221,7 +229,7 @@ namespace
     d_tests_module()
     {
         D_TESTS_EXPECT( (D_TESTS_MODULE_READ == 1),
-                        "the module's twenty-three headers read");
+                        "the module's twenty-seven headers read");
 
         d_tests_errors();
         d_tests_tokens();
@@ -264,6 +272,10 @@ namespace
         d_tests_simplify_products();
         d_tests_simplify_values();
         d_tests_simplify_random();
+        d_tests_declarations();
+        d_tests_known_terms();
+        d_tests_simplify_declared();
+        d_tests_simplify_declared_random();
         d_tests_rewrites();
         d_tests_matrices();
         d_tests_parse_literals();
@@ -312,7 +324,7 @@ namespace
     d_tests_module()
     {
         D_TESTS_EXPECT( (D_TESTS_MODULE_READ == 1),
-                        "the module's twenty-three headers read");
+                        "the module's twenty-seven headers read");
 
         return;
     }

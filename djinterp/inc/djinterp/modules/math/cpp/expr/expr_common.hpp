@@ -15,8 +15,8 @@
 *                       arithmetic.hpp's arithmetic and logic.hpp's
 *                       relations and logic; program.hpp, a term compiled
 *                       once for a type; render.hpp, to text
-*     5. the rewrites   substitute.hpp, simplify.hpp; Phase 4's
-*                       derivative.hpp
+*     5. the rewrites   substitute.hpp, simplify.hpp, with domain.hpp's
+*                       declared domains; Phase 4's derivative.hpp
 *     6. the handle     expr.hpp: math::expr, which includes every header
 *                       but reify.hpp.
 * Beside them stand Phase 3's kinds, complex_kind.hpp, quaternion_kind.hpp
