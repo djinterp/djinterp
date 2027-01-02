@@ -26,10 +26,11 @@
 * construction at the boundary); the handle is the canonical type
 * for storage, recursion, late binding, and protocol participation.
 *
-*   PROTOCOLS.  The four protocol specialisations live on parser<R, E>
-* (the handle), at djinterp:: scope.  Static CRTP expressions can use
-* the named free-function combinators in combinators.hpp directly;
-* protocol entry points (monad_bind, alternative_choice, the pipeline
+*   PROTOCOLS.  parser<R, E> (the handle) specialises the monad and the
+* alternative, at djinterp:: scope, and is a functor, an applicative and a
+* selective by the bridges those protocols have for every monad.  Static CRTP
+* expressions can use the named free-function combinators in combinators.hpp
+* directly; protocol entry points (monad_bind, alternative_choice, the pipeline
 * combinators) are reached through the handle.
 *
 * CONTENTS
@@ -43,7 +44,7 @@
 *         parser_state_type               alphabet
 *   VI.   parser<R, E>                    type-erasing handle
 *   VII.  monad_traits<parser<R, E>>      Monad instance
-*   VIII. applicative_traits<...>         Applicative
+*   VIII. (applicative)                  by the core's monad bridge
 *   IX.   alternative_traits<...>         Alternative — PEG ordered choice
 *   X.    operator|  /  pipe              syntactic sugar over the protocols
 *
@@ -65,7 +66,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/parser/parser.hpp
 * link(s):   ch-parsing.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSE_PARSER_HPP
@@ -176,13 +177,13 @@ protected:
         const DParserExpr&
     ) = default;
     DParserExpr(
-        DParserExpr&&
+        DParserExpr &&
     ) = default;
     DParserExpr& operator=(
         const DParserExpr&
     ) = default;
     DParserExpr& operator=(
-        DParserExpr&&
+        DParserExpr &&
     ) = default;
 };
 
@@ -330,7 +331,7 @@ NS_INTERNAL
     template<typename A,
              typename B,
              bool     BothParsers = ( is_parser<A>::value &&
-                                       is_parser<B>::value ),
+                                      is_parser<B>::value ),
              typename = void>
     struct parsers_compatible_helper : std::false_type
     {};
@@ -475,10 +476,10 @@ NS_END  // parse
 
 // ================================================================
 //  VII.  monad_traits<parser<R, E>>
-//  VIII. applicative_traits<parser<R, E>>
+//  VIII. the applicative, by the core's monad bridge
 //  IX.   alternative_traits<parser<R, E>>
 // ================================================================
-//   The four protocol specialisations live at djinterp:: scope —
+//   The two protocol specialisations live at djinterp:: scope —
 // the same namespace as the primary templates — so the parse::
 // namespace closes above and reopens below.  These instances act on
 // the erased handle; CRTP expressions reach the protocols either by
@@ -552,78 +553,11 @@ struct monad_traits<parse::DParser<Result, Element>>
     }
 };
 
-// applicative_traits<parser<R, E>>
-//   specialisation: parser is an Applicative.  pure is the monad's
-// unit; ap runs the function-producing parser, then the value-
-// producing parser, and applies the former to the latter — both run
-// in sequence, threading the residual via the state.
-template<typename Result,
-         typename Element>
-struct applicative_traits<parse::DParser<Result, Element>>
-{
-    using is_specialized = std::true_type;
-    using value_type     = Result;
-
-    template<typename U>
-    using rebind = parse::DParser<U, Element>;
-
-    // pure
-    //   lifts a value into the parser applicative.  Equivalent to
-    // monad_traits::unit.
-    static
-    parse::DParser<Result, Element> pure(
-        Result _value
-    )
-    {
-        return monad_traits<
-                   parse::DParser<Result, Element>
-               >::unit(static_cast<Result&&>(_value));
-    }
-
-    // ap
-    //   applicative apply.  Runs the function-parser, then the
-    // value-parser, and combines them.  Either failure short-
-    // circuits to the error.
-    template<typename Pf>
-    static
-    auto ap(
-        const Pf&                             _pf,
-        const parse::DParser<Result, Element>& _pa
-    ) -> parse::DParser<
-           typename std::decay<
-               decltype(std::declval<typename Pf::result_type>()(
-                            std::declval<Result>()))>::type,
-           Element>
-    {
-        using fn_type     = typename Pf::result_type;
-        using out_type    =
-            typename std::decay<decltype(
-                std::declval<fn_type>()(
-                    std::declval<Result>()))>::type;
-        using state_type  = parse::DParseState<Element>;
-        using output_type = parse::DParseResult<out_type>;
-
-        return parse::DParser<out_type, Element>(
-            [_pf, _pa](state_type& _state) -> output_type
-            {
-                parse::DParseResult<fn_type> rf = _pf.parse(_state);
-
-                if (!rf.ok())
-                {
-                    return output_type(rf.error());
-                }
-
-                parse::DParseResult<Result> ra = _pa.parse(_state);
-
-                if (!ra.ok())
-                {
-                    return output_type(ra.error());
-                }
-
-                return output_type(rf.value()(ra.value()));
-            });
-    }
-};
+// A parser has no applicative_traits of its own: the core's bridge makes every
+// monad an applicative (functional/applicative.hpp), with pure the monad's
+// unit and ap a bind of the function's parser, then a map of the value's, in
+// that order. One here as well would be a second match for the same type, and
+// every use of pure, ap or lift_a2 on a parser ambiguous.
 
 // alternative_traits<parser<R, E>>
 //   specialisation: parser is an Alternative.  empty() always fails;

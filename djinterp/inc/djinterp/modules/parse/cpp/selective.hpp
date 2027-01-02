@@ -65,7 +65,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/selective.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -95,7 +95,6 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <functional>   // std::function
 #include <type_traits>  // std::enable_if, std::decay, std::true_type
 #include <utility>      // std::declval
 // djinterp
@@ -232,12 +231,15 @@ bool operator!=(
 //     template<typename U> using rebind = F<U>;
 //
 //     // select : F<either<L, R>> -> F<L -> R> -> F<R>
-//     template<typename L, typename R, typename FunctionEffect>
+//     template<typename DiscEffect, typename FunctionEffect>
 //     static F<R> select(
-//         const F<either<L, R>>& fab,
-//         const FunctionEffect&   ff
+//         const DiscEffect&     disc,
+//         const FunctionEffect& handler
 //     );
 //
+//   select is called with its two effects alone, so it reads L and R from the
+// discriminant's value type, DEither<L, R>: a parameter spelled as a rebind of
+// F would leave nothing to deduce them from.
 //   The second template parameter is a SFINAE hook so a monad-to-
 // selective bridge can supply the protocol for every Monad without
 // per-type specialisation.  The primary is left undefined so use
@@ -326,37 +328,45 @@ struct selective_traits<
     using rebind = typename monad_rebind<Monad, U>::type;
 
     // select
-    //   selective select via monadic bind.
-    template<typename L,
-             typename R,
+    //   function: select by monadic bind. The handler is run where the
+    // discriminant is Left, and there alone. L and R are the discriminant's
+    // own, and the handler's value is anything that takes an L and gives what
+    // an R is made from.
+    template<typename DiscEffect,
              typename FunctionEffect>
     static
-    typename monad_rebind<Monad, R>::type select(
-        const typename monad_rebind< Monad, DEither<L, R>>::type& _disc,
-        const FunctionEffect&                                    _handler
+    typename monad_rebind<
+        DiscEffect,
+        typename monad_value_type<DiscEffect>::type::right_type>::type
+    select(
+        const DiscEffect&     _disc,
+        const FunctionEffect& _handler
     )
     {
-        using r_effect = typename monad_rebind<Monad, R>::type;
+        using either_t   = typename monad_value_type<DiscEffect>::type;
+        using left_t     = typename either_t::left_type;
+        using right_t    = typename either_t::right_type;
+        using function_t = typename monad_value_type<FunctionEffect>::type;
+        using r_effect   = typename monad_rebind<DiscEffect, right_t>::type;
 
         return ::djinterp::monad_bind(
             _disc,
-            [_handler](const DEither<L, R>& _e) -> r_effect
+            [_handler](const either_t& _either) -> r_effect
             {
-                if (_e.is_right())
+                // a Right is the answer, and the handler is not run
+                if (_either.is_right())
                 {
-                    return ::djinterp::pure<r_effect>(
-                        _e.right_value());
+                    return ::djinterp::pure<r_effect>(_either.right_value());
                 }
 
-                L l_val = _e.left_value();
+                const left_t left = _either.left_value();
 
                 return ::djinterp::monad_bind(
                     _handler,
-                    [l_val](const std::function<R(L)>& _fn)
-                        -> r_effect
+                    [left](const function_t& _function) -> r_effect
                     {
                         return ::djinterp::pure<r_effect>(
-                            _fn(l_val));
+                            static_cast<right_t>(_function(left)));
                     });
             });
     }
@@ -376,13 +386,15 @@ D_NODISCARD
 auto selective_select(
     const DiscEffect&     _disc,
     const FunctionEffect& _handler
-) -> decltype(selective_traits<DiscEffect>::select( _disc, _handler))
+) -> decltype(selective_traits<DiscEffect>::select(_disc,
+                                                    _handler))
 {
     static_assert(is_selective<DiscEffect>::value,
                   "selective_select: DiscEffect must be a "
                   "registered selective");
 
-    return selective_traits<DiscEffect>::select(_disc, _handler);
+    return selective_traits<DiscEffect>::select(_disc,
+                                                _handler);
 }
 
 
@@ -407,47 +419,49 @@ auto selective_branch(
 ) -> typename monad_rebind<
        DiscEffect,
        typename std::decay<
-           decltype(std::declval<typename LeftEffect::value_type>()(
-                        std::declval<
-                            typename DiscEffect::value_type::left_type>()))
-           >::type>::type
+           decltype(std::declval<
+                        const typename monad_value_type<LeftEffect>::type&>()(
+               std::declval<
+                   const typename monad_value_type<
+                       DiscEffect>::type::left_type&>()))>::type>::type
 {
-    using disc_value = typename DiscEffect::value_type;
-    using L = typename disc_value::left_type;
-    using R = typename disc_value::right_type;
-    using C = typename std::decay<decltype(
-        std::declval<typename LeftEffect::value_type>()(
-            std::declval<L>()))>::type;
-    using either_RC  = DEither<R, C>;
-    using mid_effect =
-        typename monad_rebind<DiscEffect, either_RC>::type;
+    using disc_value = typename monad_value_type<DiscEffect>::type;
+    using left_t     = typename disc_value::left_type;
+    using right_t    = typename disc_value::right_type;
+    using function_t = typename monad_value_type<LeftEffect>::type;
+    using out_t      = typename std::decay<
+        decltype(std::declval<const function_t&>()(
+            std::declval<const left_t&>()))>::type;
+    using either_t   = DEither<right_t, out_t>;
+    using mid_effect = typename monad_rebind<DiscEffect, either_t>::type;
 
-    // First pass: bind on _disc, route Left through _fl into
-    // Right(C), and Right(r) into Left(r) for the next select.
-    mid_effect mid = ::djinterp::monad_bind(
+    // first, the Left arm: its handler's answer is a Right, and a Right of the
+    // discriminant's goes on as a Left, for the select below
+    const mid_effect mid = ::djinterp::monad_bind(
         _disc,
-        [_fl](const disc_value& _e) -> mid_effect
+        [_fl](const disc_value& _either) -> mid_effect
         {
-            if (_e.is_left())
+            // the Right arm's value waits for its handler
+            if (_either.is_right())
             {
-                L l_val = _e.left_value();
-
-                return ::djinterp::monad_bind(
-                    _fl,
-                    [l_val](const std::function<C(L)>& _fn)
-                        -> mid_effect
-                    {
-                        return ::djinterp::pure<mid_effect>(
-                            either_RC::right(_fn(l_val)));
-                    });
+                return ::djinterp::pure<mid_effect>(
+                    either_t::left(_either.right_value()));
             }
 
-            return ::djinterp::pure<mid_effect>(
-                either_RC::left(_e.right_value()));
+            const left_t left = _either.left_value();
+
+            return ::djinterp::monad_bind(
+                _fl,
+                [left](const function_t& _function) -> mid_effect
+                {
+                    return ::djinterp::pure<mid_effect>(
+                        either_t::right(_function(left)));
+                });
         });
 
-    // Second pass: select on mid with _fr.
-    return selective_select(mid, _fr);
+    // then the Right arm, by its own handler
+    return selective_select(mid,
+                            _fr);
 }
 
 // selective_if_s
@@ -471,7 +485,13 @@ auto selective_if_s(
         _cond,
         [_then, _else](bool _b) -> ThenEffect
         {
-            return _b ? _then : _else;
+            // one effect or the other, never both
+            if (_b)
+            {
+                return _then;
+            }
+
+            return _else;
         });
 }
 
@@ -493,6 +513,7 @@ auto selective_when_s(
         _cond,
         [_eff](bool _b) -> r_effect
         {
+            // the effect runs, and its value is let go
             if (_b)
             {
                 return ::djinterp::monad_bind(

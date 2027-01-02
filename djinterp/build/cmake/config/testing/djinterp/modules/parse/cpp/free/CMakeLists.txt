@@ -5,15 +5,13 @@
 #   Builds free_tests from the runner in this directory and the section
 # translation units of tests/djinterp/modules/parse/cpp/free/
 # (free_tests_*.cpp), in the whole project's build, as the other C++ parse
-# leaves under this aggregate are. The selective block's two tests stay
-# behind DJINTERP_FREE_TESTS_SELECTIVE_BRIDGE_FIXED until the selective
-# stratum's monad bridge is fixed.
+# leaves under this aggregate are.
 #
 #
 # path:      /build/cmake/config/testing/djinterp/modules/parse/cpp/free/CMakeLists.txt
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.18
-#                                                            revised: 2026.11.18
+#                                                            revised: 2026.12.30
 #*******************************************************************************
 
 set(_tests_dir "${DJINTERP_TESTS_ROOT}/djinterp/modules/parse/cpp/free")
