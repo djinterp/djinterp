@@ -72,7 +72,7 @@
 * path:      /inc/djinterp/c/log/log.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -539,7 +539,7 @@ d_log_sink(
  * @note In JSON lines and OTLP, a text that isn't valid UTF-8 is as
  *       log.json_utf8 says: replaced, or the record refused whole before
  *       anything of it is written, which counts as a failure and leaves the
- *       stream able to take the next.
+ *       stream able to take the next. A text record is never refused.
  *
  * @param[in,out] _record  the record.
  * @return 0 when written; 1 when the destination failed, or the record was
@@ -675,6 +675,10 @@ struct dj_log_writer
 /**
  * @brief The text writer: one line a record: time, level, code, body, then the
  *        facts as key=value.
+ *
+ * @note A control character in the body, a line break among them, is written
+ *       as JSON escapes it, \n or \u001b, as in a fact's quotes, so that no
+ *       text a program logs starts a line of its own or commands a terminal.
  *
  * @return the writer; null where D_CFG_LOG_FORMATS leaves it out.
  */

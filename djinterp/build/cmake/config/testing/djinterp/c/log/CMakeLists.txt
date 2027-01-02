@@ -13,6 +13,9 @@
 #     - c_log_contracts_tests: each of log.h's and log_options.h's functions
 #       held to its header, null and edge arguments among them; the same
 #       units, and event's djin, its own runner.
+#     - c_log_lines_contracts_tests: whatever a record holds, one line of it
+#       from each of the log's own writers, over random records too; the
+#       same units, its own runner.
 #     - c_log_own_hash_tests: the same suite and units built with a hash of
 #       the suite's own for the codes' keys (D_CFG_EVENT_KEY_HASH), and the
 #       keys always compared (D_CFG_EVENT_KEY_CHECK 2).
@@ -20,7 +23,7 @@
 #
 # path:      /build/cmake/config/testing/djinterp/c/log/CMakeLists.txt
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-#                                                            revised: 2026.12.23
+#                                                            revised: 2026.12.29
 # =============================================================================
 
 set(_tests_dir "${DJINTERP_TESTS_ROOT}/djinterp/c/log")
@@ -66,6 +69,16 @@ djinterp_add_test_executable(c_log_contracts_tests
     LIBRARIES djinterp_c_filesys)
 
 target_link_libraries(c_log_contracts_tests PRIVATE Threads::Threads)
+
+djinterp_add_test_executable(c_log_lines_contracts_tests
+    SOURCES
+        "${CMAKE_CURRENT_SOURCE_DIR}/log_lines_contracts_tests_runner.c"
+        "${_tests_dir}/log_lines_contracts_tests.c"
+        ${_log_units}
+    INCLUDES  "${_tests_dir}"
+    LIBRARIES djinterp_c_filesys)
+
+target_link_libraries(c_log_lines_contracts_tests PRIVATE Threads::Threads)
 
 djinterp_add_test_executable(c_log_own_hash_tests
     SOURCES
