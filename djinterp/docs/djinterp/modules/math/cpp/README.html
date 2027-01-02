@@ -689,8 +689,8 @@ functions keeping <code>d_</code>.</p>
 clang++, plain and testing, at every rung from that one to C++26. Every
 header not on the ladder's known list
 (<code>scripts/ci/ladder_known.txt</code>) passes all of them.</p>
-<p>Tests: 29 C harnesses (<code>tests/djinterp/modules/math/c/</code>,
-each in its header's submodule folder since chunk 79) and 46 face tests
+<p>Tests: 30 C harnesses (<code>tests/djinterp/modules/math/c/</code>,
+each in its header's submodule folder since chunk 79) and 47 face tests
 (<code>tests/djinterp/modules/math/cpp/</code>), one of them for
 <code>parse/expression/</code>, one for the lazy type (chunk 60), five
 for the compile-time core (chunks 53, 56 and 58), one for the bridge
@@ -2832,6 +2832,18 @@ numbers, found without a derivative (S762). The face test gains section
 the language, whose headers make a compiler work for a minute and a
 half; then a node for a binding call in the parser's shared core, as he
 ruled on S729.</p>
+<p><strong>After <code>&lt;windows.h&gt;</code>.</strong> Chunk 105
+(S765 to S767). The module compiles whatever a system header made a
+macro of before it: none of its names is <code>near</code>,
+<code>far</code>, <code>small</code>, <code>hyper</code>,
+<code>interface</code>, <code>pascal</code> or <code>cdecl</code>, and
+each <code>min</code> and <code>max</code> is called in parentheses, so
+that a program needs no <code>NOMINMAX</code> for it.
+<code>t_macro_names</code> and <code>t_macro_names_face</code> hold it
+to that on every system. The same chunk mends the complex
+<code>exp</code>, <code>sinh</code>, <code>cosh</code>, <code>sin</code>
+and <code>cos</code> where one part is near the least value and the
+other past the overflow, and a power's zero beside an infinity.</p>
 <p><strong>Decimal text.</strong> <code>decimal.h</code> reads a decimal
 number of any length as the nearest <code>float</code>,
 <code>double</code> or <code>long double</code>, ties to even, whatever

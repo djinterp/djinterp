@@ -53,7 +53,7 @@
 * path:      /inc/djinterp/modules/math/cpp/expr/numeric.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -388,7 +388,7 @@ NS_INTERNAL
             }
 
             // a NaN or an infinity: the arithmetic's own answer
-            if (!(std::fabs(row[k]) <= std::numeric_limits<Type>::max()))
+            if (!(std::fabs(row[k]) <= (std::numeric_limits<Type>::max)()))
             {
                 _answer = row[k];
 
@@ -501,7 +501,7 @@ NS_INTERNAL
                                          ? _step
                                          : expr_scale_of(_x) / Type(8.0) );
         std::vector<Type> table(ntab * ntab, Type(0.0));
-        Type              error  = std::numeric_limits<Type>::max();
+        Type              error  = (std::numeric_limits<Type>::max)();
         Type              answer = Type(0.0);
 
         table[0] = (_f(_x + h) - _f(_x - h)) / (Type(2.0) * h);
@@ -599,7 +599,7 @@ expr_integrate(
 
     internal::expr_numeric_function<Type> f = made.value();
     const Type                            limit =
-        std::numeric_limits<Type>::max();
+        (std::numeric_limits<Type>::max)();
 
     // a bound not finite: a NaN
     if ( (!(std::fabs(_from) <= limit)) ||

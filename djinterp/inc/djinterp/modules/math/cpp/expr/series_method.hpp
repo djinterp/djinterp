@@ -55,7 +55,7 @@
 * path:      /inc/djinterp/modules/math/cpp/expr/series_method.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -133,7 +133,7 @@ NS_INTERNAL
         bool
         found() const
         {
-            return (error <= std::numeric_limits<long double>::max());
+            return (error <= (std::numeric_limits<long double>::max)());
         }
 
         // take

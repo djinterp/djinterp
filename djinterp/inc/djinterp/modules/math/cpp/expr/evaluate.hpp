@@ -218,7 +218,7 @@
 * path:      /inc/djinterp/modules/math/cpp/expr/evaluate.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -1727,7 +1727,7 @@ NS_INTERNAL
                  (_term.to(b))                      &&
                  (next.to(c))                       &&
                  (std::fabs(c) <=
-                      std::numeric_limits<long double>::max()) )
+                      (std::numeric_limits<long double>::max)()) )
             {
                 const value lost = error +
                                    ( (std::fabs(a) >= std::fabs(b))

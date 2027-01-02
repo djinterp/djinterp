@@ -38,7 +38,7 @@
 * path:      /inc/djinterp/modules/math/cpp/expr/pair.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -205,10 +205,10 @@ NS_INTERNAL
         const expr_pair& _b
     ) D_NOEXCEPT
     {
-        const double high = _a.z.high - _b.z.high;
-        const double gap  = high + (_a.z.low - _b.z.low);
-        const double near = std::fabs(_a.z.high) *
-                            (1.0 / 19342813113834066795298816.0);
+        const double high  = _a.z.high - _b.z.high;
+        const double gap   = high + (_a.z.low - _b.z.low);
+        const double least = std::fabs(_a.z.high) *
+                             (1.0 / 19342813113834066795298816.0);
 
         // a NaN, or an infinity, whose difference may be one
         if ( (!expr_pair_finite(_a.z.high)) ||
@@ -219,8 +219,8 @@ NS_INTERNAL
                      (_a.z.high == _b.z.high)   ? 0  : 2 );
         }
 
-        return ( (std::fabs(gap) <= near) ? 0 :
-                 (gap < 0.0)              ? -1 : 1 );
+        return ( (std::fabs(gap) <= least) ? 0 :
+                 (gap < 0.0)               ? -1 : 1 );
     }
 
 NS_END  // internal
@@ -605,20 +605,20 @@ NS_INTERNAL
         const expr_pair& _x
     )
     {
-        const double high = _x.z.high;
-        const float  near = static_cast<float>(high);
-        const double gap  = high - static_cast<double>(near);
+        const double high    = _x.z.high;
+        const float  nearest = static_cast<float>(high);
+        const double gap     = high - static_cast<double>(nearest);
 
         // none, or no number, or a high part that is a float
         if ( (!expr_pair_finite(gap))  ||
              (gap == 0.0)              ||
              (_x.z.low == 0.0) )
         {
-            return near;
+            return nearest;
         }
 
-        const float next = ( (gap > 0.0) ? d_math_next_up_f(near)
-                                         : d_math_next_down_f(near) );
+        const float next = ( (gap > 0.0) ? d_math_next_up_f(nearest)
+                                         : d_math_next_down_f(nearest) );
 
         // halfway between two, on the other one's side
         if ( (std::fabs(static_cast<double>(next) - high) ==
@@ -628,7 +628,7 @@ NS_INTERNAL
             return next;
         }
 
-        return near;
+        return nearest;
     }
 NS_END  // internal
 #endif  // D_INTERNAL_MATH_EXPR_PAIRS
@@ -686,7 +686,7 @@ NS_INTERNAL
             const Work& _x
         )
         {
-            return (std::fabs(_x) <= std::numeric_limits<Work>::max());
+            return (std::fabs(_x) <= (std::numeric_limits<Work>::max)());
         }
 
         static Work

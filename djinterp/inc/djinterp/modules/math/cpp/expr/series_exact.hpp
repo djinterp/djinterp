@@ -38,7 +38,7 @@
 * path:      /inc/djinterp/modules/math/cpp/expr/series_exact.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -966,12 +966,12 @@ NS_INTERNAL
         value&               _out
     )
     {
-        const dj_math_imax far = static_cast<dj_math_imax>(1) << 32;
+        const dj_math_imax most = static_cast<dj_math_imax>(1) << 32;
         expr_series_sum    pieces;
         value              sum(0);
 
-        if ( (_from > far)   ||
-             (_from < -far)  ||
+        if ( (_from > most)   ||
+             (_from < -most)  ||
              (!expr_series_pieces(_body, _index, _bindings, pieces)) )
         {
             return false;

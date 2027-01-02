@@ -22,7 +22,7 @@
 * path:      /tests/djinterp/modules/math/cpp/t_macro_names_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 // std
 //   each the module or the parts of djinterp under it include, by level: read
@@ -38,6 +38,7 @@
 #include <cstdio>      // std::printf
 #include <cstdlib>     // std::malloc
 #include <cstring>     // std::memcpy
+#include <deque>       // std::deque
 #include <functional>  // std::less
 #include <iomanip>     // std::setw
 #include <ios>         // std::ios_base
@@ -55,6 +56,7 @@
 #include <vector>      // std::vector
 #if (__cplusplus >= 201103L)
     #include <array>             // std::array
+    #include <atomic>            // std::atomic
     #include <initializer_list>  // std::initializer_list
     #include <system_error>      // std::errc
     #include <tuple>             // std::tuple

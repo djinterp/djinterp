@@ -165,8 +165,8 @@
   </style>
 </head>
 <body>
-<h1 id="djinterp-math-the-lanes-decisions-s1-to-s764">djinterp math: the
-lane's decisions, S1 to S764</h1>
+<h1 id="djinterp-math-the-lanes-decisions-s1-to-s767">djinterp math: the
+lane's decisions, S1 to S767</h1>
 <p>Every decision the math lane has taken, in the words of the record
 that took it, with the alternative it set aside. The numbers run across
 the lane's records from S1 (slice 3, 2026.10.08); each record's section
@@ -347,11 +347,12 @@ accuracy and those exact sums, which stand by his rulings of the same
 day at 18:05: ten as recommended, S747 and S749 each with his note; S745
 as B, with his note, a tighter tolerance by default; and S748 as B,
 piecewise's branches not taken not computed. S753 to S764 are chunk
-104's, limits by rules and Taylor coefficients of either kind, open. His
-word of 2026.11.14 on the language's names, which kept them flat in
-<code>djinterp::math</code>, is S397's. Where a later decision changes
-an earlier one, the later one says so; the earlier one stays here as it
-was taken.</p>
+104's, limits by rules and Taylor coefficients of either kind, and S765
+to S767 chunk 105's, the complex functions' two faults and the names of
+<code>&lt;windows.h&gt;</code>, all open. His word of 2026.11.14 on the
+language's names, which kept them flat in <code>djinterp::math</code>,
+is S397's. Where a later decision changes an earlier one, the later one
+says so; the earlier one stays here as it was taken.</p>
 <p>A decision names files and functions as they were when it was taken.
 Chunk 79 put the C core's headers in nine submodules' folders and gave
 the family files <code>_dbl</code> and <code>_ldbl</code> (S591, S594):
@@ -406,14 +407,14 @@ the notes that followed it; his rulings on them are the roadmap's
 principles and items (<code>roadmap.html</code>). From chunk 34 on, each
 chunk's delivery brings this file, its own decisions added at the end.
 This file is made by
-<code>_handoffs/math98_chunk104_2026.12.22/tools/decisions_c104.py</code>.</p>
+<code>_handoffs/math98_chunk105_2026.12.23/tools/decisions_c105.py</code>.</p>
 <h2 id="1-outstanding-decisions">1. Outstanding decisions</h2>
 <p>The 33 flagged decisions: those whose review recommends what is not
 yet done, or names a significant drawback of what was. Each gives when
 it is due, by the roadmap's steps, its flag and its review's
 recommendation; the decision itself and its whole review are in its
 record's part of section 2. The groups and the steps are
-<code>decisions_outstanding_c104.md</code>'s, in chunk 104's record.</p>
+<code>decisions_outstanding_c105.md</code>'s, in chunk 105's record.</p>
 <h3 id="11-the-releases-gates">1.1 The release's gates</h3>
 <ul>
 <li>S726. When: ruled A: the window's to add, before the next candidate.
@@ -22532,6 +22533,86 @@ alone still enough for who does not; it waits for no one. Against: a
 second form to build and check at each level, and the chunks S752
 ordered come one later. The alternatives: after the node; or as now.
 Recommended: the compiled form next.</p>
+</blockquote>
+<h3 id="s765-to-s767-chunk-105-20261223">S765 to S767: chunk 105,
+2026.12.23</h3>
+<p>The record:
+<code>_handoffs/math98_chunk105_2026.12.23/README.md</code>.</p>
+<p>Chunk 105's decisions, S765 to S767: a patch the owner sent on
+2026.12.23, which mends two faults of the complex functions and takes
+the names that <code>&lt;windows.h&gt;</code> makes macros out of the
+module. No ruling came with it, so chunk 104's decisions, S753 to S764,
+are open beside these.</p>
+<p><strong>S765. The patch is taken as it came, with small corrections
+of layout. Its two faults are real, in each type and with each compiler:
+where e^x is past its overflow, <code>exp</code>, <code>sinh</code>,
+<code>cosh</code>, <code>sin</code> and <code>cos</code> gave 0 or an
+infinity for the part whose sine or cosine is near the least value,
+<code>sinh(800 + i d)</code> 0 for 6.7 * 10^23, d the least double; and
+a power that overflows on an axis, <code>(-MAX)^1.5</code>, gave a NaN
+beside its infinity. Of 323,676 values at special points, 324 change:
+276 powers lose a NaN, and 48 values of <code>sinh</code>,
+<code>cosh</code>, <code>sin</code> and <code>cos</code> gain the part
+they lost, or its infinity for a NaN. Each of the 228 of these at finite
+points is right against exact arithmetic. Its own test fails 56 times on
+the headers as they were. The quaternions' exponential has neither
+fault.</strong></p>
+<ul>
+<li>Alternative: the part near the least value left as 0 and stated so:
+no code, and an answer wrong by every digit it has.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, right answers where there were
+none, found by someone else's reading of the code. Against: a third way
+through e^x's product, taken by few arguments. The alternative: the
+fault stated. Recommended: as taken. Taken.</p>
+</blockquote>
+<p><strong>S766. No name of the math module is a word that
+<code>&lt;windows.h&gt;</code> makes a macro: <code>near</code>,
+<code>far</code>, <code>small</code>, <code>hyper</code>,
+<code>interface</code>, <code>pascal</code> and <code>cdecl</code>; a
+<code>min</code> or a <code>max</code> is called in parentheses,
+<code>(std::numeric_limits&lt;T&gt;::max)()</code>; and
+<code>complex</code> is no variable's name in the C headers, as
+<code>&lt;complex.h&gt;</code> defines it. Compiled after MinGW's own
+<code>&lt;windows.h&gt;</code>, <code>dmath.h</code> gave 115 errors and
+<code>math.hpp</code> up to 166; they give none. Two tests,
+<code>t_macro_names</code> and <code>t_macro_names_face</code>, hold the
+module to it on every system. The held chunks used the words too, in
+eight of the language's headers, which this chunk's second zip mends. In
+38 of the patch's 44 headers these names are all that changes, checked
+token by token.</strong></p>
+<ul>
+<li>Alternative: ask a Windows program to define <code>NOMINMAX</code>
+and to undefine the rest first: no change here, and a first build that
+fails with a hundred errors.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, the module usable on Windows as
+it stands, and a test that needs no Windows to say so. Against: a list
+of words to keep from. The alternative: the user's <code>NOMINMAX</code>
+and <code>#undef</code>. Recommended: as taken. Taken.</p>
+</blockquote>
+<p><strong>S767. When the patch lands. Proposed: in the window for
+0.9.0-rc.1, beside chunk 101's zip, and chunk 97's cut again over it for
+the window after. It changes no name an includer reads; without it no
+Windows program that includes <code>&lt;windows.h&gt;</code> first can
+use the module, and a release candidate is what such programs try. The
+held chunks need no new cut: all twelve lie over it as they
+are.</strong></p>
+<ul>
+<li>Alternative: in the window before rc.2, with chunk 97: some days
+more for the gates, and rc.1 without it.</li>
+<li>Alternative: after 0.9.0, with the held chunks: 0.9.0 has the
+faults.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Proposed: for, a candidate that Windows
+programs can try, and a change shown to be small: six headers' code, and
+38 headers' names. Against: 61 files on the day of the candidate, whose
+window is listed already. The alternatives: rc.2's window; after 0.9.0.
+Recommended: rc.1's window where its kit is not yet made, else
+rc.2's.</p>
 </blockquote>
 </body>
 </html>

@@ -39,7 +39,7 @@
 * path:      /inc/djinterp/modules/math/cpp/expr/pair_function.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -369,9 +369,9 @@ NS_INTERNAL
                                         : expr_pair_log(sum) );
         }
 
-        const expr_pair near(d_math_log1p(_x.z.high));
+        const expr_pair guess(d_math_log1p(_x.z.high));
 
-        return (near - ((expr_pair_expm1(near) - _x) / sum));
+        return (guess - ((expr_pair_expm1(guess) - _x) / sum));
     }
 
     // expr_pair_log_of
@@ -452,11 +452,11 @@ NS_INTERNAL
         const int       lift   = ( (size < 1.0e-200) ? 600  :
                                    (size > 1.0e200)  ? -600 : 0 );
         const expr_pair x      = expr_pair_scaled(_x, lift);
-        const expr_pair near(d_math_cbrt(x.z.high));
-        const expr_pair square = near * near;
+        const expr_pair guess(d_math_cbrt(x.z.high));
+        const expr_pair square = guess * guess;
 
         return expr_pair_scaled(
-            near - (((square * near) - x) / (expr_pair(3.0) * square)),
+            guess - (((square * guess) - x) / (expr_pair(3.0) * square)),
             -lift / 3);
     }
 
@@ -677,7 +677,7 @@ NS_INTERNAL
     {
         const double    plain   = d_math_atan2(_y.z.high, _x.z.high);
         const double    greater = std::fabs(_x.z.high) + std::fabs(_y.z.high);
-        const expr_pair near(plain);
+        const expr_pair guess(plain);
         expr_pair       sine;
         expr_pair       cosine;
         int             e       = 0;
@@ -687,17 +687,17 @@ NS_INTERNAL
              (greater == 0.0)              ||
              (plain != plain) )
         {
-            return near;
+            return guess;
         }
 
         static_cast<void>(std::frexp(greater, &e));
-        expr_pair_sin_cos(near, sine, cosine);
+        expr_pair_sin_cos(guess, sine, cosine);
 
         const expr_pair x = expr_pair_scaled(_x, -e);
         const expr_pair y = expr_pair_scaled(_y, -e);
 
-        return (near + ( ((y * cosine) - (x * sine)) /
-                         ((x * cosine) + (y * sine)) ));
+        return (guess + ( ((y * cosine) - (x * sine)) /
+                          ((x * cosine) + (y * sine)) ));
     }
 
     inline expr_pair

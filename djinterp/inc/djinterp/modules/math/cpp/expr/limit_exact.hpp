@@ -56,7 +56,7 @@
 * path:      /inc/djinterp/modules/math/cpp/expr/limit_exact.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -601,10 +601,10 @@ NS_INTERNAL
             const long double      at   =
                 expr_work<expr_form_number>::template to<long double>(
                     value_of(to.form, size));
-            const long double      near = std::floor(at + 0.5L);
+            const long double      closest = std::floor(at + 0.5L);
 
             if ( (!(std::fabs(at) < 1.0e9L)) ||
-                 (std::fabs(at - near) < 1.0e-9L) )
+                 (std::fabs(at - closest) < 1.0e-9L) )
             {
                 return lose();
             }
@@ -2825,7 +2825,7 @@ NS_INTERNAL
                     return ( (expr_complex_real_number(atom.number))  &&
                              (atom.number.to(x))                      &&
                              (std::fabs(x) <=
-                                  std::numeric_limits<long double>::max()) );
+                                  (std::numeric_limits<long double>::max)()) );
                 }
 
                 if (atom.kind == expr_atom_kind::constant)
@@ -3798,24 +3798,24 @@ NS_INTERNAL
 
         expr_limit_solver        solver(_options.steps, _options.generic);
         expr_limit_reader        reader(solver, _declared);
-        const int                far     = expr_infinite_point(_point);
+        const int                end     = expr_infinite_point(_point);
         // the point's own variable is a real number, as it has to be
         const expr_form          at      =
-            ( (far != 0)
+            ( (end != 0)
                   ? expr_form()
                   : ( (expr_is_variable(_point)) ? reader.given(_point, true)
                                                  : reader.read(_point) ) );
         expr_limit_solver::found sides[2];
         expr_limit_found         answer;
         const bool               both    =
-            ( (far == 0) && (_options.side == expr_limit_side::both) );
+            ( (end == 0) && (_options.side == expr_limit_side::both) );
         const int                first   =
-            ( ( (far == 0) && (_options.side == expr_limit_side::left) )
+            ( ( (end == 0) && (_options.side == expr_limit_side::left) )
                   ? 1
                   : 0 );
 
         // where the term is continuous: its value there
-        if (far == 0)
+        if (end == 0)
         {
             expr_form x;
 
@@ -3837,8 +3837,8 @@ NS_INTERNAL
         for (int side = first; side < ( (both) ? 2 : first + 1 ); ++side)
         {
             const expr_form step =
-                ( (far != 0)
-                      ? solver.scaled(solver.variable(), value(far))
+                ( (end != 0)
+                      ? solver.scaled(solver.variable(), value(end))
                       : solver.scaled(
                             solver.of_kernel(0, value(-1)),
                             value( (side == 0) ? 1 : -1 )) );

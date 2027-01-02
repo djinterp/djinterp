@@ -76,7 +76,7 @@
 * path:      /inc/djinterp/modules/math/cpp/expr/summation.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -716,10 +716,10 @@ NS_INTERNAL
             : err<long double, expr_error>(expr_no_term()) );
 
         // another variable, or no number for a point
-        if ( (at.is_err())                                     ||
+        if ( (at.is_err())                                       ||
              (!(std::fabs(at.value()) <=
-                    std::numeric_limits<long double>::max()))  ||
-             (read.size() > 1)                                 ||
+                    (std::numeric_limits<long double>::max)()))  ||
+             (read.size() > 1)                                   ||
              ( (read.size() == 1) && (read[0] != _variable) ) )
         {
             return false;
@@ -993,7 +993,7 @@ NS_INTERNAL
         if ( (found.is_err())            ||
              (!found.value().to(whole))  ||
              (whole < 0)                 ||
-             (whole > std::numeric_limits<int>::max()) )
+             (whole > (std::numeric_limits<int>::max)()) )
         {
             return false;
         }
