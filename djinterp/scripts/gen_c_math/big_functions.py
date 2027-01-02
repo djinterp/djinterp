@@ -4,6 +4,7 @@ a real function out again in them where its pair cannot tell which of two values
 is the nearer (S816)."""
 
 from .common import FAMILIES, banner, instantiate
+from .in_double import in_double
 
 
 def _ln2(bits):
@@ -165,7 +166,7 @@ struct dj_internal_math_big_pair_ldbl
     int                               exponent;
 };
 
-// d_internal_math_big_snug_dbl
+@BIG_PAIR@// d_internal_math_big_snug_dbl
 //   _w to 232 bits, to the nearest: a value that has as many bits or fewer, and
 // was found to within 2^-234 of itself, is that value again, so that a midpoint
 // between two of a family's values is one. A long double of 113 bits needs as
@@ -205,13 +206,13 @@ d_internal_math_big_snug_dbl(
     return _w;
 }
 
-// d_internal_math_big_pair_of_dbl
+// d_internal_math_big_to_pair_ldbl
 //   _w's 232 bits (snug, above) as a pair times a power of 2 whose rounding is
 // that number's own, to any precision that long double holds: the high part the
 // sum rounded, and the low part's last bit set where anything lies below it. 0
 // is 0.
 D_MATH_FN_COLD struct dj_internal_math_big_pair_ldbl
-d_internal_math_big_pair_of_dbl(
+d_internal_math_big_to_pair_ldbl(
     struct dj_internal_math_big_dbl _w
 )
 {
@@ -266,7 +267,7 @@ d_internal_math_big_pair_of_dbl(
     return result;
 }
 
-// 1.2    The square root and the exponential
+@BIG_TO_PAIR@// 1.2    The square root and the exponential
 //------------------------------------------------------------------------------
 
 // d_internal_math_big_dot_dbl
@@ -1511,16 +1512,18 @@ BIG_FUNCTIONS_LAST = r"""
 //==============================================================================
 // 2.  THE LAST PHASE
 //==============================================================================
-// Each real function computes its value once in long double, as a pair good to
-// some 2^-(P + 26) of itself, P long double's precision, and rounds it to its
-// family. Where such a pair lies as near the middle between two neighbours it
+// Each real function computes its value once in the working type (math_common.h,
+// section 4.3) or, long double's, in long double, as a pair good to some
+// 2^-(P + 26) of itself, P that type's precision, and rounds it to its family.
+// Where such a pair lies as near the middle between two neighbours it
 // cannot tell which of them is the nearer, and the function is worked out again
 // here, in 256 bits, and rounded from those: so the value is the exact one
 // correctly rounded, on every platform (S816). D_CFG_MATH_LAST_PHASE
 // (cfg_precision.h) says when: where a pair cannot tell, by default; never, which
 // leaves the pairs' rounding; or always, which the tests hold the others to. One
-// call in some 2^16 goes the longer way where a family is as wide as long
-// double, fewer where it is narrower, at 150 to 1,000 times the time.
+// call in some 2^16 goes the longer way where a family is as wide as the type
+// it is computed in, fewer where it is narrower, at 150 to 1,000 times the
+// time.
 
 // d_internal_math_spare_ldbl
 //   2^-16: with it, what decides (below) takes a pair to be off by no more than
@@ -1532,10 +1535,15 @@ d_internal_math_spare_ldbl(void)
 }
 """
 
+# the same in double (S833)
+BIG_FUNCTIONS_SPARE = "\n" + in_double(BIG_FUNCTIONS_LAST[
+    BIG_FUNCTIONS_LAST.index("// d_internal_math_spare_ldbl"):])
+
 BIG_FUNCTIONS_FAMILY = r"""
 // 2.@N@    To @NAME@
 //------------------------------------------------------------------------------
 
+@WORK{@
 // d_internal_math_@S@_decides
 //   whether _p, finite, rounds to the family as every value within 2^-(P + 1)
 // _spare of it does, P long double's precision; past a _spare of 1 it never
@@ -1600,6 +1608,7 @@ d_internal_math_@S@_suffices(
     return (D_CFG_MATH_LAST_PHASE == D_CFG_MATH_LAST_PHASE_NEVER);
 #endif
 }
+@}WORK@
 
 // d_internal_math_@S@_big_rounded
 //   _w rounded once to the family, to nearest, ties to even, into the subnormals
@@ -1759,6 +1768,7 @@ d_internal_math_@S@_big_quotient(
         q.negative);
 }
 
+@WORK{@
 // d_internal_math_@S@_settled
 //   _p, the function _which of _x, or of _x and _y, as a pair good to 2^-(P +
 // 17) of itself, rounded once to the family: as it is where that suffices, and
@@ -1779,6 +1789,7 @@ d_internal_math_@S@_settled(
     return d_internal_math_@S@_big_rounded(
         d_internal_math_big_value_ldbl(_which, _x, _y));
 }
+@}WORK@
 """
 
 BIG_FUNCTIONS_TAIL = r"""
@@ -1814,11 +1825,17 @@ def big_functions():
         "and the quaternion's algebra is the exact value rounded once, whatever",
         "finite operands it has (S817, S818).",
     ]
-    text = banner("big_functions.h", lines, "2026.12.25", "2026.12.26")
+    text = banner("big_functions.h", lines, "2026.12.25", "2026.12.27")
     text += "\n" + BIG_FUNCTIONS_HEAD
-    text += BIG_FUNCTIONS_BODY.replace("@LN2@", _limbs(LN2)).replace(
+    # a number in 256 bits as a pair of doubles too (S833)
+    body = BIG_FUNCTIONS_BODY
+    for mark in ("@BIG_PAIR@", "@BIG_TO_PAIR@"):
+        head = body[:body.index(mark)]
+        body = body.replace(mark, in_double(
+            head[head.rindex("\n// d") + 1:]))
+    text += body.replace("@LN2@", _limbs(LN2)).replace(
         "@HALFPI@", _limbs(QUARTER_PI))
-    text += BIG_FUNCTIONS_LAST
+    text += BIG_FUNCTIONS_LAST + BIG_FUNCTIONS_SPARE
     for number, (suffix, ctype, prefix, prose) in enumerate(FAMILIES, 1):
         text += instantiate(BIG_FUNCTIONS_FAMILY.replace("@N@", str(number)),
                             suffix, ctype, prefix, prose)

@@ -242,6 +242,30 @@ d_internal_complex_quarter_turns_ldbl(
 
 
 # the real functions the kernels stand on, each good to some 2^-(P + 26)
+# a value's parts as long doubles, which the functions in 256 bits take
+CPLX_LONG_OF = r"""// d_internal_complex_long_of_ldbl
+//   _z itself, as d_internal_complex_long_of_dbl is of a double's.
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_ldbl
+d_internal_complex_long_of_ldbl(
+    struct dj_complex_ldbl _z
+)
+{
+    return _z;
+}
+
+// d_internal_complex_long_of_dbl
+//   _z's parts as long doubles, exactly.
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_ldbl
+d_internal_complex_long_of_dbl(
+    struct dj_complex_dbl _z
+)
+{
+    return d_internal_complex_make_ldbl((long double)_z.part[0],
+                                        (long double)_z.part[1]);
+}
+
+"""
+
 CPLX_PARTS_BASE = r"""// d_internal_complex_part_is_far_ldbl
 //   whether _p is infinite, or past 2^30000 or below 2^-30000: past every
 // family's range, whatever its bits, and past what the kernels keep apart.
@@ -851,7 +875,8 @@ d_internal_complex_part_suffices_@S@(
 
 // d_internal_complex_part_settled_@S@
 //   _b rounded to @NAME@ with _p's sign, which at a branch cut is the zero's,
-// or its own where _own.
+// or its own where _own; and where both are 0 exactly, _p itself, the sign as
+// its own steps leave it, by quarter turns or on an axis.
 D_MATH_FN_KERNEL @T@
 d_internal_complex_part_settled_@S@(
     struct dj_internal_math_big_dbl      _b,
@@ -862,6 +887,12 @@ d_internal_complex_part_settled_@S@(
     const @T@ value = d_internal_math_big_rounded_@S@(_b);
     // a zero's own sign gone too
     const @T@ magnitude = (value < (@T@)0) ? -value : (value + (@T@)0);
+
+    if ( (_p.value.high == 0.0L) &&
+         (d_internal_math_big_is_zero_dbl(_b)) )
+    {
+        return (@T@)_p.value.high;
+    }
 
     if (_own)
     {
@@ -908,7 +939,9 @@ d_internal_complex_parts_settled_@S@(
 
     {
         const struct dj_internal_math_big_two_dbl b =
-            d_internal_complex_big_value_ldbl(_which, _z, _w);
+            d_internal_complex_big_value_ldbl(
+                _which, d_internal_complex_long_of_ldbl(_z),
+                d_internal_complex_long_of_ldbl(_w));
 
         if (!re)
         {
@@ -1426,24 +1459,24 @@ d_internal_complex_turn_parts_ldbl(
     }
 
     {
-        const long double t     = _half ? (_a / 2.0L) : _a;
-        const long double half  = t / 2.0L;
+        const long double t        = _half ? (_a / 2.0L) : _a;
+        const long double half     = t / 2.0L;
         // t / 2 + 1/2 rounded down: 0 for the value just below 1/2, where the sum
         // would round to 1, and t / 2 itself where that can only be whole
-        const long double k     =
+        const long double k        =
             ( (half < 0.5L) &&
               (half >= -0.5L) )
                 ? 0.0L
                 : ( (d_internal_complex_abs_ldbl(half) >= (1.0L / LDBL_EPSILON))
                         ? half
                         : d_internal_math_floor_pure_ldbl(half + 0.5L) );
-        const long double whole = t - (2.0L * k);
+        const long double whole    = t - (2.0L * k);
         const bool        negative = d_internal_math_negative_ldbl(whole);
-        const long double w     = negative ? -whole : whole;
+        const long double w        = negative ? -whole : whole;
         // the distance from 0, 1/2 or 1
-        const long double r     = (w <= 0.25L) ? w
-                                               : ((w <= 0.75L) ? (0.5L - w)
-                                                               : (1.0L - w));
+        const long double r        = (w <= 0.25L)
+            ? w
+            : ((w <= 0.75L) ? (0.5L - w) : (1.0L - w));
         const struct dj_internal_math_pair_ldbl p =
             d_internal_math_product_exact_ldbl(r, pi_hi);
         const struct dj_internal_complex_parts_ldbl a =
@@ -1480,7 +1513,7 @@ d_internal_complex_turn_parts_ldbl(
 // d_internal_complex_axis_turn_ldbl
 //   cos + i sin of _a arg _z, _a finite and _z on either axis and not 0, as
 // parts, by turns: arg z is there 0, +-pi or +-pi/2 itself, its sign y's, a
-// zero's sign among them.
+// zero's sign among them, and the zero of a positive _z's sine _a y's.
 D_MATH_FN_KERNEL struct dj_internal_complex_parts_ldbl
 d_internal_complex_axis_turn_ldbl(
     struct dj_complex_ldbl _z,
@@ -1489,7 +1522,7 @@ d_internal_complex_axis_turn_ldbl(
 {
     const long double y     = _z.part[1];
     const long double turns = ( (y != 0.0L) ||
-                                (_z.part[0] < 0.0L) ) ? _a : 0.0L;
+                                (_z.part[0] < 0.0L) ) ? _a : (_a * 0.0L);
 
     return d_internal_complex_turn_parts_ldbl(
         d_internal_math_negative_ldbl(y) ? -turns : turns, (y != 0.0L));
@@ -1546,9 +1579,9 @@ d_internal_complex_pow_is_full_ldbl(
 // magnifies by |w log z| is the pairs' own: some 2^-(P + 30) of it, or of a
 // large _w 2^-(2P - 4) (pow_is_full, above; S813). On either axis Re w's part of the
 // angle comes by turns (axis_turn, above), so that a power of 1, i, -1 or -i has
-// its zeros exactly. For a part of _z or _w infinite or NaN, for _z = 0 and
-// past |w| = 2^(EMAX/2), where Dekker's products could overflow, exp(w log z)
-// itself, Annex G's values.
+// its zeros exactly, whatever _w's size. For a part of _z or _w infinite or NaN,
+// for _z = 0 and, of any other _z, past |w| = 2^(EMAX/2), where Dekker's
+// products could overflow, exp(w log z) itself, Annex G's values.
 D_MATH_FN_KERNEL struct dj_internal_complex_parts_ldbl
 d_internal_complex_pow_general_parts_ldbl(
     struct dj_complex_ldbl _z,
@@ -1560,6 +1593,28 @@ d_internal_complex_pow_general_parts_ldbl(
     const long double big = d_internal_math_pow2_ldbl(LDBL_MAX_EXP / 2);
     const bool        full = d_internal_complex_pow_is_full_ldbl(
         d_internal_complex_abs_ldbl(a) + d_internal_complex_abs_ldbl(b));
+
+    // of modulus 1 on an axis: a arg z by turns alone, and e^(-b arg z), from
+    // |b| = 2^(EMAX/2) on past every family's range, or 1
+    if ( ( (_z.part[0] == 0.0L) ||
+           (_z.part[1] == 0.0L) )                                       &&
+         (d_internal_complex_abs_ldbl(_z.part[0] + _z.part[1]) == 1.0L) &&
+         (d_internal_complex_finite_ldbl(_w)) )
+    {
+        const struct dj_internal_complex_parts_ldbl l =
+            d_internal_complex_log_to_ldbl(_z, full);
+        const long double within = (d_internal_complex_abs_ldbl(b) > big)
+            ? d_internal_complex_copysign_ldbl(big, b)
+            : b;
+
+        return d_internal_complex_exp_along_ldbl(
+            d_internal_math_pair_negated_ldbl(
+                d_internal_math_pair_product_ldbl(
+                    d_internal_math_pair_of_ldbl(within, 0.0L),
+                    d_internal_complex_pair_shifted_ldbl(
+                        l.part[1].value, l.part[1].exponent))),
+            d_internal_complex_axis_turn_ldbl(_z, a));
+    }
 
     // what the pairs do not take: C99's formula, Annex G's values
     if ( (!d_internal_complex_finite_ldbl(_z))   ||
@@ -1587,14 +1642,15 @@ d_internal_complex_pow_general_parts_ldbl(
             }
 
             // and a finite part of w near the largest value no infinity,
-            // beside one of z's or of w's
+            // beside one of z's or of w's, times a logarithm, below 2^14 in
+            // every format
             if ( ( (!d_internal_complex_finite_ldbl(_z)) ||
                    (!d_internal_complex_finite_ldbl(_w)) )       &&
                  (!d_internal_complex_is_inf_ldbl(_w.part[k]))   &&
                  (d_internal_complex_abs_ldbl(_w.part[k]) >
-                      (LDBL_MAX / 16.0L)) )
+                      (LDBL_MAX / 65536.0L)) )
             {
-                w.part[k] = _w.part[k] / 16.0L;
+                w.part[k] = _w.part[k] / 65536.0L;
             }
         }
 
@@ -1623,16 +1679,6 @@ d_internal_complex_pow_general_parts_ldbl(
             d_internal_math_pair_sum_ldbl(
                 d_internal_math_pair_product_ldbl(ap, lr),
                 d_internal_math_pair_negated_ldbl(bli));
-
-        // of modulus 1 on an axis: a li by turns alone
-        if ( ( (_z.part[0] == 0.0L) ||
-               (_z.part[1] == 0.0L) ) &&
-             (blr.high == 0.0L)       &&
-             (d_internal_complex_abs_ldbl(_z.part[0] + _z.part[1]) == 1.0L) )
-        {
-            return d_internal_complex_exp_along_ldbl(
-                tr, d_internal_complex_axis_turn_ldbl(_z, a));
-        }
 
         // an axis: a li by turns, and b lr
         if ( (_z.part[0] == 0.0L) ||
@@ -2959,7 +3005,8 @@ d_internal_complex_ln2_reduced_ldbl(
         for (i = 0; i < count; ++i)
         {
             sum += digits[i] *
-                   d_internal_complex_ln2_turns_digit_ldbl(c + a - 1 - i);
+                   (long double)d_internal_complex_ln2_turns_digit_ldbl(
+                       c + a - 1 - i);
         }
 
         columns[c] = sum;

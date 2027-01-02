@@ -26,7 +26,7 @@
 * path:      /inc/djinterp/modules/math/c/real/trigonometric/sin_cos.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef DJINTERP_C_MATH_REAL_TRIGONOMETRIC_SIN_COS_H
@@ -84,25 +84,25 @@ d_internal_math_sin_pure_f(
     }
 
     {
-        const long double x = (long double)_x;
+        const dj_internal_math_work x = (dj_internal_math_work)_x;
 
         // the quick kernel's, to 2^-(P + 1), nearly always enough where the
-        // family is narrower than long double, and else the accurate one's
-        if ( (FLT_MANT_DIG < LDBL_MANT_DIG) ||
+        // family is narrower than the working type, and else the accurate one's
+        if ( (FLT_MANT_DIG < D_INTERNAL_MATH_WORK_MANT_DIG) ||
              (D_CFG_MATH_LAST_PHASE == D_CFG_MATH_LAST_PHASE_NEVER) )
         {
-            const struct dj_internal_math_pair_ldbl quick =
-                d_internal_math_trig_ldbl(x, false);
+            const struct D_INTERNAL_MATH_WORK(dj_internal_math_pair) quick =
+                D_INTERNAL_MATH_WORK(d_internal_math_trig)(x, false);
 
-            if (d_internal_math_suffices_f(quick, 1.0L))
+            if (d_internal_math_suffices_f(quick, 1.0))
             {
                 return d_internal_math_round_pair_f(quick.high, quick.low);
             }
         }
 
         return d_internal_math_settled_f(
-            d_internal_math_sin_cos_angle_ldbl(x, 0.0L, 0).sine,
-            D_INTERNAL_MATH_BIG_SIN, x, 0.0L);
+            D_INTERNAL_MATH_WORK(d_internal_math_sin_cos_angle)(x, 0.0, 0).sine,
+            D_INTERNAL_MATH_BIG_SIN, x, 0.0);
     }
 }
 
@@ -119,25 +119,26 @@ d_internal_math_cos_pure_f(
     }
 
     {
-        const long double x = (long double)_x;
+        const dj_internal_math_work x = (dj_internal_math_work)_x;
 
         // the quick kernel's, to 2^-(P + 1), nearly always enough where the
-        // family is narrower than long double, and else the accurate one's
-        if ( (FLT_MANT_DIG < LDBL_MANT_DIG) ||
+        // family is narrower than the working type, and else the accurate one's
+        if ( (FLT_MANT_DIG < D_INTERNAL_MATH_WORK_MANT_DIG) ||
              (D_CFG_MATH_LAST_PHASE == D_CFG_MATH_LAST_PHASE_NEVER) )
         {
-            const struct dj_internal_math_pair_ldbl quick =
-                d_internal_math_trig_ldbl(x, true);
+            const struct D_INTERNAL_MATH_WORK(dj_internal_math_pair) quick =
+                D_INTERNAL_MATH_WORK(d_internal_math_trig)(x, true);
 
-            if (d_internal_math_suffices_f(quick, 1.0L))
+            if (d_internal_math_suffices_f(quick, 1.0))
             {
                 return d_internal_math_round_pair_f(quick.high, quick.low);
             }
         }
 
         return d_internal_math_settled_f(
-            d_internal_math_sin_cos_angle_ldbl(x, 0.0L, 0).cosine,
-            D_INTERNAL_MATH_BIG_COS, x, 0.0L);
+            D_INTERNAL_MATH_WORK(
+                d_internal_math_sin_cos_angle)(x, 0.0, 0).cosine,
+            D_INTERNAL_MATH_BIG_COS, x, 0.0);
     }
 }
 

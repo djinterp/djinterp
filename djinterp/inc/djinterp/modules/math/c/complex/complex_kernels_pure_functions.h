@@ -13,7 +13,7 @@
 *
 * HOW TO USE
 * ----------
-*   Include complex_number.h, which includes its fifteen parts in order; or
+*   Include complex_number.h, which includes its seventeen parts in order; or
 * this part alone, which includes the parts before it whose names it uses.
 *
 * OPTIONS
@@ -28,7 +28,7 @@
 * path:      /inc/djinterp/modules/math/c/complex/complex_kernels_pure_functions.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef DJINTERP_C_MATH_COMPLEX_KERNELS_PURE_FUNCTIONS_H
@@ -57,6 +57,7 @@
 #include "./complex_arith_ldbl.h"
 #include "./complex_big.h"
 #include "./complex_kernels_pure.h"
+#include "./complex_kernels_pure_powers.h"
 
 
 // no multiply and add fused by the compiler in this header, where it can be
@@ -1109,7 +1110,8 @@ d_internal_complex_ln2_reduced_ldbl(
         for (i = 0; i < count; ++i)
         {
             sum += digits[i] *
-                   d_internal_complex_ln2_turns_digit_ldbl(c + a - 1 - i);
+                   (long double)d_internal_complex_ln2_turns_digit_ldbl(
+                       c + a - 1 - i);
         }
 
         columns[c] = sum;

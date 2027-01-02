@@ -10,28 +10,27 @@
 *   Each function has one name and two bodies, as in elementary.h. The
 * pure one is pure arithmetic, so the same text is a constant expression
 * from C++14; the library one calls the C library (std:: in C++), fast at
-* run time. The double family's exp_pure and log_pure are correctly rounded,
-* in double arithmetic alone, by three phases each with a proven bound
+* run time. The double family's exp_pure and log_pure are correctly rounded, in
+* double arithmetic alone, by three phases each with a proven bound
 * (sections 3.2 and 3.3), and so are its exp2_pure and expm1_pure, on exp's
 * phases, and log2_pure, log10_pure and log1p_pure, on log's (sections 3.4 to
-* 3.7, S616, S621, S626, S633); its library exp, exp2, log, log2,
-* log10, log1p and expm1 are those (ruling 12, S478, S496, S618, S623,
-* S628, S635), but where D_CFG_MATH_LIBRARY is 1 or double is evaluated
-* wider than double, where they are the C library's (S479, S497); its
-* exp_fast and log_fast are e^x within 0.511 of an ulp and log x within
-* 0.53 of one, at the C library's time, for a caller who wants that
-* time rather than the correct rounding (S490, S500), or the C
-* library's exp and log, as a knob of the build or an argument at run
-* time chooses (S505, S506). The other pure bodies are computed in long
-* double, by kernels that carry their reduced argument and last sum as
-* exact pairs, and rounded once to the family where that tells which of
-* two values is the nearer; where it does not, by a pair good to some
-* 2^-(P + 28) of itself, P long double's precision, and where that does not
-* either, in 256 bits (precision/big_functions.h): so they too are
-* correctly rounded, the same bits whatever long double is (S816).
-* C++ before C++11 has no exp2, log2, log1p or expm1, and there their
-* library bodies are the pure ones. No overflow is evaluated, as a
-* constant expression forbids: an infinity is HUGE_VAL, a NaN NAN.
+* 3.7, S616, S621, S626, S633); its library exp, exp2, log, log2, log10, log1p
+* and expm1 are those (ruling 12, S478, S496, S618, S623, S628, S635), but where
+* D_CFG_MATH_LIBRARY is 1 or double is evaluated wider than double, where they
+* are the C library's (S479, S497); its exp_fast and log_fast are e^x within
+* 0.511 of an ulp and log x within 0.53 of one, at the C library's time, for a
+* caller who wants that time rather than the correct rounding (S490, S500), or
+* the C library's exp and log, as a knob of the build or an argument at run time
+* chooses (S505, S506). The other pure bodies are computed in double for float
+* and double and in long double for long double (S833), by kernels that carry
+* their reduced argument and last sum as exact pairs, and rounded once to the
+* family where that tells which of two values is the nearer; where it does not,
+* by a pair good to some 2^-(P + 28) of itself, P that type's precision, and
+* where that does not either, in 256 bits (precision/big_functions.h): so they
+* too are correctly rounded, the same bits whatever long double is (S816). C++
+* before C++11 has no exp2, log2, log1p or expm1, and there their library bodies
+* are the pure ones. No overflow is evaluated, as a constant expression forbids:
+* an infinity is HUGE_VAL, a NaN NAN.
 *
 *   Its text is in 7 parts, each a header that stands alone, included
 * below in order (S436).
@@ -82,14 +81,14 @@
 * path:      /inc/djinterp/modules/math/c/real/exponential/exponential.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.08
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  THE KERNELS (long double)
-    -------------------------
+1.  THE KERNELS (long double and double)
+    ------------------------------------
     1.  The exponential's core
     2.  The logarithm's core
     3.  The base-2 exponential's core
@@ -97,6 +96,13 @@ TABLE OF CONTENTS
     5.  The logarithm of 1 + x and the exponential less 1
     6.  The exponential, in pairs
     7.  The logarithm, in pairs
+    8.  The exponential's core, in double
+    9.  The logarithm's core, in double
+    10. The base-2 exponential's core, in double
+    11. The base-2 and base-10 logarithms' cores, in double
+    12. The logarithm of 1 + x and the exponential less 1, in double
+    13. The exponential, in pairs, in double
+    14. The logarithm, in pairs, in double
 2.  THE FLOAT FAMILY (_f)
     ---------------------
     1.  Internal helpers

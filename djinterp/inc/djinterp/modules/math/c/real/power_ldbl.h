@@ -25,7 +25,7 @@
 * path:      /inc/djinterp/modules/math/c/real/power_ldbl.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.17
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -78,10 +78,10 @@ TABLE OF CONTENTS
 //------------------------------------------------------------------------------
 
 // d_internal_math_cbrt_unit_ldbl
-//   the correctly rounded cube root of _m in [1, 8): Newton's, in long
-// double (section 1.2), rounded to the family, then the last bit settled -
-// up while the root lies past the midpoint above, down while it lies short of
-// the one below, the gap below a power of 2 being half the gap above.
+//   the correctly rounded cube root of _m in [1, 8): Newton's (section 1.2),
+// rounded to the family, then the last bit settled - up while the root lies
+// past the midpoint above, down while it lies short of the one below, the gap
+// below a power of 2 being half the gap above.
 D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_cbrt_unit_ldbl(
     long double _m
@@ -406,8 +406,8 @@ d_internal_math_pow_pure_ldbl(
         // 2^v is +inf from v = top and below half the least subnormal from
         // v = bottom; past reach, either way, in v or in log's units
         const long double top    = (long double)(LDBL_MAX_EXP + 1);
-        const long double bottom = (long double)(LDBL_MIN_EXP - 2) -
-                                   (long double)LDBL_MANT_DIG;
+        const long double bottom =
+            (long double)(LDBL_MIN_EXP - 2 - LDBL_MANT_DIG);
         const long double reach  = top - bottom;
         long double r = (long double)0;
 

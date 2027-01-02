@@ -3,6 +3,7 @@
 One module of scripts/gen_c_math_float.py, which runs them all; see it."""
 
 from .common import (FAMILIES, banner, instantiate, overload_section)
+from .in_double import (kernels_in_double)
 from .pow_d import (pow_d_swap)
 
 
@@ -10,28 +11,31 @@ from .pow_d import (pow_d_swap)
 # power.h
 # -----------------------------------------------------------------------------
 # As exponential.h's: kernels written once, in long double, on elementary.h's
-# exact sums and products, every family rounding once. The cube root and the
+# exact sums and products, and in double by the same text (S833), every family
+# rounding once. The cube root and the
 # hypotenuse are settled to the family's last bit, as elementary.h's square
 # root is.
 
 POWER_KERNELS = r"""
 //==============================================================================
-// 1.  THE KERNELS (long double)
+// 1.  THE KERNELS (long double and double)
 //==============================================================================
-// Every family's cube root and power are computed here, in long double. The
-// cube root: Newton's iteration to within a long double's last place or two,
-// rounded to the family, then the family's last bit settled exactly - by the
-// sign of (t + h)^3 - m, t the candidate and t + h a midpoint beside it, from
-// an approximation where its error bound decides it and otherwise from an
-// exact sum. The cube root of a value of the family never lies on one of its
-// midpoints - a midpoint has a bit past the family's precision, and its cube
-// three times as many - so the sign is never 0, and the root is correctly
-// rounded. The power: exp(y log x), the logarithm and the exponential carried
-// in pairs to 18 bits and more past long double's precision, and the exact
-// powers - the only ones that can lie on a midpoint - computed exactly.
-// Nothing depends on long double's format beyond <float.h>: the text is the
-// same for an x87's 64 bits, for a long double that is double, and for a
-// quad's 113 bits.
+// Every family's cube root and power are computed here: long double's in long
+// double, and float's and double's by the same text in double, in the
+// sections from 1.5 on, or in long double too where the target evaluates
+// double wider (math_common.h, section 4.3; S833). The cube root: Newton's
+// iteration to within that type's last place or two, rounded to the family,
+// then the family's last bit settled exactly - by the sign of (t + h)^3 - m,
+// t the candidate and t + h a midpoint beside it, from an approximation where
+// its error bound decides it and otherwise from an exact sum. The cube root
+// of a value of the family never lies on one of its midpoints - a midpoint
+// has a bit past the family's precision, and its cube three times as many -
+// so the sign is never 0, and the root is correctly rounded. The power: exp(y
+// log x), the logarithm and the exponential carried in pairs to 18 bits and
+// more past that type's precision, and the exact powers - the only ones that
+// can lie on a midpoint - computed exactly. Nothing depends on its format
+// beyond <float.h>: the text is the same for double's 53 bits, an x87's 64
+// and a quad's 113.
 
 
 // 1.1    The sign of a cube about a midpoint
@@ -152,17 +156,18 @@ d_internal_math_cube_sign_ldbl(
 
 // d_internal_math_cbrt_newton_ldbl
 //   cbrt(_m), _m in [1, 8), to within a long double's last place or two: a
-// quadratic within 1.6% of it, then five steps of Newton's iteration, each
-// squaring the relative error - past a quad's precision.
+// quadratic within 1.6% of it, then four steps of Newton's iteration, or five
+// past 64 bits, each squaring the relative error - past the format's precision.
 D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_cbrt_newton_ldbl(
     long double _m
 )
 {
-    long double root = 0.7625L + (_m * (0.2681L - (_m * 0.01467L)));
-    int         i    = 0;
+    const int   steps = (LDBL_MANT_DIG > 64) ? 5 : 4;
+    long double root  = 0.7625L + (_m * (0.2681L - (_m * 0.01467L)));
+    int         i     = 0;
 
-    for (i = 0; i < 5; ++i)
+    for (i = 0; i < steps; ++i)
     {
         root = root - ((((root * root) * root) - _m) /
                        ((3.0L * root) * root));
@@ -363,17 +368,20 @@ d_internal_math_scale_ldbl(
 
 // d_internal_math_hypot_root_ldbl
 //   sqrt(_v), _v in [1, 8], to within a long double's last place or two: a
-// quadratic within 1.7% of it, then five steps of Newton's iteration, each
-// squaring the relative error - past a quad's precision.
+// quadratic within 1.7% of it, then as many steps of Newton's iteration, each
+// of which squares the relative error and halves it, as the format's 53 bits, 64
+// or 113 ask.
 D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_hypot_root_ldbl(
     long double _v
 )
 {
-    long double root = 0.5998L + (_v * (0.437L - (_v * 0.0205L)));
-    int         i    = 0;
+    const int   steps =
+        (LDBL_MANT_DIG > 64) ? 5 : ((LDBL_MANT_DIG > 53) ? 4 : 3);
+    long double root  = 0.5998L + (_v * (0.437L - (_v * 0.0205L)));
+    int         i     = 0;
 
-    for (i = 0; i < 5; ++i)
+    for (i = 0; i < steps; ++i)
     {
         root = 0.5L * (root + (_v / root));
     }
@@ -469,10 +477,10 @@ POWER_TEMPLATE = r"""
 //------------------------------------------------------------------------------
 
 // d_internal_math_@S@_cbrt_unit
-//   the correctly rounded cube root of _m in [1, 8): Newton's, in long
-// double (section 1.2), rounded to the family, then the last bit settled -
-// up while the root lies past the midpoint above, down while it lies short of
-// the one below, the gap below a power of 2 being half the gap above.
+//   the correctly rounded cube root of _m in [1, 8): Newton's (section 1.2),
+// rounded to the family, then the last bit settled - up while the root lies
+// past the midpoint above, down while it lies short of the one below, the gap
+// below a power of 2 being half the gap above.
 D_CONSTEXPR_CPP14_INLINE @T@
 d_internal_math_@S@_cbrt_unit(
     @T@ _m
@@ -775,8 +783,7 @@ d_math_@S@_pow_c(
         // 2^v is +inf from v = top and below half the least subnormal from
         // v = bottom; past reach, either way, in v or in log's units
         const long double top    = (long double)(@EMAX@ + 1);
-        const long double bottom = (long double)(@EMIN@ - 2) -
-                                   (long double)@P@;
+        const long double bottom = (long double)(@EMIN@ - 2 - @P@);
         const long double reach  = top - bottom;
         @T@ r = (@T@)0;
 
@@ -1024,12 +1031,16 @@ POWER_HEAD = r"""
 /*
 TABLE OF CONTENTS
 =================
-1.  THE KERNELS (long double)
-    -------------------------
+1.  THE KERNELS (long double and double)
+    ------------------------------------
     1.  The sign of a cube about a midpoint
     2.  The cube root's approximation
     3.  Exact powers
     4.  The root of a sum of two squares
+    5.  The sign of a cube about a midpoint, in double
+    6.  The cube root's approximation, in double
+    7.  Exact powers, in double
+    8.  The root of a sum of two squares, in double
 2.  THE FLOAT FAMILY (_f)
     ---------------------
     1.  Internal helpers
@@ -1097,35 +1108,36 @@ def power():
         "pure one is pure arithmetic, so the same text is a constant expression",
         "from C++14; the library one calls the C library (std:: in C++), fast at",
         "run time. cbrt_c is correctly rounded, as elementary.h's sqrt_c is:",
-        "Newton's iteration in long double, then the family's last bit settled",
-        "exactly. The library's cube root need not be - glibc's differs from it",
-        "at about half of all doubles - and C++ before C++11 has none, so that",
-        "there cbrt's library body is cbrt_c. The float and long double",
-        "families' pow_c is exp(y log x) carried some 18 bits past long double,",
-        "the exact powers - integer powers, roots' powers, powers of 2 -",
-        "computed exactly, and worked out again in 256 bits where that leaves in",
-        "doubt which of two values is the nearer (precision/big_functions.h,",
-        "S816): correctly rounded. The",
-        "double family's is correctly rounded in double arithmetic alone, on",
-        "log's and exp's phases, each with a proven bound, but for pow's",
-        "hardest cases, which no search has found (section 3.3, S638); its",
-        "library pow is that one (ruling 12, S640), but where",
-        "D_CFG_MATH_LIBRARY is 1 or double is evaluated wider than double,",
-        "where it is the C library's. hypot_c is correctly rounded, as",
-        "cbrt_c is: the root of the squares' sum in long double, its last bit",
-        "settled by an exact sum, with no overflow or underflow on the way;",
-        "C++ before C++11 has no hypot either.",
+        "Newton's iteration, in double for float and double and in long double",
+        "for long double (S833), then the family's last bit settled exactly. The",
+        "library's cube root need not be - glibc's differs from it at about half",
+        "of all doubles - and C++ before C++11 has none, so that there cbrt's",
+        "library body is cbrt_c. The float and long double families' pow_c is",
+        "exp(y log x) carried some 18 bits past double or long double, the exact",
+        "powers - integer powers, roots' powers, powers of 2 - computed exactly,",
+        "and worked out again in 256 bits where that leaves in doubt which of two",
+        "values is the nearer (precision/big_functions.h, S816): correctly",
+        "rounded. The double family's is correctly rounded in double arithmetic",
+        "alone, on log's and exp's phases, each with a proven bound, but for",
+        "pow's hardest cases, which no search has found (section 3.3, S638); its",
+        "library pow is that one (ruling 12, S640), but where D_CFG_MATH_LIBRARY",
+        "is 1 or double is evaluated wider than double, where it is the C",
+        "library's. hypot_c is correctly rounded, as cbrt_c is: the root of the",
+        "squares' sum in the same type, its last bit settled by an exact sum,",
+        "with no overflow or underflow on the way; C++ before C++11 has no hypot",
+        "either.",
     ]
     text = banner("power.h", lines, "2026.10.10", "2026.12.03")
     text += "\n" + POWER_HEAD
     text += POWER_KERNELS
+    text += kernels_in_double(POWER_KERNELS, 4)
     for i, (suffix, ctype, prefix, prose) in enumerate(FAMILIES):
         upper = prose.upper()
         body = POWER_TEMPLATE.replace("@SECTION@", str(i + 2)).replace("@UPPER@", upper)
         body = body.replace("@CCBRT@", {"float": "cbrtf", "double": "cbrt", "long double": "cbrtl"}[ctype])
         body = body.replace("@CPOW@", {"float": "powf", "double": "pow", "long double": "powl"}[ctype])
         body = body.replace("@CHYPOT@", {"float": "hypotf", "double": "hypot", "long double": "hypotl"}[ctype])
-        family = instantiate(body, suffix, ctype, prefix, prose)
+        family = instantiate(body, suffix, ctype, prefix, prose, True)
         if ctype == "double":
             # the double power on log's and exp's phases (S638)
             family = pow_d_swap(family)

@@ -11,7 +11,7 @@
 *
 * HOW TO USE
 * ----------
-*   Include complex_number.h, which includes its fifteen parts in order; or
+*   Include complex_number.h, which includes its seventeen parts in order; or
 * this part alone, which includes the parts before it whose names it uses.
 *
 * OPTIONS
@@ -26,7 +26,7 @@
 * path:      /inc/djinterp/modules/math/c/complex/complex_functions_c99.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*

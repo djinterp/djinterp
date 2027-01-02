@@ -9,17 +9,17 @@
 *   Each function has one name and two bodies, as in elementary.h. The
 * pure one is pure arithmetic, so the same text is a constant expression
 * from C++14; the library one calls the C library (std:: in C++), fast at
-* run time. The pure bodies are computed once, in long double, as exact
-* pairs - near 0 by their series, further out from exponential.h's
+* run time. The pure bodies are computed as exact pairs, float's and
+* double's of doubles and long double's of long doubles, by one text
+* (S833) - near 0 by their series, further out from exponential.h's
 * kernels, the inverses from its logarithms - and rounded once to the
-* family, or, where the pair, good to some 2^-(P + 26) of itself, P long
-* double's precision, leaves in doubt which of two values is the nearer,
+* family, or, where the pair, good to some 2^-(P + 26) of itself, P that
+* type's precision, leaves in doubt which of two values is the nearer,
 * worked out again in 256 bits (precision/big_functions.h): so each is the
 * correctly rounded value, the same bits whatever long double is, MSVC's
 * double or a quad's 113 bits (S811, S816). The library's need not be so
-* close -
-* glibc's are up to three ulps from these - and so the two bodies can
-* differ in their last bits. C++ before C++11 has no asinh, acosh or
+* close - glibc's are up to three ulps from these - and so the two bodies
+* can differ in their last bits. C++ before C++11 has no asinh, acosh or
 * atanh, and there their library bodies are the pure ones.
 *
 * HOW TO USE
@@ -55,16 +55,18 @@
 * path:      /inc/djinterp/modules/math/c/real/hyperbolic.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.09
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  THE KERNELS (long double)
-    -------------------------
+1.  THE KERNELS (long double and double)
+    ------------------------------------
     1.  The hyperbolic sine and cosine
     2.  The inverse hyperbolic functions
+    3.  The hyperbolic sine and cosine, in double
+    4.  The inverse hyperbolic functions, in double
 2.  THE FLOAT FAMILY (_f)
     ---------------------
     1.  Internal helpers
@@ -126,13 +128,14 @@ TABLE OF CONTENTS
 
 
 //==============================================================================
-// 1.  THE KERNELS (long double)
+// 1.  THE KERNELS (long double and double)
 //==============================================================================
-// Every family's hyperbolic functions and their inverses are computed here, in
-// long double, as exact pairs - elementary.h's (its section 1.1) - and
-// rounded once by the family: a float or double result is the kernel's value
-// rounded once more, a long double result is the kernel's value. Nothing
-// depends on long double's format beyond <float.h>.
+// Every family's hyperbolic functions and their inverses are computed here,
+// as exact pairs - elementary.h's (its section 1.1) - and rounded once by the
+// family: long double's in long double, and float's and double's by the same
+// text in double, in the sections from 1.3 on, or in long double too where
+// the target evaluates double wider (math_common.h, section 4.3; S833).
+// Nothing depends on a format beyond <float.h>.
 
 // 1.1    The hyperbolic sine and cosine
 //------------------------------------------------------------------------------
@@ -396,6 +399,276 @@ d_internal_math_atanh_of_ldbl(
     return d_internal_math_pair_of_ldbl(l.high / 2.0L, l.low / 2.0L);
 }
 
+// 1.3    The hyperbolic sine and cosine, in double
+//------------------------------------------------------------------------------
+// sinh a and cosh a for a >= 0, both as pairs scaled by a power of 2, so that
+// neither overflows before its family rounds it. To ln 2 / 2 of e = e^a - 1,
+// a pair (exponential.h's section 1.6), as (e + q) / 2 and 1 + e q / 2, q = e /
+// (1 + e), whose terms have one sign; past it by (E - 1/E) / 2 and (E + 1/E) /
+// 2, E = e^a from the same section as (y + y_lo) 2^k and 1/E as a pair: the
+// sine loses a bit to the difference, at a = ln 2 / 2, and 1/E is dropped once
+// it lies below 2^-(2P + 32) of E. Both are good to some 2^-(P + 26).
+
+#if !D_MATH_DBL_EVAL_WIDE
+
+// dj_internal_math_sinh_cosh_dbl
+//   struct: sinh a and cosh a, each 2^exponent times its pair.
+struct dj_internal_math_sinh_cosh_dbl
+{
+    struct dj_internal_math_pair_dbl sinh_part;  // sinh a / 2^exponent
+    struct dj_internal_math_pair_dbl cosh_part;  // cosh a / 2^exponent
+    int exponent;
+};
+
+// d_internal_math_sinh_cosh_of_dbl
+//   sinh(_a) and cosh(_a), for _a from 2^-P, where the squares are normal, to
+// 2^15, where the exponential's k still fits an int.
+D_MATH_FN_KERNEL struct dj_internal_math_sinh_cosh_dbl
+d_internal_math_sinh_cosh_of_dbl(
+    double _a
+)
+{
+    struct dj_internal_math_sinh_cosh_dbl result = { { 0.0, 0.0 },
+                                                   { 1.0, 0.0 },
+                                                   0 };
+    const struct dj_internal_math_pair_dbl one =
+        d_internal_math_pair_of_dbl(1.0, 0.0);
+
+    // to ln 2 / 2: of e^a - 1
+    if (_a <= 0.346573590279972654708616060729088284)
+    {
+        const struct dj_internal_math_pair_dbl e =
+            d_internal_math_expm1_pair_dbl(_a);
+        const struct dj_internal_math_pair_dbl q =
+            d_internal_math_pair_quotient_dbl(
+                e, d_internal_math_pair_sum_dbl(one, e));
+        const struct dj_internal_math_pair_dbl eq =
+            d_internal_math_pair_product_dbl(e, q);
+
+        // both halved exactly
+        result.sinh_part      = d_internal_math_pair_sum_dbl(e, q);
+        result.sinh_part.high = result.sinh_part.high / 2.0;
+        result.sinh_part.low  = result.sinh_part.low / 2.0;
+        result.cosh_part      = d_internal_math_pair_sum_settled_dbl(
+            one, d_internal_math_pair_of_dbl(eq.high / 2.0, eq.low / 2.0));
+
+        return result;
+    }
+
+    // past it: (E -+ 1/E) / 2, as 2^(k - 1) times (y + y_lo) -+ (1/E) 2^-k
+    {
+        const struct dj_internal_math_exp_split_dbl e =
+            d_internal_math_exp_split_accurate_of_dbl(_a);
+        const struct dj_internal_math_pair_dbl y =
+            d_internal_math_pair_of_dbl(e.y, e.y_lo);
+        struct dj_internal_math_pair_dbl v = { 0.0, 0.0 };
+
+        // 1/E = i 2^-k, i = 1/y; so (1/E) 2^-k, beside y, is i 2^-2k
+        if (e.k <= (DBL_MANT_DIG + 16))
+        {
+            const double scale = d_internal_math_pow2_dbl(-2 * e.k);
+
+            v      = d_internal_math_pair_quotient_dbl(one, y);
+            v.high = v.high * scale;
+            v.low  = v.low * scale;
+        }
+
+        result.cosh_part = d_internal_math_pair_sum_settled_dbl(y, v);
+        result.sinh_part = d_internal_math_pair_sum_settled_dbl(
+            y, d_internal_math_pair_of_dbl(-v.high, -v.low));
+        result.exponent  = e.k - 1;
+
+        return result;
+    }
+}
+
+#endif  // !D_MATH_DBL_EVAL_WIDE
+
+// 1.4    The inverse hyperbolic functions, in double
+//------------------------------------------------------------------------------
+// asinh a = log(a + sqrt(a^2 + 1)) and acosh x = log(x + sqrt(x^2 - 1)): the
+// square and its sum with 1 or -1 a pair, its root a pair - the double
+// root, and the residual over twice it - and the logarithm of the sum with a or
+// x, a pair, by exponential.h's (its section 1.7). Near 0 asinh a is log1p(a +
+// a^2 / (1 + sqrt(1 + a^2))), and near 1 acosh x is log1p(t + sqrt(2t + t^2)),
+// t = x
+// - 1 exact by Sterbenz's lemma, so that no 1 + something small is rounded;
+// past 2^((P + 32) / 2) both are log(2a), the next term, 1/(4a^2), below 2^-(P
+// + 34). atanh a = log1p(2a / (1 - a)) / 2, 1 - a a pair. Each is good to some
+// 2^-(P + 28) of itself.
+
+#if !D_MATH_DBL_EVAL_WIDE
+
+// d_internal_math_sqrt_pair_from_dbl
+//   sqrt(_s), a pair, its high part 0, or positive and where Dekker's product
+// of the root with itself is exact, as a pair: _t, that part's root correctly
+// rounded, and the residual (s - t^2) / (2t), t^2 exact, keeping the sign of
+// what that leaves (low_toward, elementary.h's section 1.3): the root of the
+// value below 1 lies a hair below the midpoint beside it.
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_dbl
+d_internal_math_sqrt_pair_from_dbl(
+    struct dj_internal_math_pair_dbl _s,
+    double                           _t
+)
+{
+    const struct dj_internal_math_pair_dbl square =
+        d_internal_math_product_exact_dbl(_t, _t);
+    // s - t^2: the highs' part exact, the two within an ulp
+    const struct dj_internal_math_pair_dbl rest =
+        d_internal_math_two_sum_dbl((_s.high - square.high) - square.low,
+                                    _s.low);
+
+    // 0: itself
+    if (_s.high == 0.0)
+    {
+        return d_internal_math_pair_of_dbl(0.0, 0.0);
+    }
+
+    {
+        // the root is t + d - d^2 / (2t) + ...: d, and the sign of the rest
+        const double d = rest.high / (2.0 * _t);
+        const struct dj_internal_math_pair_dbl dt =
+            d_internal_math_product_exact_dbl(d, 2.0 * _t);
+        const double left =
+            (((rest.high - dt.high) - dt.low) + rest.low) - (d * d);
+
+        return d_internal_math_two_sum_dbl(
+            _t, d_internal_math_low_toward_dbl(d, left));
+    }
+}
+
+// d_internal_math_sqrt_pair_dbl
+//   sqrt(_s), as sqrt_pair_from (above) has it.
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_dbl
+d_internal_math_sqrt_pair_dbl(
+    struct dj_internal_math_pair_dbl _s
+)
+{
+    return d_internal_math_sqrt_pair_from_dbl(_s,
+                                              d_internal_math_sqrt_pure_dbl(
+                                                  _s.high));
+}
+
+// d_internal_math_log_twice_dbl
+//   log(2 _a), _a positive and normal, as a pair: _a's exponent one more, so
+// that 2a is never formed and the largest double has its own.
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_dbl
+d_internal_math_log_twice_dbl(
+    double _a
+)
+{
+    const struct dj_internal_math_log_arg_dbl arg =
+        d_internal_math_log_arg_normal_dbl(_a);
+
+    return d_internal_math_log_accurate_of_dbl(arg.exponent + 1, arg.m);
+}
+
+// d_internal_math_asinh_of_dbl
+//   asinh(_a), _a finite, from 2^-(P/2 + 1), below which the family's value
+// is _a's own, as a pair.
+D_MATH_FN_KERNEL struct dj_internal_math_pair_dbl
+d_internal_math_asinh_of_dbl(
+    double _a
+)
+{
+    // past 2^((P + 32) / 2): log(2a)
+    if (_a > d_internal_math_vast_dbl())
+    {
+        return d_internal_math_log_twice_dbl(_a);
+    }
+
+    {
+        const struct dj_internal_math_pair_dbl one =
+            d_internal_math_pair_of_dbl(1.0, 0.0);
+        const struct dj_internal_math_pair_dbl a =
+            d_internal_math_pair_of_dbl(_a, 0.0);
+        // a^2, exactly, and sqrt(a^2 + 1)
+        const struct dj_internal_math_pair_dbl z =
+            d_internal_math_product_exact_dbl(_a, _a);
+        const struct dj_internal_math_pair_dbl t =
+            d_internal_math_sqrt_pair_dbl(
+                d_internal_math_pair_sum_dbl(z, one));
+
+        // from 1/2: log(a + t)
+        if (_a >= 0.5)
+        {
+            const struct dj_internal_math_pair_dbl w =
+                d_internal_math_pair_sum_dbl(a, t);
+
+            return d_internal_math_log_accurate_of_pair_dbl(
+                w.high, d_internal_math_pair_of_dbl(w.low, 0.0), 0);
+        }
+
+        // below it: log1p(a + a^2 / (1 + t))
+        return d_internal_math_log1p_accurate_of_pair_dbl(
+            d_internal_math_pair_sum_dbl(
+                a, d_internal_math_pair_quotient_dbl(
+                       z, d_internal_math_pair_sum_dbl(one, t))));
+    }
+}
+
+// d_internal_math_acosh_of_dbl
+//   acosh(_x), _x above 1 and finite, as a pair.
+D_MATH_FN_KERNEL struct dj_internal_math_pair_dbl
+d_internal_math_acosh_of_dbl(
+    double _x
+)
+{
+    // past 2^((P + 32) / 2): log(2x)
+    if (_x > d_internal_math_vast_dbl())
+    {
+        return d_internal_math_log_twice_dbl(_x);
+    }
+
+    // from 2: log(x + sqrt(x^2 - 1)), x^2 exactly
+    if (_x >= 2.0)
+    {
+        const struct dj_internal_math_pair_dbl w =
+            d_internal_math_pair_sum_dbl(
+                d_internal_math_pair_of_dbl(_x, 0.0),
+                d_internal_math_sqrt_pair_dbl(
+                    d_internal_math_pair_sum_dbl(
+                        d_internal_math_product_exact_dbl(_x, _x),
+                        d_internal_math_pair_of_dbl(-1.0, 0.0))));
+
+        return d_internal_math_log_accurate_of_pair_dbl(
+            w.high, d_internal_math_pair_of_dbl(w.low, 0.0), 0);
+    }
+
+    {
+        // below 2: log1p(t + sqrt(2t + t^2)), t = x - 1 exact
+        const double t = _x - 1.0;
+
+        return d_internal_math_log1p_accurate_of_pair_dbl(
+            d_internal_math_pair_sum_dbl(
+                d_internal_math_pair_of_dbl(t, 0.0),
+                d_internal_math_sqrt_pair_dbl(
+                    d_internal_math_pair_sum_dbl(
+                        d_internal_math_pair_of_dbl(2.0 * t, 0.0),
+                        d_internal_math_product_exact_dbl(t, t)))));
+    }
+}
+
+// d_internal_math_atanh_of_dbl
+//   atanh(_a), _a in [2^-(P/2 + 1), 1), as a pair.
+D_MATH_FN_KERNEL struct dj_internal_math_pair_dbl
+d_internal_math_atanh_of_dbl(
+    double _a
+)
+{
+    // log1p(2a / (1 - a)), 1 - a as a pair
+    const struct dj_internal_math_pair_dbl l =
+        d_internal_math_log1p_accurate_of_pair_dbl(
+            d_internal_math_pair_quotient_dbl(
+                d_internal_math_pair_of_dbl(2.0 * _a, 0.0),
+                d_internal_math_two_sum_dbl(1.0, -_a)));
+
+    // the half, exactly
+    return d_internal_math_pair_of_dbl(l.high / 2.0, l.low / 2.0);
+}
+
+#endif  // !D_MATH_DBL_EVAL_WIDE
+
 
 //==============================================================================
 // 2.  THE FLOAT FAMILY (_f)
@@ -412,19 +685,20 @@ d_internal_math_atanh_of_ldbl(
 // (precision/big_functions.h).
 D_CONSTEXPR_CPP14_INLINE float
 d_internal_math_scale_pair_f(
-    struct dj_internal_math_pair_ldbl  _value,
-    int                                _exponent,
+    struct D_INTERNAL_MATH_WORK(dj_internal_math_pair) _value,
+    int                                                _exponent,
     enum dj_internal_math_big_function _which,
-    long double                        _x
+    dj_internal_math_work                              _x
 )
 {
     const float value =
         d_internal_math_round_pair_f(_value.high, _value.low);
 
-    if (!d_internal_math_suffices_f(_value, d_internal_math_spare_ldbl()))
+    if (!d_internal_math_suffices_f(
+            _value, D_INTERNAL_MATH_WORK(d_internal_math_spare)()))
     {
         return d_internal_math_big_rounded_f(
-            d_internal_math_big_value_ldbl(_which, _x, 0.0L));
+            d_internal_math_big_value_ldbl(_which, _x, 0.0));
     }
 
     // in [1, 2) it reaches 2^EMAX from _exponent = EMAX, below 1 from EMAX + 1
@@ -443,8 +717,8 @@ d_internal_math_scale_pair_f(
 //------------------------------------------------------------------------------
 // sinh_pure is the hyperbolic sine in pure arithmetic, a constant expression
 // from C++14: the kernel's pair (section 1.1) rounded once to the family. It is
-// odd; below 2^-(P/2 + 1), P long double's precision, a value is its own - the
-// cube's term lies below half its last place - and so are the zeros and the
+// odd; below 2^-(P/2 + 1), P the working type's precision, a value is its own -
+// the cube's term lies below half its last place - and so are the zeros and the
 // infinities; past the largest finite result it is +-inf; NaN gives NaN. sinh
 // is the C library's.
 
@@ -453,28 +727,28 @@ d_internal_math_sinh_pure_f(
     float _x
 )
 {
-    const bool        negative = (_x < (float)0);
-    const long double a        = negative ? -(long double)_x
-                                          : (long double)_x;
+    const bool                  negative = (_x < (float)0);
+    const dj_internal_math_work a        = negative ? -(dj_internal_math_work)_x
+                                                    : (dj_internal_math_work)_x;
 
     // NaN, and the values that are their own hyperbolic sines
-    if ( (_x != _x)                  ||
-         (a > (long double)FLT_MAX)  ||
-         (a < d_internal_math_slight_ldbl()) )
+    if ( (_x != _x)                            ||
+         (a > (dj_internal_math_work)FLT_MAX)  ||
+         (a < D_INTERNAL_MATH_WORK(d_internal_math_slight)()) )
     {
         return _x;
     }
 
     // well past the largest finite result: the bound keeps k an int
-    if (a > ((long double)(FLT_MAX_EXP + 2) * 0.6932L))
+    if (a > ((dj_internal_math_work)(FLT_MAX_EXP + 2) * 0.6932))
     {
         return negative ? -d_internal_math_infinity_f()
                         : d_internal_math_infinity_f();
     }
 
     {
-        const struct dj_internal_math_sinh_cosh_ldbl h =
-            d_internal_math_sinh_cosh_of_ldbl(a);
+        const struct D_INTERNAL_MATH_WORK(dj_internal_math_sinh_cosh) h =
+            D_INTERNAL_MATH_WORK(d_internal_math_sinh_cosh_of)(a);
         const float value =
             d_internal_math_scale_pair_f(h.sinh_part, h.exponent,
                                          D_INTERNAL_MATH_BIG_SINH, a);
@@ -535,8 +809,8 @@ d_internal_math_cosh_pure_f(
     float _x
 )
 {
-    const long double a = (_x < (float)0) ? -(long double)_x
-                                        : (long double)_x;
+    const dj_internal_math_work a = (_x < (float)0) ? -(dj_internal_math_work)_x
+                                                  : (dj_internal_math_work)_x;
 
     // NaN is its own hyperbolic cosine
     if (_x != _x)
@@ -546,20 +820,20 @@ d_internal_math_cosh_pure_f(
 
     // the infinities, and well past the largest finite result: the bound
     // keeps k an int
-    if (a > ((long double)(FLT_MAX_EXP + 2) * 0.6932L))
+    if (a > ((dj_internal_math_work)(FLT_MAX_EXP + 2) * 0.6932))
     {
         return d_internal_math_infinity_f();
     }
 
     // so near 0 that a^2/2 lies below half an ulp of 1
-    if (a < d_internal_math_slight_ldbl())
+    if (a < D_INTERNAL_MATH_WORK(d_internal_math_slight)())
     {
         return (float)1;
     }
 
     {
-        const struct dj_internal_math_sinh_cosh_ldbl h =
-            d_internal_math_sinh_cosh_of_ldbl(a);
+        const struct D_INTERNAL_MATH_WORK(dj_internal_math_sinh_cosh) h =
+            D_INTERNAL_MATH_WORK(d_internal_math_sinh_cosh_of)(a);
 
         return d_internal_math_scale_pair_f(h.cosh_part, h.exponent,
                                             D_INTERNAL_MATH_BIG_COSH, a);
@@ -614,35 +888,37 @@ d_internal_math_tanh_pure_f(
     float _x
 )
 {
-    const bool        negative = (_x < (float)0);
-    const long double a        = negative ? -(long double)_x
-                                          : (long double)_x;
+    const bool                  negative = (_x < (float)0);
+    const dj_internal_math_work a        = negative ? -(dj_internal_math_work)_x
+                                                    : (dj_internal_math_work)_x;
 
     // NaN, and the values that are their own hyperbolic tangents
     if ( (_x != _x) ||
-         (a < d_internal_math_slight_ldbl()) )
+         (a < D_INTERNAL_MATH_WORK(d_internal_math_slight)()) )
     {
         return _x;
     }
 
     // +-1, the infinities among them
-    if (a > ((long double)(LDBL_MANT_DIG + 4) * 0.3466L))
+    if (a >
+        ((dj_internal_math_work)(D_INTERNAL_MATH_WORK_MANT_DIG + 4) * 0.3466))
     {
         return negative ? (float)-1
                         : (float)1;
     }
 
     {
-        const struct dj_internal_math_sinh_cosh_ldbl h =
-            d_internal_math_sinh_cosh_of_ldbl(a);
+        const struct D_INTERNAL_MATH_WORK(dj_internal_math_sinh_cosh) h =
+            D_INTERNAL_MATH_WORK(d_internal_math_sinh_cosh_of)(a);
         // the quotient with its residual, then one pair again
-        const struct dj_internal_math_pair_ldbl q =
-            d_internal_math_ratio_ldbl(h.sinh_part.high, h.sinh_part.low,
-                                       h.cosh_part.high, h.cosh_part.low);
-        const struct dj_internal_math_pair_ldbl t =
-            d_internal_math_two_sum_ldbl(q.high, q.low);
+        const struct D_INTERNAL_MATH_WORK(dj_internal_math_pair) q =
+            D_INTERNAL_MATH_WORK(d_internal_math_ratio)(
+                h.sinh_part.high, h.sinh_part.low, h.cosh_part.high,
+                h.cosh_part.low);
+        const struct D_INTERNAL_MATH_WORK(dj_internal_math_pair) t =
+            D_INTERNAL_MATH_WORK(d_internal_math_two_sum)(q.high, q.low);
         const float value = d_internal_math_settled_f(
-            t, D_INTERNAL_MATH_BIG_TANH, a, 0.0L);
+            t, D_INTERNAL_MATH_BIG_TANH, a, 0.0);
 
         if (negative)
         {
@@ -700,23 +976,23 @@ d_internal_math_asinh_pure_f(
     float _x
 )
 {
-    const bool        negative = (_x < (float)0);
-    const long double a        = negative ? -(long double)_x
-                                          : (long double)_x;
+    const bool                  negative = (_x < (float)0);
+    const dj_internal_math_work a        = negative ? -(dj_internal_math_work)_x
+                                                    : (dj_internal_math_work)_x;
 
     // NaN, and the values that are their own
-    if ( (_x != _x)                  ||
-         (a > (long double)FLT_MAX)  ||
-         (a < d_internal_math_slight_ldbl()) )
+    if ( (_x != _x)                            ||
+         (a > (dj_internal_math_work)FLT_MAX)  ||
+         (a < D_INTERNAL_MATH_WORK(d_internal_math_slight)()) )
     {
         return _x;
     }
 
     {
-        const struct dj_internal_math_pair_ldbl r =
-            d_internal_math_asinh_of_ldbl(a);
+        const struct D_INTERNAL_MATH_WORK(dj_internal_math_pair) r =
+            D_INTERNAL_MATH_WORK(d_internal_math_asinh_of)(a);
         const float value = d_internal_math_settled_f(
-            r, D_INTERNAL_MATH_BIG_ASINH, a, 0.0L);
+            r, D_INTERNAL_MATH_BIG_ASINH, a, 0.0);
 
         return negative ? -value : value;
     }
@@ -787,11 +1063,12 @@ d_internal_math_acosh_pure_f(
     }
 
     {
-        const struct dj_internal_math_pair_ldbl r =
-            d_internal_math_acosh_of_ldbl((long double)_x);
+        const struct D_INTERNAL_MATH_WORK(dj_internal_math_pair) r =
+            D_INTERNAL_MATH_WORK(
+                d_internal_math_acosh_of)((dj_internal_math_work)_x);
 
         return d_internal_math_settled_f(r, D_INTERNAL_MATH_BIG_ACOSH,
-                                         (long double)_x, 0.0L);
+                                         (dj_internal_math_work)_x, 0.0);
     }
 }
 
@@ -845,21 +1122,21 @@ d_internal_math_atanh_pure_f(
     float _x
 )
 {
-    const bool        negative = (_x < (float)0);
-    const long double a        = negative ? -(long double)_x
-                                          : (long double)_x;
+    const bool                  negative = (_x < (float)0);
+    const dj_internal_math_work a        = negative ? -(dj_internal_math_work)_x
+                                                    : (dj_internal_math_work)_x;
 
     // NaN, and the values that are their own
     if ( (_x != _x) ||
-         (a < d_internal_math_slight_ldbl()) )
+         (a < D_INTERNAL_MATH_WORK(d_internal_math_slight)()) )
     {
         return _x;
     }
 
     // +-1 have +-inf, and past them there is none
-    if (a >= 1.0L)
+    if (a >= 1.0)
     {
-        if (a > 1.0L)
+        if (a > 1.0)
         {
             return d_internal_math_nan_f();
         }
@@ -869,10 +1146,10 @@ d_internal_math_atanh_pure_f(
     }
 
     {
-        const struct dj_internal_math_pair_ldbl r =
-            d_internal_math_atanh_of_ldbl(a);
+        const struct D_INTERNAL_MATH_WORK(dj_internal_math_pair) r =
+            D_INTERNAL_MATH_WORK(d_internal_math_atanh_of)(a);
         const float value = d_internal_math_settled_f(
-            r, D_INTERNAL_MATH_BIG_ATANH, a, 0.0L);
+            r, D_INTERNAL_MATH_BIG_ATANH, a, 0.0);
 
         return negative ? -value : value;
     }
@@ -931,19 +1208,20 @@ d_math_atanh_f(
 // (precision/big_functions.h).
 D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_scale_pair_dbl(
-    struct dj_internal_math_pair_ldbl  _value,
-    int                                _exponent,
+    struct D_INTERNAL_MATH_WORK(dj_internal_math_pair) _value,
+    int                                                _exponent,
     enum dj_internal_math_big_function _which,
-    long double                        _x
+    dj_internal_math_work                              _x
 )
 {
     const double value =
         d_internal_math_round_pair_dbl(_value.high, _value.low);
 
-    if (!d_internal_math_suffices_dbl(_value, d_internal_math_spare_ldbl()))
+    if (!d_internal_math_suffices_dbl(
+            _value, D_INTERNAL_MATH_WORK(d_internal_math_spare)()))
     {
         return d_internal_math_big_rounded_dbl(
-            d_internal_math_big_value_ldbl(_which, _x, 0.0L));
+            d_internal_math_big_value_ldbl(_which, _x, 0.0));
     }
 
     // in [1, 2) it reaches 2^EMAX from _exponent = EMAX, below 1 from EMAX + 1
@@ -962,8 +1240,8 @@ d_internal_math_scale_pair_dbl(
 //------------------------------------------------------------------------------
 // sinh_pure is the hyperbolic sine in pure arithmetic, a constant expression
 // from C++14: the kernel's pair (section 1.1) rounded once to the family. It is
-// odd; below 2^-(P/2 + 1), P long double's precision, a value is its own - the
-// cube's term lies below half its last place - and so are the zeros and the
+// odd; below 2^-(P/2 + 1), P the working type's precision, a value is its own -
+// the cube's term lies below half its last place - and so are the zeros and the
 // infinities; past the largest finite result it is +-inf; NaN gives NaN. sinh
 // is the C library's.
 
@@ -972,28 +1250,28 @@ d_internal_math_sinh_pure_dbl(
     double _x
 )
 {
-    const bool        negative = (_x < (double)0);
-    const long double a        = negative ? -(long double)_x
-                                          : (long double)_x;
+    const bool                  negative = (_x < (double)0);
+    const dj_internal_math_work a        = negative ? -(dj_internal_math_work)_x
+                                                    : (dj_internal_math_work)_x;
 
     // NaN, and the values that are their own hyperbolic sines
-    if ( (_x != _x)                  ||
-         (a > (long double)DBL_MAX)  ||
-         (a < d_internal_math_slight_ldbl()) )
+    if ( (_x != _x)                            ||
+         (a > (dj_internal_math_work)DBL_MAX)  ||
+         (a < D_INTERNAL_MATH_WORK(d_internal_math_slight)()) )
     {
         return _x;
     }
 
     // well past the largest finite result: the bound keeps k an int
-    if (a > ((long double)(DBL_MAX_EXP + 2) * 0.6932L))
+    if (a > ((dj_internal_math_work)(DBL_MAX_EXP + 2) * 0.6932))
     {
         return negative ? -d_internal_math_infinity_dbl()
                         : d_internal_math_infinity_dbl();
     }
 
     {
-        const struct dj_internal_math_sinh_cosh_ldbl h =
-            d_internal_math_sinh_cosh_of_ldbl(a);
+        const struct D_INTERNAL_MATH_WORK(dj_internal_math_sinh_cosh) h =
+            D_INTERNAL_MATH_WORK(d_internal_math_sinh_cosh_of)(a);
         const double value =
             d_internal_math_scale_pair_dbl(h.sinh_part, h.exponent,
                                            D_INTERNAL_MATH_BIG_SINH, a);
@@ -1054,8 +1332,9 @@ d_internal_math_cosh_pure_dbl(
     double _x
 )
 {
-    const long double a = (_x < (double)0) ? -(long double)_x
-                                        : (long double)_x;
+    const dj_internal_math_work a = (_x < (double)0) ?
+                                    -(dj_internal_math_work)_x :
+                                    (dj_internal_math_work)_x;
 
     // NaN is its own hyperbolic cosine
     if (_x != _x)
@@ -1065,20 +1344,20 @@ d_internal_math_cosh_pure_dbl(
 
     // the infinities, and well past the largest finite result: the bound
     // keeps k an int
-    if (a > ((long double)(DBL_MAX_EXP + 2) * 0.6932L))
+    if (a > ((dj_internal_math_work)(DBL_MAX_EXP + 2) * 0.6932))
     {
         return d_internal_math_infinity_dbl();
     }
 
     // so near 0 that a^2/2 lies below half an ulp of 1
-    if (a < d_internal_math_slight_ldbl())
+    if (a < D_INTERNAL_MATH_WORK(d_internal_math_slight)())
     {
         return (double)1;
     }
 
     {
-        const struct dj_internal_math_sinh_cosh_ldbl h =
-            d_internal_math_sinh_cosh_of_ldbl(a);
+        const struct D_INTERNAL_MATH_WORK(dj_internal_math_sinh_cosh) h =
+            D_INTERNAL_MATH_WORK(d_internal_math_sinh_cosh_of)(a);
 
         return d_internal_math_scale_pair_dbl(h.cosh_part, h.exponent,
                                               D_INTERNAL_MATH_BIG_COSH, a);
@@ -1133,35 +1412,37 @@ d_internal_math_tanh_pure_dbl(
     double _x
 )
 {
-    const bool        negative = (_x < (double)0);
-    const long double a        = negative ? -(long double)_x
-                                          : (long double)_x;
+    const bool                  negative = (_x < (double)0);
+    const dj_internal_math_work a        = negative ? -(dj_internal_math_work)_x
+                                                    : (dj_internal_math_work)_x;
 
     // NaN, and the values that are their own hyperbolic tangents
     if ( (_x != _x) ||
-         (a < d_internal_math_slight_ldbl()) )
+         (a < D_INTERNAL_MATH_WORK(d_internal_math_slight)()) )
     {
         return _x;
     }
 
     // +-1, the infinities among them
-    if (a > ((long double)(LDBL_MANT_DIG + 4) * 0.3466L))
+    if (a >
+        ((dj_internal_math_work)(D_INTERNAL_MATH_WORK_MANT_DIG + 4) * 0.3466))
     {
         return negative ? (double)-1
                         : (double)1;
     }
 
     {
-        const struct dj_internal_math_sinh_cosh_ldbl h =
-            d_internal_math_sinh_cosh_of_ldbl(a);
+        const struct D_INTERNAL_MATH_WORK(dj_internal_math_sinh_cosh) h =
+            D_INTERNAL_MATH_WORK(d_internal_math_sinh_cosh_of)(a);
         // the quotient with its residual, then one pair again
-        const struct dj_internal_math_pair_ldbl q =
-            d_internal_math_ratio_ldbl(h.sinh_part.high, h.sinh_part.low,
-                                       h.cosh_part.high, h.cosh_part.low);
-        const struct dj_internal_math_pair_ldbl t =
-            d_internal_math_two_sum_ldbl(q.high, q.low);
+        const struct D_INTERNAL_MATH_WORK(dj_internal_math_pair) q =
+            D_INTERNAL_MATH_WORK(d_internal_math_ratio)(
+                h.sinh_part.high, h.sinh_part.low, h.cosh_part.high,
+                h.cosh_part.low);
+        const struct D_INTERNAL_MATH_WORK(dj_internal_math_pair) t =
+            D_INTERNAL_MATH_WORK(d_internal_math_two_sum)(q.high, q.low);
         const double value = d_internal_math_settled_dbl(
-            t, D_INTERNAL_MATH_BIG_TANH, a, 0.0L);
+            t, D_INTERNAL_MATH_BIG_TANH, a, 0.0);
 
         if (negative)
         {
@@ -1219,23 +1500,23 @@ d_internal_math_asinh_pure_dbl(
     double _x
 )
 {
-    const bool        negative = (_x < (double)0);
-    const long double a        = negative ? -(long double)_x
-                                          : (long double)_x;
+    const bool                  negative = (_x < (double)0);
+    const dj_internal_math_work a        = negative ? -(dj_internal_math_work)_x
+                                                    : (dj_internal_math_work)_x;
 
     // NaN, and the values that are their own
-    if ( (_x != _x)                  ||
-         (a > (long double)DBL_MAX)  ||
-         (a < d_internal_math_slight_ldbl()) )
+    if ( (_x != _x)                            ||
+         (a > (dj_internal_math_work)DBL_MAX)  ||
+         (a < D_INTERNAL_MATH_WORK(d_internal_math_slight)()) )
     {
         return _x;
     }
 
     {
-        const struct dj_internal_math_pair_ldbl r =
-            d_internal_math_asinh_of_ldbl(a);
+        const struct D_INTERNAL_MATH_WORK(dj_internal_math_pair) r =
+            D_INTERNAL_MATH_WORK(d_internal_math_asinh_of)(a);
         const double value = d_internal_math_settled_dbl(
-            r, D_INTERNAL_MATH_BIG_ASINH, a, 0.0L);
+            r, D_INTERNAL_MATH_BIG_ASINH, a, 0.0);
 
         return negative ? -value : value;
     }
@@ -1306,11 +1587,12 @@ d_internal_math_acosh_pure_dbl(
     }
 
     {
-        const struct dj_internal_math_pair_ldbl r =
-            d_internal_math_acosh_of_ldbl((long double)_x);
+        const struct D_INTERNAL_MATH_WORK(dj_internal_math_pair) r =
+            D_INTERNAL_MATH_WORK(
+                d_internal_math_acosh_of)((dj_internal_math_work)_x);
 
         return d_internal_math_settled_dbl(r, D_INTERNAL_MATH_BIG_ACOSH,
-                                           (long double)_x, 0.0L);
+                                           (dj_internal_math_work)_x, 0.0);
     }
 }
 
@@ -1364,21 +1646,21 @@ d_internal_math_atanh_pure_dbl(
     double _x
 )
 {
-    const bool        negative = (_x < (double)0);
-    const long double a        = negative ? -(long double)_x
-                                          : (long double)_x;
+    const bool                  negative = (_x < (double)0);
+    const dj_internal_math_work a        = negative ? -(dj_internal_math_work)_x
+                                                    : (dj_internal_math_work)_x;
 
     // NaN, and the values that are their own
     if ( (_x != _x) ||
-         (a < d_internal_math_slight_ldbl()) )
+         (a < D_INTERNAL_MATH_WORK(d_internal_math_slight)()) )
     {
         return _x;
     }
 
     // +-1 have +-inf, and past them there is none
-    if (a >= 1.0L)
+    if (a >= 1.0)
     {
-        if (a > 1.0L)
+        if (a > 1.0)
         {
             return d_internal_math_nan_dbl();
         }
@@ -1388,10 +1670,10 @@ d_internal_math_atanh_pure_dbl(
     }
 
     {
-        const struct dj_internal_math_pair_ldbl r =
-            d_internal_math_atanh_of_ldbl(a);
+        const struct D_INTERNAL_MATH_WORK(dj_internal_math_pair) r =
+            D_INTERNAL_MATH_WORK(d_internal_math_atanh_of)(a);
         const double value = d_internal_math_settled_dbl(
-            r, D_INTERNAL_MATH_BIG_ATANH, a, 0.0L);
+            r, D_INTERNAL_MATH_BIG_ATANH, a, 0.0);
 
         return negative ? -value : value;
     }

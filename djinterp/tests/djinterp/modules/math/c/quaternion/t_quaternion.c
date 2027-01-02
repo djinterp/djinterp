@@ -9,7 +9,9 @@
 * printed and held to the bound quaternion.h states: one step for every pure
 * body, and for the library bodies of slerp, exp, log, sqrt and pow a few steps
 * of the largest part. The pure and library bodies of what takes a root alone
-* give the same bits.
+* give the same bits. The library bodies then against the pure ones, whose parts
+* are the correctly rounded ones, at any size of |v|, of a power, of a slerp's t
+* and of an axis, and at both ends of the range (S364, S836).
 *
 *   The _fast forms against the former formulas written out here in the
 * same order, bit for bit. Identities: q q*, q q^-1 and the quotients, the
@@ -34,7 +36,7 @@
 * path:      /tests/djinterp/modules/math/c/quaternion/t_quaternion.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.05
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // std
 #include <float.h>   // LDBL_MANT_DIG, FLT_MAX_EXP
@@ -168,9 +170,7 @@ static const struct dj_tests_table g_tables[D_TESTS_FUNCTIONS] =
 
 // the bounds quaternion.h states, in steps: [function][form][family], form 0
 // the accurate or pure one, whatever long double is (S811), 1 the library one;
-// the library slerp's, exp's, log's, sqrt's and pow's of the largest part, its
-// exp's and pow's at the references' |v| below 16 and |p| below 8, as their
-// error grows with them
+// the library slerp's, exp's, log's, sqrt's and pow's of the largest part
 static const unsigned long g_bounds[D_TESTS_FUNCTIONS][2][3] =
 {
     { {  1,  1,  1 }, {  0,  0,  0 } },   // multiply
@@ -185,10 +185,10 @@ static const unsigned long g_bounds[D_TESTS_FUNCTIONS][2][3] =
     { {  1,  1,  1 }, {  1,  1,  1 } },   // from_two_vectors
     { {  1,  1,  1 }, {  1,  1,  1 } },   // nlerp
     { {  1,  1,  1 }, {  4,  4,  4 } },   // slerp
-    { {  1,  1,  1 }, { 12, 12, 12 } },   // exp
+    { {  1,  1,  1 }, {  5,  5,  5 } },   // exp
     { {  1,  1,  1 }, {  4,  4,  4 } },   // log
     { {  1,  1,  1 }, {  4,  4,  4 } },   // sqrt
-    { {  1,  1,  1 }, { 12, 12, 12 } }    // pow
+    { {  1,  1,  1 }, {  5,  5,  5 } }    // pow
 };
 
 // the largest distance measured, and the rows: [function][form][family]
@@ -780,6 +780,300 @@ d_tests_references(void)
 
     return;
 }
+
+// d_tests_apart
+//   the library body of _fn at _in against the pure one, whose every part is
+// the correctly rounded one: the largest error in steps of the largest part;
+// D_TESTS_FAR for a NaN or an infinity in one of them alone.
+static unsigned long
+d_tests_apart(
+    int                _family,
+    int                _fn,
+    const long double* _in
+)
+{
+    const long double inf       = d_internal_math_infinity_ldbl();
+    long double       pure[9]   = { 0.0L, 0.0L, 0.0L, 0.0L, 0.0L,
+                                    0.0L, 0.0L, 0.0L, 0.0L };
+    long double       theirs[9] = { 0.0L, 0.0L, 0.0L, 0.0L, 0.0L,
+                                    0.0L, 0.0L, 0.0L, 0.0L };
+    long double       big       = 0.0L;
+    long double       err       = 0.0L;
+    size_t            i         = 0u;
+
+    d_tests_call(_family, _fn, 0, _in, pure);
+    d_tests_call(_family, _fn, 1, _in, theirs);
+
+    for (i = 0u; i < 4u; ++i)
+    {
+        const long double a = (pure[i] < 0.0L) ? -pure[i] : pure[i];
+        const long double d = theirs[i] - pure[i];
+
+        // two NaNs, or the same infinity or zero
+        if ( ( (pure[i] != pure[i]) &&
+               (theirs[i] != theirs[i]) ) ||
+             (theirs[i] == pure[i]) )
+        {
+            big = ( (a < inf) &&
+                    (a > big) ) ? a : big;
+            continue;
+        }
+
+        if (!( (a < inf) &&
+               (((theirs[i] < 0.0L) ? -theirs[i] : theirs[i]) < inf) ))
+        {
+            return D_TESTS_FAR;
+        }
+
+        big = (a > big) ? a : big;
+        err = (((d < 0.0L) ? -d : d) > err) ? ((d < 0.0L) ? -d : d) : err;
+    }
+
+    if (err == 0.0L)
+    {
+        return 0ul;
+    }
+
+    {
+        const double ratio = (double)(err / d_tests_ulp(_family, big));
+
+        return (ratio >= (double)D_TESTS_FAR) ? D_TESTS_FAR
+                                              : (unsigned long)ceil(ratio);
+    }
+}
+
+// d_tests_library
+//   the library bodies of exp, log, sqrt and pow within their bounds at any
+// size of |v| and of the power: what |v| rounded lacks turns an exponential by
+// itself, and a power by as many times as its exponent says (S364). |v| from
+// 2^-40 to 2^43, p to 2^10; then v at both ends of the range, where |v| passes
+// it or loses its digits.
+static void
+d_tests_library(void)
+{
+    static const int fns[4]     = { D_TESTS_EXP, D_TESTS_LOG, D_TESTS_SQRT,
+                                    D_TESTS_POW };
+    const long double top[3]    = { (long double)FLT_MAX, (long double)DBL_MAX,
+                                    LDBL_MAX };
+    const long double least[3]  = { (long double)d_math_next_up_f(0.0f),
+                                    (long double)d_math_next_up_dbl(0.0),
+                                    d_math_next_up_ldbl(0.0L) };
+    unsigned long     worst[4]  = { 0ul, 0ul, 0ul, 0ul };
+    int               family    = 0;
+
+    for (family = 0; family < 3; ++family)
+    {
+        long trial = 0;
+        int  k     = 0;
+
+        for (trial = 0; trial < 1200; ++trial)
+        {
+            const long double size  =
+                d_internal_math_pow2_ldbl((int)((trial * 7) % 82) - 40);
+            const long double turns =
+                d_internal_math_pow2_ldbl((int)((trial * 5) % 9));
+            long double       in[9] = { 0.0L, 0.0L, 0.0L, 0.0L, 0.0L,
+                                        0.0L, 0.0L, 0.0L, 0.0L };
+            size_t            i     = 0u;
+
+            for (i = 0u; i < 3u; ++i)
+            {
+                in[i] = (long double)d_tests_random() * size;
+            }
+
+            in[3] = (long double)d_tests_random();
+            in[4] = (long double)d_tests_random();
+
+            for (k = 0; k < 4; ++k)
+            {
+                unsigned long steps = 0ul;
+
+                // a power's base near 1 for a great exponent, and any else
+                if (k == 3)
+                {
+                    const long double near = ((trial % 2) == 0) ? size : 0.25L;
+
+                    in[0] = (in[0] / size) * near;
+                    in[1] = (in[1] / size) * near;
+                    in[2] = (in[2] / size) * near;
+                    in[4] = ((trial % 2) == 0) ? in[4] : (in[4] * turns);
+                }
+
+                steps    = d_tests_apart(family, fns[k], in);
+                worst[k] = (steps > worst[k]) ? steps : worst[k];
+                D_TESTS_EXPECT(steps <= g_bounds[fns[k]][1][family],
+                               "a library body at any |v| and p");
+            }
+        }
+
+        // v past the range, near it, and of the least values, beside a real
+        // part of its own size and beside 0
+        for (trial = 0; trial < 24; ++trial)
+        {
+            const long double size  = ((trial % 2) == 0) ? top[family]
+                                                         : least[family];
+            const long double w[3]  = { 0.0L, size, -size };
+            const long double v[4]  = { 1.0L, 0.75L, 0.5L, 1.0L };
+            const long double e[4]  = { 0.5L, -0.25L, 0.0009765625L, 1.5L };
+            long double       in[9] = { 0.0L, 0.0L, 0.0L, 0.0L, 0.0L,
+                                        0.0L, 0.0L, 0.0L, 0.0L };
+
+            in[0] = size;
+            in[1] = ((trial % 2) == 0) ? (size * v[(trial / 2) % 4]) : size;
+            in[2] = ((trial / 8) == 1) ? -size : size;
+            in[3] = w[(trial / 2) % 3];
+            in[4] = e[(trial / 2) % 4];
+
+            for (k = 0; k < 4; ++k)
+            {
+                D_TESTS_EXPECT(d_tests_apart(family, fns[k], in) <=
+                                   g_bounds[fns[k]][1][family],
+                               "a library body at the range's ends");
+            }
+        }
+    }
+
+    printf("  the library bodies at any |v| and p, of the largest part: exp "
+           "%lu, log %lu, sqrt %lu, pow %lu\n", worst[0], worst[1], worst[2],
+           worst[3]);
+
+    return;
+}
+
+// d_tests_slerp_ends
+//   slerp of two quaternions at the range's end, and just above the least
+// normal numbers: the pure body gives a power of 2 times slerp of the same near
+// 1, bit for bit, and the library body that within its bound; and that within
+// it for a t outside [0, 1] too.
+static void
+d_tests_slerp_ends(void)
+{
+    static const long double near[9] = { 0.5L, -0.25L, 0.375L, 0.4375L,
+                                         -0.25L, 0.5L, 0.125L, 0.4375L,
+                                         0.3125L };
+    const int top[3] = { FLT_MAX_EXP, DBL_MAX_EXP, LDBL_MAX_EXP };
+    const int low[3] = { FLT_MIN_EXP + 4, DBL_MIN_EXP + 4, LDBL_MIN_EXP + 4 };
+    int       family = 0;
+
+    for (family = 0; family < 3; ++family)
+    {
+        const unsigned long bound = g_bounds[D_TESTS_SLERP][1][family];
+        int                 end   = 0;
+        int                 point = 0;
+
+        for (end = 0; end < 2; ++end)
+        {
+            // the power in two steps, as its whole may pass pow2's range
+            const long double half  = d_internal_math_pow2_ldbl(
+                ((end == 0) ? top[family] : low[family]) / 2);
+            long double       in[9]   = { 0.0L, 0.0L, 0.0L, 0.0L, 0.0L,
+                                          0.0L, 0.0L, 0.0L, 0.0L };
+            long double       want[9] = { 0.0L, 0.0L, 0.0L, 0.0L, 0.0L,
+                                          0.0L, 0.0L, 0.0L, 0.0L };
+            long double       got[9]  = { 0.0L, 0.0L, 0.0L, 0.0L, 0.0L,
+                                          0.0L, 0.0L, 0.0L, 0.0L };
+            bool              same    = true;
+            size_t            i       = 0u;
+
+            for (i = 0u; i < 8u; ++i)
+            {
+                in[i] = (near[i] * half) * half;
+            }
+
+            in[8] = near[8];
+            d_tests_call(family, D_TESTS_SLERP, 0, near, want);
+            d_tests_call(family, D_TESTS_SLERP, 0, in, got);
+
+            for (i = 0u; i < 4u; ++i)
+            {
+                same = ( (same) &&
+                         (d_tests_same_bits((want[i] * half) * half,
+                                            got[i])) );
+            }
+
+            D_TESTS_EXPECT(same, "slerp at the range's ends");
+            D_TESTS_EXPECT(d_tests_apart(family, D_TESTS_SLERP, in) <= bound,
+                           "slerp's library body at the range's ends");
+        }
+
+        // past either end of the arc
+        for (point = 0; point < 40; ++point)
+        {
+            long double in[9] = { 0.5L, -0.25L, 0.375L, 0.4375L,
+                                  -0.25L, 0.5L, 0.125L, 0.4375L, 0.0L };
+
+            in[8] = ((long double)(point - 20) * 12.625L) + 0.5L;
+            D_TESTS_EXPECT(d_tests_apart(family, D_TESTS_SLERP, in) <= bound,
+                           "slerp's library body past the arc's ends");
+        }
+    }
+
+    return;
+}
+
+// D_TESTS_QUATERNION_AXES
+//   stamps, for one family, d_tests_axes_<S>: the library body of a rotation
+// from an axis and an angle within 4 steps of the pure one, each part, for an
+// axis of any size, the least values and the greatest among them, and an angle
+// from the least to some 2^22, past which a C library's own sine may be off.
+#define D_TESTS_QUATERNION_AXES(T, S, F, LOW, TOP)                             \
+static void                                                                    \
+d_tests_axes_##S(void)                                                         \
+{                                                                              \
+    long trial = 0;                                                            \
+                                                                               \
+    for (trial = 0; trial < 1500; ++trial)                                     \
+    {                                                                          \
+        const int      ea       = (int)(LOW) +                                 \
+            (int)((trial * 97) % ((TOP) - (LOW)));                             \
+        const int      et       = (int)(LOW) +                                 \
+            (int)((trial * 61) % (20 - (LOW)));                                \
+        const T        angle    = (T)((long double)d_tests_random() *          \
+            ((trial % 3) ? 1.0L : d_tests_scale(et)));                         \
+        T              axis[3]  = { (T)0, (T)0, (T)0 };                        \
+        T              ours[4]  = { (T)0, (T)0, (T)0, (T)0 };                  \
+        T              other[4] = { (T)0, (T)0, (T)0, (T)0 };                  \
+        bool           ok       = true;                                        \
+        size_t         k        = 0u;                                          \
+                                                                               \
+        for (k = 0u; k < 3u; ++k)                                              \
+        {                                                                      \
+            axis[k] = (T)((long double)d_tests_random() * d_tests_scale(ea));  \
+        }                                                                      \
+                                                                               \
+        d_internal_quaternion_from_axis_angle_pure_##S(ours, axis, angle);     \
+        d_internal_quaternion_from_axis_angle_lib_##S(other, axis, angle);     \
+                                                                               \
+        for (k = 0u; k < 4u; ++k)                                              \
+        {                                                                      \
+            ok = ( (ok) &&                                                     \
+                   (d_tests_steps((F), (long double)ours[k],                   \
+                                  (long double)other[k]) <= 4ul) );            \
+        }                                                                      \
+                                                                               \
+        D_TESTS_EXPECT(ok, #S " an axis of any size");                         \
+    }                                                                          \
+                                                                               \
+    return;                                                                    \
+}
+
+// d_tests_scale
+//   2^_e in two steps, as pow2 may not reach it in one.
+static long double
+d_tests_scale(
+    int _e
+)
+{
+    return d_internal_math_pow2_ldbl(_e / 2) *
+           d_internal_math_pow2_ldbl(_e - (_e / 2));
+}
+
+D_TESTS_QUATERNION_AXES(float,       f,    0, (FLT_MIN_EXP - FLT_MANT_DIG),
+                        (FLT_MAX_EXP - 2))
+D_TESTS_QUATERNION_AXES(double,      dbl,  1, (DBL_MIN_EXP - DBL_MANT_DIG),
+                        (DBL_MAX_EXP - 2))
+D_TESTS_QUATERNION_AXES(long double, ldbl, 2, (LDBL_MIN_EXP - LDBL_MANT_DIG),
+                        (LDBL_MAX_EXP - 2))
 
 
 //==============================================================================
@@ -1870,6 +2164,11 @@ int
 main(void)
 {
     d_tests_references();
+    d_tests_library();
+    d_tests_slerp_ends();
+    d_tests_axes_f();
+    d_tests_axes_dbl();
+    d_tests_axes_ldbl();
     d_tests_identities_f();
     d_tests_identities_dbl();
     d_tests_identities_ldbl();

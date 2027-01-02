@@ -11,7 +11,7 @@
 *
 * HOW TO USE
 * ----------
-*   Include complex_number.h, which includes its fifteen parts in order; or
+*   Include complex_number.h, which includes its seventeen parts in order; or
 * this part alone, which includes the parts before it whose names it uses.
 *
 * OPTIONS
@@ -26,7 +26,7 @@
 * path:      /inc/djinterp/modules/math/c/complex/complex_functions_ldbl.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef DJINTERP_C_MATH_COMPLEX_FUNCTIONS_LDBL_H
@@ -54,6 +54,7 @@
 #include "./complex_types.h"
 #include "./complex_arith_ldbl.h"
 #include "./complex_kernels_pure.h"
+#include "./complex_kernels_pure_powers.h"
 #include "./complex_kernels_pure_functions.h"
 #include "./complex_kernels_lib_ldbl.h"
 
@@ -1260,7 +1261,7 @@ d_complex_pow_ldbl(
 //   function: 2^z, 2^x (cos(y ln 2) + i sin(y ln 2)), y ln 2 reduced
 // by pi/2 exactly for every y. On the real axis, the real function's value
 // and y's zero, each body from the real function's body of its kind; else, in
-// both bodies, the kernel (section 3.1) rounded once to the // family.
+// both bodies, the pure kernel (section 3.1) rounded once to the family.
 D_MATH_FN_KERNEL struct dj_complex_ldbl
 d_internal_complex_exp2_pure_ldbl(
     struct dj_complex_ldbl _z
@@ -1332,8 +1333,8 @@ d_complex_exp2_ldbl(
 // d_internal_complex_log2_pure_ldbl, d_complex_log2_ldbl
 //   function: the principal base-2 logarithm, log z / ln 2. On the
 // real axis, x positive, the real function's value and y's zero, each body
-// from the real function's body of its kind; else, in both bodies, the long
-// double kernel (section 3.1) rounded once to the family.
+// from the real function's body of its kind; else, in both bodies, the pure
+// kernel (section 3.1) rounded once to the family.
 D_MATH_FN_KERNEL struct dj_complex_ldbl
 d_internal_complex_log2_pure_ldbl(
     struct dj_complex_ldbl _z
@@ -1407,8 +1408,8 @@ d_complex_log2_ldbl(
 // d_internal_complex_log10_pure_ldbl, d_complex_log10_ldbl
 //   function: the principal base-10 logarithm, log z / ln 10. On the
 // real axis, x positive, the real function's value and y's zero, each body
-// from the real function's body of its kind; else, in both bodies, the long
-// double kernel (section 3.1) rounded once to the family.
+// from the real function's body of its kind; else, in both bodies, the pure
+// kernel (section 3.1) rounded once to the family.
 D_MATH_FN_KERNEL struct dj_complex_ldbl
 d_internal_complex_log10_pure_ldbl(
     struct dj_complex_ldbl _z
@@ -1483,7 +1484,7 @@ d_complex_log10_ldbl(
 //   function: the principal logarithm of 1 + z, 1 + z never rounded.
 // On the real axis, x past -1, the real function's value and y's zero, each
 // body from the real function's body of its kind; else, in both bodies, the
-// long double kernel (section 3.1) rounded once to the family.
+// pure kernel (section 3.1) rounded once to the family.
 D_MATH_FN_KERNEL struct dj_complex_ldbl
 d_internal_complex_log1p_pure_ldbl(
     struct dj_complex_ldbl _z
@@ -1557,8 +1558,8 @@ d_complex_log1p_ldbl(
 // d_internal_complex_expm1_pure_ldbl, d_complex_expm1_ldbl
 //   function: e^z - 1, without the cancellation of e^z less 1. On
 // the real axis, the real function's value and y's zero, each body from the
-// real function's body of its kind; else, in both bodies, the long double
-// kernel (section 3.1) rounded once to the family.
+// real function's body of its kind; else, in both bodies, the pure kernel
+// (section 3.1) rounded once to the family.
 D_MATH_FN_KERNEL struct dj_complex_ldbl
 d_internal_complex_expm1_pure_ldbl(
     struct dj_complex_ldbl _z

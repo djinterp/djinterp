@@ -11,7 +11,7 @@
 *
 * HOW TO USE
 * ----------
-*   Include quaternion.h, which includes its seven parts in order; or this part
+*   Include quaternion.h, which includes its nine parts in order; or this part
 * alone, which includes the parts before it whose names it uses.
 *
 * OPTIONS
@@ -26,7 +26,7 @@
 * path:      /inc/djinterp/modules/math/c/quaternion/quaternion_big.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef DJINTERP_C_MATH_QUATERNION_BIG_H
@@ -106,6 +106,94 @@ enum dj_internal_quaternion_big
     D_INTERNAL_QUATERNION_BIG_SQRT,
     D_INTERNAL_QUATERNION_BIG_POW
 };
+
+// dj_internal_quaternion_big_args_ldbl
+//   struct: a function's operands as long doubles.
+struct dj_internal_quaternion_big_args_ldbl
+{
+    long double a[9];
+    long double b[9];
+};
+
+// d_internal_quaternion_args_of_ldbl
+//   _a and _b, the operands of _which, as long doubles, exactly: a matrix's 9
+// parts, a vector's 3 or a quaternion's 4 each.
+D_MATH_FN_COLD struct dj_internal_quaternion_big_args_ldbl
+d_internal_quaternion_args_of_ldbl(
+    enum dj_internal_quaternion_big _which,
+    const long double*              _a,
+    const long double*              _b
+)
+{
+    const bool   vectors =
+        ( (_which == D_INTERNAL_QUATERNION_BIG_FROM_TWO_VECTORS)  ||
+          (_which == D_INTERNAL_QUATERNION_BIG_FROM_AXIS)         ||
+          (_which == D_INTERNAL_QUATERNION_BIG_FROM_UNIT_AXIS) );
+    const size_t whole   =
+        (_which == D_INTERNAL_QUATERNION_BIG_FROM_MATRIX3) ? 9u
+                                                           : 4u;
+    const size_t left    =
+        ( (vectors) ||
+          (_which == D_INTERNAL_QUATERNION_BIG_ROTATE) ) ? 3u
+                                                         : whole;
+    const size_t right   = vectors ? 3u : whole;
+    struct dj_internal_quaternion_big_args_ldbl result = {
+        { 0.0L, 0.0L, 0.0L, 0.0L, 0.0L, 0.0L, 0.0L, 0.0L, 0.0L },
+        { 0.0L, 0.0L, 0.0L, 0.0L, 0.0L, 0.0L, 0.0L, 0.0L, 0.0L } };
+    size_t       i       = 0u;
+
+    for (i = 0u; i < left; ++i)
+    {
+        result.a[i] = _a[i];
+    }
+
+    for (i = 0u; i < right; ++i)
+    {
+        result.b[i] = _b[i];
+    }
+
+    return result;
+}
+
+// d_internal_quaternion_args_of_dbl
+//   _a and _b, the operands of _which, as doubles, exactly: a matrix's 9
+// parts, a vector's 3 or a quaternion's 4 each.
+D_MATH_FN_COLD struct dj_internal_quaternion_big_args_ldbl
+d_internal_quaternion_args_of_dbl(
+    enum dj_internal_quaternion_big _which,
+    const double*                   _a,
+    const double*                   _b
+)
+{
+    const bool                                  vectors =
+        ( (_which == D_INTERNAL_QUATERNION_BIG_FROM_TWO_VECTORS)  ||
+          (_which == D_INTERNAL_QUATERNION_BIG_FROM_AXIS)         ||
+          (_which == D_INTERNAL_QUATERNION_BIG_FROM_UNIT_AXIS) );
+    const size_t                                whole   =
+        (_which == D_INTERNAL_QUATERNION_BIG_FROM_MATRIX3) ? 9u
+                                                           : 4u;
+    const size_t                                left    =
+        ( (vectors) ||
+          (_which == D_INTERNAL_QUATERNION_BIG_ROTATE) ) ? 3u
+                                                         : whole;
+    const size_t                                right   = vectors ? 3u : whole;
+    struct dj_internal_quaternion_big_args_ldbl result  = {
+        { 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 },
+        { 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 } };
+    size_t                                      i       = 0u;
+
+    for (i = 0u; i < left; ++i)
+    {
+        result.a[i] = _a[i];
+    }
+
+    for (i = 0u; i < right; ++i)
+    {
+        result.b[i] = _b[i];
+    }
+
+    return result;
+}
 
 // d_internal_quaternion_big_of_ldbl
 //   _out = _v's _n parts, exactly; where any is infinite, the direction of the

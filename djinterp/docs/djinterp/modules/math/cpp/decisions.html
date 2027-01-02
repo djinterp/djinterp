@@ -165,15 +165,15 @@
   </style>
 </head>
 <body>
-<h1 id="djinterp-math-the-lanes-decisions-s1-to-s832">djinterp math: the
-lane's decisions, S1 to S832</h1>
+<h1 id="djinterp-math-the-lanes-decisions-s1-to-s837">djinterp math: the
+lane's decisions, S1 to S837</h1>
 <p>Every decision the math lane has taken, in the words of the record
 that took it, with the alternative it set aside. The numbers run across
 the lane's records from S1 (slice 3, 2026.10.08); each record's section
 of decisions is here as its README has it, its own first lines among it.
 A decision was the lane's to take within the owner's rulings, and stands
 once his next word on its delivery, his "continue", has accepted it: S1
-to S823 stand, his own rulings of 2026.10.27 on complex numbers and
+to S832 stand, his own rulings of 2026.10.27 on complex numbers and
 quaternions, S265 to S278, the design of steps 22 to 24, and his choice
 of 2026.11.07, S383, among them. His rulings of 2026.11.03 and
 2026.11.04 on the flagged decisions are in the reviews they rule, each
@@ -377,11 +377,14 @@ corrected or a choice given, which S806's review has. Both chunks' stand
 by his rulings of 2026.12.26 at 10:27, each as recommended, S811 as C,
 the same functions in double's own arithmetic next. S824 to S832 are
 chunk 114's, his rulings of 2026.12.25 on the language built, a term in
-more digits than its type has, and memory kept back, and are open. His
-word of 2026.11.14 on the language's names, which kept them flat in
-<code>djinterp::math</code>, is S397's. Where a later decision changes
-an earlier one, the later one says so; the earlier one stays here as it
-was taken.</p>
+more digits than its type has, and memory kept back, which stand by his
+word of 2026.12.31 at 20:19, "continue", each as recommended, S825 as B
+and S829 as C, a step more each. S833 to S837 chunk 115's, what S811
+asked next, float's and double's functions in double's own arithmetic;
+they are open. His word of 2026.11.14 on the language's names, which
+kept them flat in <code>djinterp::math</code>, is S397's. Where a later
+decision changes an earlier one, the later one says so; the earlier one
+stays here as it was taken.</p>
 <p>A decision names files and functions as they were when it was taken.
 Chunk 79 put the C core's headers in nine submodules' folders and gave
 the family files <code>_dbl</code> and <code>_ldbl</code> (S591, S594):
@@ -426,7 +429,7 @@ review recommends, judged on accuracy and functionality, the best
 solution rather than the cheapest. A review ends "Taken" where the path
 taken is the one it recommends, or "Ruled" where the owner ruled it; it
 ends in a flag where the path taken is not the one it recommends, or has
-a significant drawback. The 36 flagged decisions, the outstanding ones,
+a significant drawback. The 33 flagged decisions, the outstanding ones,
 come first, in ten groups by what they concern, the most urgent first in
 each (section 1); then every decision, by record (section 2).</p>
 <p>The questions put to the owner before the S numbers began, M0 to M3,
@@ -436,132 +439,34 @@ the notes that followed it; his rulings on them are the roadmap's
 principles and items (<code>roadmap.html</code>). From chunk 34 on, each
 chunk's delivery brings this file, its own decisions added at the end.
 This file is made by
-<code>_handoffs/math98_chunk114_2026.12.26/tools/decisions_c114.py</code>.</p>
+<code>_handoffs/math98_chunk115_2026.12.27/tools/decisions_c115.py</code>.</p>
 <h2 id="1-outstanding-decisions">1. Outstanding decisions</h2>
-<p>The 36 flagged decisions: those whose review recommends what is not
+<p>The 33 flagged decisions: those whose review recommends what is not
 yet done, or names a significant drawback of what was. Each gives when
 it is due, by the roadmap's steps, its flag and its review's
 recommendation; the decision itself and its whole review are in its
 record's part of section 2. The groups and the steps are
-<code>decisions_outstanding_c114.md</code>'s, in chunk 114's record.</p>
-<h3 id="11-linear-algebra-and-eigenvalues">1.1 Linear algebra and
-eigenvalues</h3>
+<code>decisions_outstanding_c115.md</code>'s, in chunk 115's record.</p>
+<h3 id="11-the-expression-language">1.1 The expression language</h3>
 <ul>
-<li>S360. When: next, with S811's kernels in double's own arithmetic;
-minor. Minor: the accurate rotation costs some 800 ns on the x87 and 300
-where long double is double, against 5 for the <code>_fast</code> form;
-double's own pairs come with S811's flag. Recommended: as taken, and the
-rotation and its matrices in double's pairs for float and double, as the
-product's (S358), at the next step that touches <code>quat.h</code>'s
-kernels. Chunk 112 computes a rotation of ordinary parts by pairs alone
-(S811).</li>
-<li>S364. When: next, with S811's kernels in double's own arithmetic;
-minor. Minor: the library's form of exp and pow still takes |v| rounded
-once, so that its error grows with |v| and p. Recommended: as taken for
-the <code>_c</code> forms, which the faces take; the plain forms
-carrying |v| as a pair, as the product's double pairs do, at the next
-step that touches <code>quat.h</code>'s kernels. Ours carry |v|, the
-logarithm and the angle as pairs since chunk 112 (S811, S813).</li>
-<li>S392. When: step 40 (6e), or sooner on demand:
-<code>math::quaternion&lt;T&gt;</code> a number type, both faces'
-matrices taking it. Not the earlier review's recommendation in full:
-neither face's matrix holds quaternions; the language's does.
-Recommended: the first alternative, with step 40 (6e) or sooner on
-demand, both faces' matrices at once; as taken until then.</li>
-<li>S306. When: at the next step that touches the Jacobi functions;
-minor. Minor: no scaling before the Jacobi sweeps. Recommended: as
-taken, with the matrix scaled by a power of two first, as the driver is,
-at the next step that touches the Jacobi functions, the bits in range
-unchanged. Ruled 2026.11.04: as recommended, at the next step that
-touches the Jacobi functions.</li>
-<li>S311. When: at the next step that touches the balancing; minor.
-Minor: the balancing exact only where no entry passes below the least
-normal. Recommended: the first alternative, the factors applied once at
-the end, at the next step that touches the balancing: exact wherever
-representable, the same bits wherever no entry underflows. Ruled
-2026.11.04: the first alternative, the factors applied once at the end,
-as recommended.</li>
-</ul>
-<h3 id="12-precision-and-one-answer">1.2 Precision and one answer</h3>
-<ul>
-<li>S811. When: next, chunk 115: float's and double's functions by the
-same kernels in double's own arithmetic. The x87's pairs take nearly
-twice the time that double's would. Recommended: as taken; then, where a
-pair lies too near the middle of two neighbours to tell, the value again
-in 256 bits, on integers alone, so that none is left to differ; and with
-the rest of the speed plan (S523) float's and double's functions by the
-same kernels in double's own arithmetic. Taken. The 256 bits done in
-chunk 113 (S816), by the owner's word of 2026.12.25 at 17:01 (S806).
-Ruled 2026.12.26 (10:27): C, as recommended: pairs on every platform,
-and next float's and double's functions by the same kernels in double's
-own arithmetic.</li>
-<li>S15. When: step 36 (6a), where one answer becomes bit-identity;
-sooner at no cost. Not the recommendation; two answers across levels.
-Recommended: the library's functions wherever
-<code>&lt;math.h&gt;</code> declares them, the <code>_c</code> forms
-only where it does not. Ruled 2026.11.04 (the owner's, settled): as
-recommended, one answer per platform, at step 36 (6a).</li>
-<li>S460. When: as ruling 12 (made 2026.11.24) switches each plain
-function: a reified term's atan the plain function, one ulp from the C
-core's correctly rounded kernel at 3 of 20,000 arguments; exp the kernel
-since chunk 63 (S478), log since chunk 66 (S496), the double sin and cos
-since chunk 71 (S526), the double tan since chunk 78 (S586). Until the
-plain atan switches, a reified term's atan can differ from the
-expression's in the last bit, the expression's being the right one.
-Recommended: as taken, the plain functions made the correctly rounded
-kernels as ruling 12 decides. Taken in part: ruling 12, made 2026.11.24,
-switched the plain <code>exp</code> in chunk 63, and a reified term's
-exp is now the expression's, bit for bit (S478, S480); the plain
-<code>log</code> switched in chunk 66, and a reified term's log is the
-expression's too (S496, S498); the plain double <code>sin</code> and
-<code>cos</code> switched in chunk 71, and a reified term's sin and cos
-are the expression's too (S526, S528); the plain double <code>tan</code>
-switched in chunk 78, and a reified term's tan is the expression's too
-(S586, S588).</li>
-<li>S9. When: step 39 (6d), with MSVC. Significant drawback on compilers
-without the builtin. Recommended: as taken, plus
-<code>std::bit_cast</code> from C++20 where the builtin is missing, so
-every C++20 compiler gets it. Taken in part. Ruled 2026.11.04: as
-recommended, at step 39 (6d).</li>
-<li>S37. When: step 39 (6d), where clang on the x87 is taken up;
-documented until then. Significant drawback on clang's x87, documented.
-Recommended: as taken, given that C allows no fix inside a constant
-expression; keep the SSE advice prominent. Taken. Ruled 2026.11.04: as
-taken, the SSE advice kept prominent.</li>
-<li>S39. When: step 39 (6d), with the x87. Not the recommendation.
-Recommended: the alternative, as S38 does for the roots. Ruled
-2026.11.04: the alternative, as recommended, at step 39 (6d).</li>
-<li>S370. When: step 40 (6e): chunk 42's whole power, in the family's
-own type, a <code>_fast</code> form where measured demand asks for one.
-Significant drawback: the plain forms' whole powers cost 2.0 to 3.5
-times chunk 44's time for double and 3.3 to 6.2 for float, n from 2 to
-100. Recommended: as taken, every part within its bound before a power
-is fast, as the roadmap's seventh principle has it; chunk 42's squaring
-in the family's own type, the faster, kept for a <code>_fast</code> form
-at step 40 (6e), where measured demand asks for one.</li>
-<li>S816. When: when it is known how near a middle a complex power's
-terms can put it; minor. Minor: a complex power to a complex exponent is
-rounded as if on the middle between two values where its terms lie too
-far apart to tell, and an angle past some 2^190 that is not exact costs
-an exponential or a power its last bits. Recommended: as taken. Taken.
-Ruled 2026.12.26 (10:27): A, as recommended.</li>
-</ul>
-<h3 id="13-the-expression-language">1.3 The expression language</h3>
-<ul>
-<li>S825. When: after chunk 115: more digits where they are needed by
-default for <code>math eval</code>; and with steps 47 to 49 (P3) as many
-as a value needs. <code>math eval</code> still computes in the type
+<li>S825. When: next in the language: more digits where they are needed
+by default for <code>math eval</code>; and with steps 47 to 49 (P3) as
+many as a value needs. <code>math eval</code> still computes in the type
 alone by default; and where pairs lose their digits too, more than 26
 cancelled, nothing says so and no more bits can be asked for.
 Recommended: as taken, and next where needed by default for
-<code>math eval</code>, whose answers a person reads. Taken.</li>
-<li>S829. When: after chunk 115: pairs with an exponent of their own,
-for the calls whose values leave double's range. With MSVC a call whose
-values leave double's range has no value where other platforms have it;
-and in long double such a value has long double's own error, some 17
-units, and not pairs' digits. Recommended: as taken, and next pairs with
-an exponent of their own for the calls that have no value now.
-Taken.</li>
+<code>math eval</code>, whose answers a person reads. Taken. Ruled
+2026.12.31 (20:19, "continue"): B, as recommended: as taken, and next
+where needed by default for <code>math eval</code>.</li>
+<li>S829. When: next in the language: pairs with an exponent of their
+own, for the calls whose values leave double's range. With MSVC a call
+whose values leave double's range has no value where other platforms
+have it; and in long double such a value has long double's own error,
+some 17 units, and not pairs' digits. Recommended: as taken, and next
+pairs with an exponent of their own for the calls that have no value
+now. Taken. Ruled 2026.12.31 (20:19, "continue"): C, as recommended: as
+taken, and next pairs with an exponent of their own for the calls that
+have no value now.</li>
 <li>S652. When: with S729's node, all that is left of the plan: 4a done
 in chunks 92, 94, 95 and 96, 4b in chunks 99 and 108, 4c in chunks 100,
 102, 103 and 104, 4d in chunk 110, the compiled form in chunk 106, the
@@ -639,14 +544,91 @@ evaluator, made in chunk 46 (S385).</li>
 antiderivatives; minor. Minor: where a letter's exceptions are not the
 zeros of a part of the first degree, or two angles differ by a number,
 as in sin(x) / sin(x + 1), a call has no value at them, and so has one
-that needs none. Recommended: as taken. Taken.</li>
+that needs none. Recommended: as taken. Taken. Ruled 2026.12.31 (20:19,
+"continue"): A, as recommended.</li>
 </ul>
-<h3 id="14-the-releases-gates">1.4 The release's gates</h3>
+<h3 id="12-the-releases-gates">1.2 The release's gates</h3>
 <ul>
 <li>S726. When: ruled A: the window's to add, before the next candidate.
 A gate that builds the tests, the owner's to add. Recommended: the face
 tests compiled in the window, and the smoke tier run before a candidate.
 Ruled 2026.12.22 (10:05): A, as recommended.</li>
+</ul>
+<h3 id="13-precision-and-one-answer">1.3 Precision and one answer</h3>
+<ul>
+<li>S15. When: step 36 (6a), where one answer becomes bit-identity;
+sooner at no cost. Not the recommendation; two answers across levels.
+Recommended: the library's functions wherever
+<code>&lt;math.h&gt;</code> declares them, the <code>_c</code> forms
+only where it does not. Ruled 2026.11.04 (the owner's, settled): as
+recommended, one answer per platform, at step 36 (6a).</li>
+<li>S460. When: as ruling 12 (made 2026.11.24) switches each plain
+function: a reified term's atan the plain function, one ulp from the C
+core's correctly rounded kernel at 3 of 20,000 arguments; exp the kernel
+since chunk 63 (S478), log since chunk 66 (S496), the double sin and cos
+since chunk 71 (S526), the double tan since chunk 78 (S586). Until the
+plain atan switches, a reified term's atan can differ from the
+expression's in the last bit, the expression's being the right one.
+Recommended: as taken, the plain functions made the correctly rounded
+kernels as ruling 12 decides. Taken in part: ruling 12, made 2026.11.24,
+switched the plain <code>exp</code> in chunk 63, and a reified term's
+exp is now the expression's, bit for bit (S478, S480); the plain
+<code>log</code> switched in chunk 66, and a reified term's log is the
+expression's too (S496, S498); the plain double <code>sin</code> and
+<code>cos</code> switched in chunk 71, and a reified term's sin and cos
+are the expression's too (S526, S528); the plain double <code>tan</code>
+switched in chunk 78, and a reified term's tan is the expression's too
+(S586, S588).</li>
+<li>S9. When: step 39 (6d), with MSVC. Significant drawback on compilers
+without the builtin. Recommended: as taken, plus
+<code>std::bit_cast</code> from C++20 where the builtin is missing, so
+every C++20 compiler gets it. Taken in part. Ruled 2026.11.04: as
+recommended, at step 39 (6d).</li>
+<li>S37. When: step 39 (6d), where clang on the x87 is taken up;
+documented until then. Significant drawback on clang's x87, documented.
+Recommended: as taken, given that C allows no fix inside a constant
+expression; keep the SSE advice prominent. Taken. Ruled 2026.11.04: as
+taken, the SSE advice kept prominent.</li>
+<li>S39. When: step 39 (6d), with the x87. Not the recommendation.
+Recommended: the alternative, as S38 does for the roots. Ruled
+2026.11.04: the alternative, as recommended, at step 39 (6d).</li>
+<li>S370. When: step 40 (6e): chunk 42's whole power, in the family's
+own type, a <code>_fast</code> form where measured demand asks for one.
+Significant drawback: the plain forms' whole powers cost 2.0 to 3.5
+times chunk 44's time for double and 3.3 to 6.2 for float, n from 2 to
+100. Recommended: as taken, every part within its bound before a power
+is fast, as the roadmap's seventh principle has it; chunk 42's squaring
+in the family's own type, the faster, kept for a <code>_fast</code> form
+at step 40 (6e), where measured demand asks for one.</li>
+<li>S816. When: when it is known how near a middle a complex power's
+terms can put it; minor. Minor: a complex power to a complex exponent is
+rounded as if on the middle between two values where its terms lie too
+far apart to tell, and an angle past some 2^190 that is not exact costs
+an exponential or a power its last bits. Recommended: as taken. Taken.
+Ruled 2026.12.26 (10:27): A, as recommended.</li>
+</ul>
+<h3 id="14-linear-algebra-and-eigenvalues">1.4 Linear algebra and
+eigenvalues</h3>
+<ul>
+<li>S392. When: step 40 (6e), or sooner on demand:
+<code>math::quaternion&lt;T&gt;</code> a number type, both faces'
+matrices taking it. Not the earlier review's recommendation in full:
+neither face's matrix holds quaternions; the language's does.
+Recommended: the first alternative, with step 40 (6e) or sooner on
+demand, both faces' matrices at once; as taken until then.</li>
+<li>S306. When: at the next step that touches the Jacobi functions;
+minor. Minor: no scaling before the Jacobi sweeps. Recommended: as
+taken, with the matrix scaled by a power of two first, as the driver is,
+at the next step that touches the Jacobi functions, the bits in range
+unchanged. Ruled 2026.11.04: as recommended, at the next step that
+touches the Jacobi functions.</li>
+<li>S311. When: at the next step that touches the balancing; minor.
+Minor: the balancing exact only where no entry passes below the least
+normal. Recommended: the first alternative, the factors applied once at
+the end, at the next step that touches the balancing: exact wherever
+representable, the same bits wherever no entry underflows. Ruled
+2026.11.04: the first alternative, the factors applied once at the end,
+as recommended.</li>
 </ul>
 <h3 id="15-number-types-and-the-values-kinds">1.5 Number types and the
 value's kinds</h3>
@@ -8949,9 +8931,8 @@ product, seven times faster. Recommended: as taken, and the rotation and
 its matrices in double's pairs for float and double, as the product's
 (S358), at the next step that touches <code>quat.h</code>'s kernels.
 Chunk 112 computes a rotation of ordinary parts by pairs alone (S811).
-<strong>Flag:</strong> minor: the accurate rotation costs some 800 ns on
-the x87 and 300 where long double is double, against 5 for the
-<code>_fast</code> form; double's own pairs come with S811's flag.</p>
+Done in chunk 115 (S833): 364 ns on the same processor in double's
+pairs, against 5 for the <code>_fast</code> form.</p>
 </blockquote>
 <p><strong>S361. The norm and normalization: <code>norm_c</code> and
 <code>norm</code>, the scaled norm as a pair rounded once, +inf for an
@@ -9080,9 +9061,9 @@ at long double's cost; integer powers as products. Recommended: as taken
 for the <code>_c</code> forms, which the faces take; the plain forms
 carrying |v| as a pair, as the product's double pairs do, at the next
 step that touches <code>quat.h</code>'s kernels. Ours carry |v|, the
-logarithm and the angle as pairs since chunk 112 (S811, S813).
-<strong>Flag:</strong> minor: the library's form of exp and pow still
-takes |v| rounded once, so that its error grows with |v| and p.</p>
+logarithm and the angle as pairs since chunk 112 (S811, S813). Done in
+chunk 115 (S836): the library's form of exp and pow counts what |v|,
+rounded once, lacks, and is 3 steps off at most at any |v| and p.</p>
 </blockquote>
 <p><strong>S365. The C++ faces, <code>math::quaternion&lt;T&gt;</code>
 and <code>linalg::quaternion&lt;T&gt;</code>, take each:
@@ -23892,8 +23873,7 @@ same kernels in double's own arithmetic. Taken. The 256 bits done in
 chunk 113 (S816), by the owner's word of 2026.12.25 at 17:01 (S806).
 Ruled 2026.12.26 (10:27): C, as recommended: pairs on every platform,
 and next float's and double's functions by the same kernels in double's
-own arithmetic. <strong>Flag:</strong> the x87's pairs take nearly twice
-the time that double's would.</p>
+own arithmetic. Done in chunk 115 (S833).</p>
 </blockquote>
 <p><strong>S812. A product, a quotient and a rotation keep every part's
 bits, however far apart the operands' parts lie. Where a part lay past
@@ -24295,7 +24275,8 @@ righter from the third on; the school's rule; the shortest. What others
 do: SymPy and Maxima write one more power; Giac and FriCAS one fraction,
 with what is beneath multiplied out. Recommended: as taken, as ruled a
 day ago; the measure is new, and speaks for one fraction where high
-derivatives matter more than what others write. Taken.</p>
+derivatives matter more than what others write. Taken. Ruled 2026.12.31
+(20:19, "continue"): A, as recommended.</p>
 </blockquote>
 <p><strong>S825. A term is computed in its own type, and an option of
 the context, <code>precision</code>, asks for more: long double; pairs
@@ -24339,7 +24320,9 @@ default stays what C++'s own arithmetic gives. Against: whoever does not
 ask gets as few digits as before, and is not told. The alternatives:
 where needed by default in <code>math eval</code>; everywhere; 256 bits.
 Recommended: as taken, and next where needed by default for
-<code>math eval</code>, whose answers a person reads. Taken.
+<code>math eval</code>, whose answers a person reads. Taken. Ruled
+2026.12.31 (20:19, "continue"): B, as recommended: as taken, and next
+where needed by default for <code>math eval</code>.
 <strong>Flag:</strong> <code>math eval</code> still computes in the type
 alone by default; and where pairs lose their digits too, more than 26
 cancelled, nothing says so and no more bits can be asked for.</p>
@@ -24373,7 +24356,8 @@ in one answer of three.</li>
 for granted holds, and an integral that simplification writes with it.
 Against: an antiderivative with letters takes a tenth to a quarter
 longer to find so. The alternatives: the integrand's own divisors
-refused too; chunk 110's check. Recommended: as taken. Taken.</p>
+refused too; chunk 110's check. Recommended: as taken. Taken. Ruled
+2026.12.31 (20:19, "continue"): A, as recommended.</p>
 </blockquote>
 <p>**S827. By cases an answer with exceptions is a
 <code>piecewise</code>: at each value of a letter where the general
@@ -24406,11 +24390,11 @@ a value, and the solver to write first.</li>
 letters for who asks it, and the general one by default, as Mathematica
 and Maxima give. Against: an answer by cases is as long as its cases,
 and each is another search. The alternatives: a list beside the answer;
-systems of equations. Recommended: as taken. Taken.
-<strong>Flag:</strong> minor: where a letter's exceptions are not the
-zeros of a part of the first degree, or two angles differ by a number,
-as in sin(x) / sin(x + 1), a call has no value at them, and so has one
-that needs none.</p>
+systems of equations. Recommended: as taken. Taken. Ruled 2026.12.31
+(20:19, "continue"): A, as recommended. <strong>Flag:</strong> minor:
+where a letter's exceptions are not the zeros of a part of the first
+degree, or two angles differ by a number, as in sin(x) / sin(x + 1), a
+call has no value at them, and so has one that needs none.</p>
 </blockquote>
 <p><strong>S828. Memory kept back is an object,
 <code>expr_memory_reserve</code>: while it lives, an allocation that
@@ -24444,7 +24428,8 @@ go on after memory runs out, no type changes, and nothing is asked of
 who does not want it. Against: what is kept has to be enough, and two
 works of 28 still ended the program with 65,536 bytes. The alternatives:
 an allocator for every container; a limit on a work's size; 65,536 by
-default. Recommended: as taken. Taken.</p>
+default. Recommended: as taken. Taken. Ruled 2026.12.31 (20:19,
+"continue"): A, as recommended.</p>
 </blockquote>
 <p><strong>S829. A value that pairs of doubles cannot hold is not taken
 for 0. Pairs have double's range, and a series, a limit and an integral
@@ -24487,10 +24472,12 @@ past the range is computed twice, and the pairs' steps are each looked
 at. The alternatives: pairs with an exponent of their own; long double
 wherever a step leaves the range. Recommended: as taken, and next pairs
 with an exponent of their own for the calls that have no value now.
-Taken. <strong>Flag:</strong> with MSVC a call whose values leave
-double's range has no value where other platforms have it; and in long
-double such a value has long double's own error, some 17 units, and not
-pairs' digits.</p>
+Taken. Ruled 2026.12.31 (20:19, "continue"): C, as recommended: as
+taken, and next pairs with an exponent of their own for the calls that
+have no value now. <strong>Flag:</strong> with MSVC a call whose values
+leave double's range has no value where other platforms have it; and in
+long double such a value has long double's own error, some 17 units, and
+not pairs' digits.</p>
 </blockquote>
 <p><strong>S830. In a complex type a term's parts are computed as real
 numbers only where they are. Pairs are real, and take a complex number
@@ -24517,7 +24504,8 @@ takes another branch than its neighbours.</li>
 the same answer. Against: none that was found; a caller's own function
 that is real of complex numbers has to say so to be taken for real. The
 alternative: real wherever the imaginary part is +0. Recommended: as
-taken. Taken.</p>
+taken. Taken. Ruled 2026.12.31 (20:19, "continue"): A, as
+recommended.</p>
 </blockquote>
 <p><strong>S831. A whole power of a rational times one square root is
 written out, now that the common angles' sines are: sin(pi / 4) ^ 2 is
@@ -24533,7 +24521,8 @@ procedure (S795) will need, would come first.</li>
 <blockquote>
 <p><strong>Review.</strong> Taken: for, sin(pi / 4) ^ 2 is seen to be
 1/2. Against: none. The alternatives: left as a power; products of
-roots. Recommended: as taken. Taken.</p>
+roots. Recommended: as taken. Taken. Ruled 2026.12.31 (20:19,
+"continue"): A, as recommended.</p>
 </blockquote>
 <p><strong>S832. What has no value whatever its letters are stays when a
 term is simplified, and makes no number. S228 let a part drop wherever
@@ -24570,7 +24559,161 @@ for what has none, and says in the term what is wrong with it. Against:
 a 0 that only a rounding shows, as atan2(0, pi)'s, is still divided by
 unseen; and a sum that holds 0 / 0 stays as long as it was. The
 alternatives: a constant nan, as SymPy; as S228 had it. Recommended: as
-taken. Taken.</p>
+taken. Taken. Ruled 2026.12.31 (20:19, "continue"): A, as
+recommended.</p>
+</blockquote>
+<h3 id="s833-to-s837-chunk-115-20261227">S833 to S837: chunk 115,
+2026.12.27</h3>
+<p>The record:
+<code>_handoffs/math98_chunk115_2026.12.27/README.md</code>.</p>
+<p>Chunk 115's decisions, S833 to S837. It builds what the owner ruled
+on S811 on 2026.12.26, "A, and next the same in double for float and
+double", and with it S360 and S364. S834, S835 and S836 are faults that
+its tests found: the first two in the held chunk 113, the third in main
+too.</p>
+<p><strong>S833. A pure function of <code>float</code> or
+<code>double</code> is computed in <code>double</code>'s own arithmetic,
+by the kernels that compute <code>long double</code>'s in
+<code>long double</code>. The kernels' text stays one: it is written in
+<code>long double</code>, and the generator makes the same of it in
+<code>double</code>, type, names, limits and literals
+(<code>in_double.py</code>). A function's own text, one for the three
+families, names the one or the other by
+<code>D_INTERNAL_MATH_WORK</code>, in section 4.3 of
+<code>math_common.h</code>: <code>double</code>'s for <code>float</code>
+and <code>double</code>, and <code>long double</code>'s where the target
+evaluates <code>double</code> wider, a 32-bit x87, on which a pair of
+doubles is not exact. No value changes: what a pair leaves in doubt is
+worked out again in 256 bits, as before (S816), and of 57,216,000 values
+and calls all have the bits they had, but those of S834 and S835. A call
+takes 0.56 of the time it took, the geometric mean of 80 functions:
+<code>asin</code> 279 ns where it took 588, <code>float</code>'s
+<code>exp</code> 75 for 254, a complex <code>exp</code> 451 for 923, a
+rotation by a quaternion 364 for 1,113. With MSVC, whose
+<code>long double</code> is <code>double</code>, the kernels were in
+<code>double</code> already.</strong></p>
+<ul>
+<li>Alternative: <code>float</code>'s functions in plain
+<code>double</code>, one check, and the pair only where that leaves a
+doubt: <code>float</code> alone some three times faster again, and one
+more text to prove for each function.</li>
+<li>Alternative: pairs of doubles on the x87 too, each step stored to
+memory: one kernel fewer in a build, and several times as slow
+there.</li>
+<li>Alternative: <code>long double</code> for all, as before: half the
+kernels' text, and 1.8 times the time.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, the same bits on every platform
+at 0.56 of the time, from one text that a change of the kernels still
+changes once. Against: the kernels are there twice, so that a file that
+includes every header of the core takes some 0.05 s longer to compile;
+and the x87 of a 32-bit build is as slow as before. The alternatives:
+float's functions in plain double; pairs of doubles on the x87; long
+double for all. Recommended: as taken. Taken.</p>
+</blockquote>
+<p><strong>S834. 1 +- 0i to a complex exponent is 1 with the zero of a
+y, a the exponent's real part and y the base's zero, at every size of
+the exponent, as it is to a real one; and a power of i, -1 or -i has its
+zeros by quarter turns at every size. The zero's sign tells the side of
+the cut. Below an exponent of 2^512 it was y's, whatever a's sign; past
+that it was what C99's exp(w log z) gives by IEEE's sums; and +0 where
+256 bits had been taken, which is not the same with every
+<code>long double</code>, so that MSVC and Linux could differ. A part
+that is exactly 0 keeps the sign that its own steps give it now, in a
+quaternion's power too. No value but a zero's sign changes, in 1,500,625
+powers of special numbers.</strong></p>
+<ul>
+<li>Alternative: C99's formula at every size, which glibc's
+<code>cpow</code> is: +0 wherever either of two products is, so that the
+side of the cut is lost.</li>
+<li>Alternative: no promise of a zero's sign: nothing to keep alike, and
+a difference between platforms that a test meets.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, one rule, the real exponent's,
+at every size, and the same zero on every platform. Against: where a is
+below 0 the sign is not the one that C99's formula gives, nor glibc's;
+no value changes. The alternatives: C99's formula; no promise.
+Recommended: as taken. Taken.</p>
+</blockquote>
+<p><strong>S835. A <code>slerp</code> whose parts add up past the
+largest value, and a complex power whose exponent has an infinite part
+beside one near the largest value, are what they are, and not a NaN.
+Both kernels multiplied or added first and scaled after. The parts of a
+<code>slerp</code> are halved where one passes a quarter of the largest
+value, and the finite part of such an exponent is divided by 65,536,
+more than a logarithm can be, where it was by 16. Chunk 113 had both
+where <code>long double</code> is <code>double</code>, with MSVC, and
+for <code>long double</code> itself on every platform.</strong></p>
+<ul>
+<li>Alternative: a NaN there, documented: two scalings fewer, and an
+answer lost that the type can hold.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, an answer where there is one,
+and the same everywhere. Against: one test more in each call of slerp.
+The alternative: a NaN, documented. Recommended: as taken. Taken.</p>
+</blockquote>
+<p><strong>S836. The library form of a quaternion's <code>exp</code>,
+<code>log</code>, <code>sqrt</code>, <code>pow</code>,
+<code>slerp</code> and rotation about an axis, which each function's
+name calls by default, is within 5 steps of the largest part at any
+argument; it was so only for ordinary ones. <code>exp</code> and
+<code>pow</code> took |v| rounded: <code>exp</code> was 17 steps off at
+|v| 16, 130,000 at 100,000 and without a right digit at 10^16, and
+<code>pow</code> 75 at an exponent of 60. Both now turn their value by
+what |v| lost, to the first order, and are 3 steps off at most (S364).
+<code>slerp</code> took the longer arc of half of all pairs drawn near
+the least normal numbers, whose dot product was 0, gave an infinity or a
+NaN for each drawn near the largest value, and was 364 steps off at a t
+of 100. The rotation about an axis was an infinity for an axis below
+10^-308, and 0 for one whose length passes the range. Where the type
+itself would not do, in each of these, the pure form is taken: 2
+microseconds, and rare. <code>exp</code> takes 200 ns where it took 181,
+of arguments that vary, and <code>pow</code> 795 where it took 1,821;
+the others take less than they took.</strong></p>
+<ul>
+<li>Alternative: the pure form always: correctly rounded, and 4 to 40
+times as long for <code>exp</code>, <code>log</code>, <code>sqrt</code>
+and <code>slerp</code>. <code>D_CFG_MATH_LIBRARY</code> at 0 gives it to
+a program now.</li>
+<li>Alternative: the limits documented, as before: <code>exp</code> a
+tenth faster, and a wrong quaternion past them with nothing to say
+so.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, what a plain name calls is right
+to 5 steps at every argument, with one bound for all of them, and an
+ordinary argument's bits are what they were but for exp's and pow's.
+Against: exp takes a tenth more; and near the ends of the range, or for
+a slerp past the arc, a call takes 2 microseconds. The alternatives: the
+pure form always; the limits documented. Recommended: as taken.
+Taken.</p>
+</blockquote>
+<p><strong>S837. Each series, and each of Newton's iterations, has as
+many terms or steps as its type's 53, 64 or 113 bits ask, by the format,
+where all had a quad's; and a division by a whole number in a series is
+by itself, before the product, so that the terms do not wait for it. No
+bit of a result changes. Of the time that S833 saves, a seventh is from
+this: <code>float</code>'s <code>exp</code> took 167 ns with a quad's
+number of terms, and takes 75.</strong></p>
+<ul>
+<li>Alternative: polynomials fitted to the interval for each format: a
+term or two fewer in each, and a table of coefficients and a proof for
+each of the three.</li>
+<li>Alternative: tables of powers and logarithms, as
+<code>double</code>'s own exp and log have since chunk 63 (S478): some
+three times faster for a complex or a hyperbolic function, a table for
+each format, and the largest part of the work.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, no bit changes, and nothing is
+computed that cannot count. Against: three counts for a series where
+there was one, each checked by its bound and by the comparisons with 256
+bits. The alternatives: polynomials fitted to each format; tables.
+Recommended: as taken; tables with the speed plan (S523) where a
+function's time is asked for. Taken.</p>
 </blockquote>
 </body>
 </html>

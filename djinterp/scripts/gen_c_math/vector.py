@@ -710,8 +710,8 @@ VEC_ROUND_WIDE = r"""// d_internal_vec_@S@_in_@WS@_round
 // d_internal_math_@S@_round_pair rounds a kernel's pair - the high part
 // converted, and where it lies exactly between two values of @T@ the low
 // part's sign deciding. Each such midpoint is a value of @W@, so the high
-// part, the sum rounded to @W@ rather than to long double, lies on one
-// only where it is the sum's own rounding or the sum is the midpoint.
+// part, the sum rounded to @W@, lies on one only where it is the sum's own
+// rounding or the sum is the midpoint.
 D_CONSTEXPR_CPP14_INLINE @T@
 d_internal_vec_@S@_in_@WS@_round(
     struct @WPAIR@ _p,
@@ -723,8 +723,7 @@ d_internal_vec_@S@_in_@WS@_round(
     const @W@ low  = (_k == 0) ? _p.low
                                : d_internal_vec_@WS@_scale(_p.low, _k);
 
-    return d_internal_math_@S@_round_pair((long double)high,
-                                          (long double)low);
+    return d_internal_math_@S@_round_pair(high, low);
 }
 """
 VEC_ADD_PAIR_SAME = r"""// d_internal_vec_@S@_in_@WS@_add_pair

@@ -25,7 +25,7 @@
 * path:      /inc/djinterp/modules/math/c/real/exponential/exponential_f.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -61,8 +61,6 @@ TABLE OF CONTENTS
                                                 // _binade_of_*
 #include "../../core/math_common.h"             // D_CONSTEXPR_CPP14_INLINE
 #include "../../../config/c/cfg_exponential.h"  // D_CFG_MATH_*_FAST
-// the parts before this one whose names it uses
-#include "./exponential_kernels.h"
 
 
 // no multiply and add fused by the compiler in this header, where it can be
@@ -97,7 +95,7 @@ d_internal_math_infinity_f(void)
 // past the largest finite value, +0 below half the least subnormal.
 D_CONSTEXPR_CPP14_INLINE float
 d_internal_math_exp_scale_f(
-    struct dj_internal_math_exp_split_ldbl _split
+    struct D_INTERNAL_MATH_WORK(dj_internal_math_exp_split) _split
 )
 {
     const int k = _split.k;
@@ -132,28 +130,30 @@ d_internal_math_exp_scale_f(
 
     {
         // 2^k in two halves, the first product exact; the second is exact
-        // too where long double's range is wider than the family's, and the
-        // pair is then rounded once, into the subnormals included -
+        // too where the working type's range is wider than the family's, and
+        // the pair is then rounded once, into the subnormals included -
         // otherwise the second is that rounding, of y alone
-        const long double a    = d_internal_math_pow2_ldbl(k / 2);
-        const long double b    = d_internal_math_pow2_ldbl(k - (k / 2));
-        const long double half = _split.y * a;
-        const long double lo   = (_split.y_lo * a) * b;
-        long double       hi   = half * b;
+        const dj_internal_math_work a    =
+            D_INTERNAL_MATH_WORK(d_internal_math_pow2)(k / 2);
+        const dj_internal_math_work b    =
+            D_INTERNAL_MATH_WORK(d_internal_math_pow2)(k - (k / 2));
+        const dj_internal_math_work half = _split.y * a;
+        const dj_internal_math_work lo   = (_split.y_lo * a) * b;
+        dj_internal_math_work       hi   = half * b;
 
-        // in long double's subnormals, or up to the least normal value beside
-        // them, y rounded from a midpoint between two of them: y_lo's sign
-        // decides, as round_pair's does
-        if ( (hi <= LDBL_MIN) &&
-             (_split.y_lo != 0.0L) )
+        // in the working type's subnormals, or up to the least normal value
+        // beside them, y rounded from a midpoint between two of them: y_lo's
+        // sign decides, as round_pair's does
+        if ( (hi <= D_INTERNAL_MATH_WORK_MIN) &&
+             (_split.y_lo != 0.0) )
         {
             // what the rounding moved, exactly, at half's scale
-            const long double rest = half - (hi / b);
+            const dj_internal_math_work rest = half - (hi / b);
 
-            if ( (rest != 0.0L) &&
-                 ((rest > 0.0L) == (_split.y_lo > 0.0L)) )
+            if ( (rest != 0.0) &&
+                 ((rest > 0.0) == (_split.y_lo > 0.0)) )
             {
-                const long double next = hi + ((rest + rest) * b);
+                const dj_internal_math_work next = hi + ((rest + rest) * b);
 
                 // a whole gap, exactly, only from a midpoint
                 if (((next - hi) / b) == (rest + rest))
@@ -174,20 +174,22 @@ d_internal_math_exp_scale_f(
 // on either side round alike.
 D_CONSTEXPR_CPP14_INLINE bool
 d_internal_math_exp_suffices_f(
-    struct dj_internal_math_exp_split_ldbl _split,
-    long double                            _spare
+    struct D_INTERNAL_MATH_WORK(dj_internal_math_exp_split) _split,
+    dj_internal_math_work                                   _spare
 )
 {
-    const long double margin = _split.y * ((LDBL_EPSILON * 0.5L) * _spare);
-    struct dj_internal_math_exp_split_ldbl under = _split;
-    struct dj_internal_math_exp_split_ldbl over  = _split;
+    const dj_internal_math_work margin =
+        _split.y * ((D_INTERNAL_MATH_WORK_EPSILON * 0.5) * _spare);
+    struct D_INTERNAL_MATH_WORK(dj_internal_math_exp_split) under = _split;
+    struct D_INTERNAL_MATH_WORK(dj_internal_math_exp_split) over  = _split;
 
     // in the normal range, and where the knob leaves nothing to ask
     if ( (_split.k >= FLT_MIN_EXP) ||
          (D_CFG_MATH_LAST_PHASE != D_CFG_MATH_LAST_PHASE_NEEDED) )
     {
         return d_internal_math_suffices_f(
-            d_internal_math_pair_of_ldbl(_split.y, _split.y_lo), _spare);
+            D_INTERNAL_MATH_WORK(d_internal_math_pair_of)(_split.y,
+                                                          _split.y_lo), _spare);
     }
 
     under.y_lo = _split.y_lo - margin;
@@ -203,13 +205,14 @@ d_internal_math_exp_suffices_f(
 // otherwise worked out again in 256 bits (precision/big_functions.h, S816).
 D_MATH_FN_KERNEL float
 d_internal_math_exp_settled_f(
-    struct dj_internal_math_exp_split_ldbl _split,
+    struct D_INTERNAL_MATH_WORK(dj_internal_math_exp_split) _split,
     enum dj_internal_math_big_function     _which,
-    long double                            _x,
-    long double                            _y
+    dj_internal_math_work                                   _x,
+    dj_internal_math_work                                   _y
 )
 {
-    if (d_internal_math_exp_suffices_f(_split, d_internal_math_spare_ldbl()))
+    if (d_internal_math_exp_suffices_f(
+            _split, D_INTERNAL_MATH_WORK(d_internal_math_spare)()))
     {
         return d_internal_math_exp_scale_f(_split);
     }
@@ -222,7 +225,7 @@ d_internal_math_exp_settled_f(
 //   a positive, finite, nonzero _x as m 2^e with m in [1/sqrt(2), sqrt(2)],
 // exactly: a subnormal first scaled into the normal range, then the binade
 // found by its search (float_order.h).
-D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_log_arg_ldbl
+D_CONSTEXPR_CPP14_INLINE struct D_INTERNAL_MATH_WORK(dj_internal_math_log_arg)
 d_internal_math_log_arg_of_f(
     float _x
 )
@@ -235,11 +238,11 @@ d_internal_math_log_arg_of_f(
     const struct dj_internal_math_binade_f b =
         d_internal_math_binade_of_f(value);
     // past sqrt(2), m / 2 and E + 1
-    const long double m    = (long double)(value / b.power);
-    const bool        high = (m > 1.41421356237309504880L);
-    struct dj_internal_math_log_arg_ldbl result = { 1.0L, 0 };
+    const dj_internal_math_work m    = (dj_internal_math_work)(value / b.power);
+    const bool                  high = (m > 1.41421356237309504880);
+    struct D_INTERNAL_MATH_WORK(dj_internal_math_log_arg) result = { 1.0, 0 };
 
-    result.m        = high ? (m / 2.0L) : m;
+    result.m        = high ? (m / 2.0) : m;
     result.exponent = (b.exponent - lift) + (high ? 1 : 0);
 
     return result;
@@ -257,7 +260,7 @@ d_internal_math_exp_pure_f(
     float _x
 )
 {
-    const long double x = (long double)_x;
+    const dj_internal_math_work x = (dj_internal_math_work)_x;
 
     // NaN is its own exponential
     if (_x != _x)
@@ -267,29 +270,29 @@ d_internal_math_exp_pure_f(
 
     // well past the largest finite result, +inf among them, and well below
     // half the least subnormal, -inf among them: the bounds keep k an int
-    if (x > ((long double)(FLT_MAX_EXP + 1) * 0.6932L))
+    if (x > ((dj_internal_math_work)(FLT_MAX_EXP + 1) * 0.6932))
     {
         return d_internal_math_infinity_f();
     }
 
-    if (x < ((long double)(FLT_MIN_EXP - FLT_MANT_DIG - 2) * 0.6932L))
+    if (x < ((dj_internal_math_work)(FLT_MIN_EXP - FLT_MANT_DIG - 2) * 0.6932))
     {
         return (float)0;
     }
 
     {
         // the quick kernel's, to 2^-(P + 8), or the accurate one's
-        const struct dj_internal_math_exp_split_ldbl quick =
-            d_internal_math_exp_split_of_ldbl(x);
+        const struct D_INTERNAL_MATH_WORK(dj_internal_math_exp_split) quick =
+            D_INTERNAL_MATH_WORK(d_internal_math_exp_split_of)(x);
 
-        if (d_internal_math_exp_suffices_f(quick, 0.015625L))
+        if (d_internal_math_exp_suffices_f(quick, 0.015625))
         {
             return d_internal_math_exp_scale_f(quick);
         }
 
         return d_internal_math_exp_settled_f(
-            d_internal_math_exp_split_accurate_of_ldbl(x),
-            D_INTERNAL_MATH_BIG_EXP, x, 0.0L);
+            D_INTERNAL_MATH_WORK(d_internal_math_exp_split_accurate_of)(x),
+            D_INTERNAL_MATH_BIG_EXP, x, 0.0);
     }
 }
 
@@ -360,20 +363,21 @@ d_internal_math_log_pure_f(
     }
 
     {
-        const struct dj_internal_math_log_arg_ldbl arg =
+        const struct D_INTERNAL_MATH_WORK(dj_internal_math_log_arg) arg =
             d_internal_math_log_arg_of_f(_x);
         // the quick kernel's, to 2^-(P + 3), or the accurate one's
-        const struct dj_internal_math_pair_ldbl quick =
-            d_internal_math_log_of_ldbl(arg.exponent, arg.m);
+        const struct D_INTERNAL_MATH_WORK(dj_internal_math_pair) quick =
+            D_INTERNAL_MATH_WORK(d_internal_math_log_of)(arg.exponent, arg.m);
 
-        if (d_internal_math_suffices_f(quick, 0.25L))
+        if (d_internal_math_suffices_f(quick, 0.25))
         {
             return d_internal_math_round_pair_f(quick.high, quick.low);
         }
 
         return d_internal_math_settled_f(
-            d_internal_math_log_accurate_of_ldbl(arg.exponent, arg.m),
-            D_INTERNAL_MATH_BIG_LOG, (long double)_x, 0.0L);
+            D_INTERNAL_MATH_WORK(d_internal_math_log_accurate_of)(arg.exponent,
+                                                                  arg.m),
+            D_INTERNAL_MATH_BIG_LOG, (dj_internal_math_work)_x, 0.0);
     }
 }
 
@@ -426,7 +430,7 @@ d_internal_math_exp2_pure_f(
     float _x
 )
 {
-    const long double x = (long double)_x;
+    const dj_internal_math_work x = (dj_internal_math_work)_x;
 
     // NaN gives NaN
     if (_x != _x)
@@ -436,30 +440,30 @@ d_internal_math_exp2_pure_f(
 
     // past the largest finite result, +inf among them, and below half the
     // least subnormal, -inf among them: the bounds keep k an int
-    if (x > (long double)(FLT_MAX_EXP + 1))
+    if (x > (dj_internal_math_work)(FLT_MAX_EXP + 1))
     {
         return d_internal_math_infinity_f();
     }
 
-    if (x < (long double)(FLT_MIN_EXP - FLT_MANT_DIG - 2))
+    if (x < (dj_internal_math_work)(FLT_MIN_EXP - FLT_MANT_DIG - 2))
     {
         return (float)0;
     }
 
     {
         // the quick kernel's, to 2^-(P + 8), or the accurate one's
-        const struct dj_internal_math_exp_split_ldbl quick =
-            d_internal_math_exp2_split_of_ldbl(x);
+        const struct D_INTERNAL_MATH_WORK(dj_internal_math_exp_split) quick =
+            D_INTERNAL_MATH_WORK(d_internal_math_exp2_split_of)(x);
 
-        if (d_internal_math_exp_suffices_f(quick, 0.015625L))
+        if (d_internal_math_exp_suffices_f(quick, 0.015625))
         {
             return d_internal_math_exp_scale_f(quick);
         }
 
         return d_internal_math_exp_settled_f(
-            d_internal_math_exp2_pair_split_of_ldbl(
-                d_internal_math_pair_of_ldbl(x, 0.0L)),
-            D_INTERNAL_MATH_BIG_EXP2, x, 0.0L);
+            D_INTERNAL_MATH_WORK(d_internal_math_exp2_pair_split_of)(
+                D_INTERNAL_MATH_WORK(d_internal_math_pair_of)(x, 0.0)),
+            D_INTERNAL_MATH_BIG_EXP2, x, 0.0);
     }
 }
 
@@ -535,22 +539,23 @@ d_internal_math_log2_pure_f(
     }
 
     {
-        const struct dj_internal_math_log_arg_ldbl arg =
+        const struct D_INTERNAL_MATH_WORK(dj_internal_math_log_arg) arg =
             d_internal_math_log_arg_of_f(_x);
         // the quick kernel's, to 2^-(P + 3), or the accurate one's
-        const struct dj_internal_math_pair_ldbl quick =
-            d_internal_math_log2_of_ldbl(arg.exponent, arg.m);
+        const struct D_INTERNAL_MATH_WORK(dj_internal_math_pair) quick =
+            D_INTERNAL_MATH_WORK(d_internal_math_log2_of)(arg.exponent, arg.m);
 
-        if (d_internal_math_suffices_f(quick, 0.25L))
+        if (d_internal_math_suffices_f(quick, 0.25))
         {
             return d_internal_math_round_pair_f(quick.high, quick.low);
         }
 
         return d_internal_math_settled_f(
-            d_internal_math_log_in_ldbl(
-                d_internal_math_log_accurate_of_ldbl(arg.exponent, arg.m),
+            D_INTERNAL_MATH_WORK(d_internal_math_log_in)(
+                D_INTERNAL_MATH_WORK(
+                    d_internal_math_log_accurate_of)(arg.exponent, arg.m),
                 false),
-            D_INTERNAL_MATH_BIG_LOG2, (long double)_x, 0.0L);
+            D_INTERNAL_MATH_BIG_LOG2, (dj_internal_math_work)_x, 0.0);
     }
 }
 
@@ -616,22 +621,23 @@ d_internal_math_log10_pure_f(
     }
 
     {
-        const struct dj_internal_math_log_arg_ldbl arg =
+        const struct D_INTERNAL_MATH_WORK(dj_internal_math_log_arg) arg =
             d_internal_math_log_arg_of_f(_x);
         // the quick kernel's, to 2^-(P + 3), or the accurate one's
-        const struct dj_internal_math_pair_ldbl quick =
-            d_internal_math_log10_of_ldbl(arg.exponent, arg.m);
+        const struct D_INTERNAL_MATH_WORK(dj_internal_math_pair) quick =
+            D_INTERNAL_MATH_WORK(d_internal_math_log10_of)(arg.exponent, arg.m);
 
-        if (d_internal_math_suffices_f(quick, 0.25L))
+        if (d_internal_math_suffices_f(quick, 0.25))
         {
             return d_internal_math_round_pair_f(quick.high, quick.low);
         }
 
         return d_internal_math_settled_f(
-            d_internal_math_log_in_ldbl(
-                d_internal_math_log_accurate_of_ldbl(arg.exponent, arg.m),
+            D_INTERNAL_MATH_WORK(d_internal_math_log_in)(
+                D_INTERNAL_MATH_WORK(
+                    d_internal_math_log_accurate_of)(arg.exponent, arg.m),
                 true),
-            D_INTERNAL_MATH_BIG_LOG10, (long double)_x, 0.0L);
+            D_INTERNAL_MATH_BIG_LOG10, (dj_internal_math_work)_x, 0.0);
     }
 }
 
@@ -673,7 +679,7 @@ d_math_log10_f(
 //------------------------------------------------------------------------------
 // log1p_pure is log(1 + x) in pure arithmetic, a constant expression from
 // C++14: the kernel's pair (section 1.5) rounded once to the family. Below
-// 2^-P in magnitude, P long double's precision, a value is its own - the
+// 2^-P in magnitude, P the working type's precision, a value is its own - the
 // square's term lies below half its last place - the zeros among them; +inf
 // stays +inf, -1 gives -inf, and a value below -1 or NaN gives NaN. log1p is
 // the C library's; C++ before C++11 has none, and there log1p is log1p_pure.
@@ -683,13 +689,14 @@ d_internal_math_log1p_pure_f(
     float _x
 )
 {
-    const long double tiny = d_internal_math_pow2_ldbl(-LDBL_MANT_DIG);
+    const dj_internal_math_work tiny = D_INTERNAL_MATH_WORK(
+        d_internal_math_pow2)(-D_INTERNAL_MATH_WORK_MANT_DIG);
 
     // NaN, +inf, and the values that are their own
     if ( (_x != _x)      ||
          (_x > FLT_MAX)  ||
-         ( ((long double)_x < tiny) &&
-           ((long double)_x > -tiny) ) )
+         ( ((dj_internal_math_work)_x < tiny) &&
+           ((dj_internal_math_work)_x > -tiny) ) )
     {
         return _x;
     }
@@ -703,18 +710,20 @@ d_internal_math_log1p_pure_f(
 
     {
         // the quick kernel's, to 2^-(P + 3), or the accurate one's
-        const struct dj_internal_math_pair_ldbl quick =
-            d_internal_math_log1p_of_ldbl((long double)_x);
+        const struct D_INTERNAL_MATH_WORK(dj_internal_math_pair) quick =
+            D_INTERNAL_MATH_WORK(
+                d_internal_math_log1p_of)((dj_internal_math_work)_x);
 
-        if (d_internal_math_suffices_f(quick, 0.25L))
+        if (d_internal_math_suffices_f(quick, 0.25))
         {
             return d_internal_math_round_pair_f(quick.high, quick.low);
         }
 
         return d_internal_math_settled_f(
-            d_internal_math_log1p_accurate_of_pair_ldbl(
-                d_internal_math_pair_of_ldbl((long double)_x, 0.0L)),
-            D_INTERNAL_MATH_BIG_LOG1P, (long double)_x, 0.0L);
+            D_INTERNAL_MATH_WORK(d_internal_math_log1p_accurate_of_pair)(
+                D_INTERNAL_MATH_WORK(
+                    d_internal_math_pair_of)((dj_internal_math_work)_x, 0.0)),
+            D_INTERNAL_MATH_BIG_LOG1P, (dj_internal_math_work)_x, 0.0);
     }
 }
 
@@ -769,8 +778,9 @@ d_internal_math_expm1_pure_f(
     float _x
 )
 {
-    const long double x    = (long double)_x;
-    const long double tiny = d_internal_math_pow2_ldbl(-LDBL_MANT_DIG);
+    const dj_internal_math_work x    = (dj_internal_math_work)_x;
+    const dj_internal_math_work tiny = D_INTERNAL_MATH_WORK(
+        d_internal_math_pow2)(-D_INTERNAL_MATH_WORK_MANT_DIG);
 
     // NaN, and the values that are their own
     if ( (_x != _x) ||
@@ -781,30 +791,32 @@ d_internal_math_expm1_pure_f(
     }
 
     // far below 0: e^x lies below half of 1's last place
-    if (x < -((long double)(LDBL_MANT_DIG + 3) * 0.6932L))
+    if (x <
+        -((dj_internal_math_work)(D_INTERNAL_MATH_WORK_MANT_DIG + 3) * 0.6932))
     {
         return (float)-1;
     }
 
     // far above 0: the 1 lies below half of e^x's last place
-    if (x > ((long double)(LDBL_MANT_DIG + 2) * 0.6931L))
+    if (x >
+        ((dj_internal_math_work)(D_INTERNAL_MATH_WORK_MANT_DIG + 2) * 0.6931))
     {
         return d_internal_math_exp_pure_f(_x);
     }
 
     {
         // the quick kernel's, to 2^-(P + 6), or the accurate one's
-        const struct dj_internal_math_pair_ldbl quick =
-            d_internal_math_expm1_of_ldbl(x);
+        const struct D_INTERNAL_MATH_WORK(dj_internal_math_pair) quick =
+            D_INTERNAL_MATH_WORK(d_internal_math_expm1_of)(x);
 
-        if (d_internal_math_suffices_f(quick, 0.03125L))
+        if (d_internal_math_suffices_f(quick, 0.03125))
         {
             return d_internal_math_round_pair_f(quick.high, quick.low);
         }
 
         return d_internal_math_settled_f(
-            d_internal_math_expm1_accurate_of_ldbl(x),
-            D_INTERNAL_MATH_BIG_EXPM1, x, 0.0L);
+            D_INTERNAL_MATH_WORK(d_internal_math_expm1_accurate_of)(x),
+            D_INTERNAL_MATH_BIG_EXPM1, x, 0.0);
     }
 }
 

@@ -11,7 +11,7 @@
 *
 * HOW TO USE
 * ----------
-*   Include complex_number.h, which includes its fifteen parts in order; or
+*   Include complex_number.h, which includes its seventeen parts in order; or
 * this part alone, which includes the parts before it whose names it uses.
 *
 * OPTIONS
@@ -26,7 +26,7 @@
 * path:      /inc/djinterp/modules/math/c/complex/complex_kernels_lib_ldbl.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef DJINTERP_C_MATH_COMPLEX_KERNELS_LIB_LDBL_H
@@ -54,6 +54,7 @@
 #include "./complex_types.h"
 #include "./complex_arith_ldbl.h"
 #include "./complex_kernels_pure.h"
+#include "./complex_kernels_pure_powers.h"
 
 
 // no multiply and add fused by the compiler in this header, where it can be

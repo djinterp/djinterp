@@ -10,7 +10,7 @@
 *
 * HOW TO USE
 * ----------
-*   Include complex_number.h, which includes its fifteen parts in order; or
+*   Include complex_number.h, which includes its seventeen parts in order; or
 * this part alone, which includes the parts before it whose names it uses.
 *
 * OPTIONS
@@ -25,7 +25,7 @@
 * path:      /inc/djinterp/modules/math/c/complex/complex_arith_f.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.26
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -208,14 +208,14 @@ d_internal_complex_product_f(
 
 #if D_MATH_FLT_EVAL_WIDE
 // d_internal_complex_dot_wide_f
-//   _a _b + _c _d as a long double pair, high the sum rounded to long double,
-// where the target evaluates float wider than its type, as a 32-bit x87 does:
-// there Dekker's split and the two-sum, which need each operation rounded to
-// float, cannot be made to have it in pure arithmetic - a value may keep the
-// register's bits or lose them as the compiler spills it - so the products
-// are taken exactly in long double, whose operations the target rounds in
+//   _a _b + _c _d as a pair of the working type, high the sum rounded to that
+// type, where the target evaluates float wider than its type, as a 32-bit x87
+// does: there Dekker's split and the two-sum, which need each operation rounded
+// to float, cannot be made to have it in pure arithmetic - a value may keep the
+// register's bits or lose them as the compiler spills it - so the products are
+// taken exactly in the working type, whose operations the target rounds in
 // their own type, and their sum as one more pair.
-D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_ldbl
+D_CONSTEXPR_CPP14_INLINE struct D_INTERNAL_MATH_WORK(dj_internal_math_pair)
 d_internal_complex_dot_wide_f(
     float _a,
     float _b,
@@ -223,49 +223,56 @@ d_internal_complex_dot_wide_f(
     float _d
 )
 {
-    const struct dj_internal_math_pair_ldbl p =
-        d_internal_math_product_exact_ldbl((long double)_a, (long double)_b);
-    const struct dj_internal_math_pair_ldbl q =
-        d_internal_math_product_exact_ldbl((long double)_c, (long double)_d);
-    const struct dj_internal_math_pair_ldbl s =
-        d_internal_math_two_sum_ldbl(p.high, q.high);
-    struct dj_internal_math_pair_ldbl t =
-        d_internal_math_two_sum_ldbl(s.high, s.low + (p.low + q.low));
+    const struct D_INTERNAL_MATH_WORK(dj_internal_math_pair) p =
+        D_INTERNAL_MATH_WORK(d_internal_math_product_exact)(
+            (dj_internal_math_work)_a, (dj_internal_math_work)_b);
+    const struct D_INTERNAL_MATH_WORK(dj_internal_math_pair) q =
+        D_INTERNAL_MATH_WORK(d_internal_math_product_exact)(
+            (dj_internal_math_work)_c, (dj_internal_math_work)_d);
+    const struct D_INTERNAL_MATH_WORK(dj_internal_math_pair) s =
+        D_INTERNAL_MATH_WORK(d_internal_math_two_sum)(p.high, q.high);
+    struct D_INTERNAL_MATH_WORK(dj_internal_math_pair) t =
+        D_INTERNAL_MATH_WORK(d_internal_math_two_sum)(s.high,
+                                                      s.low + (p.low + q.low));
 
 #if (D_CFG_MATH_LAST_PHASE != D_CFG_MATH_LAST_PHASE_NEVER)
     {
-        const long double size = d_internal_math_abs_ldbl(p.high) +
-                                 d_internal_math_abs_ldbl(q.high);
+        const dj_internal_math_work size =
+            D_INTERNAL_MATH_WORK(d_internal_math_abs)(p.high) +
+                                           D_INTERNAL_MATH_WORK(
+                                               d_internal_math_abs)(q.high);
         // twice what t may be off by, and t as far off on either side
-        const long double off =
-            size * ((2.0L * LDBL_EPSILON) * LDBL_EPSILON);
-        const struct dj_internal_math_pair_ldbl under =
-            d_internal_math_two_sum_ldbl(t.high, t.low - off);
-        const struct dj_internal_math_pair_ldbl over =
-            d_internal_math_two_sum_ldbl(t.high, t.low + off);
+        const dj_internal_math_work off =
+            size * ((2.0 * D_INTERNAL_MATH_WORK_EPSILON) *
+                    D_INTERNAL_MATH_WORK_EPSILON);
+        const struct D_INTERNAL_MATH_WORK(dj_internal_math_pair) under =
+            D_INTERNAL_MATH_WORK(d_internal_math_two_sum)(t.high, t.low - off);
+        const struct D_INTERNAL_MATH_WORK(dj_internal_math_pair) over =
+            D_INTERNAL_MATH_WORK(d_internal_math_two_sum)(t.high, t.low + off);
 
         // the four terms exactly
         if ( (D_CFG_MATH_LAST_PHASE == D_CFG_MATH_LAST_PHASE_ALWAYS)  ||
-             (d_internal_math_abs_ldbl(t.high) <
-                  (size * 0.0000152587890625L))                       ||
+             (D_INTERNAL_MATH_WORK(d_internal_math_abs)(t.high) <
+                  (size * 0.0000152587890625))                        ||
              (d_internal_math_round_pair_f(under.high, under.low) !=
                   d_internal_math_round_pair_f(over.high, over.low)) )
         {
-            struct dj_internal_math_expansion_ldbl e = { { 0.0L }, 0 };
+            struct D_INTERNAL_MATH_WORK(dj_internal_math_expansion) e =
+                { { 0.0 }, 0 };
 
-            e = d_internal_math_expansion_grow_ldbl(e, p.low);
-            e = d_internal_math_expansion_grow_ldbl(e, q.low);
-            e = d_internal_math_expansion_grow_ldbl(e, p.high);
-            e = d_internal_math_expansion_grow_ldbl(e, q.high);
-            t = d_internal_math_expansion_rounded_ldbl(e);
+            e = D_INTERNAL_MATH_WORK(d_internal_math_expansion_grow)(e, p.low);
+            e = D_INTERNAL_MATH_WORK(d_internal_math_expansion_grow)(e, q.low);
+            e = D_INTERNAL_MATH_WORK(d_internal_math_expansion_grow)(e, p.high);
+            e = D_INTERNAL_MATH_WORK(d_internal_math_expansion_grow)(e, q.high);
+            t = D_INTERNAL_MATH_WORK(d_internal_math_expansion_rounded)(e);
         }
     }
 #endif
 
     // an exact zero: the formula's own, with its sign
-    if (t.high == 0.0L)
+    if (t.high == 0.0)
     {
-        t.high = (long double)((_a * _b) + (_c * _d));
+        t.high = (dj_internal_math_work)((_a * _b) + (_c * _d));
     }
 
     return t;
@@ -273,22 +280,24 @@ d_internal_complex_dot_wide_f(
 
 // d_internal_complex_over_wide_f
 //   (_u.high + _u.low) / (_n.high + _n.low), _n.high in [1, 8), rounded once
-// to float, as d_internal_complex_over_f takes it, in long double: a zero q
-// itself, of its sign (S382). *_sure is made false where the pair, off by less
-// than 2^(19 - 2P) of itself, P long double's precision, leaves a doubt.
+// to float, as d_internal_complex_over_f takes it, in the working type: a zero
+// q itself, of its sign (S382). *_sure is made false where the pair, off by
+// less than 2^(19 - 2P) of itself, P the working type's precision, leaves a
+// doubt.
 D_CONSTEXPR_CPP14_INLINE float
 d_internal_complex_over_wide_f(
-    bool*                             _sure,
-    struct dj_internal_math_pair_ldbl _u,
-    struct dj_internal_math_pair_ldbl _n
+    bool*                                              _sure,
+    struct D_INTERNAL_MATH_WORK(dj_internal_math_pair) _u,
+    struct D_INTERNAL_MATH_WORK(dj_internal_math_pair) _n
 )
 {
-    const long double q0    = _u.high / _n.high;
-    const long double least =
-        LDBL_MIN * d_internal_math_pow2_ldbl(LDBL_MANT_DIG + 4);
+    const dj_internal_math_work q0    = _u.high / _n.high;
+    const dj_internal_math_work least =
+        D_INTERNAL_MATH_WORK_MIN * D_INTERNAL_MATH_WORK(
+            d_internal_math_pow2)(D_INTERNAL_MATH_WORK_MANT_DIG + 4);
 
     // a zero: itself, its sign kept
-    if (q0 == 0.0L)
+    if (q0 == 0.0)
     {
         return (float)q0;
     }
@@ -303,16 +312,16 @@ d_internal_complex_over_wide_f(
     }
 
     {
-        const struct dj_internal_math_pair_ldbl t =
-            d_internal_math_product_exact_ldbl(q0, _n.high);
-        const long double head = (_u.high - t.high) - t.low;
-        const long double r    = (head + _u.low) - (q0 * _n.low);
-        const struct dj_internal_math_pair_ldbl v =
-            d_internal_math_two_sum_ldbl(q0, r / _n.high);
+        const struct D_INTERNAL_MATH_WORK(dj_internal_math_pair) t =
+            D_INTERNAL_MATH_WORK(d_internal_math_product_exact)(q0, _n.high);
+        const dj_internal_math_work head = (_u.high - t.high) - t.low;
+        const dj_internal_math_work r    = (head + _u.low) - (q0 * _n.low);
+        const struct D_INTERNAL_MATH_WORK(dj_internal_math_pair) v =
+            D_INTERNAL_MATH_WORK(d_internal_math_two_sum)(q0, r / _n.high);
 
         *_sure = ( (*_sure) &&
                    (d_internal_math_decides_f(
-                       v, 4194304.0L * LDBL_EPSILON)) );
+                       v, 4194304.0 * D_INTERNAL_MATH_WORK_EPSILON)) );
 
         return d_internal_math_round_pair_f(v.high, v.low);
     }
@@ -339,21 +348,26 @@ d_internal_complex_dot_exact_f(
     }
 
     {
-        const long double term[4] = { (long double)_p.low, (long double)_q.low,
-                                      (long double)_p.high,
-                                      (long double)_q.high };
-        struct dj_internal_math_expansion_ldbl e = { { 0.0L }, 0 };
-        struct dj_internal_math_pair_ldbl      s = { 0.0L, 0.0L };
-        int                                    i = 0;
+        const dj_internal_math_work term[4] =
+            { (dj_internal_math_work)_p.low, (dj_internal_math_work)_q.low,
+              (dj_internal_math_work)_p.high, (dj_internal_math_work)_q.high };
+        struct D_INTERNAL_MATH_WORK(dj_internal_math_expansion) e =
+            { { 0.0 }, 0 };
+        struct D_INTERNAL_MATH_WORK(dj_internal_math_pair)      s =
+            { 0.0, 0.0 };
+        int                                                     i = 0;
 
         for (i = 0; i < 4; ++i)
         {
-            e = d_internal_math_expansion_grow_ldbl(e, term[i]);
+            e = D_INTERNAL_MATH_WORK(
+                d_internal_math_expansion_grow)(e, term[i]);
         }
 
-        s           = d_internal_math_expansion_rounded_ldbl(e);
+        s           =
+            D_INTERNAL_MATH_WORK(d_internal_math_expansion_rounded)(e);
         result.high = d_internal_math_round_pair_f(s.high, s.low);
-        result.low  = (float)((s.high - (long double)result.high) + s.low);
+        result.low  =
+            (float)((s.high - (dj_internal_math_work)result.high) + s.low);
     }
 
     return result;
@@ -418,8 +432,8 @@ d_internal_complex_dot_pair_f(
 // d_internal_complex_dot_f
 //   _a _b + _c _d, rounded once from its exact terms, as the pair's high
 // part (d_internal_complex_dot_pair_f); where a target evaluates float and
-// double wider than their types, as a 32-bit x87 does, the long double pair
-// of d_internal_complex_dot_wide_f rounded once.
+// double wider than their types, as a 32-bit x87 does, the pair of
+// d_internal_complex_dot_wide_f rounded once.
 D_CONSTEXPR_CPP14_INLINE float
 d_internal_complex_dot_f(
     float _a,
@@ -429,7 +443,7 @@ d_internal_complex_dot_f(
 )
 {
 #if D_MATH_FLT_EVAL_WIDE
-    const struct dj_internal_math_pair_ldbl t =
+    const struct D_INTERNAL_MATH_WORK(dj_internal_math_pair) t =
         d_internal_complex_dot_wide_f(_a, _b, _c, _d);
 
     return d_internal_math_round_pair_f(t.high, t.low);
@@ -927,31 +941,35 @@ d_internal_complex_div_settled_f(
 )
 {
 #if ( (D_CFG_MATH_LAST_PHASE == D_CFG_MATH_LAST_PHASE_NEEDED) &&               \
-      ((2 * FLT_MANT_DIG) <= LDBL_MANT_DIG) )
+      ((2 * FLT_MANT_DIG) <= D_INTERNAL_MATH_WORK_MANT_DIG) )
     {
-        const long double p = (long double)_z.part[0];
-        const long double q = (long double)_z.part[1];
-        const long double r = (long double)_w.part[0];
-        const long double s = (long double)_w.part[1];
-        const struct dj_internal_math_pair_ldbl over =
-            d_internal_math_two_sum_ldbl(r * r, s * s);
-        const struct dj_internal_math_pair_ldbl x =
-            d_internal_math_pair_quotient_ldbl(
-                d_internal_math_two_sum_ldbl(p * r, q * s), over);
-        const struct dj_internal_math_pair_ldbl y =
-            d_internal_math_pair_quotient_ldbl(
-                d_internal_math_two_sum_ldbl(q * r, -(p * s)), over);
+        const dj_internal_math_work p = (dj_internal_math_work)_z.part[0];
+        const dj_internal_math_work q = (dj_internal_math_work)_z.part[1];
+        const dj_internal_math_work r = (dj_internal_math_work)_w.part[0];
+        const dj_internal_math_work s = (dj_internal_math_work)_w.part[1];
+        const struct D_INTERNAL_MATH_WORK(dj_internal_math_pair) over =
+            D_INTERNAL_MATH_WORK(d_internal_math_two_sum)(r * r, s * s);
+        const struct D_INTERNAL_MATH_WORK(dj_internal_math_pair) x =
+            D_INTERNAL_MATH_WORK(d_internal_math_pair_quotient)(
+                D_INTERNAL_MATH_WORK(d_internal_math_two_sum)(p * r, q * s),
+                over);
+        const struct D_INTERNAL_MATH_WORK(dj_internal_math_pair) y =
+            D_INTERNAL_MATH_WORK(d_internal_math_pair_quotient)(
+                D_INTERNAL_MATH_WORK(d_internal_math_two_sum)(q * r, -(p * s)),
+                over);
 
-        if ( (d_internal_math_decides_f(x, d_internal_math_spare_ldbl())) &&
-             (d_internal_math_decides_f(y, d_internal_math_spare_ldbl())) )
+        if ( (d_internal_math_decides_f(
+                  x, D_INTERNAL_MATH_WORK(d_internal_math_spare)())) &&
+             (d_internal_math_decides_f(
+                  y, D_INTERNAL_MATH_WORK(d_internal_math_spare)())) )
         {
             return d_internal_complex_make_f(
-                (x.high == 0.0L) ? _value.part[0]
-                                 : d_internal_math_round_pair_f(x.high,
-                                                                x.low),
-                (y.high == 0.0L) ? _value.part[1]
-                                 : d_internal_math_round_pair_f(y.high,
-                                                                y.low));
+                (x.high == 0.0) ? _value.part[0]
+                                : d_internal_math_round_pair_f(x.high,
+                                                               x.low),
+                (y.high == 0.0) ? _value.part[1]
+                                : d_internal_math_round_pair_f(y.high,
+                                                               y.low));
         }
     }
 #endif
@@ -1075,7 +1093,7 @@ d_internal_complex_div_apart_f(
 // d_internal_complex_over_f, with nothing scaled where the operands lie within
 // the safe range, and otherwise by d_internal_complex_div_apart_f. Where a
 // target evaluates float and double wider than their types, n and the numerator
-// are long double pairs, which need no scale, as in
+// are pairs of a wider type, which need no scale, as in
 // d_internal_complex_dot_wide_f, and each quotient the _over_wide one's.
 D_CONSTEXPR_CPP14_INLINE struct dj_complex_f
 d_internal_complex_div_finite_f(
@@ -1089,7 +1107,7 @@ d_internal_complex_div_finite_f(
     const float d = _w.part[1];
 
 #if D_MATH_FLT_EVAL_WIDE
-    const struct dj_internal_math_pair_ldbl n =
+    const struct D_INTERNAL_MATH_WORK(dj_internal_math_pair) n =
         d_internal_complex_dot_wide_f(c, c, d, d);
     bool sure = (D_CFG_MATH_LAST_PHASE != D_CFG_MATH_LAST_PHASE_ALWAYS);
     struct dj_complex_f result = _z;

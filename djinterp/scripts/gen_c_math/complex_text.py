@@ -182,7 +182,7 @@ d_internal_cplx_@S@_product(
 
 #if @WIDE@
 // d_internal_cplx_@S@_dot_wide
-//   _a _b + _c _d as a long double pair, high the sum rounded to long double,
+//   _a _b + _c _d as a pair of long double, high the sum rounded to that type,
 // where the target evaluates @T@ wider than its type, as a 32-bit x87 does:
 // there Dekker's split and the two-sum, which need each operation rounded to
 // @T@, cannot be made to have it in pure arithmetic - a value may keep the
@@ -293,6 +293,7 @@ d_internal_cplx_@S@_over_wide(
 }
 
 #endif  // @WIDE@
+@WORK{@
 // d_internal_cplx_@S@_dot_exact
 //   _p + _q, two products' exact pairs, as high + low, exactly: high the sum
 // rounded once, and low what that leaves, rounded, its sign and whether it is 0
@@ -313,9 +314,9 @@ d_internal_cplx_@S@_dot_exact(
     }
 
     {
-        const long double term[4] = { (long double)_p.low, (long double)_q.low,
-                                      (long double)_p.high,
-                                      (long double)_q.high };
+        const long double term[4] =
+            { (long double)_p.low, (long double)_q.low,
+              (long double)_p.high, (long double)_q.high };
         struct dj_internal_math_expansion_ldbl e = { { 0.0L }, 0 };
         struct dj_internal_math_pair_ldbl      s = { 0.0L, 0.0L };
         int                                    i = 0;
@@ -332,6 +333,7 @@ d_internal_cplx_@S@_dot_exact(
 
     return result;
 }
+@}WORK@
 
 // d_internal_cplx_@S@_dot_pair
 //   _a _b + _c _d as high + low: the two products exact, their high parts summed
@@ -392,8 +394,8 @@ d_internal_cplx_@S@_dot_pair(
 // d_internal_cplx_@S@_dot
 //   _a _b + _c _d, rounded once from its exact terms, as the pair's high
 // part (d_internal_cplx_@S@_dot_pair); where a target evaluates float and
-// double wider than their types, as a 32-bit x87 does, the long double pair
-// of d_internal_cplx_@S@_dot_wide rounded once.
+// double wider than their types, as a 32-bit x87 does, the pair of
+// d_internal_cplx_@S@_dot_wide rounded once.
 D_CONSTEXPR_CPP14_INLINE @T@
 d_internal_cplx_@S@_dot(
     @T@ _a,
@@ -899,6 +901,7 @@ d_internal_cplx_@S@_div_settled(
     struct dj_cplx_@S@ _value
 )
 {
+@WORK{@
 #if ( (D_CFG_MATH_LAST_PHASE == D_CFG_MATH_LAST_PHASE_NEEDED) &&               \
       ((2 * @P@) <= LDBL_MANT_DIG) )
     {
@@ -928,6 +931,7 @@ d_internal_cplx_@S@_div_settled(
         }
     }
 #endif
+@}WORK@
 
     {
         const struct dj_internal_math_big_dbl a =
@@ -1047,7 +1051,7 @@ d_internal_cplx_@S@_div_apart(
 // d_internal_cplx_@S@_over, with nothing scaled where the operands lie within
 // the safe range, and otherwise by d_internal_cplx_@S@_div_apart. Where a
 // target evaluates float and double wider than their types, n and the numerator
-// are long double pairs, which need no scale, as in
+// are pairs of a wider type, which need no scale, as in
 // d_internal_cplx_@S@_dot_wide, and each quotient the _over_wide one's.
 D_CONSTEXPR_CPP14_INLINE struct dj_cplx_@S@
 d_internal_cplx_@S@_div_finite(
@@ -1399,7 +1403,7 @@ d_internal_cplx_@S@_log_modulus@KS@(
          (lesser < (@T@)1.0) )
     {
 #if @WIDE@
-        // the squares and their sums as long double pairs, as the
+        // the squares and their sums as pairs of long double, as the
         // arithmetic's are where @T@ is evaluated wider (section 2)
         const struct dj_internal_math_pair_ldbl bb =
             d_internal_math_product_exact_ldbl((long double)big,
@@ -2413,7 +2417,7 @@ d_internal_cplx_@S@_one_less_squares@KS@(
 )
 {
 #if @WIDE@
-    // as long double pairs where @T@ is evaluated wider (section 2), the sum
+    // as pairs of long double where @T@ is evaluated wider (section 2), the sum
     // rounded once
     const struct dj_internal_math_pair_ldbl aa =
         d_internal_math_product_exact_ldbl((long double)_a, (long double)_a);

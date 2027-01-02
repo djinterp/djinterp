@@ -12,7 +12,7 @@
 *
 * HOW TO USE
 * ----------
-*   Include complex_number.h, which includes its fifteen parts in order; or
+*   Include complex_number.h, which includes its seventeen parts in order; or
 * this part alone, which includes the parts before it whose names it uses.
 *
 * OPTIONS
@@ -27,7 +27,7 @@
 * path:      /inc/djinterp/modules/math/c/complex/complex_big.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef DJINTERP_C_MATH_COMPLEX_BIG_H
@@ -53,6 +53,7 @@
 #include "../real/trigonometric/tangent.h"    // ours of atan2
 // the parts before this one whose names it uses
 #include "./complex_types.h"
+#include "./complex_arith_dbl.h"
 #include "./complex_arith_ldbl.h"
 
 
@@ -598,6 +599,26 @@ d_internal_complex_pow_is_whole_ldbl(
              (d_internal_complex_finite_ldbl(_z))       &&
              ( (_z.part[0] != 0.0L) ||
                (_z.part[1] != 0.0L) ) );
+}
+
+// d_internal_complex_pow_is_whole_dbl
+//   whether _z^_w is a whole power taken by repeated squaring: _w a whole
+// number from -2^30 to 2^30 and _z finite and not 0.
+D_MATH_FN_KERNEL bool
+d_internal_complex_pow_is_whole_dbl(
+    struct dj_complex_dbl _z,
+    struct dj_complex_dbl _w
+)
+{
+    const double a = _w.part[0];
+
+    return ( (_w.part[1] == 0.0)                       &&
+             (a >= -1073741824.0)                      &&
+             (a <= 1073741824.0)                       &&
+             (d_internal_math_floor_pure_dbl(a) == a)  &&
+             (d_internal_complex_finite_dbl(_z))       &&
+             ( (_z.part[0] != 0.0) ||
+               (_z.part[1] != 0.0) ) );
 }
 
 // d_internal_complex_big_power_dbl

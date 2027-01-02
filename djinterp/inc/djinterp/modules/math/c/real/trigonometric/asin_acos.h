@@ -26,7 +26,7 @@
 * path:      /inc/djinterp/modules/math/c/real/trigonometric/asin_acos.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef DJINTERP_C_MATH_REAL_TRIGONOMETRIC_ASIN_ACOS_H
@@ -85,11 +85,12 @@ d_internal_math_asin_pure_f(
     }
 
     {
-        const struct dj_internal_math_pair_ldbl result =
-            d_internal_math_asin_of_ldbl((long double)_x);
+        const struct D_INTERNAL_MATH_WORK(dj_internal_math_pair) result =
+            D_INTERNAL_MATH_WORK(
+                d_internal_math_asin_of)((dj_internal_math_work)_x);
 
         return d_internal_math_settled_f(result, D_INTERNAL_MATH_BIG_ASIN,
-                                         (long double)_x, 0.0L);
+                                         (dj_internal_math_work)_x, 0.0);
     }
 }
 
@@ -140,11 +141,12 @@ d_internal_math_acos_pure_f(
     }
 
     {
-        const struct dj_internal_math_pair_ldbl result =
-            d_internal_math_acos_of_ldbl((long double)_x);
+        const struct D_INTERNAL_MATH_WORK(dj_internal_math_pair) result =
+            D_INTERNAL_MATH_WORK(
+                d_internal_math_acos_of)((dj_internal_math_work)_x);
 
         return d_internal_math_settled_f(result, D_INTERNAL_MATH_BIG_ACOS,
-                                         (long double)_x, 0.0L);
+                                         (dj_internal_math_work)_x, 0.0);
     }
 }
 
@@ -211,11 +213,12 @@ d_internal_math_asin_pure_dbl(
     }
 
     {
-        const struct dj_internal_math_pair_ldbl result =
-            d_internal_math_asin_of_ldbl((long double)_x);
+        const struct D_INTERNAL_MATH_WORK(dj_internal_math_pair) result =
+            D_INTERNAL_MATH_WORK(
+                d_internal_math_asin_of)((dj_internal_math_work)_x);
 
         return d_internal_math_settled_dbl(result, D_INTERNAL_MATH_BIG_ASIN,
-                                           (long double)_x, 0.0L);
+                                           (dj_internal_math_work)_x, 0.0);
     }
 }
 
@@ -266,11 +269,12 @@ d_internal_math_acos_pure_dbl(
     }
 
     {
-        const struct dj_internal_math_pair_ldbl result =
-            d_internal_math_acos_of_ldbl((long double)_x);
+        const struct D_INTERNAL_MATH_WORK(dj_internal_math_pair) result =
+            D_INTERNAL_MATH_WORK(
+                d_internal_math_acos_of)((dj_internal_math_work)_x);
 
         return d_internal_math_settled_dbl(result, D_INTERNAL_MATH_BIG_ACOS,
-                                           (long double)_x, 0.0L);
+                                           (dj_internal_math_work)_x, 0.0);
     }
 }
 

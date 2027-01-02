@@ -27,7 +27,7 @@
 * path:      /inc/djinterp/modules/math/c/real/exponential/exponential_dbl.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -97,7 +97,7 @@ d_internal_math_infinity_dbl(void)
 // past the largest finite value, +0 below half the least subnormal.
 D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_exp_scale_dbl(
-    struct dj_internal_math_exp_split_ldbl _split
+    struct D_INTERNAL_MATH_WORK(dj_internal_math_exp_split) _split
 )
 {
     const int k = _split.k;
@@ -132,28 +132,30 @@ d_internal_math_exp_scale_dbl(
 
     {
         // 2^k in two halves, the first product exact; the second is exact
-        // too where long double's range is wider than the family's, and the
-        // pair is then rounded once, into the subnormals included -
+        // too where the working type's range is wider than the family's, and
+        // the pair is then rounded once, into the subnormals included -
         // otherwise the second is that rounding, of y alone
-        const long double a    = d_internal_math_pow2_ldbl(k / 2);
-        const long double b    = d_internal_math_pow2_ldbl(k - (k / 2));
-        const long double half = _split.y * a;
-        const long double lo   = (_split.y_lo * a) * b;
-        long double       hi   = half * b;
+        const dj_internal_math_work a    =
+            D_INTERNAL_MATH_WORK(d_internal_math_pow2)(k / 2);
+        const dj_internal_math_work b    =
+            D_INTERNAL_MATH_WORK(d_internal_math_pow2)(k - (k / 2));
+        const dj_internal_math_work half = _split.y * a;
+        const dj_internal_math_work lo   = (_split.y_lo * a) * b;
+        dj_internal_math_work       hi   = half * b;
 
-        // in long double's subnormals, or up to the least normal value beside
-        // them, y rounded from a midpoint between two of them: y_lo's sign
-        // decides, as round_pair's does
-        if ( (hi <= LDBL_MIN) &&
-             (_split.y_lo != 0.0L) )
+        // in the working type's subnormals, or up to the least normal value
+        // beside them, y rounded from a midpoint between two of them: y_lo's
+        // sign decides, as round_pair's does
+        if ( (hi <= D_INTERNAL_MATH_WORK_MIN) &&
+             (_split.y_lo != 0.0) )
         {
             // what the rounding moved, exactly, at half's scale
-            const long double rest = half - (hi / b);
+            const dj_internal_math_work rest = half - (hi / b);
 
-            if ( (rest != 0.0L) &&
-                 ((rest > 0.0L) == (_split.y_lo > 0.0L)) )
+            if ( (rest != 0.0) &&
+                 ((rest > 0.0) == (_split.y_lo > 0.0)) )
             {
-                const long double next = hi + ((rest + rest) * b);
+                const dj_internal_math_work next = hi + ((rest + rest) * b);
 
                 // a whole gap, exactly, only from a midpoint
                 if (((next - hi) / b) == (rest + rest))
@@ -174,20 +176,22 @@ d_internal_math_exp_scale_dbl(
 // on either side round alike.
 D_CONSTEXPR_CPP14_INLINE bool
 d_internal_math_exp_suffices_dbl(
-    struct dj_internal_math_exp_split_ldbl _split,
-    long double                            _spare
+    struct D_INTERNAL_MATH_WORK(dj_internal_math_exp_split) _split,
+    dj_internal_math_work                                   _spare
 )
 {
-    const long double margin = _split.y * ((LDBL_EPSILON * 0.5L) * _spare);
-    struct dj_internal_math_exp_split_ldbl under = _split;
-    struct dj_internal_math_exp_split_ldbl over  = _split;
+    const dj_internal_math_work margin =
+        _split.y * ((D_INTERNAL_MATH_WORK_EPSILON * 0.5) * _spare);
+    struct D_INTERNAL_MATH_WORK(dj_internal_math_exp_split) under = _split;
+    struct D_INTERNAL_MATH_WORK(dj_internal_math_exp_split) over  = _split;
 
     // in the normal range, and where the knob leaves nothing to ask
     if ( (_split.k >= DBL_MIN_EXP) ||
          (D_CFG_MATH_LAST_PHASE != D_CFG_MATH_LAST_PHASE_NEEDED) )
     {
         return d_internal_math_suffices_dbl(
-            d_internal_math_pair_of_ldbl(_split.y, _split.y_lo), _spare);
+            D_INTERNAL_MATH_WORK(d_internal_math_pair_of)(_split.y,
+                                                          _split.y_lo), _spare);
     }
 
     under.y_lo = _split.y_lo - margin;
@@ -203,13 +207,14 @@ d_internal_math_exp_suffices_dbl(
 // otherwise worked out again in 256 bits (precision/big_functions.h, S816).
 D_MATH_FN_KERNEL double
 d_internal_math_exp_settled_dbl(
-    struct dj_internal_math_exp_split_ldbl _split,
+    struct D_INTERNAL_MATH_WORK(dj_internal_math_exp_split) _split,
     enum dj_internal_math_big_function     _which,
-    long double                            _x,
-    long double                            _y
+    dj_internal_math_work                                   _x,
+    dj_internal_math_work                                   _y
 )
 {
-    if (d_internal_math_exp_suffices_dbl(_split, d_internal_math_spare_ldbl()))
+    if (d_internal_math_exp_suffices_dbl(
+            _split, D_INTERNAL_MATH_WORK(d_internal_math_spare)()))
     {
         return d_internal_math_exp_scale_dbl(_split);
     }
@@ -222,7 +227,7 @@ d_internal_math_exp_settled_dbl(
 //   a positive, finite, nonzero _x as m 2^e with m in [1/sqrt(2), sqrt(2)],
 // exactly: a subnormal first scaled into the normal range, then the binade
 // found by its search (float_order.h).
-D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_log_arg_ldbl
+D_CONSTEXPR_CPP14_INLINE struct D_INTERNAL_MATH_WORK(dj_internal_math_log_arg)
 d_internal_math_log_arg_of_dbl(
     double _x
 )
@@ -235,11 +240,11 @@ d_internal_math_log_arg_of_dbl(
     const struct dj_internal_math_binade_dbl b =
         d_internal_math_binade_of_dbl(value);
     // past sqrt(2), m / 2 and E + 1
-    const long double m    = (long double)(value / b.power);
-    const bool        high = (m > 1.41421356237309504880L);
-    struct dj_internal_math_log_arg_ldbl result = { 1.0L, 0 };
+    const dj_internal_math_work m    = (dj_internal_math_work)(value / b.power);
+    const bool                  high = (m > 1.41421356237309504880);
+    struct D_INTERNAL_MATH_WORK(dj_internal_math_log_arg) result = { 1.0, 0 };
 
-    result.m        = high ? (m / 2.0L) : m;
+    result.m        = high ? (m / 2.0) : m;
     result.exponent = (b.exponent - lift) + (high ? 1 : 0);
 
     return result;

@@ -42,8 +42,9 @@
 * Then exact values: the cuts' sides chosen by a zero's sign, the powers that
 * are exact, the operations with a real operand (G.5), the infinities of
 * products and quotients, the modulus past overflow, the argument's quadrants,
-* the five's exact parts, a quotient's zero the formula's (S382), and a power's
-* zero beside an infinity. Then the real axis: each of the five, in both bodies,
+* the five's exact parts, a quotient's zero the formula's (S382), a power's zero
+* beside an infinity, and powers to an exponent at the range's end, 1 +- i0's
+* zero the same at every size (S834, S835). Then the real axis: each of the five, in both bodies,
 * the real function's value in the same form and the zero of y, bit for bit; and
 * expm1's real part on the imaginary axis -0 where it underflows. In C, where
 * the compiler has _Complex, the conversions to and from it; in C++, the
@@ -60,7 +61,7 @@
 * path:      /tests/djinterp/modules/math/c/complex/t_complex.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.27
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // std
 #include <float.h>   // the families' digits and least exponents
@@ -3285,6 +3286,76 @@ d_tests_turns(void)
     return;
 }
 
+// d_tests_power_ends
+//   powers whose exponent lies at the range's end. 1 +- i0 to it is 1 with the
+// zero it has to an exponent of the same signs near 1; and of a base there too,
+// or of its inverse, whose logarithm it multiplies, an exponent with one part
+// infinite and the other at the range's end gives what it does with that other
+// part 1: a zero, or an infinity beside a NaN, and not two NaNs.
+static void
+d_tests_power_ends(void)
+{
+    const long double inf    = d_internal_math_infinity_ldbl();
+    const long double top[3] = { (long double)FLT_MAX, (long double)DBL_MAX,
+                                 LDBL_MAX };
+    int               family = 0;
+
+    for (family = 0; family < 3; ++family)
+    {
+        const long double m     = top[family];
+        int               point = 0;
+
+        // each body, and every choice of four signs
+        for (point = 0; point < 32; ++point)
+        {
+            const bool        pure = ((point / 16) == 0);
+            const long double s0   = ((point & 1) == 0) ? 1.0L : -1.0L;
+            const long double s1   = ((point & 2) == 0) ? 1.0L : -1.0L;
+            const long double s2   = ((point & 4) == 0) ? 1.0L : -1.0L;
+            const bool        real = ((point & 8) == 0);
+            const long double one_far[4]  =
+                { 1.0L, s0 * 0.0L, s1 * m, s2 * m };
+            const long double one_near[4] =
+                { 1.0L, s0 * 0.0L, s1 * 1.5L, s2 * 1.5L };
+            // m (1/2 +- i/4), or 1 / m of it
+            const long double size        = real ? m : (1.0L / m);
+            const long double re_far[4]   =
+                { size / 2.0L, (s0 * size) / 4.0L, s1 * inf, s2 * m };
+            const long double re_near[4]  =
+                { size / 2.0L, (s0 * size) / 4.0L, s1 * inf, s2 };
+            const long double im_far[4]   =
+                { size / 2.0L, (s0 * size) / 4.0L, s1 * m, s2 * inf };
+            const long double im_near[4]  =
+                { size / 2.0L, (s0 * size) / 4.0L, s1, s2 * inf };
+            const struct dj_tests_result a =
+                d_tests_call(family, D_TESTS_POW, pure, one_far);
+            const struct dj_tests_result b =
+                d_tests_call(family, D_TESTS_POW, pure, one_near);
+            const struct dj_tests_result c =
+                d_tests_call(family, D_TESTS_POW, pure, re_far);
+            const struct dj_tests_result d =
+                d_tests_call(family, D_TESTS_POW, pure, re_near);
+            const struct dj_tests_result e =
+                d_tests_call(family, D_TESTS_POW, pure, im_far);
+            const struct dj_tests_result f =
+                d_tests_call(family, D_TESTS_POW, pure, im_near);
+
+            D_TESTS_EXPECT( ( (a.part[0] == 1.0L)                   &&
+                              (d_tests_same(a.part[0], b.part[0]))  &&
+                              (d_tests_same(a.part[1], b.part[1])) ),
+                            "1 +- i0 to an exponent at the range's end" );
+            D_TESTS_EXPECT( ( (d_tests_same(c.part[0], d.part[0]))  &&
+                              (d_tests_same(c.part[1], d.part[1]))  &&
+                              (d_tests_same(e.part[0], f.part[0]))  &&
+                              (d_tests_same(e.part[1], f.part[1])) ),
+                            "an exponent's part at the range's end beside an "
+                            "infinite one" );
+        }
+    }
+
+    return;
+}
+
 
 //==============================================================================
 // 5.  C99'S _Complex (C ONLY)
@@ -3513,6 +3584,7 @@ main(void)
     d_tests_infinities();
     d_tests_paths();
     d_tests_turns();
+    d_tests_power_ends();
 #if ( !defined(__cplusplus)          &&                                       \
       !defined(__STDC_NO_COMPLEX__)  &&                                      \
       !defined(D_ENV_COMPILER_MSVC) )

@@ -4,6 +4,7 @@ One module of scripts/gen_c_math_float.py, which runs them all; see it."""
 
 from .common import (DATE, FAMILIES, banner, instantiate, overload_section,
                      re)
+from .in_double import (in_sections, where_narrow)
 
 
 # -----------------------------------------------------------------------------
@@ -11,7 +12,8 @@ from .common import (DATE, FAMILIES, banner, instantiate, overload_section,
 # -----------------------------------------------------------------------------
 # The sine's and cosine's kernels and the arc-tangent's, with the exact sums
 # and products that exponential.h's and tangent.h's kernels share, are written
-# once, in long double (the header's section 1); each family's square root,
+# once, in long double (the header's section 1), and in_double.py makes the
+# same in double of them for float and double (S833); each family's square root,
 # arc-sine, arc-cosine, sine and cosine follow.
 
 # 2/pi to 704 digits of 24 bits, the reduction's table: computed here, by
@@ -61,18 +63,21 @@ def two_over_pi_literal():
 
 ELEMENTARY_KERNELS = r"""
 //==============================================================================
-// 1.  THE KERNELS (long double)
+// 1.  THE KERNELS (long double and double)
 //==============================================================================
-// What every family's sine, cosine, arc-sine and arc-cosine - and
-// tangent.h's tangent and arc-tangents - are computed with, once, in long
-// double: exact sums and products (which exponential.h's kernels use too),
-// 2/pi to as many bits as the widest long double reaches, the reduction of an
-// argument by its nearest multiple of pi/2, the sine and cosine of what
-// remains, the arc-tangent of the unit interval, and the arc-sine and
-// arc-cosine on it; each result kept as an exact pair - a value and the
-// rounding error below it - so that a family rounds it once. Nothing depends
-// on long double's format beyond <float.h>: the text is the same for an x87's
-// 64 bits, for a long double that is double, and for a quad's 113 bits.
+// What every family's sine, cosine, arc-sine and arc-cosine - and tangent.h's
+// tangent and arc-tangents - are computed with: exact sums and products
+// (which exponential.h's kernels use too), 2/pi to as many bits as the widest
+// long double reaches, the reduction of an argument by its nearest multiple
+// of pi/2, the sine and cosine of what remains, the arc-tangent of the unit
+// interval, and the arc-sine and arc-cosine on it; each result kept as an
+// exact pair - a value and the rounding error below it - so that a family
+// rounds it once. Each is there in long double, for the long double family,
+// and in double, for the two others where double is evaluated in double
+// (math_common.h, section 4.3). Nothing depends on long double's format
+// beyond <float.h>: the text is the same for an x87's 64 bits, for a long
+// double that is double, for a quad's 113 bits, and, but for the names, for
+// double.
 
 // the reduction reaches a long double of at most 120 bits whose values lie
 // below 2^16384: an x87's, a quad's, and double's
@@ -532,10 +537,10 @@ d_internal_math_floor_small_ldbl(
                         : whole;
 }
 
-// d_internal_math_reduce_far_ldbl
+// d_internal_math_reduce_digits_ldbl
 //   _x reduced by pi/2 by Payne and Hanek's method, for |_x| >= 1 and finite.
 D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_reduced_ldbl
-d_internal_math_reduce_far_ldbl(
+d_internal_math_reduce_digits_ldbl(
     long double _x
 )
 {
@@ -578,7 +583,8 @@ d_internal_math_reduce_far_ldbl(
         for (i = 0; i < count; ++i)
         {
             sum += digits[i] *
-                   d_internal_math_two_over_pi_digit_ldbl(c + a - 1 - i);
+                   (long double)d_internal_math_two_over_pi_digit_ldbl(
+                       c + a - 1 - i);
         }
 
         columns[c] = sum;
@@ -695,7 +701,7 @@ d_internal_math_reduce_ldbl(
     if (!( (turns < 1048576.0L) &&
            (turns > -1048576.0L) ))
     {
-        return d_internal_math_reduce_far_ldbl(_x);
+        return d_internal_math_reduce_digits_ldbl(_x);
     }
 
     {
@@ -746,7 +752,7 @@ d_internal_math_reduce_ldbl(
              (result.r < tiny) &&
              (result.r > -tiny) )
         {
-            return d_internal_math_reduce_far_ldbl(_x);
+            return d_internal_math_reduce_digits_ldbl(_x);
         }
 
         return result;
@@ -755,9 +761,9 @@ d_internal_math_reduce_ldbl(
 
 // 1.4    Sine and cosine of the reduced argument
 //------------------------------------------------------------------------------
-// sin r and cos r by their Taylor series on [-pi/4, pi/4], sixteen terms past
-// a quad's precision, each summed with Kahan's compensation; r_lo enters at
-// the end, sin(r + r_lo) = sin r + r_lo cos r and cos(r + r_lo) = cos r -
+// sin r and cos r by their Taylor series on [-pi/4, pi/4], as many terms as
+// the format's precision asks, each summed with Kahan's compensation; r_lo
+// enters at the end, sin(r + r_lo) = sin r + r_lo cos r and cos(r + r_lo) = cos r -
 // r_lo sin r, and each result is kept as a pair, the compensation in its low
 // part.
 
@@ -788,16 +794,19 @@ d_internal_math_sin_cos_of_ldbl(
     long double       cos_comp = 0.0L;
     long double       sin_term = r;
     long double       cos_term = 1.0L;
+    // the last term that counts in 113 bits, 64 and 53
+    const int         last     =
+        (LDBL_MANT_DIG > 64) ? 16 : ((LDBL_MANT_DIG > 53) ? 12 : 10);
     int               k        = 1;
     struct dj_internal_math_sin_cos_ldbl result =
         { { 0.0L, 0.0L }, { 0.0L, 0.0L }, 0 };
 
-    for (k = 1; k < 17; ++k)
+    for (k = 1; k <= last; ++k)
     {
-        sin_term = -sin_term * r2sq /
-                   (long double)((2 * k) * ((2 * k) + 1));
-        cos_term = -cos_term * r2sq /
-                   (long double)(((2 * k) - 1) * (2 * k));
+        sin_term = -sin_term *
+                   (r2sq / (long double)((2 * k) * ((2 * k) + 1)));
+        cos_term = -cos_term *
+                   (r2sq / (long double)(((2 * k) - 1) * (2 * k)));
 
         {
             const long double ys = sin_term - sin_comp;
@@ -905,7 +914,8 @@ d_internal_math_sin_cos_series_ldbl(
     struct dj_internal_math_pair_ldbl    cosine = { 0.0L, 0.0L };
     struct dj_internal_math_sin_cos_ldbl result =
         { { 0.0L, 0.0L }, { 0.0L, 0.0L }, 0 };
-    const int                          last   = (LDBL_MANT_DIG > 64) ? 17 : 12;
+    const int                          last   =
+        (LDBL_MANT_DIG > 64) ? 17 : ((LDBL_MANT_DIG > 53) ? 12 : 11);
     long double                        q      = 1.0L;
     long double                        qc     = 1.0L;
     int                                k      = 0;
@@ -914,14 +924,14 @@ d_internal_math_sin_cos_series_ldbl(
     // terms' ratios, from the last term that counts in
     for (k = last; k >= 6; --k)
     {
-        q = 1.0L - ((z.high * q) /
-                    (long double)(((2 * k) + 2) * ((2 * k) + 3)));
+        q = 1.0L - ((z.high / (long double)(((2 * k) + 2) * ((2 * k) + 3))) *
+                    q);
     }
 
     for (k = last; k >= 7; --k)
     {
-        qc = 1.0L - ((z.high * qc) /
-                     (long double)(((2 * k) + 1) * ((2 * k) + 2)));
+        qc = 1.0L - ((z.high / (long double)(((2 * k) + 1) * ((2 * k) + 2))) *
+                     qc);
     }
 
     q  = -q / 6227020800.0L;
@@ -1166,7 +1176,8 @@ d_internal_math_atan_reduced_ldbl(
         int                             j = 0;
 
         // 1/11 - z/13 + z^2/15 - ..., from the last term that counts in
-        for (j = (LDBL_MANT_DIG > 64) ? 22 : 14; j >= 5; --j)
+        for (j = (LDBL_MANT_DIG > 64) ? 22 : ((LDBL_MANT_DIG > 53) ? 14 : 13);
+             j >= 5; --j)
         {
             q = (1.0L / (long double)((2 * j) + 1)) - (z.high * q);
         }
@@ -1325,8 +1336,8 @@ d_internal_math_acos_of_ldbl(
 }
 """
 
-# the pair each family's square root settles its last bit with; the long
-# double family's is section 1's, which the kernels use too
+# the pair each family's square root settles its last bit with; the double and
+# the long double family's are section 1's, which the kernels use too
 ELEMENTARY_PAIR = r"""// dj_internal_math_@S@_pair
 //   struct: a value as an unevaluated sum, high + low, the low part below the
 // high part's rounding.
@@ -1335,6 +1346,9 @@ struct dj_internal_math_@S@_pair
     @T@ high;
     @T@ low;
 };
+"""
+
+ELEMENTARY_PAIR_D = r"""// dj_internal_math_pair_dbl is section 1's (1.7), which the kernels share.
 """
 
 ELEMENTARY_PAIR_LD = r"""// dj_internal_math_pair_ldbl is section 1's (1.1), which the kernels share.
@@ -1362,6 +1376,7 @@ d_internal_math_@S@_nan(void)
 #endif
 }
 
+@WORK{@
 // d_internal_math_@S@_round_pair
 //   a kernel's _hi + _lo rounded once to the family's type: _hi is the sum
 // rounded to long double, and converting it rounds again, which is the same
@@ -1369,7 +1384,7 @@ d_internal_math_@S@_nan(void)
 // first rounding having landed on the midpoint, as it does for log(1 - 2^-52)
 // and exp(2^-53) - and then _lo's sign decides. A finite _hi past the
 // type's range is an infinity, but for the midpoint above the largest finite
-// value with the sum below it, which rounds there. A long double is _hi.
+// value with the sum below it, which rounds there. As wide a value is _hi.
 D_CONSTEXPR_CPP14_INLINE @T@
 d_internal_math_@S@_round_pair(
     long double _hi,
@@ -1387,11 +1402,12 @@ d_internal_math_@S@_round_pair(
          (_hi <= LDBL_MAX) &&
          (_hi >= -LDBL_MAX) )
     {
-        const long double gap = (long double)@MAX@ -
-                                (long double)d_math_@S@_next_down(@MAX@);
-        const long double mid = (nearest > (@T@)0) ?
-                                    ((long double)@MAX@ + (gap / 2.0L)) :
-                                    (-(long double)@MAX@ - (gap / 2.0L));
+        const long double below =
+            (long double)d_math_@S@_next_down(@MAX@);
+        const long double gap   = (long double)@MAX@ - below;
+        const long double mid   = (nearest > (@T@)0)
+            ? ((long double)@MAX@ + (gap / 2.0L))
+            : (-(long double)@MAX@ - (gap / 2.0L));
 
         // the midpoint above it, the sum below: the largest finite value
         if ( (_hi == mid) &&
@@ -1423,6 +1439,7 @@ d_internal_math_@S@_round_pair(
 
     return nearest;
 }
+@}WORK@
 
 // d_internal_math_@S@_abs
 //   |_x| by comparison, as the C++ headers took it (a -0 stays -0); a
@@ -2058,6 +2075,7 @@ d_math_@S@_sqrt(
     return root;
 }
 
+@WORK{@
 // @SECTION@.3    Arc-sine and arc-cosine
 //------------------------------------------------------------------------------
 // asin_c and acos_c are pure arithmetic, constant expressions from C++14: the
@@ -2248,6 +2266,7 @@ d_math_@S@_cos(
     return @CCOS@(_x);
 #endif
 }
+@}WORK@
 """
 
 ELEMENTARY_D_SINCOS = r"""// 3.4    Sine and cosine
@@ -2263,14 +2282,19 @@ ELEMENTARY_HEAD = r"""
 /*
 TABLE OF CONTENTS
 =================
-1.  THE KERNELS (long double)
-    -------------------------
+1.  THE KERNELS (long double and double)
+    ------------------------------------
     1.  Exact sums and products, and pairs
     2.  The digits of 2/pi
     3.  Reduction by pi/2
     4.  Sine and cosine of the reduced argument
     5.  The arc-tangent of the unit interval
     6.  Arc-sine and arc-cosine
+    7.  Exact sums and products, and pairs, in double
+    8.  Reduction by pi/2, in double
+    9.  Sine and cosine of the reduced argument, in double
+    10. The arc-tangent of the unit interval, in double
+    11. Arc-sine and arc-cosine, in double
 2.  THE FLOAT FAMILY (_f)
     ---------------------
     1.  Internal helpers
@@ -2347,30 +2371,43 @@ def elementary():
         "math_common.h's D_CFG_MATH_LIBRARY, never at run time; in C++ it is the",
         "pure one in a constant evaluation wherever the compiler can tell one.",
         "sqrt_c is correctly rounded, so the two square roots agree bit for bit.",
-        "asin_c, acos_c, sin_c and cos_c are computed once, in long double, as",
-        "exact pairs - the sine's argument reduced by pi/2 exactly, however large",
-        "- and rounded once to the family; where a pair leaves in doubt which of",
+        "asin_c, acos_c, sin_c and cos_c are computed as exact pairs, float's and",
+        "double's of doubles and long double's of long doubles, by one text",
+        "(S833) - the sine's argument reduced by pi/2 exactly, however large -",
+        "and rounded once to the family; where a pair leaves in doubt which of",
         "two values is the nearer, they are worked out again in 256 bits",
         "(precision/big_functions.h): so each is the correctly rounded value, the",
         "same bits whatever long double is, MSVC's double or a quad's 113 bits",
-        "(S811, S816), and within an ulp of the library's. The double family's sine",
-        "and cosine are circular.h's, correctly rounded in doubles (chunk 71).",
+        "(S811, S816), and within an ulp of the library's. The double family's",
+        "sine and cosine are circular.h's, correctly rounded in doubles (chunk",
+        "71).",
     ]
     text = banner("elementary.h", lines, DATE, "2026.12.25")
     text += "\n" + ELEMENTARY_HEAD
     text += ELEMENTARY_KERNELS.replace("@TWO_OVER_PI@", two_over_pi_literal()) \
                               .replace("@DIGITS@", str(TWO_OVER_PI_DIGITS)) \
                               .replace("@BITS@", "{:,}".format(24 * TWO_OVER_PI_DIGITS))
+    # the same in double, but the digits of 2/pi, which both read (S833)
+    pairs, digits, rest = [ELEMENTARY_KERNELS.index(h) for h in
+                           ("// 1.1    ", "// 1.2    ", "// 1.3    ")]
+    twice = in_sections(
+        ELEMENTARY_KERNELS[pairs:digits] + ELEMENTARY_KERNELS[rest:],
+        {1: 7, 3: 8, 4: 9, 5: 10, 6: 11})
+    # the pairs of doubles themselves serve every target
+    alone = twice.index("// 1.8    ")
+    text += "\n\n" + twice[:alone] + where_narrow(twice[alone:])
     for i, (suffix, ctype, prefix, prose) in enumerate(FAMILIES):
         upper = prose.upper()
         body = ELEMENTARY_TEMPLATE.replace("@SECTION@", str(i + 2)).replace("@UPPER@", upper)
-        body = body.replace("@PAIR@", ELEMENTARY_PAIR_LD if suffix == "ld" else ELEMENTARY_PAIR)
+        body = body.replace("@PAIR@", {"f": ELEMENTARY_PAIR,
+                                       "d": ELEMENTARY_PAIR_D,
+                                       "ld": ELEMENTARY_PAIR_LD}[suffix])
         # the double family's sine and cosine are circular.h's, correctly
         # rounded in doubles on its reduction (chunk 71): the section's
         # functions give way to a word on where they are
         if suffix == "d":
             cut = body.index("// 3.4    Sine and cosine")
-            body = body[:cut] + ELEMENTARY_D_SINCOS
+            body = body[:cut] + "@}WORK@\n" + ELEMENTARY_D_SINCOS
         # round_pair's overflow: a long double is _hi itself, never past its
         # range where _hi is not, so its family has no such branch
         if suffix == "ld":

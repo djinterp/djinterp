@@ -11,7 +11,7 @@
 *
 * HOW TO USE
 * ----------
-*   Include complex_number.h, which includes its fifteen parts in order; or
+*   Include complex_number.h, which includes its seventeen parts in order; or
 * this part alone, which includes the parts before it whose names it uses.
 *
 * OPTIONS
@@ -26,7 +26,7 @@
 * path:      /inc/djinterp/modules/math/c/complex/complex_functions_f.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -63,9 +63,7 @@ TABLE OF CONTENTS
 // the parts before this one whose names it uses
 #include "./complex_types.h"
 #include "./complex_arith_f.h"
-#include "./complex_arith_ldbl.h"
 #include "./complex_kernels_pure.h"
-#include "./complex_kernels_pure_functions.h"
 #include "./complex_kernels_lib_f.h"
 
 
@@ -89,22 +87,21 @@ TABLE OF CONTENTS
 // body a constant expression from C++14, the kernel of pure arithmetic (section
 // 3.1), whose parts are pairs, each rounded once to the family, and worked out
 // again in 256 bits (section 2.4) where its pair leaves a doubt: the part
-// correctly rounded, the same bits whatever the target's long double is (S816);
-// and on an axis, where a part is a real function's, that function's own value,
-// as near. The library body is the
-// family's own kernel on the C library's real functions (sections 3.2 to 3.4),
-// within a few ulps of each part and fast. abs and arg are hypot and atan2 of
-// the family themselves.
+// correctly rounded, the same bits whatever the target's dj_internal_math_work
+// is (S816); and on an axis, where a part is a real function's, that function's
+// own value, as near. The library body is the family's own kernel on the C
+// library's real functions (sections 3.2 to 3.4), within a few ulps of each
+// part and fast. abs and arg are hypot and atan2 of the family themselves.
 
 // d_internal_complex_widen_f
-//   _z's parts as long doubles, exactly.
-D_CONSTEXPR_CPP14_INLINE struct dj_complex_ldbl
+//   _z's parts as the working type's numbers, exactly.
+D_CONSTEXPR_CPP14_INLINE struct D_INTERNAL_MATH_WORK(dj_complex)
 d_internal_complex_widen_f(
     struct dj_complex_f _z
 )
 {
-    return d_internal_complex_make_ldbl((long double)_z.part[0],
-                                        (long double)_z.part[1]);
+    return D_INTERNAL_MATH_WORK(d_internal_complex_make)(
+        (dj_internal_math_work)_z.part[0], (dj_internal_math_work)_z.part[1]);
 }
 
 // 4.1.1
@@ -220,13 +217,15 @@ d_internal_complex_exp_pure_f(
     }
 
     {
-        const struct dj_complex_ldbl z = d_internal_complex_widen_f(_z);
-        const struct dj_internal_complex_parts_ldbl p =
-            d_internal_complex_exp_parts_ldbl(z);
+        const struct D_INTERNAL_MATH_WORK(dj_complex) z =
+            d_internal_complex_widen_f(_z);
+        const struct D_INTERNAL_MATH_WORK(dj_internal_complex_parts) p =
+            D_INTERNAL_MATH_WORK(d_internal_complex_exp_parts)(z);
 
         return d_internal_complex_parts_settled_f(
-            p, d_internal_math_spare_ldbl(),
-            d_internal_math_spare_ldbl(), D_INTERNAL_COMPLEX_BIG_EXP, z, z);
+            p, D_INTERNAL_MATH_WORK(d_internal_math_spare)(),
+            D_INTERNAL_MATH_WORK(d_internal_math_spare)(),
+            D_INTERNAL_COMPLEX_BIG_EXP, z, z);
     }
 }
 
@@ -292,13 +291,15 @@ d_internal_complex_log_pure_f(
     }
 
     {
-        const struct dj_complex_ldbl z = d_internal_complex_widen_f(_z);
-        const struct dj_internal_complex_parts_ldbl p =
-            d_internal_complex_log_parts_ldbl(z);
+        const struct D_INTERNAL_MATH_WORK(dj_complex) z =
+            d_internal_complex_widen_f(_z);
+        const struct D_INTERNAL_MATH_WORK(dj_internal_complex_parts) p =
+            D_INTERNAL_MATH_WORK(d_internal_complex_log_parts)(z);
 
         return d_internal_complex_parts_settled_f(
-            p, d_internal_math_spare_ldbl(),
-            d_internal_math_spare_ldbl(), D_INTERNAL_COMPLEX_BIG_LOG, z, z);
+            p, D_INTERNAL_MATH_WORK(d_internal_math_spare)(),
+            D_INTERNAL_MATH_WORK(d_internal_math_spare)(),
+            D_INTERNAL_COMPLEX_BIG_LOG, z, z);
     }
 }
 
@@ -353,13 +354,15 @@ d_internal_complex_sqrt_pure_f(
     }
 
     {
-        const struct dj_complex_ldbl z = d_internal_complex_widen_f(_z);
-        const struct dj_internal_complex_parts_ldbl p =
-            d_internal_complex_sqrt_parts_ldbl(z);
+        const struct D_INTERNAL_MATH_WORK(dj_complex) z =
+            d_internal_complex_widen_f(_z);
+        const struct D_INTERNAL_MATH_WORK(dj_internal_complex_parts) p =
+            D_INTERNAL_MATH_WORK(d_internal_complex_sqrt_parts)(z);
 
         return d_internal_complex_parts_settled_f(
-            p, d_internal_math_spare_ldbl(),
-            d_internal_math_spare_ldbl(), D_INTERNAL_COMPLEX_BIG_SQRT, z, z);
+            p, D_INTERNAL_MATH_WORK(d_internal_math_spare)(),
+            D_INTERNAL_MATH_WORK(d_internal_math_spare)(),
+            D_INTERNAL_COMPLEX_BIG_SQRT, z, z);
     }
 }
 
@@ -420,13 +423,15 @@ d_internal_complex_sin_pure_f(
     }
 
     {
-        const struct dj_complex_ldbl z = d_internal_complex_widen_f(_z);
-        const struct dj_internal_complex_parts_ldbl p =
-            d_internal_complex_sin_parts_ldbl(z);
+        const struct D_INTERNAL_MATH_WORK(dj_complex) z =
+            d_internal_complex_widen_f(_z);
+        const struct D_INTERNAL_MATH_WORK(dj_internal_complex_parts) p =
+            D_INTERNAL_MATH_WORK(d_internal_complex_sin_parts)(z);
 
         return d_internal_complex_parts_settled_f(
-            p, d_internal_math_spare_ldbl(),
-            d_internal_math_spare_ldbl(), D_INTERNAL_COMPLEX_BIG_SIN, z, z);
+            p, D_INTERNAL_MATH_WORK(d_internal_math_spare)(),
+            D_INTERNAL_MATH_WORK(d_internal_math_spare)(),
+            D_INTERNAL_COMPLEX_BIG_SIN, z, z);
     }
 }
 
@@ -487,13 +492,15 @@ d_internal_complex_cos_pure_f(
     }
 
     {
-        const struct dj_complex_ldbl z = d_internal_complex_widen_f(_z);
-        const struct dj_internal_complex_parts_ldbl p =
-            d_internal_complex_cos_parts_ldbl(z);
+        const struct D_INTERNAL_MATH_WORK(dj_complex) z =
+            d_internal_complex_widen_f(_z);
+        const struct D_INTERNAL_MATH_WORK(dj_internal_complex_parts) p =
+            D_INTERNAL_MATH_WORK(d_internal_complex_cos_parts)(z);
 
         return d_internal_complex_parts_settled_f(
-            p, d_internal_math_spare_ldbl(),
-            d_internal_math_spare_ldbl(), D_INTERNAL_COMPLEX_BIG_COS, z, z);
+            p, D_INTERNAL_MATH_WORK(d_internal_math_spare)(),
+            D_INTERNAL_MATH_WORK(d_internal_math_spare)(),
+            D_INTERNAL_COMPLEX_BIG_COS, z, z);
     }
 }
 
@@ -554,13 +561,15 @@ d_internal_complex_tan_pure_f(
     }
 
     {
-        const struct dj_complex_ldbl z = d_internal_complex_widen_f(_z);
-        const struct dj_internal_complex_parts_ldbl p =
-            d_internal_complex_tan_parts_ldbl(z);
+        const struct D_INTERNAL_MATH_WORK(dj_complex) z =
+            d_internal_complex_widen_f(_z);
+        const struct D_INTERNAL_MATH_WORK(dj_internal_complex_parts) p =
+            D_INTERNAL_MATH_WORK(d_internal_complex_tan_parts)(z);
 
         return d_internal_complex_parts_settled_f(
-            p, d_internal_math_spare_ldbl(),
-            d_internal_math_spare_ldbl(), D_INTERNAL_COMPLEX_BIG_TAN, z, z);
+            p, D_INTERNAL_MATH_WORK(d_internal_math_spare)(),
+            D_INTERNAL_MATH_WORK(d_internal_math_spare)(),
+            D_INTERNAL_COMPLEX_BIG_TAN, z, z);
     }
 }
 
@@ -621,13 +630,15 @@ d_internal_complex_asin_pure_f(
     }
 
     {
-        const struct dj_complex_ldbl z = d_internal_complex_widen_f(_z);
-        const struct dj_internal_complex_parts_ldbl p =
-            d_internal_complex_asin_parts_ldbl(z);
+        const struct D_INTERNAL_MATH_WORK(dj_complex) z =
+            d_internal_complex_widen_f(_z);
+        const struct D_INTERNAL_MATH_WORK(dj_internal_complex_parts) p =
+            D_INTERNAL_MATH_WORK(d_internal_complex_asin_parts)(z);
 
         return d_internal_complex_parts_settled_f(
-            p, d_internal_math_spare_ldbl(),
-            d_internal_math_spare_ldbl(), D_INTERNAL_COMPLEX_BIG_ASIN, z, z);
+            p, D_INTERNAL_MATH_WORK(d_internal_math_spare)(),
+            D_INTERNAL_MATH_WORK(d_internal_math_spare)(),
+            D_INTERNAL_COMPLEX_BIG_ASIN, z, z);
     }
 }
 
@@ -689,13 +700,15 @@ d_internal_complex_acos_pure_f(
     }
 
     {
-        const struct dj_complex_ldbl z = d_internal_complex_widen_f(_z);
-        const struct dj_internal_complex_parts_ldbl p =
-            d_internal_complex_acos_parts_ldbl(z);
+        const struct D_INTERNAL_MATH_WORK(dj_complex) z =
+            d_internal_complex_widen_f(_z);
+        const struct D_INTERNAL_MATH_WORK(dj_internal_complex_parts) p =
+            D_INTERNAL_MATH_WORK(d_internal_complex_acos_parts)(z);
 
         return d_internal_complex_parts_settled_f(
-            p, d_internal_math_spare_ldbl(),
-            d_internal_math_spare_ldbl(), D_INTERNAL_COMPLEX_BIG_ACOS, z, z);
+            p, D_INTERNAL_MATH_WORK(d_internal_math_spare)(),
+            D_INTERNAL_MATH_WORK(d_internal_math_spare)(),
+            D_INTERNAL_COMPLEX_BIG_ACOS, z, z);
     }
 }
 
@@ -756,13 +769,15 @@ d_internal_complex_atan_pure_f(
     }
 
     {
-        const struct dj_complex_ldbl z = d_internal_complex_widen_f(_z);
-        const struct dj_internal_complex_parts_ldbl p =
-            d_internal_complex_atan_parts_ldbl(z);
+        const struct D_INTERNAL_MATH_WORK(dj_complex) z =
+            d_internal_complex_widen_f(_z);
+        const struct D_INTERNAL_MATH_WORK(dj_internal_complex_parts) p =
+            D_INTERNAL_MATH_WORK(d_internal_complex_atan_parts)(z);
 
         return d_internal_complex_parts_settled_f(
-            p, d_internal_math_spare_ldbl(),
-            d_internal_math_spare_ldbl(), D_INTERNAL_COMPLEX_BIG_ATAN, z, z);
+            p, D_INTERNAL_MATH_WORK(d_internal_math_spare)(),
+            D_INTERNAL_MATH_WORK(d_internal_math_spare)(),
+            D_INTERNAL_COMPLEX_BIG_ATAN, z, z);
     }
 }
 
@@ -823,13 +838,15 @@ d_internal_complex_sinh_pure_f(
     }
 
     {
-        const struct dj_complex_ldbl z = d_internal_complex_widen_f(_z);
-        const struct dj_internal_complex_parts_ldbl p =
-            d_internal_complex_sinh_parts_ldbl(z);
+        const struct D_INTERNAL_MATH_WORK(dj_complex) z =
+            d_internal_complex_widen_f(_z);
+        const struct D_INTERNAL_MATH_WORK(dj_internal_complex_parts) p =
+            D_INTERNAL_MATH_WORK(d_internal_complex_sinh_parts)(z);
 
         return d_internal_complex_parts_settled_f(
-            p, d_internal_math_spare_ldbl(),
-            d_internal_math_spare_ldbl(), D_INTERNAL_COMPLEX_BIG_SINH, z, z);
+            p, D_INTERNAL_MATH_WORK(d_internal_math_spare)(),
+            D_INTERNAL_MATH_WORK(d_internal_math_spare)(),
+            D_INTERNAL_COMPLEX_BIG_SINH, z, z);
     }
 }
 
@@ -890,13 +907,15 @@ d_internal_complex_cosh_pure_f(
     }
 
     {
-        const struct dj_complex_ldbl z = d_internal_complex_widen_f(_z);
-        const struct dj_internal_complex_parts_ldbl p =
-            d_internal_complex_cosh_parts_ldbl(z);
+        const struct D_INTERNAL_MATH_WORK(dj_complex) z =
+            d_internal_complex_widen_f(_z);
+        const struct D_INTERNAL_MATH_WORK(dj_internal_complex_parts) p =
+            D_INTERNAL_MATH_WORK(d_internal_complex_cosh_parts)(z);
 
         return d_internal_complex_parts_settled_f(
-            p, d_internal_math_spare_ldbl(),
-            d_internal_math_spare_ldbl(), D_INTERNAL_COMPLEX_BIG_COSH, z, z);
+            p, D_INTERNAL_MATH_WORK(d_internal_math_spare)(),
+            D_INTERNAL_MATH_WORK(d_internal_math_spare)(),
+            D_INTERNAL_COMPLEX_BIG_COSH, z, z);
     }
 }
 
@@ -957,13 +976,15 @@ d_internal_complex_tanh_pure_f(
     }
 
     {
-        const struct dj_complex_ldbl z = d_internal_complex_widen_f(_z);
-        const struct dj_internal_complex_parts_ldbl p =
-            d_internal_complex_tanh_parts_ldbl(z);
+        const struct D_INTERNAL_MATH_WORK(dj_complex) z =
+            d_internal_complex_widen_f(_z);
+        const struct D_INTERNAL_MATH_WORK(dj_internal_complex_parts) p =
+            D_INTERNAL_MATH_WORK(d_internal_complex_tanh_parts)(z);
 
         return d_internal_complex_parts_settled_f(
-            p, d_internal_math_spare_ldbl(),
-            d_internal_math_spare_ldbl(), D_INTERNAL_COMPLEX_BIG_TANH, z, z);
+            p, D_INTERNAL_MATH_WORK(d_internal_math_spare)(),
+            D_INTERNAL_MATH_WORK(d_internal_math_spare)(),
+            D_INTERNAL_COMPLEX_BIG_TANH, z, z);
     }
 }
 
@@ -1024,13 +1045,15 @@ d_internal_complex_asinh_pure_f(
     }
 
     {
-        const struct dj_complex_ldbl z = d_internal_complex_widen_f(_z);
-        const struct dj_internal_complex_parts_ldbl p =
-            d_internal_complex_asinh_parts_ldbl(z);
+        const struct D_INTERNAL_MATH_WORK(dj_complex) z =
+            d_internal_complex_widen_f(_z);
+        const struct D_INTERNAL_MATH_WORK(dj_internal_complex_parts) p =
+            D_INTERNAL_MATH_WORK(d_internal_complex_asinh_parts)(z);
 
         return d_internal_complex_parts_settled_f(
-            p, d_internal_math_spare_ldbl(),
-            d_internal_math_spare_ldbl(), D_INTERNAL_COMPLEX_BIG_ASINH, z, z);
+            p, D_INTERNAL_MATH_WORK(d_internal_math_spare)(),
+            D_INTERNAL_MATH_WORK(d_internal_math_spare)(),
+            D_INTERNAL_COMPLEX_BIG_ASINH, z, z);
     }
 }
 
@@ -1095,13 +1118,15 @@ d_internal_complex_acosh_pure_f(
     }
 
     {
-        const struct dj_complex_ldbl z = d_internal_complex_widen_f(_z);
-        const struct dj_internal_complex_parts_ldbl p =
-            d_internal_complex_acosh_parts_ldbl(z);
+        const struct D_INTERNAL_MATH_WORK(dj_complex) z =
+            d_internal_complex_widen_f(_z);
+        const struct D_INTERNAL_MATH_WORK(dj_internal_complex_parts) p =
+            D_INTERNAL_MATH_WORK(d_internal_complex_acosh_parts)(z);
 
         return d_internal_complex_parts_settled_f(
-            p, d_internal_math_spare_ldbl(),
-            d_internal_math_spare_ldbl(), D_INTERNAL_COMPLEX_BIG_ACOSH, z, z);
+            p, D_INTERNAL_MATH_WORK(d_internal_math_spare)(),
+            D_INTERNAL_MATH_WORK(d_internal_math_spare)(),
+            D_INTERNAL_COMPLEX_BIG_ACOSH, z, z);
     }
 }
 
@@ -1162,13 +1187,15 @@ d_internal_complex_atanh_pure_f(
     }
 
     {
-        const struct dj_complex_ldbl z = d_internal_complex_widen_f(_z);
-        const struct dj_internal_complex_parts_ldbl p =
-            d_internal_complex_atanh_parts_ldbl(z);
+        const struct D_INTERNAL_MATH_WORK(dj_complex) z =
+            d_internal_complex_widen_f(_z);
+        const struct D_INTERNAL_MATH_WORK(dj_internal_complex_parts) p =
+            D_INTERNAL_MATH_WORK(d_internal_complex_atanh_parts)(z);
 
         return d_internal_complex_parts_settled_f(
-            p, d_internal_math_spare_ldbl(),
-            d_internal_math_spare_ldbl(), D_INTERNAL_COMPLEX_BIG_ATANH, z, z);
+            p, D_INTERNAL_MATH_WORK(d_internal_math_spare)(),
+            D_INTERNAL_MATH_WORK(d_internal_math_spare)(),
+            D_INTERNAL_COMPLEX_BIG_ATANH, z, z);
     }
 }
 
@@ -1212,11 +1239,13 @@ d_internal_complex_pow_pure_f(
     struct dj_complex_f _w
 )
 {
-    const struct dj_complex_ldbl z = d_internal_complex_widen_f(_z);
-    const struct dj_complex_ldbl w = d_internal_complex_widen_f(_w);
+    const struct D_INTERNAL_MATH_WORK(dj_complex) z =
+        d_internal_complex_widen_f(_z);
+    const struct D_INTERNAL_MATH_WORK(dj_complex) w =
+        d_internal_complex_widen_f(_w);
 
     // a positive real number to a real power: the real function's own value
-    if (d_internal_complex_pow_is_real_ldbl(z, w))
+    if (D_INTERNAL_MATH_WORK(d_internal_complex_pow_is_real)(z, w))
     {
         return d_internal_complex_make_f(d_internal_math_pow_pure_f(_z.part[0],
                                                                     _w.part[0]),
@@ -1224,12 +1253,12 @@ d_internal_complex_pow_pure_f(
     }
 
     {
-        const struct dj_internal_complex_parts_ldbl p =
-            d_internal_complex_pow_parts_ldbl(z, w);
+        const struct D_INTERNAL_MATH_WORK(dj_internal_complex_parts) p =
+            D_INTERNAL_MATH_WORK(d_internal_complex_pow_parts)(z, w);
 
         return d_internal_complex_parts_settled_f(
-            p, d_internal_complex_pow_spare_ldbl(p, 0, z, w),
-            d_internal_complex_pow_spare_ldbl(p, 1, z, w),
+            p, D_INTERNAL_MATH_WORK(d_internal_complex_pow_spare)(p, 0, z, w),
+            D_INTERNAL_MATH_WORK(d_internal_complex_pow_spare)(p, 1, z, w),
             D_INTERNAL_COMPLEX_BIG_POW, z, w);
     }
 }
@@ -1274,7 +1303,7 @@ d_complex_pow_f(
 //   function: 2^z, 2^x (cos(y ln 2) + i sin(y ln 2)), y ln 2 reduced
 // by pi/2 exactly for every y. On the real axis, the real function's value
 // and y's zero, each body from the real function's body of its kind; else, in
-// both bodies, the kernel (section 3.1) rounded once to the // family.
+// both bodies, the pure kernel (section 3.1) rounded once to the family.
 D_MATH_FN_KERNEL struct dj_complex_f
 d_internal_complex_exp2_pure_f(
     struct dj_complex_f _z
@@ -1288,13 +1317,15 @@ d_internal_complex_exp2_pure_f(
     }
 
     {
-        const struct dj_complex_ldbl z = d_internal_complex_widen_f(_z);
-        const struct dj_internal_complex_parts_ldbl p =
-            d_internal_complex_exp2_parts_ldbl(z);
+        const struct D_INTERNAL_MATH_WORK(dj_complex) z =
+            d_internal_complex_widen_f(_z);
+        const struct D_INTERNAL_MATH_WORK(dj_internal_complex_parts) p =
+            D_INTERNAL_MATH_WORK(d_internal_complex_exp2_parts)(z);
 
         return d_internal_complex_parts_settled_f(
-            p, d_internal_math_spare_ldbl(),
-            d_internal_math_spare_ldbl(), D_INTERNAL_COMPLEX_BIG_EXP2, z, z);
+            p, D_INTERNAL_MATH_WORK(d_internal_math_spare)(),
+            D_INTERNAL_MATH_WORK(d_internal_math_spare)(),
+            D_INTERNAL_COMPLEX_BIG_EXP2, z, z);
     }
 }
 
@@ -1311,13 +1342,15 @@ d_internal_complex_exp2_lib_f(
     }
 
     {
-        const struct dj_complex_ldbl z = d_internal_complex_widen_f(_z);
-        const struct dj_internal_complex_parts_ldbl p =
-            d_internal_complex_exp2_parts_ldbl(z);
+        const struct D_INTERNAL_MATH_WORK(dj_complex) z =
+            d_internal_complex_widen_f(_z);
+        const struct D_INTERNAL_MATH_WORK(dj_internal_complex_parts) p =
+            D_INTERNAL_MATH_WORK(d_internal_complex_exp2_parts)(z);
 
         return d_internal_complex_parts_settled_f(
-            p, d_internal_math_spare_ldbl(),
-            d_internal_math_spare_ldbl(), D_INTERNAL_COMPLEX_BIG_EXP2, z, z);
+            p, D_INTERNAL_MATH_WORK(d_internal_math_spare)(),
+            D_INTERNAL_MATH_WORK(d_internal_math_spare)(),
+            D_INTERNAL_COMPLEX_BIG_EXP2, z, z);
     }
 }
 
@@ -1346,8 +1379,8 @@ d_complex_exp2_f(
 // d_internal_complex_log2_pure_f, d_complex_log2_f
 //   function: the principal base-2 logarithm, log z / ln 2. On the
 // real axis, x positive, the real function's value and y's zero, each body
-// from the real function's body of its kind; else, in both bodies, the long
-// double kernel (section 3.1) rounded once to the family.
+// from the real function's body of its kind; else, in both bodies, the pure
+// kernel (section 3.1) rounded once to the family.
 D_MATH_FN_KERNEL struct dj_complex_f
 d_internal_complex_log2_pure_f(
     struct dj_complex_f _z
@@ -1362,13 +1395,15 @@ d_internal_complex_log2_pure_f(
     }
 
     {
-        const struct dj_complex_ldbl z = d_internal_complex_widen_f(_z);
-        const struct dj_internal_complex_parts_ldbl p =
-            d_internal_complex_log2_parts_ldbl(z);
+        const struct D_INTERNAL_MATH_WORK(dj_complex) z =
+            d_internal_complex_widen_f(_z);
+        const struct D_INTERNAL_MATH_WORK(dj_internal_complex_parts) p =
+            D_INTERNAL_MATH_WORK(d_internal_complex_log2_parts)(z);
 
         return d_internal_complex_parts_settled_f(
-            p, d_internal_math_spare_ldbl(),
-            d_internal_math_spare_ldbl(), D_INTERNAL_COMPLEX_BIG_LOG2, z, z);
+            p, D_INTERNAL_MATH_WORK(d_internal_math_spare)(),
+            D_INTERNAL_MATH_WORK(d_internal_math_spare)(),
+            D_INTERNAL_COMPLEX_BIG_LOG2, z, z);
     }
 }
 
@@ -1386,13 +1421,15 @@ d_internal_complex_log2_lib_f(
     }
 
     {
-        const struct dj_complex_ldbl z = d_internal_complex_widen_f(_z);
-        const struct dj_internal_complex_parts_ldbl p =
-            d_internal_complex_log2_parts_ldbl(z);
+        const struct D_INTERNAL_MATH_WORK(dj_complex) z =
+            d_internal_complex_widen_f(_z);
+        const struct D_INTERNAL_MATH_WORK(dj_internal_complex_parts) p =
+            D_INTERNAL_MATH_WORK(d_internal_complex_log2_parts)(z);
 
         return d_internal_complex_parts_settled_f(
-            p, d_internal_math_spare_ldbl(),
-            d_internal_math_spare_ldbl(), D_INTERNAL_COMPLEX_BIG_LOG2, z, z);
+            p, D_INTERNAL_MATH_WORK(d_internal_math_spare)(),
+            D_INTERNAL_MATH_WORK(d_internal_math_spare)(),
+            D_INTERNAL_COMPLEX_BIG_LOG2, z, z);
     }
 }
 
@@ -1421,8 +1458,8 @@ d_complex_log2_f(
 // d_internal_complex_log10_pure_f, d_complex_log10_f
 //   function: the principal base-10 logarithm, log z / ln 10. On the
 // real axis, x positive, the real function's value and y's zero, each body
-// from the real function's body of its kind; else, in both bodies, the long
-// double kernel (section 3.1) rounded once to the family.
+// from the real function's body of its kind; else, in both bodies, the pure
+// kernel (section 3.1) rounded once to the family.
 D_MATH_FN_KERNEL struct dj_complex_f
 d_internal_complex_log10_pure_f(
     struct dj_complex_f _z
@@ -1437,13 +1474,15 @@ d_internal_complex_log10_pure_f(
     }
 
     {
-        const struct dj_complex_ldbl z = d_internal_complex_widen_f(_z);
-        const struct dj_internal_complex_parts_ldbl p =
-            d_internal_complex_log10_parts_ldbl(z);
+        const struct D_INTERNAL_MATH_WORK(dj_complex) z =
+            d_internal_complex_widen_f(_z);
+        const struct D_INTERNAL_MATH_WORK(dj_internal_complex_parts) p =
+            D_INTERNAL_MATH_WORK(d_internal_complex_log10_parts)(z);
 
         return d_internal_complex_parts_settled_f(
-            p, d_internal_math_spare_ldbl(),
-            d_internal_math_spare_ldbl(), D_INTERNAL_COMPLEX_BIG_LOG10, z, z);
+            p, D_INTERNAL_MATH_WORK(d_internal_math_spare)(),
+            D_INTERNAL_MATH_WORK(d_internal_math_spare)(),
+            D_INTERNAL_COMPLEX_BIG_LOG10, z, z);
     }
 }
 
@@ -1461,13 +1500,15 @@ d_internal_complex_log10_lib_f(
     }
 
     {
-        const struct dj_complex_ldbl z = d_internal_complex_widen_f(_z);
-        const struct dj_internal_complex_parts_ldbl p =
-            d_internal_complex_log10_parts_ldbl(z);
+        const struct D_INTERNAL_MATH_WORK(dj_complex) z =
+            d_internal_complex_widen_f(_z);
+        const struct D_INTERNAL_MATH_WORK(dj_internal_complex_parts) p =
+            D_INTERNAL_MATH_WORK(d_internal_complex_log10_parts)(z);
 
         return d_internal_complex_parts_settled_f(
-            p, d_internal_math_spare_ldbl(),
-            d_internal_math_spare_ldbl(), D_INTERNAL_COMPLEX_BIG_LOG10, z, z);
+            p, D_INTERNAL_MATH_WORK(d_internal_math_spare)(),
+            D_INTERNAL_MATH_WORK(d_internal_math_spare)(),
+            D_INTERNAL_COMPLEX_BIG_LOG10, z, z);
     }
 }
 
@@ -1497,7 +1538,7 @@ d_complex_log10_f(
 //   function: the principal logarithm of 1 + z, 1 + z never rounded.
 // On the real axis, x past -1, the real function's value and y's zero, each
 // body from the real function's body of its kind; else, in both bodies, the
-// long double kernel (section 3.1) rounded once to the family.
+// pure kernel (section 3.1) rounded once to the family.
 D_MATH_FN_KERNEL struct dj_complex_f
 d_internal_complex_log1p_pure_f(
     struct dj_complex_f _z
@@ -1512,13 +1553,15 @@ d_internal_complex_log1p_pure_f(
     }
 
     {
-        const struct dj_complex_ldbl z = d_internal_complex_widen_f(_z);
-        const struct dj_internal_complex_parts_ldbl p =
-            d_internal_complex_log1p_parts_ldbl(z);
+        const struct D_INTERNAL_MATH_WORK(dj_complex) z =
+            d_internal_complex_widen_f(_z);
+        const struct D_INTERNAL_MATH_WORK(dj_internal_complex_parts) p =
+            D_INTERNAL_MATH_WORK(d_internal_complex_log1p_parts)(z);
 
         return d_internal_complex_parts_settled_f(
-            p, d_internal_complex_log1p_spare_ldbl(p, z),
-            d_internal_math_spare_ldbl(), D_INTERNAL_COMPLEX_BIG_LOG1P, z, z);
+            p, D_INTERNAL_MATH_WORK(d_internal_complex_log1p_spare)(p, z),
+            D_INTERNAL_MATH_WORK(d_internal_math_spare)(),
+            D_INTERNAL_COMPLEX_BIG_LOG1P, z, z);
     }
 }
 
@@ -1536,13 +1579,15 @@ d_internal_complex_log1p_lib_f(
     }
 
     {
-        const struct dj_complex_ldbl z = d_internal_complex_widen_f(_z);
-        const struct dj_internal_complex_parts_ldbl p =
-            d_internal_complex_log1p_parts_ldbl(z);
+        const struct D_INTERNAL_MATH_WORK(dj_complex) z =
+            d_internal_complex_widen_f(_z);
+        const struct D_INTERNAL_MATH_WORK(dj_internal_complex_parts) p =
+            D_INTERNAL_MATH_WORK(d_internal_complex_log1p_parts)(z);
 
         return d_internal_complex_parts_settled_f(
-            p, d_internal_complex_log1p_spare_ldbl(p, z),
-            d_internal_math_spare_ldbl(), D_INTERNAL_COMPLEX_BIG_LOG1P, z, z);
+            p, D_INTERNAL_MATH_WORK(d_internal_complex_log1p_spare)(p, z),
+            D_INTERNAL_MATH_WORK(d_internal_math_spare)(),
+            D_INTERNAL_COMPLEX_BIG_LOG1P, z, z);
     }
 }
 
@@ -1571,8 +1616,8 @@ d_complex_log1p_f(
 // d_internal_complex_expm1_pure_f, d_complex_expm1_f
 //   function: e^z - 1, without the cancellation of e^z less 1. On
 // the real axis, the real function's value and y's zero, each body from the
-// real function's body of its kind; else, in both bodies, the long double
-// kernel (section 3.1) rounded once to the family.
+// real function's body of its kind; else, in both bodies, the pure kernel
+// (section 3.1) rounded once to the family.
 D_MATH_FN_KERNEL struct dj_complex_f
 d_internal_complex_expm1_pure_f(
     struct dj_complex_f _z
@@ -1586,13 +1631,15 @@ d_internal_complex_expm1_pure_f(
     }
 
     {
-        const struct dj_complex_ldbl z = d_internal_complex_widen_f(_z);
-        const struct dj_internal_complex_parts_ldbl p =
-            d_internal_complex_expm1_parts_ldbl(z);
+        const struct D_INTERNAL_MATH_WORK(dj_complex) z =
+            d_internal_complex_widen_f(_z);
+        const struct D_INTERNAL_MATH_WORK(dj_internal_complex_parts) p =
+            D_INTERNAL_MATH_WORK(d_internal_complex_expm1_parts)(z);
 
         return d_internal_complex_parts_settled_f(
-            p, d_internal_complex_expm1_spare_ldbl(p, z),
-            d_internal_math_spare_ldbl(), D_INTERNAL_COMPLEX_BIG_EXPM1, z, z);
+            p, D_INTERNAL_MATH_WORK(d_internal_complex_expm1_spare)(p, z),
+            D_INTERNAL_MATH_WORK(d_internal_math_spare)(),
+            D_INTERNAL_COMPLEX_BIG_EXPM1, z, z);
     }
 }
 
@@ -1609,13 +1656,15 @@ d_internal_complex_expm1_lib_f(
     }
 
     {
-        const struct dj_complex_ldbl z = d_internal_complex_widen_f(_z);
-        const struct dj_internal_complex_parts_ldbl p =
-            d_internal_complex_expm1_parts_ldbl(z);
+        const struct D_INTERNAL_MATH_WORK(dj_complex) z =
+            d_internal_complex_widen_f(_z);
+        const struct D_INTERNAL_MATH_WORK(dj_internal_complex_parts) p =
+            D_INTERNAL_MATH_WORK(d_internal_complex_expm1_parts)(z);
 
         return d_internal_complex_parts_settled_f(
-            p, d_internal_complex_expm1_spare_ldbl(p, z),
-            d_internal_math_spare_ldbl(), D_INTERNAL_COMPLEX_BIG_EXPM1, z, z);
+            p, D_INTERNAL_MATH_WORK(d_internal_complex_expm1_spare)(p, z),
+            D_INTERNAL_MATH_WORK(d_internal_math_spare)(),
+            D_INTERNAL_COMPLEX_BIG_EXPM1, z, z);
     }
 }
 

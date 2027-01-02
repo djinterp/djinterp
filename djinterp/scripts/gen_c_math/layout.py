@@ -41,7 +41,9 @@ FOLDERS = {
                            "circular_cpp.h"],
     "complex": ["complex_number.h", "complex_types.h", "complex_arith_f.h",
                 "complex_arith_dbl.h", "complex_arith_ldbl.h", "complex_big.h",
-                "complex_kernels_pure.h", "complex_kernels_pure_functions.h"] +
+                "complex_kernels_pure.h", "complex_kernels_pure_powers.h",
+                "complex_kernels_pure_functions.h",
+                "complex_kernels_pure_functions_dbl.h"] +
                ["complex_kernels_lib_%s.h" % s for s in ("f", "dbl", "ldbl")] +
                ["complex_functions_%s.h" % s
                 for s in ("f", "dbl", "ldbl", "c99")] + ["complex_cpp.h"],
@@ -60,6 +62,7 @@ FOLDERS = {
         for p in ("", "_eigensystem_pure", "_eigensystem")],
     "quaternion": ["quaternion.h", "quaternion_kernels.h",
                    "quaternion_functions.h", "quaternion_big.h",
+                   "quaternion_kernels_dbl.h", "quaternion_functions_dbl.h",
                    "quaternion_f.h",
                    "quaternion_dbl.h", "quaternion_ldbl.h", "quaternion_cpp.h"],
     "geometry": ["coord.h", "coord_f.h", "coord_dbl.h", "coord_ldbl.h",

@@ -3,6 +3,7 @@
 One module of scripts/gen_c_math_float.py, which runs them all; see it."""
 
 from .common import (FAMILIES, banner, instantiate, overload_section)
+from .in_double import (helpers_by_kernel, kernels_in_double)
 from .self_test import (exp2_d_swap, exp_d_swap)
 from .log_d import (log1p_d_swap, log2_d_swap, log_d_swap)
 from .exp_d import (expm1_d_swap)
@@ -11,25 +12,26 @@ from .exp_d import (expm1_d_swap)
 # -----------------------------------------------------------------------------
 # exponential.h
 # -----------------------------------------------------------------------------
-# The kernels are written once, in long double, and every family's function
-# reaches them by conversion: unlike a whole kernel run in a wider type (the
-# note at the top), this one is built to be right in long double itself, so a
-# float or double result is a long double one rounded once more.
+# The kernels are written once, in long double, and in double by the same text
+# for float and double (in_double.py, S833): unlike a whole kernel run in a wider
+# type (the note at the top), they are built to be right in the type they compute
+# in, so that long double's results are its kernel's, and double's need no wider
+# type.
 
 EXPONENTIAL_KERNELS = r"""
 //==============================================================================
-// 1.  THE KERNELS (long double)
+// 1.  THE KERNELS (long double and double)
 //==============================================================================
 // Every family's exponentials and logarithms, to bases e, 2 and 10, are
-// computed here, in long double, whose precision is at least double's: a
-// float or double result is the kernel's value rounded once more, a long
-// double result is the kernel's value. To be right in long double itself the
-// kernels carry the reduced argument, and the last sum, as exact pairs - a
-// value and the rounding error below it, by elementary.h's exact sums and
-// products (its section 1.1) - so that only the final addition rounds.
-// Nothing depends on long double's format beyond <float.h>: the text is the
-// same for an x87's 64 bits, for a long double that is double, and for a
-// quad's 113 bits.
+// computed here: long double's in long double, and float's and double's by
+// the same text in double, in the sections from 1.8 on, or in long double too
+// where the target evaluates double wider (math_common.h, section 4.3; S833).
+// To be right in the type they compute in the kernels carry the reduced
+// argument, and the last sum, as exact pairs - a value and the rounding error
+// below it, by elementary.h's exact sums and products (its section 1.1) - so
+// that only the final addition rounds. Nothing depends on that type's format
+// beyond <float.h>: the text is the same for double's 53 bits, an x87's 64
+// and a quad's 113.
 
 
 // 1.1    The exponential's core
@@ -39,7 +41,7 @@ EXPONENTIAL_KERNELS = r"""
 // that k ln2_hi is exact for every k a long double reaches and x - k ln2_hi
 // is exact by Sterbenz's lemma; the second difference's error is kept, so r
 // is carried as r + rlo. exp(r) - 1 - r = r^2/2 (1 + r/3 (1 + r/4 (...))),
-// in the nested form to the 26th term, past a quad's precision; then 1 + r
+// in the nested form, as many terms as the format's precision asks; then 1 + r
 // exactly, and every small part joins it in the one last rounding, what it
 // rounds off kept.
 
@@ -55,8 +57,8 @@ struct dj_internal_math_exp_split_ldbl
 
 // d_internal_math_expm1_series_ldbl
 //   e^_r - 1, |_r| <= ln 2 / 2 (a last place past it does no harm), as high +
-// low: r + r^2/2 + r^3/6 + (r^4/24) q, q = 1 + r/5 (1 + r/6 (...)) from its
-// 26th term in. r^2/2 is exact, r^3/6 a pair - r^3/2 exact, its third with
+// low: r + r^2/2 + r^3/6 + (r^4/24) q, q = 1 + r/5 (1 + r/6 (...)) from the
+// last term that counts in. r^2/2 is exact, r^3/6 a pair - r^3/2 exact, its third with
 // the division's residual - and the three summed exactly, so that the
 // series' rounding is confined to its fourth term on, some r^3/8 of the
 // result below its last place, and only the last sum rounds.
@@ -82,9 +84,11 @@ d_internal_math_expm1_series_ldbl(
     long double q = 1.0L;
     int         n = 0;
 
-    for (n = 26; n >= 5; --n)
+    // in 113 bits, 64 and 53
+    for (n = (LDBL_MANT_DIG > 64) ? 26 : ((LDBL_MANT_DIG > 53) ? 18 : 16);
+         n >= 5; --n)
     {
-        q = 1.0L + ((_r * q) / (long double)n);
+        q = 1.0L + ((_r / (long double)n) * q);
     }
 
     {
@@ -160,7 +164,7 @@ d_internal_math_exp_split_of_ldbl(
 //------------------------------------------------------------------------------
 // log(m 2^e) = e ln 2 + log(1 + f), f = m - 1 with m in [1/sqrt(2), sqrt(2)],
 // and log(1 + f) = 2 atanh(s) = 2s + 2s^3 (1/3 + s^2/5 + s^4/7 + ...), s = f /
-// (2 + f), |s| < 0.172: 24 terms reach past a quad's precision. s is carried
+// (2 + f), |s| < 0.172, as many terms as the format's asks. s is carried
 // as s + slo - 2 + f kept as a pair, the quotient's residual taken by an
 // exact product - and e ln2_hi + 2s is taken exactly, so that only the final
 // addition rounds, and what it rounds off is kept.
@@ -208,8 +212,10 @@ d_internal_math_log1p_parts_of_ldbl(
     int               j      = 0;
     struct dj_internal_math_log_parts_ldbl result = { 0.0L, 0.0L, 0.0L };
 
-    // 1/3 + z/5 + z^2/7 + ..., from its 24th term in
-    for (j = 24; j >= 1; --j)
+    // 1/3 + z/5 + z^2/7 + ..., from the last term that counts in 113 bits, 64
+    // and 53
+    for (j = (LDBL_MANT_DIG > 64) ? 24 : ((LDBL_MANT_DIG > 53) ? 15 : 13);
+         j >= 1; --j)
     {
         h = (1.0L / (long double)((2 * j) + 1)) + (z * h);
     }
@@ -556,7 +562,8 @@ d_internal_math_expm1_pair_ldbl(
     int                             n      = 0;
 
     // 9! g = 1 + r/10 (1 + r/11 (...)), from the last term that counts in
-    for (n = (LDBL_MANT_DIG > 64) ? 28 : 21; n >= 10; --n)
+    for (n = (LDBL_MANT_DIG > 64) ? 28 : ((LDBL_MANT_DIG > 53) ? 21 : 19);
+         n >= 10; --n)
     {
         g = 1.0L + ((_r / (long double)n) * g);
     }
@@ -759,8 +766,10 @@ d_internal_math_log_accurate_of_ldbl(
     long double                     q      = 0.0L;
     int                             j      = 0;
 
-    // 1/13 + z/15 + z^2/17 + ..., from its 19th term in
-    for (j = 24; j >= 6; --j)
+    // 1/13 + z/15 + z^2/17 + ..., from the last term that counts in 113 bits,
+    // 64 and 53
+    for (j = (LDBL_MANT_DIG > 64) ? 24 : ((LDBL_MANT_DIG > 53) ? 19 : 17);
+         j >= 6; --j)
     {
         q = (1.0L / (long double)((2 * j) + 1)) + (z.high * q);
     }
@@ -1481,8 +1490,8 @@ EXPONENTIAL_HEAD = r"""
 /*
 TABLE OF CONTENTS
 =================
-1.  THE KERNELS (long double)
-    -------------------------
+1.  THE KERNELS (long double and double)
+    ------------------------------------
     1.  The exponential's core
     2.  The logarithm's core
     3.  The base-2 exponential's core
@@ -1490,6 +1499,13 @@ TABLE OF CONTENTS
     5.  The logarithm of 1 + x and the exponential less 1
     6.  The exponential, in pairs
     7.  The logarithm, in pairs
+    8.  The exponential's core, in double
+    9.  The logarithm's core, in double
+    10. The base-2 exponential's core, in double
+    11. The base-2 and base-10 logarithms' cores, in double
+    12. The logarithm of 1 + x and the exponential less 1, in double
+    13. The exponential, in pairs, in double
+    14. The logarithm, in pairs, in double
 2.  THE FLOAT FAMILY (_f)
     ---------------------
     1.  Internal helpers
@@ -1574,32 +1590,33 @@ def exponential():
         "  Each function has one name and two bodies, as in elementary.h. The",
         "pure one is pure arithmetic, so the same text is a constant expression",
         "from C++14; the library one calls the C library (std:: in C++), fast at",
-        "run time. The double family's exp_c and log_c are correctly rounded,",
-        "in double arithmetic alone, by three phases each with a proven bound",
+        "run time. The double family's exp_c and log_c are correctly rounded, in",
+        "double arithmetic alone, by three phases each with a proven bound",
         "(sections 3.2 and 3.3), and so are its exp2_c and expm1_c, on exp's",
-        "phases, and log2_c, log10_c and log1p_c, on log's (sections 3.4 to",
-        "3.7, S616, S621, S626, S633); its library exp, exp2, log, log2,",
-        "log10, log1p and expm1 are those (ruling 12, S478, S496, S618, S623,",
-        "S628, S635), but where D_CFG_MATH_LIBRARY is 1 or double is evaluated",
-        "wider than double, where they are the C library's (S479, S497); its",
-        "exp_fast and log_fast are e^x within 0.511 of an ulp and log x within",
-        "0.53 of one, at the C library's time, for a caller who wants that",
-        "time rather than the correct rounding (S490, S500), or the C",
-        "library's exp and log, as a knob of the build or an argument at run",
-        "time chooses (S505, S506). The other pure bodies are computed in long",
-        "double, by kernels that carry their reduced argument and last sum as",
-        "exact pairs, and rounded once to the family where that tells which of",
-        "two values is the nearer; where it does not, by a pair good to some",
-        "2^-(P + 28) of itself, P long double's precision, and where that does not",
-        "either, in 256 bits (precision/big_functions.h): so they too are",
-        "correctly rounded, the same bits whatever long double is (S816).",
-        "C++ before C++11 has no exp2, log2, log1p or expm1, and there their",
-        "library bodies are the pure ones. No overflow is evaluated, as a",
-        "constant expression forbids: an infinity is HUGE_VAL, a NaN NAN.",
+        "phases, and log2_c, log10_c and log1p_c, on log's (sections 3.4 to 3.7,",
+        "S616, S621, S626, S633); its library exp, exp2, log, log2, log10, log1p",
+        "and expm1 are those (ruling 12, S478, S496, S618, S623, S628, S635), but",
+        "where D_CFG_MATH_LIBRARY is 1 or double is evaluated wider than double,",
+        "where they are the C library's (S479, S497); its exp_fast and log_fast",
+        "are e^x within 0.511 of an ulp and log x within 0.53 of one, at the C",
+        "library's time, for a caller who wants that time rather than the correct",
+        "rounding (S490, S500), or the C library's exp and log, as a knob of the",
+        "build or an argument at run time chooses (S505, S506). The other pure",
+        "bodies are computed in double for float and double and in long double",
+        "for long double (S833), by kernels that carry their reduced argument and",
+        "last sum as exact pairs, and rounded once to the family where that tells",
+        "which of two values is the nearer; where it does not, by a pair good to",
+        "some 2^-(P + 28) of itself, P that type's precision, and where that does",
+        "not either, in 256 bits (precision/big_functions.h): so they too are",
+        "correctly rounded, the same bits whatever long double is (S816). C++",
+        "before C++11 has no exp2, log2, log1p or expm1, and there their library",
+        "bodies are the pure ones. No overflow is evaluated, as a constant",
+        "expression forbids: an infinity is HUGE_VAL, a NaN NAN.",
     ]
     text = banner("exponential.h", lines, "2026.10.08", "2026.12.03")
     text += "\n" + EXPONENTIAL_HEAD
     text += EXPONENTIAL_KERNELS
+    text += kernels_in_double(EXPONENTIAL_KERNELS, 7)
     for i, (suffix, ctype, prefix, prose) in enumerate(FAMILIES):
         upper = prose.upper()
         body = EXPONENTIAL_TEMPLATE.replace("@SECTION@", str(i + 2)).replace("@UPPER@", upper)
@@ -1610,10 +1627,13 @@ def exponential():
         body = body.replace("@CLOG10@", {"float": "log10f", "double": "log10", "long double": "log10l"}[ctype])
         body = body.replace("@CLOG1P@", {"float": "log1pf", "double": "log1p", "long double": "log1pl"}[ctype])
         body = body.replace("@CEXPM1@", {"float": "expm1f", "double": "expm1", "long double": "expm1l"}[ctype])
-        family = instantiate(body, suffix, ctype, prefix, prose)
+        # double's functions have phases of their own in doubles: of the
+        # template's text its helpers stay, which take a kernel's value
+        family = instantiate(body, suffix, ctype, prefix, prose, suffix != "d")
         if suffix == "d":
             family = expm1_d_swap(log1p_d_swap(log2_d_swap(log_d_swap(
                 exp2_d_swap(exp_d_swap(family))))))
+            family = helpers_by_kernel(family, "3")
         text += family
     text += overload_section("5.  ONE NAME FOR EVERY FAMILY (C++)", EXPONENTIAL_OVERLOADS)
     text += EXPONENTIAL_TAIL

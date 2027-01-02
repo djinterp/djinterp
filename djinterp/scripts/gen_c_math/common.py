@@ -6,6 +6,8 @@ import re
 import textwrap
 import sys
 
+from .in_double import by_kernel
+
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 
 # the folder every header is written to, from the root
@@ -142,9 +144,10 @@ def tagged(base, suffix, extra=""):
     return base + extra + "_" + FAMILY_TAG[suffix]
 
 
-def instantiate(template, suffix, ctype, prefix, prose):
+def instantiate(template, suffix, ctype, prefix, prose, work=False):
     """one family's text: the template with its placeholders filled, every
-    name in its final form."""
+    name in its final form; with work, float's and double's kernels, which it
+    names in long double, those of the working type (S833)."""
     out = template
     for key, value in (
         ("@T@", ctype),
@@ -180,7 +183,20 @@ def instantiate(template, suffix, ctype, prefix, prose):
         ("@SCANF@", {"float": "", "double": "l", "long double": "L"}[ctype]),
     ):
         out = out.replace(key, value)
-    return final_names(out)
+    out = final_names(out)
+
+    # what it keeps in long double, between marks: what hands on to the
+    # functions in 256 bits
+    pieces = re.split(r"@LONG\{@\n(.*?)@\}LONG@\n", out, flags=re.S)
+    if work and (ctype != "long double"):
+        pieces[::2] = [by_kernel(piece) for piece in pieces[::2]]
+    out = "".join(pieces)
+    # the same of a part of the template, between marks; and long double by
+    # name in a comment of either
+    out = re.sub(r"@WORK\{@\n(.*?)@\}WORK@\n",
+                 lambda m: (m.group(1) if ctype == "long double"
+                            else by_kernel(m.group(1))), out, flags=re.S)
+    return out.replace("long_double", "long double")
 
 
 # -----------------------------------------------------------------------------

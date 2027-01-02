@@ -11,7 +11,7 @@
 *
 * HOW TO USE
 * ----------
-*   Include quaternion.h, which includes its seven parts in order; or this part
+*   Include quaternion.h, which includes its nine parts in order; or this part
 * alone, which includes the parts before it whose names it uses.
 *
 * OPTIONS
@@ -26,7 +26,7 @@
 * path:      /inc/djinterp/modules/math/c/quaternion/quaternion_functions.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef DJINTERP_C_MATH_QUATERNION_FUNCTIONS_H
@@ -841,13 +841,27 @@ d_internal_quaternion_slerp_ldbl(
     {
         const long double flip =
             (d_internal_quaternion_dot_sign_ldbl(_a, _b) < 0.0L) ? -1.0L : 1.0L;
+        long double part = 1.0L;
+
+        // half of each part, where two of them may sum past the largest value:
+        // the chords' ratio is the same
+        for (i = 0u; i < 4u; ++i)
+        {
+            if ( (d_internal_complex_abs_ldbl(_a[i]) > (LDBL_MAX * 0.25L)) ||
+                 (d_internal_complex_abs_ldbl(_b[i]) > (LDBL_MAX * 0.25L)) )
+            {
+                part = 0.5L;
+            }
+        }
 
         // the shorter arc's end, and the chords to it and through it, exactly
         for (i = 0u; i < 4u; ++i)
         {
             b[i]          = flip * _b[i];
-            diff[i].value = d_internal_math_two_sum_ldbl(_a[i], -b[i]);
-            sum[i].value  = d_internal_math_two_sum_ldbl(_a[i], b[i]);
+            diff[i].value = d_internal_math_two_sum_ldbl(part * _a[i],
+                                                         -(part * b[i]));
+            sum[i].value  = d_internal_math_two_sum_ldbl(part * _a[i],
+                                                         part * b[i]);
         }
     }
 

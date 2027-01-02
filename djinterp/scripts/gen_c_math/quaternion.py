@@ -4,7 +4,8 @@ One module of scripts/gen_c_math_float.py, which runs them all; see it."""
 
 from .common import (FAMILIES, banner, instantiate, overload_section,
                      textwrap)
-from .quaternion_big import QUAT_BIG
+from .in_double import (in_double, in_sections, where_narrow)
+from .quaternion_big import (QUAT_BIG, QUAT_BIG_ARGS)
 from .quaternion_text import (QUAT_KERNELS_FUNCTIONS, QUAT_KERNELS_PURE,
                               QUAT_KERNELS_ROOT)
 
@@ -51,6 +52,7 @@ d_internal_quat_@S@_widen(
     return;
 }
 
+@LONG{@
 // d_internal_quat_@S@_big_part
 //   the part _i of the function _which of _a and _b, _value in 256 bits, rounded
 // once to the family (section 1.8): a quotient of sums of products from its
@@ -90,15 +92,13 @@ d_internal_quat_@S@_big_part(
         d_internal_quaternion_big_left_ldbl(_which, _i, _b, middle),
         _value.negative);
 }
+@}LONG@
 
-// d_internal_quat_@S@_settled
-//   _out = each of _p's _n parts of the function _which of _a, _b and _t, off by
-// less than 2^-(P + 1) of its _spare of itself, or where _spare is NULL the
-// algebra's (d_internal_quaternion_spare_ldbl), rounded once to the family: as
-// it is where that suffices (d_internal_complex_part_suffices_@TAG@), and
-// otherwise worked out again in 256 bits (section 1.8, S818).
-D_MATH_FN_KERNEL void
-d_internal_quat_@S@_settled(
+// d_internal_quat_@S@_settled_long
+//   d_internal_quat_@S@_settled's, where a part of _p does not suffice: those
+// that do not worked out again in 256 bits (section 1.8, S818).
+D_MATH_FN_COLD void
+d_internal_quat_@S@_settled_long(
     @T@*                                        _out,
     const struct dj_internal_complex_part_ldbl* _p,
     const long double*                          _spare,
@@ -111,6 +111,8 @@ d_internal_quat_@S@_settled(
 {
     const struct dj_internal_math_big_dbl zero = { { 0 }, 0, false };
     struct dj_internal_math_big_dbl value[4]   = { zero, zero, zero, zero };
+    const struct dj_internal_quaternion_big_args_ldbl args =
+        d_internal_quaternion_args_of_ldbl(_which, _a, _b);
     bool   ready = (_which <= D_INTERNAL_QUATERNION_BIG_TO_MATRIX3);
     size_t i     = 0u;
 
@@ -128,12 +130,22 @@ d_internal_quat_@S@_settled(
 
         if (!ready)
         {
-            d_internal_quaternion_big_value_ldbl(value, _which, _a, _b, _t);
+            d_internal_quaternion_big_value_ldbl(value, _which, args.a, args.b,
+                                                 _t);
             ready = true;
         }
 
-        _out[i] = d_internal_quat_@S@_big_part(_which, i, _a, _b,
+        _out[i] = d_internal_quat_@S@_big_part(_which, i, args.a, args.b,
                                                value[i % 4u]);
+
+        // a power's part 0 exactly, and the kernel's too: its sign, by quarter
+        // turns or by squaring, as a complex number's
+        if ( (_which == D_INTERNAL_QUATERNION_BIG_POW)       &&
+             (d_internal_math_big_is_zero_dbl(value[i % 4u])) &&
+             (_p[i].value.high == 0.0L) )
+        {
+            _out[i] = d_internal_complex_part_rounded_@TAG@(_p[i]);
+        }
     }
 
     // a part of v that is 0 gives one of its sign and the sine's, which the parts
@@ -157,6 +169,44 @@ d_internal_quat_@S@_settled(
                         ? -(@T@)0 : (@T@)0;
             }
         }
+    }
+
+    return;
+}
+
+// d_internal_quat_@S@_settled
+//   _out = each of _p's _n parts of the function _which of _a, _b and _t, off by
+// less than 2^-(P + 1) of its _spare of itself, or where _spare is NULL the
+// algebra's (d_internal_quaternion_spare_ldbl), rounded once to the family: as
+// it is where that suffices (d_internal_complex_part_suffices_@TAG@), and
+// otherwise worked out again (settled_long, above).
+D_MATH_FN_KERNEL void
+d_internal_quat_@S@_settled(
+    @T@*                                        _out,
+    const struct dj_internal_complex_part_ldbl* _p,
+    const long double*                          _spare,
+    size_t                                      _n,
+    enum dj_internal_quaternion_big             _which,
+    const long double*                          _a,
+    const long double*                          _b,
+    long double                                 _t
+)
+{
+    size_t i = 0u;
+
+    for (i = 0u; i < _n; ++i)
+    {
+        if (!d_internal_complex_part_suffices_@TAG@(
+                 _p[i], (_spare == NULL) ? d_internal_quaternion_spare_ldbl()
+                                         : _spare[i]))
+        {
+            d_internal_quat_@S@_settled_long(_out, _p, _spare, _n, _which, _a,
+                                             _b, _t);
+
+            return;
+        }
+
+        _out[i] = d_internal_complex_part_rounded_@TAG@(_p[i]);
     }
 
     return;
@@ -297,12 +347,15 @@ d_internal_quat_@S@_part_along(
 }
 
 // dj_internal_quat_@S@_plain_plane
-//   a quaternion's plane in the family (section 1.7), for the library bodies.
+//   a quaternion's plane in the family (section 1.7), for the library bodies:
+// w, |v| rounded, r, and u = v / r; ordinary where r is a normal number, or
+// infinite as v is.
 struct dj_internal_quat_@S@_plain_plane
 {
-    @T@ w;
-    @T@ r;
-    @T@ u[3];
+    @T@  w;
+    @T@  r;
+    @T@  u[3];
+    bool ordinary;
 };
 
 // d_internal_quat_@S@_plain_plane_of
@@ -316,7 +369,8 @@ d_internal_quat_@S@_plain_plane_of(
 {
     struct dj_internal_quat_@S@_plain_plane result = {
         (@T@)0, (@T@)0,
-        { (@T@)0, (@T@)0, (@T@)0 } };
+        { (@T@)0, (@T@)0, (@T@)0 },
+        true };
     long double v[3] = { 0.0L, 0.0L, 0.0L };
     struct dj_internal_complex_part_ldbl u[3] =
         { { { 0.0L, 0.0L }, 0 },
@@ -341,7 +395,8 @@ d_internal_quat_@S@_plain_plane_of(
         return result;
     }
 
-    result.r = d_vec_@S@_norm(_q, 3u);
+    result.r        = d_vec_@S@_norm(_q, 3u);
+    result.ordinary = (result.r >= @MIN@) && (result.r <= @MAX@);
 
     // u = v / |v|
     for (i = 0u; i < 3u; ++i)
@@ -352,13 +407,143 @@ d_internal_quat_@S@_plain_plane_of(
     return result;
 }
 
+// d_internal_quat_@S@_plain_rest
+//   what r, |v| rounded, lacks, as a part of it: |v| = r (1 + rest), by the
+// difference of their squares, each of them exact, over 2 r^2; 0 where r is
+// infinite, or not ordinary.
+D_INLINE @T@
+d_internal_quat_@S@_plain_rest(
+    struct dj_internal_quat_@S@_plain_plane _p,
+    const @T@*                              _q
+)
+{
+    long double v[3] = { 0.0L, 0.0L, 0.0L };
+    long double r    = (long double)_p.r;
+
+    if ( (!_p.ordinary) ||
+         (d_internal_cplx_@S@_is_inf(_p.r)) )
+    {
+        return (@T@)0;
+    }
+
+    d_internal_quat_@S@_widen(v, _q, 3u);
+
+    // a square past the range, or with digits lost below it: scaled
+    if ( (!d_internal_quaternion_safe_ldbl(v, 3u)) ||
+         (!d_internal_quaternion_safe_ldbl(&r, 1u)) )
+    {
+        const int e = d_internal_quaternion_exponent_ldbl(v, 3u);
+
+        d_internal_quaternion_scale_all_ldbl(v, v, 3u, -e);
+        r = d_internal_complex_scale_ldbl(r, -e);
+    }
+
+    {
+        const struct dj_internal_math_pair_ldbl s =
+            d_internal_quaternion_dot_ldbl(v, v, 3u);
+        const struct dj_internal_math_pair_ldbl t =
+            d_internal_math_product_exact_ldbl(r, r);
+
+        return (@T@)(((s.high - t.high) + (s.low - t.low)) / (2.0L * t.high));
+    }
+}
+
+// d_internal_quat_@S@_exp_turn
+//   by how much of itself e^(w + |v| i) is off e^(w + r i): |v| - r, times i.
+D_INLINE struct dj_cplx_@S@
+d_internal_quat_@S@_exp_turn(
+    struct dj_internal_quat_@S@_plain_plane _p,
+    @T@                                     _rest
+)
+{
+    // r exact, or infinite
+    if (_rest == (@T@)0)
+    {
+        return d_cplx_@S@_make((@T@)0, (@T@)0);
+    }
+
+    return d_cplx_@S@_make((@T@)0, _p.r * _rest);
+}
+
+// d_internal_quat_@S@_pow_turn
+//   by how much of itself (w + |v| i)^_e is off (w + r i)^_e, at first order:
+// _e (|v| - r) i / (w + r i), both parts over the larger first.
+D_INLINE struct dj_cplx_@S@
+d_internal_quat_@S@_pow_turn(
+    struct dj_internal_quat_@S@_plain_plane _p,
+    @T@                                     _rest,
+    @T@                                     _e
+)
+{
+    // r exact, or a part or the exponent infinite
+    if ( (_rest == (@T@)0)                  ||
+         (d_internal_cplx_@S@_is_inf(_p.w)) ||
+         (d_internal_cplx_@S@_is_inf(_e)) )
+    {
+        return d_cplx_@S@_make((@T@)0, (@T@)0);
+    }
+
+    {
+        const @T@ w     = d_internal_cplx_@S@_abs(_p.w);
+        const @T@ whole = (w > _p.r) ? w : _p.r;
+        const @T@ a     = _p.r / whole;
+        const @T@ b     = _p.w / whole;
+        const @T@ turn  = ((_rest * _e) * a) / ((a * a) + (b * b));
+
+        return d_cplx_@S@_make(turn * a, turn * b);
+    }
+}
+
+// d_internal_quat_@S@_turned
+//   _c, a function's value at w + r i, turned to its value at w + |v| i: _c (1
+// + _t), and its imaginary part, to go along v / r, less _rest of it, so along
+// v / |v|. A part that is 0 or not finite is as it is.
+D_INLINE struct dj_cplx_@S@
+d_internal_quat_@S@_turned(
+    struct dj_cplx_@S@ _c,
+    struct dj_cplx_@S@ _t,
+    @T@                _rest
+)
+{
+    const @T@ re = _c.part[0];
+    const @T@ im = _c.part[1];
+
+    if (!d_internal_cplx_@S@_finite(_c))
+    {
+        return _c;
+    }
+
+    return d_cplx_@S@_make(
+        (re == (@T@)0)
+            ? re
+            : (re + ((_t.part[0] * re) - (_t.part[1] * im))),
+        (im == (@T@)0)
+            ? im
+            : (im + (((_t.part[0] * im) + (_t.part[1] * re)) -
+                     (_rest * im))));
+}
+
+// d_internal_quat_@S@_turn_little
+//   whether _t is little enough for the first order: its square, halved, below
+// an eighth of a step.
+D_INLINE bool
+d_internal_quat_@S@_turn_little(
+    struct dj_cplx_@S@ _t
+)
+{
+    const @T@ limit = d_internal_math_@S@_pow2(-((@P@ / 2) + 1));
+
+    return (d_internal_cplx_@S@_abs(_t.part[0]) <= limit) &&
+           (d_internal_cplx_@S@_abs(_t.part[1]) <= limit);
+}
+
 
 // @SECTION@.2    Algebra
 //------------------------------------------------------------------------------
 // Each part of the product, the inverse and the quotients is a pair's sum
 // rounded once, as accurate as twice the pairs' precision: double's pairs
 // where double is evaluated in its own type (section 1.3), a float's
-// products exact in them; long double's for long double, and for float and
+// products exact in them; long_double's for long_double, and for float and
 // double where double is evaluated wider, as on a 32-bit x87 (section 1.2).
 
 // d_quat_@S@_multiply_fast
@@ -414,8 +599,8 @@ d_quat_@S@_multiply_fast(
 // d_quat_@S@_multiply
 //   _out = _a _b, Hamilton's product: the rotation _b, then _a. Each part
 // the sum of its four products as Dot2 sums them, rounded once: in double's
-// pairs where double is evaluated in its own type (section 1.3), long
-// double's otherwise (section 1.2); where an operand has an infinite or NaN
+// pairs where double is evaluated in its own type (section 1.3), and
+// long_double's otherwise (section 1.2); where an operand has an infinite or NaN
 // part, the formula as written (d_quat_@S@_multiply_fast).
 D_MATH_FN_KERNEL void
 d_quat_@S@_multiply(
@@ -496,7 +681,7 @@ d_quat_@S@_conjugate(
 // d_internal_quat_@S@_quotient
 //   _out = _p / _q where _right, q^-1 p otherwise, and q's inverse where _p
 // is NULL, both finite and q not 0: each part the kernel's pair rounded
-// once, in double's pairs or long double's as d_quat_@S@_multiply takes
+// once, in double's pairs or long_double's as d_quat_@S@_multiply takes
 // them.
 D_MATH_FN_KERNEL void
 d_internal_quat_@S@_quotient(
@@ -866,8 +1051,8 @@ d_quat_@S@_rotate(
     const @T@* _v
 )
 {
-    long double q[4] = { 0.0L, 0.0L, 0.0L, 0.0L };
-    long double v[3] = { 0.0L, 0.0L, 0.0L };
+    long double q[4]     = { 0.0L, 0.0L, 0.0L, 0.0L };
+    long double v[3]     = { 0.0L, 0.0L, 0.0L };
     long double spare[3] = { 0.0L, 0.0L, 0.0L };
     struct dj_internal_complex_part_ldbl r[3] =
         { { { 0.0L, 0.0L }, 0 },
@@ -1221,8 +1406,8 @@ d_quat_@S@_nlerp_c(
     @T@        _t
 )
 {
-    long double a[4] = { 0.0L, 0.0L, 0.0L, 0.0L };
-    long double b[4] = { 0.0L, 0.0L, 0.0L, 0.0L };
+    long double a[4]     = { 0.0L, 0.0L, 0.0L, 0.0L };
+    long double b[4]     = { 0.0L, 0.0L, 0.0L, 0.0L };
     long double spare[4] = { 0.0L, 0.0L, 0.0L, 0.0L };
     struct dj_internal_complex_part_ldbl r[4] =
         { { { 0.0L, 0.0L }, 0 },
@@ -1248,8 +1433,8 @@ d_quat_@S@_nlerp(
     @T@        _t
 )
 {
-    long double a[4] = { 0.0L, 0.0L, 0.0L, 0.0L };
-    long double b[4] = { 0.0L, 0.0L, 0.0L, 0.0L };
+    long double a[4]     = { 0.0L, 0.0L, 0.0L, 0.0L };
+    long double b[4]     = { 0.0L, 0.0L, 0.0L, 0.0L };
     long double spare[4] = { 0.0L, 0.0L, 0.0L, 0.0L };
     struct dj_internal_complex_part_ldbl r[4] =
         { { { 0.0L, 0.0L }, 0 },
@@ -1281,8 +1466,8 @@ d_quat_@S@_slerp_c(
     @T@        _t
 )
 {
-    long double a[4] = { 0.0L, 0.0L, 0.0L, 0.0L };
-    long double b[4] = { 0.0L, 0.0L, 0.0L, 0.0L };
+    long double a[4]     = { 0.0L, 0.0L, 0.0L, 0.0L };
+    long double b[4]     = { 0.0L, 0.0L, 0.0L, 0.0L };
     long double spare[4] = { 0.0L, 0.0L, 0.0L, 0.0L };
     struct dj_internal_complex_part_ldbl r[4] =
         { { { 0.0L, 0.0L }, 0 },
@@ -1300,11 +1485,62 @@ d_quat_@S@_slerp_c(
     return;
 }
 
+// d_internal_quat_@S@_slerp_plain
+//   whether slerp's library body serves _a, _b and _t: each part at most a
+// quarter of the largest value, so that no chord passes it, and none a NaN; and
+// _t in [0, 1], as what the angle's rounding costs grows with it.
+D_INLINE bool
+d_internal_quat_@S@_slerp_plain(
+    const @T@* _a,
+    const @T@* _b,
+    @T@        _t
+)
+{
+    const @T@ most = @MAX@ / (@T@)4;
+    size_t    i    = 0u;
+
+    for (i = 0u; i < 4u; ++i)
+    {
+        if (!( (d_internal_cplx_@S@_abs(_a[i]) <= most) &&
+               (d_internal_cplx_@S@_abs(_b[i]) <= most) ))
+        {
+            return false;
+        }
+    }
+
+    return (_t >= (@T@)0) && (_t <= (@T@)1);
+}
+
+// d_internal_quat_@S@_opposed
+//   whether _a . _b < 0, each part finite: by vector.h's dot product, but where
+// it is little enough to have lost digits, or its sign, below the normal
+// numbers, by the kernel's (d_internal_quaternion_dot_sign_ldbl).
+D_INLINE bool
+d_internal_quat_@S@_opposed(
+    const @T@* _a,
+    const @T@* _b
+)
+{
+    const @T@   d    = d_vec_@S@_dot(_a, _b, 4u);
+    long double a[4] = { 0.0L, 0.0L, 0.0L, 0.0L };
+    long double b[4] = { 0.0L, 0.0L, 0.0L, 0.0L };
+
+    if (d_internal_cplx_@S@_abs(d) >= (@MIN@ / @EPS@))
+    {
+        return (d < (@T@)0);
+    }
+
+    d_internal_quat_@S@_widen(a, _a, 4u);
+    d_internal_quat_@S@_widen(b, _b, 4u);
+
+    return (d_internal_quaternion_dot_sign_ldbl(a, b) < 0.0L);
+}
+
 // d_quat_@S@_slerp
 //   the same algorithm in the family's type on the C library's: theta = 2
 // atan2(|a - b|, |a + b|) by vector.h's scaled norms, the sines the library's,
-// each part the sum of the two products; NaNs where the arithmetic gives
-// them.
+// each part the sum of the two products; ours where those do not serve
+// (slerp_plain, above).
 D_INLINE void
 d_quat_@S@_slerp(
     @T@*       _out,
@@ -1318,9 +1554,17 @@ d_quat_@S@_slerp(
     @T@       b[4]    = { zero, zero, zero, zero };
     @T@       diff[4] = { zero, zero, zero, zero };
     @T@       sum[4]  = { zero, zero, zero, zero };
-    const @T@ d       = d_vec_@S@_dot(_a, _b, 4u);
-    const @T@ flip    = (d < zero) ? -one : one;
+    @T@       flip    = one;
     size_t    i       = 0u;
+
+    if (!d_internal_quat_@S@_slerp_plain(_a, _b, _t))
+    {
+        d_quat_@S@_slerp_c(_out, _a, _b, _t);
+
+        return;
+    }
+
+    flip = d_internal_quat_@S@_opposed(_a, _b) ? -one : one;
 
     // the shorter arc's end, and the chords to it and through it
     for (i = 0u; i < 4u; ++i)
@@ -1476,7 +1720,9 @@ d_quat_@S@_from_unit_axis_angle_c(
 
 QUAT_TRIG = r"""
 // d_quat_@S@_from_axis_angle
-//   the same formula in the family's type on the C library's sine and cosine.
+//   the same formula in the family's type on the C library's sine and cosine;
+// ours where |axis|, the sine or their quotient passes the range or is below
+// the normal numbers.
 D_INLINE void
 d_quat_@S@_from_axis_angle(
     @T@*       _out,
@@ -1493,18 +1739,33 @@ d_quat_@S@_from_axis_angle(
         _out[1] = (@T@)0;
         _out[2] = (@T@)0;
         _out[3] = (@T@)1;
+
+        return;
     }
-    else
+
     {
         const @T@ half = _angle / (@T@)2;
         const @T@ sine = d_math_@S@_sin(half);
         const @T@ s    = sine / length;
 
-        _out[0] = _axis[0] * s;
-        _out[1] = _axis[1] * s;
-        _out[2] = _axis[2] * s;
-        _out[3] = d_math_@S@_cos(half);
+        // each a normal number, or no turn at all
+        if ( (length >= @MIN@) &&
+             (length <= @MAX@) &&
+             ( (_angle == (@T@)0) ||
+               ( (d_internal_cplx_@S@_abs(sine) >= @MIN@) &&
+                 (d_internal_cplx_@S@_abs(s) >= @MIN@)    &&
+                 (d_internal_cplx_@S@_abs(s) <= @MAX@) ) ) )
+        {
+            _out[0] = _axis[0] * s;
+            _out[1] = _axis[1] * s;
+            _out[2] = _axis[2] * s;
+            _out[3] = d_math_@S@_cos(half);
+
+            return;
+        }
     }
+
+    d_quat_@S@_from_axis_angle_c(_out, _axis, _angle);
 
     return;
 }
@@ -1620,10 +1881,7 @@ d_quat_@S@_@FN@(
     {
         const struct dj_internal_quat_@S@_plain_plane p =
             d_internal_quat_@S@_plain_plane_of(_q);
-        const struct dj_cplx_@S@ c = d_cplx_@S@_@FN@(
-            d_cplx_@S@_make(p.w, p.r)@CPLX_EXTRA@);
 @PLAIN_BODY@
-        r[3] = c.part[0];
     }
 
     // the parts, after every read of _q
@@ -1637,56 +1895,108 @@ d_quat_@S@_@FN@(
 """
 
 QUAT_EXP_ALONG = r"""
+        const @T@ rest = d_internal_quat_@S@_plain_rest(p, _q);
+        const struct dj_cplx_@S@ turn =
+            d_internal_quat_@S@_@FN@_turn(p, rest@OURS_EXTRA@);
+        const struct dj_cplx_@S@ c = d_internal_quat_@S@_turned(
+            d_cplx_@S@_@FN@(d_cplx_@S@_make(p.w, p.r)@CPLX_EXTRA@),
+            turn, rest);
+
+        // |v| past the range or below the normal numbers, its rest more than
+        // the first order gives, or a value past the range, whose part along u
+        // may be in it: ours
+        if ( (!p.ordinary)                                     ||
+             (!d_internal_quat_@S@_turn_little(turn))          ||
+             ( (!d_internal_cplx_@S@_finite(c))              &&
+               (d_internal_cplx_@S@_finite(
+                    d_cplx_@S@_make(p.w, p.r))) ) )
+        {
+            d_quat_@S@_@FN@_c(_out, _q@OURS_EXTRA@);
+
+            return;
+        }
+
         // the imaginary part along u
         for (i = 0u; i < 3u; ++i)
         {
             r[i] = d_internal_quat_@S@_part_along(p.u[i], c.part[1]);
         }
+
+        r[3] = c.part[0];
 """
 
 QUAT_LOG_PLAIN = r"""
-        const @T@ tiny =
-            d_internal_math_@S@_pow2(-((@P@ / 2) + 2));
+        // |v| past the range or below the normal numbers: ours
+        if (!p.ordinary)
+        {
+            d_quat_@S@_@FN@_c(_out, _q);
 
-        // r far below w > 0: v / w, atan2(r, w) / r being 1 / w
-        if ( (p.w > (@T@)0) &&
-             (!d_internal_cplx_@S@_is_inf(p.w)) &&
-             (p.r < (p.w * tiny)) )
-        {
-            for (i = 0u; i < 3u; ++i)
-            {
-                r[i] = _q[i] / _q[3];
-            }
+            return;
         }
-        else
+
         {
-            for (i = 0u; i < 3u; ++i)
+            const struct dj_cplx_@S@ c = d_cplx_@S@_@FN@(
+                d_cplx_@S@_make(p.w, p.r)@CPLX_EXTRA@);
+            const @T@ tiny =
+                d_internal_math_@S@_pow2(-((@P@ / 2) + 2));
+
+            // r far below w > 0: v / w, atan2(r, w) / r being 1 / w
+            if ( (p.w > (@T@)0) &&
+                 (!d_internal_cplx_@S@_is_inf(p.w)) &&
+                 (p.r < (p.w * tiny)) )
             {
-                r[i] = d_internal_quat_@S@_part_along(p.u[i], c.part[1]);
+                for (i = 0u; i < 3u; ++i)
+                {
+                    r[i] = _q[i] / _q[3];
+                }
             }
+            else
+            {
+                for (i = 0u; i < 3u; ++i)
+                {
+                    r[i] = d_internal_quat_@S@_part_along(p.u[i], c.part[1]);
+                }
+            }
+
+            r[3] = c.part[0];
         }
 """
 
 QUAT_SQRT_PLAIN = r"""
-        // the real part the larger, q finite: v / (2 Re), as 2 Re Im = r
-        if ( (!d_internal_cplx_@S@_is_inf(p.r)) &&
-             (!d_internal_cplx_@S@_is_inf(p.w)) &&
-             (c.part[0] >= c.part[1]) &&
-             (c.part[0] > (@T@)0) )
+        // |v| past the range or below the normal numbers: ours
+        if (!p.ordinary)
         {
-            const @T@ twice = (@T@)2 * c.part[0];
+            d_quat_@S@_@FN@_c(_out, _q);
 
-            for (i = 0u; i < 3u; ++i)
-            {
-                r[i] = _q[i] / twice;
-            }
+            return;
         }
-        else
+
         {
-            for (i = 0u; i < 3u; ++i)
+            const struct dj_cplx_@S@ c = d_cplx_@S@_@FN@(
+                d_cplx_@S@_make(p.w, p.r)@CPLX_EXTRA@);
+
+            // the real part the larger, q finite: v / (2 Re), as 2 Re Im = r
+            if ( (!d_internal_cplx_@S@_is_inf(p.r)) &&
+                 (!d_internal_cplx_@S@_is_inf(p.w)) &&
+                 (c.part[0] >= c.part[1]) &&
+                 (c.part[0] > (@T@)0) )
             {
-                r[i] = d_internal_quat_@S@_part_along(p.u[i], c.part[1]);
+                const @T@ twice = (@T@)2 * c.part[0];
+
+                for (i = 0u; i < 3u; ++i)
+                {
+                    r[i] = _q[i] / twice;
+                }
             }
+            else
+            {
+                for (i = 0u; i < 3u; ++i)
+                {
+                    r[i] = d_internal_quat_@S@_part_along(p.u[i], c.part[1]);
+                }
+            }
+
+            r[3] = c.part[0];
         }
 """
 
@@ -1722,6 +2032,12 @@ TABLE OF CONTENTS
     6.  Roots: the library bodies'
     7.  The pure bodies' functions
     8.  The functions in 256 bits
+    9.  Pairs and scaling, in double
+    10. The algebra, in double
+    11. Rotation, in double
+    12. Roots: the pure bodies', in double
+    13. Roots: the library bodies', in double
+    14. The pure bodies' functions, in double
 2.  THE FLOAT FAMILY (_f)
     ---------------------
     1.  Helpers
@@ -1845,46 +2161,48 @@ def quaternion():
          "right-handed, and a rotation active, v' = q v q^-1, q v q* for a "
          'unit q (S276).'),
         (True,
-         'Accurate by default (S276): the product, the inverse and the two '
-         'quotients, the rotation and its matrix, the norm and '
+         "Accurate by default (S276): the product, the inverse and the two "
+         "quotients, the rotation and its matrix, the norm and "
          "normalization, the quaternion of a rotation matrix (Shepperd's "
-         'method) and of two vectors, and nlerp are each one long double '
-         'kernel, its parts carried as pairs where they cancel - every '
-         "product of two parts exact by Dekker's, every sum of products "
-         "Ogita, Rump and Oishi's Dot2, or exact where it loses sixteen "
-         "bits - and each family's part the "
-         "kernel's rounded once, each factor scaled by a power of 2 where "
-         "Dekker's products could overflow or lose their low parts, so that "
-         "a small part beside a large one keeps its bits (S812); "
-         "float's and double's product, inverse and quotients the same in "
-         "double's pairs where double is evaluated in its own type, as SSE "
-         "evaluates it, some ten times faster than the x87's long double. "
-         "Where a pair leaves in doubt which of two values is the nearer, the "
-         "part is worked out again in 256 bits, and at a midpoint by the "
-         "exact sign of what its products leave there: so each part of the "
-         "product, the inverse, the quotients, the rotation, its matrix, the "
-         "norm, normalization and Shepperd's method is the exact one rounded "
-         "once, whatever finite parts it is of (S818). The rotation and "
-         'its matrix take any q not 0, its norm cancelling, so that a q a '
-         'few steps from unit length names the rotation of q / |q|. What '
-         'takes a root and no other real function has two bodies, the pure body '
-         'a constant expression from C++14 and the library one on the C '
+         "method) and of two vectors, and nlerp are each one kernel, in "
+         "double for float and double and in long double for long double "
+         "(math_common.h, section 4.3; S833), its parts carried as pairs "
+         "where they cancel - every product of two parts exact by Dekker's, "
+         "every sum of products Ogita, Rump and Oishi's Dot2, or exact "
+         "where it loses sixteen bits - and each family's part the kernel's "
+         "rounded once, each factor scaled by a power of 2 where Dekker's "
+         "products could overflow or lose their low parts, so that a small "
+         "part beside a large one keeps its bits (S812); float's and "
+         "double's product, inverse and quotients first by a text of their "
+         "own, in double's pairs and with no scaling where none is due, "
+         "some ten times faster than the x87's long double. Where a pair "
+         "leaves in doubt which of two values is the nearer, the part is "
+         "worked out again in 256 bits, and at a midpoint by the exact sign "
+         "of what its products leave there: so each part of the product, "
+         "the inverse, the quotients, the rotation, its matrix, the norm, "
+         "normalization and Shepperd's method is the exact one rounded "
+         "once, whatever finite parts it is of (S818). The rotation and its "
+         "matrix take any q not 0, its norm cancelling, so that a q a few "
+         "steps from unit length names the rotation of q / |q|. What takes "
+         "a root and no other real function has two bodies, the pure body a "
+         "constant expression from C++14 and the library one on the C "
          "library's root, the two giving the same bits."),
         (True,
-         'slerp, exp, log, sqrt and real powers have two bodies, as the '
-         'elementary functions do: the pure body one long double kernel, '
-         'each of its parts a pair and a power of 2, rounded once to the '
-         'family, or where that leaves a doubt worked out in 256 bits '
-         '(S811, S818); the library body the same algorithm in '
-         "the family's type on the C library's. slerp along the shorter "
-         'arc, its angle 2 atan2(|a - b|, |a + b|), accurate near 0 where '
-         'acos(a . b) is not, a at t = 0 and b at t = 1 exactly. exp, log, '
-         "sqrt and pow are the complex functions in q's plane, principal "
-         'values (S275): f(q) = Re f(w + r i) + u Im f(w + r i), r = |v|, '
-         "u = v / r; for v along im alone, complex_number.h's function itself, bit "
-         'for bit, y and z as they are; log(-1) is pi im. In the pure '
-         'kernels r, u and the angle are pairs, and a whole power is q '
-         'squared again and again, no root taken (S370).'),
+         "slerp, exp, log, sqrt and real powers have two bodies, as the "
+         "elementary functions do: the pure body one such kernel, each of "
+         "its parts a pair and a power of 2, rounded once to the family, or "
+         "where that leaves a doubt worked out in 256 bits (S811, S818); "
+         "the library body the same algorithm in the family's type on the C "
+         "library's, or ours where that type would not do (S836). slerp "
+         "along the shorter arc, its angle 2 atan2(|a - b|, |a + b|), "
+         "accurate near 0 where acos(a . b) is not, a at t = 0 and b at t = "
+         "1 exactly. exp, log, sqrt and pow are the complex functions in "
+         "q's plane, principal values (S275): f(q) = Re f(w + r i) + u Im "
+         "f(w + r i), r = |v|, u = v / r; for v along im alone, "
+         "complex_number.h's function itself, bit for bit, y and z as they "
+         "are; log(-1) is pi im. In the pure kernels r, u and the angle are "
+         "pairs, and a whole power is q squared again and again, no root "
+         "taken (S370)."),
         (True,
          "The former formulas stay, in the family's type, as the _fast "
          'forms of the product, the rotation, its matrices and '
@@ -1893,7 +2211,9 @@ def quaternion():
          'error unbounded where products cancel. from_axis_angle and '
          "from_unit_axis_angle have two bodies too: the pure one's parts, "
          "a / |a| sin(t / 2) and cos(t / 2), are pairs rounded once as those "
-         "are, the library one's the formula in the family's type."),
+         "are, the library one's the formula in the family's type, or ours "
+         "for an axis whose length passes the range or lies below the normal "
+         "numbers."),
         (True,
          'Where a part is infinite or a NaN: the product as written (the '
          "_fast formula); the quotients a times b's inverse, which is the "
@@ -1913,13 +2233,15 @@ def quaternion():
          'quotients, the rotation and its matrix, the norm, normalization, '
          "Shepperd's method, two vectors' quaternion, nlerp and the pure "
          'bodies of slerp, exp, log, sqrt and pow 0 in every family. '
-         "slerp's "
-         'library body within 4 steps of its largest part (measured 2); the '
-         "library bodies of exp, log, sqrt and pow, which take |v| rounded once in the "
-         "family's type, within 12, 4, 4 and 12 steps of the largest part "
-         'where |v| is below 16 and |p| below 8 (measured 8, 3, 2 and 5): '
-         "exp's and pow's grow with |v| and p, as the cosine of a rounded "
-         "|v| does."),
+         "The library bodies of slerp, exp, log, sqrt and pow within 4, 5, 4, 4 "
+         "and 5 steps of the largest part, at any quaternion, t and p "
+         "(measured 3 each): exp's and pow's value is turned by what |v|, "
+         "rounded, lacks (S364), and each is ours where the family's type "
+         "would not do - where |v| passes the range or lies below the normal "
+         "numbers, and for exp and pow where a value passes the range whose "
+         "parts may not; for slerp past a quarter of the largest value, and for "
+         "a t outside [0, 1] (S836). from_axis_angle's within 4 steps of each "
+         "part (measured 3)."),
         (True,
          "So each part but the library bodies' is the exact one correctly "
          "rounded, and has the same bits whatever long double is - MSVC's "
@@ -1947,14 +2269,23 @@ def quaternion():
             break_on_hyphens=False)
     text = banner("quaternion.h", lines, "2026.10.04", "2026.12.25")
     text += "\n" + QUAT_HEAD
-    text += QUAT_KERNELS_PURE
+    kernels = ""
     for sub, ks, kq, root, title, prose in QUAT_ROOT_FORMS:
-        text += (QUAT_KERNELS_ROOT.replace("@SUB@", str(sub))
-                 .replace("@TITLE@", title).replace("@PROSE@", prose)
-                 .replace("@KS@", ks).replace("@KQ@", kq)
-                 .replace("@SQRT@", root))
-    text += QUAT_KERNELS_FUNCTIONS
-    text += QUAT_BIG
+        kernels += (QUAT_KERNELS_ROOT.replace("@SUB@", str(sub))
+                    .replace("@TITLE@", title).replace("@PROSE@", prose)
+                    .replace("@KS@", ks).replace("@KQ@", kq)
+                    .replace("@SQRT@", root))
+    kernels += QUAT_KERNELS_FUNCTIONS
+    text += QUAT_KERNELS_PURE + kernels
+    text += QUAT_BIG.replace("@ARGS@\n",
+                             QUAT_BIG_ARGS + in_double(QUAT_BIG_ARGS))
+    # the kernels in double, but the algebra that is there in double's pairs
+    # alone (S833)
+    first, own, after = [QUAT_KERNELS_PURE.index(h) for h in
+                         ("// 1.1    ", "// 1.3    ", "// 1.4    ")]
+    text += "\n\n" + where_narrow(in_sections(
+        QUAT_KERNELS_PURE[first:own] + QUAT_KERNELS_PURE[after:] + kernels,
+        {1: 9, 2: 10, 4: 11, 5: 12, 6: 13, 7: 14}))
     for i, (suffix, ctype, prefix, prose) in enumerate(FAMILIES):
         upper = prose.upper()
         forms = QUAT_TRIG_PURE + QUAT_TRIG
@@ -1964,6 +2295,7 @@ def quaternion():
                      .replace("@FN@", fn).replace("@DOC@", doc)
                      .replace("@PARAMS@", params).replace("@KARGS@", kargs)
                      .replace("@CPLX_EXTRA@", cextra)
+                     .replace("@OURS_EXTRA@", ", _p" if params else "")
                      .replace("@NAN_EXTRA@", nextra)
                      .replace("@BIG@", fn.upper())
                      .replace("@TARG@", "(long double)_p" if params
@@ -1973,8 +2305,8 @@ def quaternion():
         body = body.replace("@NARROW_D2@",
                             QUAT_NARROW_D2.get(suffix, "").rstrip("\n"))
         body = body.replace("@SECTION@", str(i + 2)).replace("@UPPER@", upper)
-        family = quat_d2(instantiate(body, suffix, ctype, prefix, prose),
-                         suffix)
+        family = quat_d2(instantiate(body, suffix, ctype, prefix, prose,
+                                     True), suffix)
         # long double's algebra takes long double's pairs alone: its prose
         # says so where float's and double's names both pairs
         if suffix == "ld":
@@ -1990,7 +2322,7 @@ def quaternion():
 
 QUAT_NARROW_D2 = {"f": r"""// d_internal_quaternion_narrow_one_f
 //   _hi + _lo, a pair of doubles, rounded once to float, as
-// d_internal_math_round_pair_f rounds a long double one: the conversion,
+// d_internal_math_round_pair_f rounds a kernel's: the conversion,
 // and where it lands on a midpoint between two floats the low part's sign;
 // a finite sum past float's range an infinity, but for the midpoint above
 // the largest finite float with the sum below it.
@@ -2130,7 +2462,7 @@ d_internal_quaternion_narrow_d2_dbl(
 QUAT_LD_PROSE = (
     ("// the sum of its four products as Dot2 sums them, rounded once: in "
      "double's\n// pairs where double is evaluated in its own type (section "
-     "1.3), long\n// double's otherwise (section 1.2); where an operand has "
+     "1.3), and\n// long double's otherwise (section 1.2); where an operand has "
      "an infinite or NaN\n// part, the formula as written "
      "(d_quaternion_multiply_fast_ldbl).",
      "// the sum of its four products as Dot2 sums them in long double's "

@@ -17,20 +17,21 @@ QUAT_KERNELS_PURE = r"""
 //==============================================================================
 // 1.  THE KERNELS
 //==============================================================================
-// Once, in long double, shared by the three families (math_common.h's
-// D_MATH_FN_KERNEL). A family's values are long doubles exactly, and a part of
-// its result is the kernel's, a pair and a power of 2, rounded once
-// (complex_number.h's section 3.1). Sums that cancel are carried as pairs
-// (elementary.h's section 1.1), each product of two parts exact by Dekker's, so
-// that a part's error is some 2^-2P of its terms, P long double's precision -
-// past twice a double's on the x87, and twice a double's where long double is
-// double - and what takes an elementary function is good to some 2^-(P + 24).
-// Each kernel says how far off its parts may be, or has them all as near as the
-// algebra's; a family rounds a part once where that tells which of two values is
-// the nearer, and otherwise works it out again in 256 bits (section 1.8, S818), so
-// that every part is the exact one rounded once, the same bits whatever long
-// double is. Operands are scaled by powers of 2 to a largest part in [1, 2) where
-// Dekker's products could overflow or lose their low parts.
+// In long double, for the long double family, and by the same text in double,
+// for float and double where the target evaluates double in double
+// (math_common.h, section 4.3; S833): sections 1.9 to 1.14. A family's values
+// are values of that type exactly, and a part of its result is the kernel's,
+// a pair and a power of 2, rounded once (complex_number.h's section 3.1).
+// Sums that cancel are carried as pairs (elementary.h's section 1.1), each
+// product of two parts exact by Dekker's, so that a part's error is some
+// 2^-2P of its terms, P that type's precision, and what takes an elementary
+// function is good to some 2^-(P + 24). Each kernel says how far off its
+// parts may be, or has them all as near as the algebra's; a family rounds a
+// part once where that tells which of two values is the nearer, and otherwise
+// works it out again in 256 bits (section 1.8, S818), so that every part is
+// the exact one rounded once, the same bits whatever long double is. Operands
+// are scaled by powers of 2 to a largest part in [1, 2) where Dekker's
+// products could overflow or lose their low parts.
 
 
 // 1.1    Pairs and scaling
@@ -740,7 +741,7 @@ d_internal_quaternion_dot_far_ldbl(
 
     {
         const struct dj_internal_math_big_pair_ldbl w =
-            d_internal_math_big_pair_of_dbl(d_internal_math_big_total_dbl(sum));
+            d_internal_math_big_to_pair_ldbl(d_internal_math_big_total_dbl(sum));
 
         return d_internal_complex_part_of_ldbl(w.value, w.exponent);
     }
@@ -986,8 +987,7 @@ d_internal_quat_d2_safe(
 }
 
 // d_internal_quat_d2_dot_exact
-//   d_internal_quaternion_dot_exact_ldbl in double: its pair rounded to one of
-// doubles.
+//   the sum of the _n products _a[i] _b[i] as a pair, from all their terms.
 D_MATH_FN_COLD struct dj_internal_math_pair_dbl
 d_internal_quat_d2_dot_exact(
     const double* _a,
@@ -995,8 +995,7 @@ d_internal_quat_d2_dot_exact(
     size_t        _n
 )
 {
-    struct dj_internal_math_pair_dbl result  = { 0.0, 0.0 };
-    struct dj_internal_math_expansion_ldbl e = { { 0.0L }, 0 };
+    struct dj_internal_math_expansion_dbl e = { { 0.0 }, 0 };
     size_t i = 0u;
 
     for (i = 0u; i < _n; ++i)
@@ -1004,19 +1003,11 @@ d_internal_quat_d2_dot_exact(
         const struct dj_internal_math_pair_dbl p =
             d_internal_complex_product_dbl(_a[i], _b[i]);
 
-        e = d_internal_math_expansion_grow_ldbl(e, (long double)p.low);
-        e = d_internal_math_expansion_grow_ldbl(e, (long double)p.high);
+        e = d_internal_math_expansion_grow_dbl(e, p.low);
+        e = d_internal_math_expansion_grow_dbl(e, p.high);
     }
 
-    {
-        const struct dj_internal_math_pair_ldbl w =
-            d_internal_math_expansion_rounded_ldbl(e);
-
-        result.high = d_internal_math_round_pair_dbl(w.high, w.low);
-        result.low  = (double)((w.high - (long double)result.high) + w.low);
-    }
-
-    return result;
+    return d_internal_math_expansion_rounded_dbl(e);
 }
 
 // d_internal_quat_d2_dot
@@ -2641,13 +2632,27 @@ d_internal_quaternion_slerp_c_ldbl(
     {
         const long double flip =
             (d_internal_quaternion_dot_sign_ldbl(_a, _b) < 0.0L) ? -1.0L : 1.0L;
+        long double part = 1.0L;
+
+        // half of each part, where two of them may sum past the largest value:
+        // the chords' ratio is the same
+        for (i = 0u; i < 4u; ++i)
+        {
+            if ( (d_internal_complex_abs_ldbl(_a[i]) > (LDBL_MAX * 0.25L)) ||
+                 (d_internal_complex_abs_ldbl(_b[i]) > (LDBL_MAX * 0.25L)) )
+            {
+                part = 0.5L;
+            }
+        }
 
         // the shorter arc's end, and the chords to it and through it, exactly
         for (i = 0u; i < 4u; ++i)
         {
             b[i]          = flip * _b[i];
-            diff[i].value = d_internal_math_two_sum_ldbl(_a[i], -b[i]);
-            sum[i].value  = d_internal_math_two_sum_ldbl(_a[i], b[i]);
+            diff[i].value = d_internal_math_two_sum_ldbl(part * _a[i],
+                                                         -(part * b[i]));
+            sum[i].value  = d_internal_math_two_sum_ldbl(part * _a[i],
+                                                         part * b[i]);
         }
     }
 

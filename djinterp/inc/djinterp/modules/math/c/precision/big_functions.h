@@ -51,7 +51,7 @@
 * path:      /inc/djinterp/modules/math/c/precision/big_functions.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -183,6 +183,14 @@ struct dj_internal_math_big_pair_ldbl
     int                               exponent;
 };
 
+// dj_internal_math_big_pair_dbl
+//   struct: a big number as a pair of doubles times 2^exponent.
+struct dj_internal_math_big_pair_dbl
+{
+    struct dj_internal_math_pair_dbl value;     // value.high in [1, 2]
+    int                              exponent;
+};
+
 // d_internal_math_big_snug_dbl
 //   _w to 232 bits, to the nearest: a value that has as many bits or fewer, and
 // was found to within 2^-234 of itself, is that value again, so that a midpoint
@@ -223,13 +231,13 @@ d_internal_math_big_snug_dbl(
     return _w;
 }
 
-// d_internal_math_big_pair_of_dbl
+// d_internal_math_big_to_pair_ldbl
 //   _w's 232 bits (snug, above) as a pair times a power of 2 whose rounding is
 // that number's own, to any precision that long double holds: the high part the
 // sum rounded, and the low part's last bit set where anything lies below it. 0
 // is 0.
 D_MATH_FN_COLD struct dj_internal_math_big_pair_ldbl
-d_internal_math_big_pair_of_dbl(
+d_internal_math_big_to_pair_ldbl(
     struct dj_internal_math_big_dbl _w
 )
 {
@@ -279,6 +287,67 @@ d_internal_math_big_pair_of_dbl(
     }
 
     result.value    = d_internal_math_two_sum_ldbl(high, low);
+    result.exponent = w.exponent - 1;
+
+    return result;
+}
+
+// d_internal_math_big_to_pair_dbl
+//   _w's 232 bits (snug, above) as a pair times a power of 2 whose rounding is
+// that number's own, to any precision that double holds: the high part the
+// sum rounded, and the low part's last bit set where anything lies below it. 0
+// is 0.
+D_MATH_FN_COLD struct dj_internal_math_big_pair_dbl
+d_internal_math_big_to_pair_dbl(
+    struct dj_internal_math_big_dbl _w
+)
+{
+    const struct dj_internal_math_big_dbl w = d_internal_math_big_snug_dbl(_w);
+    struct dj_internal_math_big_pair_dbl  result = { { 0.0, 0.0 }, 0 };
+    double high   = 0.0;
+    double low    = 0.0;
+    bool   sticky = false;
+    int    k      = 0;
+
+    if (d_internal_math_big_is_zero_dbl(w))
+    {
+        return result;
+    }
+
+    // its first bits, and as many again
+    for (k = 0; k < DBL_MANT_DIG; ++k)
+    {
+        high = (2.0 * high) +
+               (double)d_internal_math_big_bit_dbl(w, 255 - k);
+        low  = (2.0 * low) +
+               (double)d_internal_math_big_bit_dbl(
+                   w, (255 - DBL_MANT_DIG) - k);
+    }
+
+    for (k = 0; k < (256 - (2 * DBL_MANT_DIG)); ++k)
+    {
+        sticky = ( (sticky) ||
+                   (d_internal_math_big_bit_dbl(w, k) != 0ul) );
+    }
+
+    // what lies below, in the last bit
+    if ( (sticky) &&
+         (d_internal_math_big_bit_dbl(
+              w, 256 - (2 * DBL_MANT_DIG)) == 0ul) )
+    {
+        low = low + 1.0;
+    }
+
+    high = (high * DBL_EPSILON);
+    low  = ((low * DBL_EPSILON) * DBL_EPSILON) * 0.5;
+
+    if (w.negative)
+    {
+        high = -high;
+        low  = -low;
+    }
+
+    result.value    = d_internal_math_two_sum_dbl(high, low);
     result.exponent = w.exponent - 1;
 
     return result;
@@ -1533,16 +1602,18 @@ d_internal_math_big_left_dbl(
 //==============================================================================
 // 2.  THE LAST PHASE
 //==============================================================================
-// Each real function computes its value once in long double, as a pair good to
-// some 2^-(P + 26) of itself, P long double's precision, and rounds it to its
-// family. Where such a pair lies as near the middle between two neighbours it
-// cannot tell which of them is the nearer, and the function is worked out again
-// here, in 256 bits, and rounded from those: so the value is the exact one
-// correctly rounded, on every platform (S816). D_CFG_MATH_LAST_PHASE
+// Each real function computes its value once in the working type
+// (math_common.h, section 4.3) or, long double's, in long double, as a pair
+// good to some 2^-(P + 26) of itself, P that type's precision, and rounds it to
+// its family. Where such a pair lies as near the middle between two neighbours
+// it cannot tell which of them is the nearer, and the function is worked out
+// again here, in 256 bits, and rounded from those: so the value is the exact
+// one correctly rounded, on every platform (S816). D_CFG_MATH_LAST_PHASE
 // (cfg_precision.h) says when: where a pair cannot tell, by default; never,
 // which leaves the pairs' rounding; or always, which the tests hold the others
 // to. One call in some 2^16 goes the longer way where a family is as wide as
-// long double, fewer where it is narrower, at 150 to 1,000 times the time.
+// the type it is computed in, fewer where it is narrower, at 150 to 1,000 times
+// the time.
 
 // d_internal_math_spare_ldbl
 //   2^-16: with it, what decides (below) takes a pair to be off by no more than
@@ -1553,34 +1624,45 @@ d_internal_math_spare_ldbl(void)
     return 0.0000152587890625L;
 }
 
+// d_internal_math_spare_dbl
+//   2^-16: with it, what decides (below) takes a pair to be off by no more than
+// 2^-(P + 17) of itself; the functions' are 500 times as near.
+D_CONSTEXPR_CPP14_INLINE double
+d_internal_math_spare_dbl(void)
+{
+    return 0.0000152587890625;
+}
+
 // 2.1    To float
 //------------------------------------------------------------------------------
 
 // d_internal_math_decides_f
 //   whether _p, finite, rounds to the family as every value within 2^-(P + 1)
-// _spare of it does, P long double's precision; past a _spare of 1 it never
-// does. Where the family is as wide as long double, a midpoint lies half a last
-// place from the high part, and the low part, made longer by _spare of itself,
-// must not reach it; where it is narrower a midpoint is a long double, and lies
-// that near only as the high part itself, or the next, which the sums at either
-// end tell.
+// _spare of it does, P the working type's precision; past a _spare of 1 it
+// never does. Where the family is as wide as the working type, a midpoint lies
+// half a last place from the high part, and the low part, made longer by _spare
+// of itself, must not reach it; where it is narrower a midpoint is the working
+// type, and lies that near only as the high part itself, or the next, which the
+// sums at either end tell.
 D_CONSTEXPR_CPP14_INLINE bool
 d_internal_math_decides_f(
-    struct dj_internal_math_pair_ldbl _p,
-    long double                       _spare
+    struct D_INTERNAL_MATH_WORK(dj_internal_math_pair) _p,
+    dj_internal_math_work                              _spare
 )
 {
-    if (!(_spare <= 1.0L))
+    if (!(_spare <= 1.0))
     {
         return false;
     }
 
-#if (FLT_MANT_DIG == LDBL_MANT_DIG)
+#if (FLT_MANT_DIG == D_INTERNAL_MATH_WORK_MANT_DIG)
     return ((_p.high + (_p.low + (_p.low * _spare))) == _p.high);
 #else
     {
-        const long double margin = ((_p.high < 0.0L) ? -_p.high : _p.high) *
-                                   ((LDBL_EPSILON * 0.5L) * _spare);
+        const dj_internal_math_work margin =
+            ((_p.high < 0.0) ? -_p.high : _p.high) *
+                                             ((D_INTERNAL_MATH_WORK_EPSILON *
+                                               0.5) * _spare);
 
         // no midpoint is that near
         if ( (_p.low > margin) ||
@@ -1590,10 +1672,12 @@ d_internal_math_decides_f(
         }
 
         {
-            const struct dj_internal_math_pair_ldbl under =
-                d_internal_math_two_sum_ldbl(_p.high, _p.low - margin);
-            const struct dj_internal_math_pair_ldbl over =
-                d_internal_math_two_sum_ldbl(_p.high, _p.low + margin);
+            const struct D_INTERNAL_MATH_WORK(dj_internal_math_pair) under =
+                D_INTERNAL_MATH_WORK(d_internal_math_two_sum)(_p.high,
+                                                              _p.low - margin);
+            const struct D_INTERNAL_MATH_WORK(dj_internal_math_pair) over =
+                D_INTERNAL_MATH_WORK(d_internal_math_two_sum)(_p.high,
+                                                              _p.low + margin);
 
             return (d_internal_math_round_pair_f(under.high, under.low) ==
                     d_internal_math_round_pair_f(over.high, over.low));
@@ -1608,8 +1692,8 @@ d_internal_math_decides_f(
 // always.
 D_CONSTEXPR_CPP14_INLINE bool
 d_internal_math_suffices_f(
-    struct dj_internal_math_pair_ldbl _p,
-    long double                       _spare
+    struct D_INTERNAL_MATH_WORK(dj_internal_math_pair) _p,
+    dj_internal_math_work                              _spare
 )
 {
 #if (D_CFG_MATH_LAST_PHASE == D_CFG_MATH_LAST_PHASE_NEEDED)
@@ -1788,13 +1872,14 @@ d_internal_math_big_quotient_f(
 // otherwise the function worked out again in 256 bits.
 D_MATH_FN_KERNEL float
 d_internal_math_settled_f(
-    struct dj_internal_math_pair_ldbl  _p,
+    struct D_INTERNAL_MATH_WORK(dj_internal_math_pair) _p,
     enum dj_internal_math_big_function _which,
-    long double                        _x,
-    long double                        _y
+    dj_internal_math_work                              _x,
+    dj_internal_math_work                              _y
 )
 {
-    if (d_internal_math_suffices_f(_p, d_internal_math_spare_ldbl()))
+    if (d_internal_math_suffices_f(
+            _p, D_INTERNAL_MATH_WORK(d_internal_math_spare)()))
     {
         return d_internal_math_round_pair_f(_p.high, _p.low);
     }
@@ -1808,29 +1893,31 @@ d_internal_math_settled_f(
 
 // d_internal_math_decides_dbl
 //   whether _p, finite, rounds to the family as every value within 2^-(P + 1)
-// _spare of it does, P long double's precision; past a _spare of 1 it never
-// does. Where the family is as wide as long double, a midpoint lies half a last
-// place from the high part, and the low part, made longer by _spare of itself,
-// must not reach it; where it is narrower a midpoint is a long double, and lies
-// that near only as the high part itself, or the next, which the sums at either
-// end tell.
+// _spare of it does, P the working type's precision; past a _spare of 1 it
+// never does. Where the family is as wide as the working type, a midpoint lies
+// half a last place from the high part, and the low part, made longer by _spare
+// of itself, must not reach it; where it is narrower a midpoint is the working
+// type, and lies that near only as the high part itself, or the next, which the
+// sums at either end tell.
 D_CONSTEXPR_CPP14_INLINE bool
 d_internal_math_decides_dbl(
-    struct dj_internal_math_pair_ldbl _p,
-    long double                       _spare
+    struct D_INTERNAL_MATH_WORK(dj_internal_math_pair) _p,
+    dj_internal_math_work                              _spare
 )
 {
-    if (!(_spare <= 1.0L))
+    if (!(_spare <= 1.0))
     {
         return false;
     }
 
-#if (DBL_MANT_DIG == LDBL_MANT_DIG)
+#if (DBL_MANT_DIG == D_INTERNAL_MATH_WORK_MANT_DIG)
     return ((_p.high + (_p.low + (_p.low * _spare))) == _p.high);
 #else
     {
-        const long double margin = ((_p.high < 0.0L) ? -_p.high : _p.high) *
-                                   ((LDBL_EPSILON * 0.5L) * _spare);
+        const dj_internal_math_work margin =
+            ((_p.high < 0.0) ? -_p.high : _p.high) *
+                                             ((D_INTERNAL_MATH_WORK_EPSILON *
+                                               0.5) * _spare);
 
         // no midpoint is that near
         if ( (_p.low > margin) ||
@@ -1840,10 +1927,12 @@ d_internal_math_decides_dbl(
         }
 
         {
-            const struct dj_internal_math_pair_ldbl under =
-                d_internal_math_two_sum_ldbl(_p.high, _p.low - margin);
-            const struct dj_internal_math_pair_ldbl over =
-                d_internal_math_two_sum_ldbl(_p.high, _p.low + margin);
+            const struct D_INTERNAL_MATH_WORK(dj_internal_math_pair) under =
+                D_INTERNAL_MATH_WORK(d_internal_math_two_sum)(_p.high,
+                                                              _p.low - margin);
+            const struct D_INTERNAL_MATH_WORK(dj_internal_math_pair) over =
+                D_INTERNAL_MATH_WORK(d_internal_math_two_sum)(_p.high,
+                                                              _p.low + margin);
 
             return (d_internal_math_round_pair_dbl(under.high, under.low) ==
                     d_internal_math_round_pair_dbl(over.high, over.low));
@@ -1858,8 +1947,8 @@ d_internal_math_decides_dbl(
 // always.
 D_CONSTEXPR_CPP14_INLINE bool
 d_internal_math_suffices_dbl(
-    struct dj_internal_math_pair_ldbl _p,
-    long double                       _spare
+    struct D_INTERNAL_MATH_WORK(dj_internal_math_pair) _p,
+    dj_internal_math_work                              _spare
 )
 {
 #if (D_CFG_MATH_LAST_PHASE == D_CFG_MATH_LAST_PHASE_NEEDED)
@@ -2038,13 +2127,14 @@ d_internal_math_big_quotient_dbl(
 // otherwise the function worked out again in 256 bits.
 D_MATH_FN_KERNEL double
 d_internal_math_settled_dbl(
-    struct dj_internal_math_pair_ldbl  _p,
+    struct D_INTERNAL_MATH_WORK(dj_internal_math_pair) _p,
     enum dj_internal_math_big_function _which,
-    long double                        _x,
-    long double                        _y
+    dj_internal_math_work                              _x,
+    dj_internal_math_work                              _y
 )
 {
-    if (d_internal_math_suffices_dbl(_p, d_internal_math_spare_ldbl()))
+    if (d_internal_math_suffices_dbl(
+            _p, D_INTERNAL_MATH_WORK(d_internal_math_spare)()))
     {
         return d_internal_math_round_pair_dbl(_p.high, _p.low);
     }

@@ -17,7 +17,7 @@
 * path:      /tests/djinterp/modules/math/msvc/msvc_model.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // tests
 #include "./msvc_model.h"
@@ -273,8 +273,36 @@ __signbitl(
     return __signbit((double)_x);
 }
 
-// sincosl
-//   function: what g++ makes of a sinl and a cosl of one argument.
+// sincos, sincosf, sincosl
+//   function: what gcc makes of a sine and a cosine of one argument. MSVC's
+// library has none, so that there the two are called: MinGW-w64's own would
+// give other last bits in one place of a test than in another.
+void
+sincos(
+    double  _x,
+    double* _sine,
+    double* _cosine
+)
+{
+    *_sine   = sin(_x);
+    *_cosine = cos(_x);
+
+    return;
+}
+
+void
+sincosf(
+    float  _x,
+    float* _sine,
+    float* _cosine
+)
+{
+    *_sine   = sinf(_x);
+    *_cosine = cosf(_x);
+
+    return;
+}
+
 void
 sincosl(
     long double  _x,

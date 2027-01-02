@@ -10,7 +10,7 @@
 *
 * HOW TO USE
 * ----------
-*   Include quaternion.h, which includes its seven parts in order; or this part
+*   Include quaternion.h, which includes its nine parts in order; or this part
 * alone, which includes the parts before it whose names it uses.
 *
 * OPTIONS
@@ -25,7 +25,7 @@
 * path:      /inc/djinterp/modules/math/c/quaternion/quaternion_dbl.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -69,7 +69,6 @@ TABLE OF CONTENTS
                                               // _scale_*, _add_*
 // the parts before this one whose names it uses
 #include "./quaternion_kernels.h"
-#include "./quaternion_functions.h"
 #include "./quaternion_big.h"
 
 
@@ -86,7 +85,7 @@ TABLE OF CONTENTS
 // 3.  THE DOUBLE FAMILY (_d)
 //==============================================================================
 // A quaternion is a caller's array [x, y, z, w]: x i + y j + z k + w. Each
-// accurate function widens its operands to long double, exactly, takes
+// accurate function widens its operands to the working type, exactly, takes
 // section 1's kernel and rounds each part once; the _fast forms are the
 // former formulas in the family's own type, for a renderer's inner loops; the
 // library bodies of what takes a sine or a cosine are the same algorithms in
@@ -98,12 +97,12 @@ TABLE OF CONTENTS
 //------------------------------------------------------------------------------
 
 // d_internal_quaternion_widen_dbl
-//   _out = _v's _n parts as long doubles, exactly.
+//   _out = _v's _n parts as the working type's numbers, exactly.
 D_CONSTEXPR_CPP14_INLINE void
 d_internal_quaternion_widen_dbl(
-    long double*  _out,
-    const double* _v,
-    size_t        _n
+    dj_internal_math_work* _out,
+    const double*          _v,
+    size_t                 _n
 )
 {
     size_t i = 0u;
@@ -111,7 +110,7 @@ d_internal_quaternion_widen_dbl(
     // each part, exactly
     for (i = 0u; i < _n; ++i)
     {
-        _out[i] = (long double)_v[i];
+        _out[i] = (dj_internal_math_work)_v[i];
     }
 
     return;
@@ -157,26 +156,25 @@ d_internal_quaternion_big_part_dbl(
         _value.negative);
 }
 
-// d_internal_quaternion_settled_dbl
-//   _out = each of _p's _n parts of the function _which of _a, _b and _t, off
-// by less than 2^-(P + 1) of its _spare of itself, or where _spare is NULL the
-// algebra's (d_internal_quaternion_spare_ldbl), rounded once to the family: as
-// it is where that suffices (d_internal_complex_part_suffices_dbl), and
-// otherwise worked out again in 256 bits (section 1.8, S818).
-D_MATH_FN_KERNEL void
-d_internal_quaternion_settled_dbl(
-    double*                                     _out,
-    const struct dj_internal_complex_part_ldbl* _p,
-    const long double*                          _spare,
-    size_t                                      _n,
+// d_internal_quaternion_settled_long_dbl
+//   d_internal_quaternion_settled_dbl's, where a part of _p does not suffice:
+// those that do not worked out again in 256 bits (section 1.8, S818).
+D_MATH_FN_COLD void
+d_internal_quaternion_settled_long_dbl(
+    double* _out,
+    const struct D_INTERNAL_MATH_WORK(dj_internal_complex_part)* _p,
+    const dj_internal_math_work*                                 _spare,
+    size_t                                                       _n,
     enum dj_internal_quaternion_big             _which,
-    const long double*                          _a,
-    const long double*                          _b,
-    long double                                 _t
+    const dj_internal_math_work*                                 _a,
+    const dj_internal_math_work*                                 _b,
+    dj_internal_math_work                                        _t
 )
 {
     const struct dj_internal_math_big_dbl zero = { { 0 }, 0, false };
     struct dj_internal_math_big_dbl value[4]   = { zero, zero, zero, zero };
+    const struct dj_internal_quaternion_big_args_ldbl args =
+        D_INTERNAL_MATH_WORK(d_internal_quaternion_args_of)(_which, _a, _b);
     bool   ready = (_which <= D_INTERNAL_QUATERNION_BIG_TO_MATRIX3);
     size_t i     = 0u;
 
@@ -184,8 +182,8 @@ d_internal_quaternion_settled_dbl(
     {
         // near enough, rounded once
         if (d_internal_complex_part_suffices_dbl(
-                _p[i], (_spare == NULL) ? d_internal_quaternion_spare_ldbl()
-                                        : _spare[i]))
+                _p[i], (_spare == NULL) ? D_INTERNAL_MATH_WORK(
+                    d_internal_quaternion_spare)() : _spare[i]))
         {
             _out[i] = d_internal_complex_part_rounded_dbl(_p[i]);
 
@@ -194,12 +192,22 @@ d_internal_quaternion_settled_dbl(
 
         if (!ready)
         {
-            d_internal_quaternion_big_value_ldbl(value, _which, _a, _b, _t);
+            d_internal_quaternion_big_value_ldbl(value, _which, args.a, args.b,
+                                                 _t);
             ready = true;
         }
 
-        _out[i] = d_internal_quaternion_big_part_dbl(_which, i, _a, _b,
+        _out[i] = d_internal_quaternion_big_part_dbl(_which, i, args.a, args.b,
                                                      value[i % 4u]);
+
+        // a power's part 0 exactly, and the kernel's too: its sign, by quarter
+        // turns or by squaring, as a complex number's
+        if ( (_which == D_INTERNAL_QUATERNION_BIG_POW)         &&
+             (d_internal_math_big_is_zero_dbl(value[i % 4u]))  &&
+             (_p[i].value.high == 0.0) )
+        {
+            _out[i] = d_internal_complex_part_rounded_dbl(_p[i]);
+        }
     }
 
     // a part of v that is 0 gives one of its sign and the sine's, which the
@@ -207,22 +215,63 @@ d_internal_quaternion_settled_dbl(
     if ( (ready)                                        &&
          ( (_which == D_INTERNAL_QUATERNION_BIG_EXP) ||
            (_which == D_INTERNAL_QUATERNION_BIG_POW) )  &&
-         (d_internal_quaternion_finite_ldbl(_b, 4u)) )
+         (D_INTERNAL_MATH_WORK(d_internal_quaternion_finite)(_b, 4u)) )
     {
-        const size_t k = (_b[0] != 0.0L) ? 0u : ((_b[1] != 0.0L) ? 1u : 2u);
+        const size_t k = (_b[0] != 0.0) ? 0u : ((_b[1] != 0.0) ? 1u : 2u);
         const bool   minus =
-            (d_internal_math_negative_ldbl((long double)_out[k]) !=
-             d_internal_math_negative_ldbl(_b[k]));
+            (D_INTERNAL_MATH_WORK(
+                 d_internal_math_negative)((dj_internal_math_work)_out[k]) !=
+             D_INTERNAL_MATH_WORK(d_internal_math_negative)(_b[k]));
 
         for (i = 0u; i < 3u; ++i)
         {
-            if (_b[i] == 0.0L)
+            if (_b[i] == 0.0)
             {
                 _out[i] =
-                    (d_internal_math_negative_ldbl(_b[i]) != minus)
+                    (D_INTERNAL_MATH_WORK(d_internal_math_negative)(_b[i]) !=
+                     minus)
                         ? -(double)0 : (double)0;
             }
         }
+    }
+
+    return;
+}
+
+// d_internal_quaternion_settled_dbl
+//   _out = each of _p's _n parts of the function _which of _a, _b and _t, off
+// by less than 2^-(P + 1) of its _spare of itself, or where _spare is NULL the
+// algebra's (D_INTERNAL_MATH_WORK(d_internal_quaternion_spare)), rounded once
+// to the family: as it is where that suffices
+// (d_internal_complex_part_suffices_dbl), and otherwise worked out again
+// (settled_long, above).
+D_MATH_FN_KERNEL void
+d_internal_quaternion_settled_dbl(
+    double* _out,
+    const struct D_INTERNAL_MATH_WORK(dj_internal_complex_part)* _p,
+    const dj_internal_math_work*                                 _spare,
+    size_t                                                       _n,
+    enum dj_internal_quaternion_big             _which,
+    const dj_internal_math_work*                                 _a,
+    const dj_internal_math_work*                                 _b,
+    dj_internal_math_work                                        _t
+)
+{
+    size_t i = 0u;
+
+    for (i = 0u; i < _n; ++i)
+    {
+        if (!d_internal_complex_part_suffices_dbl(
+                _p[i], (_spare == NULL) ? D_INTERNAL_MATH_WORK(
+                    d_internal_quaternion_spare)() : _spare[i]))
+        {
+            d_internal_quaternion_settled_long_dbl(_out, _p, _spare, _n, _which,
+                                                   _a, _b, _t);
+
+            return;
+        }
+
+        _out[i] = d_internal_complex_part_rounded_dbl(_p[i]);
     }
 
     return;
@@ -371,7 +420,7 @@ d_internal_quaternion_any_nan_dbl(
 
 // d_internal_quaternion_part_along_dbl
 //   _u _s, a zero where _u is 0, its sign _u's times _s's
-// (d_internal_quaternion_along_ldbl).
+// (D_INTERNAL_MATH_WORK(d_internal_quaternion_along)).
 D_CONSTEXPR_CPP14_INLINE double
 d_internal_quaternion_part_along_dbl(
     double _u,
@@ -394,18 +443,21 @@ d_internal_quaternion_part_along_dbl(
 }
 
 // dj_internal_quaternion_plain_plane_dbl
-//   a quaternion's plane in the family (section 1.7), for the library bodies.
+//   a quaternion's plane in the family (section 1.7), for the library bodies:
+// w, |v| rounded, r, and u = v / r; ordinary where r is a normal number, or
+// infinite as v is.
 struct dj_internal_quaternion_plain_plane_dbl
 {
     double w;
     double r;
     double u[3];
+    bool ordinary;
 };
 
 // d_internal_quaternion_plain_plane_of_dbl
 //   _q's plane, its vector part not 0 and no part a NaN: r = |v| by vector.h's
 // scaled norm, u = v / r; a part of v infinite, r +inf and u the direction of
-// v's infinities (d_internal_quaternion_direction_ldbl).
+// v's infinities (D_INTERNAL_MATH_WORK(d_internal_quaternion_direction)).
 D_INLINE struct dj_internal_quaternion_plain_plane_dbl
 d_internal_quaternion_plain_plane_of_dbl(
     const double* _q
@@ -413,21 +465,22 @@ d_internal_quaternion_plain_plane_of_dbl(
 {
     struct dj_internal_quaternion_plain_plane_dbl result = {
         (double)0, (double)0,
-        { (double)0, (double)0, (double)0 } };
-    long double v[3] = { 0.0L, 0.0L, 0.0L };
-    struct dj_internal_complex_part_ldbl u[3] =
-        { { { 0.0L, 0.0L }, 0 },
-          { { 0.0L, 0.0L }, 0 },
-          { { 0.0L, 0.0L }, 0 } };
-    size_t      i    = 0u;
+        { (double)0, (double)0, (double)0 },
+        true };
+    dj_internal_math_work v[3] = { 0.0, 0.0, 0.0 };
+    struct D_INTERNAL_MATH_WORK(dj_internal_complex_part) u[3] =
+        { { { 0.0, 0.0 }, 0 },
+          { { 0.0, 0.0 }, 0 },
+          { { 0.0, 0.0 }, 0 } };
+    size_t                i    = 0u;
 
     d_internal_quaternion_widen_dbl(v, _q, 3u);
     result.w = _q[3];
 
     // an infinite part of v: an infinite r along v's infinities
-    if (d_internal_quaternion_has_inf_ldbl(v, 3u))
+    if (D_INTERNAL_MATH_WORK(d_internal_quaternion_has_inf)(v, 3u))
     {
-        d_internal_quaternion_direction_ldbl(u, v, 3u);
+        D_INTERNAL_MATH_WORK(d_internal_quaternion_direction)(u, v, 3u);
         result.r = d_internal_math_infinity_dbl();
 
         for (i = 0u; i < 3u; ++i)
@@ -438,7 +491,8 @@ d_internal_quaternion_plain_plane_of_dbl(
         return result;
     }
 
-    result.r = d_vector_norm_dbl(_q, 3u);
+    result.r        = d_vector_norm_dbl(_q, 3u);
+    result.ordinary = (result.r >= DBL_MIN) && (result.r <= DBL_MAX);
 
     // u = v / |v|
     for (i = 0u; i < 3u; ++i)
@@ -447,6 +501,137 @@ d_internal_quaternion_plain_plane_of_dbl(
     }
 
     return result;
+}
+
+// d_internal_quaternion_plain_rest_dbl
+//   what r, |v| rounded, lacks, as a part of it: |v| = r (1 + rest), by the
+// difference of their squares, each of them exact, over 2 r^2; 0 where r is
+// infinite, or not ordinary.
+D_INLINE double
+d_internal_quaternion_plain_rest_dbl(
+    struct dj_internal_quaternion_plain_plane_dbl _p,
+    const double*                                 _q
+)
+{
+    dj_internal_math_work v[3] = { 0.0, 0.0, 0.0 };
+    dj_internal_math_work r    = (dj_internal_math_work)_p.r;
+
+    if ( (!_p.ordinary) ||
+         (d_internal_complex_is_inf_dbl(_p.r)) )
+    {
+        return (double)0;
+    }
+
+    d_internal_quaternion_widen_dbl(v, _q, 3u);
+
+    // a square past the range, or with digits lost below it: scaled
+    if ( (!D_INTERNAL_MATH_WORK(d_internal_quaternion_safe)(v, 3u)) ||
+         (!D_INTERNAL_MATH_WORK(d_internal_quaternion_safe)(&r, 1u)) )
+    {
+        const int e =
+            D_INTERNAL_MATH_WORK(d_internal_quaternion_exponent)(v, 3u);
+
+        D_INTERNAL_MATH_WORK(d_internal_quaternion_scale_all)(v, v, 3u, -e);
+        r = D_INTERNAL_MATH_WORK(d_internal_complex_scale)(r, -e);
+    }
+
+    {
+        const struct D_INTERNAL_MATH_WORK(dj_internal_math_pair) s =
+            D_INTERNAL_MATH_WORK(d_internal_quaternion_dot)(v, v, 3u);
+        const struct D_INTERNAL_MATH_WORK(dj_internal_math_pair) t =
+            D_INTERNAL_MATH_WORK(d_internal_math_product_exact)(r, r);
+
+        return (double)(((s.high - t.high) + (s.low - t.low)) / (2.0 * t.high));
+    }
+}
+
+// d_internal_quaternion_exp_turn_dbl
+//   by how much of itself e^(w + |v| i) is off e^(w + r i): |v| - r, times i.
+D_INLINE struct dj_complex_dbl
+d_internal_quaternion_exp_turn_dbl(
+    struct dj_internal_quaternion_plain_plane_dbl _p,
+    double                                        _rest
+)
+{
+    // r exact, or infinite
+    if (_rest == (double)0)
+    {
+        return d_complex_make_dbl((double)0, (double)0);
+    }
+
+    return d_complex_make_dbl((double)0, _p.r * _rest);
+}
+
+// d_internal_quaternion_pow_turn_dbl
+//   by how much of itself (w + |v| i)^_e is off (w + r i)^_e, at first order:
+// _e (|v| - r) i / (w + r i), both parts over the larger first.
+D_INLINE struct dj_complex_dbl
+d_internal_quaternion_pow_turn_dbl(
+    struct dj_internal_quaternion_plain_plane_dbl _p,
+    double                                        _rest,
+    double                                        _e
+)
+{
+    // r exact, or a part or the exponent infinite
+    if ( (_rest == (double)0)                   ||
+         (d_internal_complex_is_inf_dbl(_p.w))  ||
+         (d_internal_complex_is_inf_dbl(_e)) )
+    {
+        return d_complex_make_dbl((double)0, (double)0);
+    }
+
+    {
+        const double w     = d_internal_complex_abs_dbl(_p.w);
+        const double whole = (w > _p.r) ? w : _p.r;
+        const double a     = _p.r / whole;
+        const double b     = _p.w / whole;
+        const double turn  = ((_rest * _e) * a) / ((a * a) + (b * b));
+
+        return d_complex_make_dbl(turn * a, turn * b);
+    }
+}
+
+// d_internal_quaternion_turned_dbl
+//   _c, a function's value at w + r i, turned to its value at w + |v| i: _c (1
+// + _t), and its imaginary part, to go along v / r, less _rest of it, so along
+// v / |v|. A part that is 0 or not finite is as it is.
+D_INLINE struct dj_complex_dbl
+d_internal_quaternion_turned_dbl(
+    struct dj_complex_dbl _c,
+    struct dj_complex_dbl _t,
+    double                _rest
+)
+{
+    const double re = _c.part[0];
+    const double im = _c.part[1];
+
+    if (!d_internal_complex_finite_dbl(_c))
+    {
+        return _c;
+    }
+
+    return d_complex_make_dbl(
+        (re == (double)0)
+            ? re
+            : (re + ((_t.part[0] * re) - (_t.part[1] * im))),
+        (im == (double)0)
+            ? im
+            : (im + (((_t.part[0] * im) + (_t.part[1] * re)) -
+                     (_rest * im))));
+}
+
+// d_internal_quaternion_turn_little_dbl
+//   whether _t is little enough for the first order: its square, halved, below
+// an eighth of a step.
+D_INLINE bool
+d_internal_quaternion_turn_little_dbl(
+    struct dj_complex_dbl _t
+)
+{
+    const double limit = d_internal_math_pow2_dbl(-((DBL_MANT_DIG / 2) + 1));
+
+    return (d_internal_complex_abs_dbl(_t.part[0]) <= limit) &&
+           (d_internal_complex_abs_dbl(_t.part[1]) <= limit);
 }
 
 // 3.2    Algebra
@@ -510,9 +695,9 @@ d_quaternion_multiply_fast_dbl(
 // d_quaternion_multiply_dbl
 //   _out = _a _b, Hamilton's product: the rotation _b, then _a. Each part
 // the sum of its four products as Dot2 sums them, rounded once: in double's
-// pairs where double is evaluated in its own type (section 1.3), long
-// double's otherwise (section 1.2); where an operand has an infinite or NaN
-// part, the formula as written (d_quaternion_multiply_fast_dbl).
+// pairs where double is evaluated in its own type (section 1.3), and
+// long double's otherwise (section 1.2); where an operand has an infinite or
+// NaN part, the formula as written (d_quaternion_multiply_fast_dbl).
 D_MATH_FN_KERNEL void
 d_quaternion_multiply_dbl(
     double*       _out,
@@ -532,8 +717,8 @@ d_quaternion_multiply_dbl(
 #if !D_MATH_DBL_EVAL_WIDE
     // factors whose products double's pairs hold
     {
-        double                         a[4] = { 0.0, 0.0, 0.0, 0.0 };
-        double                         b[4] = { 0.0, 0.0, 0.0, 0.0 };
+        double a[4] = { 0.0, 0.0, 0.0, 0.0 };
+        double b[4] = { 0.0, 0.0, 0.0, 0.0 };
         struct dj_internal_math_pair_dbl r[4] = { { 0.0, 0.0 }, { 0.0, 0.0 },
                                                 { 0.0, 0.0 }, { 0.0, 0.0 } };
 
@@ -554,20 +739,20 @@ d_quaternion_multiply_dbl(
 #endif  // !D_MATH_DBL_EVAL_WIDE
 
     {
-        long double a[4] = { 0.0L, 0.0L, 0.0L, 0.0L };
-        long double b[4] = { 0.0L, 0.0L, 0.0L, 0.0L };
-        struct dj_internal_complex_part_ldbl r[4] =
-            { { { 0.0L, 0.0L }, 0 },
-              { { 0.0L, 0.0L }, 0 },
-              { { 0.0L, 0.0L }, 0 },
-              { { 0.0L, 0.0L }, 0 } };
+        dj_internal_math_work a[4] = { 0.0, 0.0, 0.0, 0.0 };
+        dj_internal_math_work b[4] = { 0.0, 0.0, 0.0, 0.0 };
+        struct D_INTERNAL_MATH_WORK(dj_internal_complex_part) r[4] =
+            { { { 0.0, 0.0 }, 0 },
+              { { 0.0, 0.0 }, 0 },
+              { { 0.0, 0.0 }, 0 },
+              { { 0.0, 0.0 }, 0 } };
 
         d_internal_quaternion_widen_dbl(a, _a, 4u);
         d_internal_quaternion_widen_dbl(b, _b, 4u);
-        d_internal_quaternion_hamilton_ldbl(r, a, b);
+        D_INTERNAL_MATH_WORK(d_internal_quaternion_hamilton)(r, a, b);
         d_internal_quaternion_settled_dbl(_out, r, NULL, 4u,
                                     D_INTERNAL_QUATERNION_BIG_MULTIPLY, a, b,
-                                    0.0L);
+                                    0.0);
     }
 
     return;
@@ -605,8 +790,8 @@ d_internal_quaternion_quotient_dbl(
 #if !D_MATH_DBL_EVAL_WIDE
     // factors whose products double's pairs hold
     {
-        double                         p[4] = { 0.0, 0.0, 0.0, 0.0 };
-        double                         q[4] = { 0.0, 0.0, 0.0, 0.0 };
+        double p[4] = { 0.0, 0.0, 0.0, 0.0 };
+        double q[4] = { 0.0, 0.0, 0.0, 0.0 };
         struct dj_internal_math_pair_dbl r[4] = { { 0.0, 0.0 }, { 0.0, 0.0 },
                                                 { 0.0, 0.0 }, { 0.0, 0.0 } };
 
@@ -629,25 +814,25 @@ d_internal_quaternion_quotient_dbl(
 #endif  // !D_MATH_DBL_EVAL_WIDE
 
     {
-        long double p[4] = { 0.0L, 0.0L, 0.0L, 0.0L };
-        long double q[4] = { 0.0L, 0.0L, 0.0L, 0.0L };
-        struct dj_internal_complex_part_ldbl r[4] =
-            { { { 0.0L, 0.0L }, 0 },
-              { { 0.0L, 0.0L }, 0 },
-              { { 0.0L, 0.0L }, 0 },
-              { { 0.0L, 0.0L }, 0 } };
+        dj_internal_math_work p[4] = { 0.0, 0.0, 0.0, 0.0 };
+        dj_internal_math_work q[4] = { 0.0, 0.0, 0.0, 0.0 };
+        struct D_INTERNAL_MATH_WORK(dj_internal_complex_part) r[4] =
+            { { { 0.0, 0.0 }, 0 },
+              { { 0.0, 0.0 }, 0 },
+              { { 0.0, 0.0 }, 0 },
+              { { 0.0, 0.0 }, 0 } };
 
         d_internal_quaternion_widen_dbl(q, _q, 4u);
 
         // the inverse: no numerator
         if (_p == NULL)
         {
-            d_internal_quaternion_inverse_ldbl(r, q);
+            D_INTERNAL_MATH_WORK(d_internal_quaternion_inverse)(r, q);
         }
         else
         {
             d_internal_quaternion_widen_dbl(p, _p, 4u);
-            d_internal_quaternion_divide_ldbl(r, p, q, _right);
+            D_INTERNAL_MATH_WORK(d_internal_quaternion_divide)(r, p, q, _right);
         }
 
         d_internal_quaternion_settled_dbl(
@@ -655,7 +840,7 @@ d_internal_quaternion_quotient_dbl(
             (_p == NULL) ? D_INTERNAL_QUATERNION_BIG_INVERSE
                          : (_right ? D_INTERNAL_QUATERNION_BIG_DIVIDE
                                    : D_INTERNAL_QUATERNION_BIG_LEFT_DIVIDE),
-            p, q, 0.0L);
+            p, q, 0.0);
     }
 
     return;
@@ -672,14 +857,14 @@ d_quaternion_inverse_dbl(
     const double* _q
 )
 {
-    long double q[4] = { 0.0L, 0.0L, 0.0L, 0.0L };
-    size_t      i    = 0u;
+    dj_internal_math_work q[4] = { 0.0, 0.0, 0.0, 0.0 };
+    size_t                i    = 0u;
 
     d_internal_quaternion_widen_dbl(q, _q, 4u);
 
     // a NaN, or 0: no inverse
-    if ( (d_internal_quaternion_has_nan_ldbl(q, 4u)) ||
-         (d_internal_quaternion_is_zero_ldbl(q, 4u)) )
+    if ( (D_INTERNAL_MATH_WORK(d_internal_quaternion_has_nan)(q, 4u)) ||
+         (D_INTERNAL_MATH_WORK(d_internal_quaternion_is_zero)(q, 4u)) )
     {
         d_internal_quaternion_nans_dbl(_out, 4u);
 
@@ -687,13 +872,14 @@ d_quaternion_inverse_dbl(
     }
 
     // an infinity: the conjugate's zeros
-    if (d_internal_quaternion_has_inf_ldbl(q, 4u))
+    if (D_INTERNAL_MATH_WORK(d_internal_quaternion_has_inf)(q, 4u))
     {
         for (i = 0u; i < 4u; ++i)
         {
-            const long double part = (i < 3u) ? -q[i] : q[i];
+            const dj_internal_math_work part = (i < 3u) ? -q[i] : q[i];
 
-            _out[i] = (double)d_internal_complex_copysign_ldbl(0.0L, part);
+            _out[i] = (double)D_INTERNAL_MATH_WORK(
+                d_internal_complex_copysign)(0.0, part);
         }
 
         return;
@@ -779,35 +965,35 @@ d_quaternion_left_divide_dbl(
 //   _p, |_q|, settled (d_internal_quaternion_settled_dbl).
 D_MATH_FN_KERNEL double
 d_internal_quaternion_settled_norm_dbl(
-    struct dj_internal_complex_part_ldbl _p,
-    const long double*                   _q
+    struct D_INTERNAL_MATH_WORK(dj_internal_complex_part) _p,
+    const dj_internal_math_work*                          _q
 )
 {
     double result[1] = { (double)0 };
 
     d_internal_quaternion_settled_dbl(result, &_p, NULL, 1u,
-                                D_INTERNAL_QUATERNION_BIG_NORM, _q, _q, 0.0L);
+                                D_INTERNAL_QUATERNION_BIG_NORM, _q, _q, 0.0);
 
     return result[0];
 }
 
 // d_internal_quaternion_norm_pure_dbl, d_quaternion_norm_dbl
 //   function: |q|, the kernel's rounded once
-// (d_internal_quaternion_norm_kernel_pure_ldbl), so that it overflows only
-// where |q| does; +inf where a part is infinite, NaN where one is a NaN. The
-// pure body a constant expression from C++14, the library one on the C
-// library's square root, the same value.
+// (D_INTERNAL_MATH_WORK(d_internal_quaternion_norm_kernel_pure)), so that it
+// overflows only where |q| does; +inf where a part is infinite, NaN where one
+// is a NaN. The pure body a constant expression from C++14, the library one on
+// the C library's square root, the same value.
 D_MATH_FN_KERNEL double
 d_internal_quaternion_norm_pure_dbl(
     const double* _q
 )
 {
-    long double q[4] = { 0.0L, 0.0L, 0.0L, 0.0L };
+    dj_internal_math_work q[4] = { 0.0, 0.0, 0.0, 0.0 };
 
     d_internal_quaternion_widen_dbl(q, _q, 4u);
 
     return d_internal_quaternion_settled_norm_dbl(
-        d_internal_quaternion_norm_kernel_pure_ldbl(q, 4u), q);
+        D_INTERNAL_MATH_WORK(d_internal_quaternion_norm_kernel_pure)(q, 4u), q);
 }
 
 D_INLINE double
@@ -815,12 +1001,12 @@ d_internal_quaternion_norm_lib_dbl(
     const double* _q
 )
 {
-    long double q[4] = { 0.0L, 0.0L, 0.0L, 0.0L };
+    dj_internal_math_work q[4] = { 0.0, 0.0, 0.0, 0.0 };
 
     d_internal_quaternion_widen_dbl(q, _q, 4u);
 
     return d_internal_quaternion_settled_norm_dbl(
-        d_internal_quaternion_norm_ldbl(q, 4u), q);
+        D_INTERNAL_MATH_WORK(d_internal_quaternion_norm)(q, 4u), q);
 }
 
 // d_quaternion_norm_dbl
@@ -847,29 +1033,29 @@ d_quaternion_norm_dbl(
 
 // d_internal_quaternion_normalize_pure_dbl, d_quaternion_normalize_dbl
 //   _out = _q / |q|, each part the kernel's pair rounded once
-// (d_internal_quaternion_normalize_kernel_pure_ldbl), q scaled so that nothing
-// overflows. A zero q is left as it is, signs of zero included; a NaN part
-// gives NaNs, an infinite one the direction of q's infinities. The pure body a
-// constant expression from C++14, the library one on the C library's square
-// root, the same value.
+// (D_INTERNAL_MATH_WORK(d_internal_quaternion_normalize_kernel_pure)), q scaled
+// so that nothing overflows. A zero q is left as it is, signs of zero included;
+// a NaN part gives NaNs, an infinite one the direction of q's infinities. The
+// pure body a constant expression from C++14, the library one on the C
+// library's square root, the same value.
 D_MATH_FN_KERNEL void
 d_internal_quaternion_normalize_pure_dbl(
     double*       _out,
     const double* _q
 )
 {
-    long double q[4] = { 0.0L, 0.0L, 0.0L, 0.0L };
-    struct dj_internal_complex_part_ldbl r[4] =
-        { { { 0.0L, 0.0L }, 0 },
-          { { 0.0L, 0.0L }, 0 },
-          { { 0.0L, 0.0L }, 0 },
-          { { 0.0L, 0.0L }, 0 } };
+    dj_internal_math_work q[4] = { 0.0, 0.0, 0.0, 0.0 };
+    struct D_INTERNAL_MATH_WORK(dj_internal_complex_part) r[4] =
+        { { { 0.0, 0.0 }, 0 },
+          { { 0.0, 0.0 }, 0 },
+          { { 0.0, 0.0 }, 0 },
+          { { 0.0, 0.0 }, 0 } };
 
     d_internal_quaternion_widen_dbl(q, _q, 4u);
-    d_internal_quaternion_normalize_kernel_pure_ldbl(r, q);
+    D_INTERNAL_MATH_WORK(d_internal_quaternion_normalize_kernel_pure)(r, q);
     d_internal_quaternion_settled_dbl(_out, r, NULL, 4u,
                                       D_INTERNAL_QUATERNION_BIG_NORMALIZE, q, q,
-                                      0.0L);
+                                      0.0);
 
     return;
 }
@@ -880,18 +1066,18 @@ d_internal_quaternion_normalize_lib_dbl(
     const double* _q
 )
 {
-    long double q[4] = { 0.0L, 0.0L, 0.0L, 0.0L };
-    struct dj_internal_complex_part_ldbl r[4] =
-        { { { 0.0L, 0.0L }, 0 },
-          { { 0.0L, 0.0L }, 0 },
-          { { 0.0L, 0.0L }, 0 },
-          { { 0.0L, 0.0L }, 0 } };
+    dj_internal_math_work q[4] = { 0.0, 0.0, 0.0, 0.0 };
+    struct D_INTERNAL_MATH_WORK(dj_internal_complex_part) r[4] =
+        { { { 0.0, 0.0 }, 0 },
+          { { 0.0, 0.0 }, 0 },
+          { { 0.0, 0.0 }, 0 },
+          { { 0.0, 0.0 }, 0 } };
 
     d_internal_quaternion_widen_dbl(q, _q, 4u);
-    d_internal_quaternion_normalize_ldbl(r, q);
+    D_INTERNAL_MATH_WORK(d_internal_quaternion_normalize)(r, q);
     d_internal_quaternion_settled_dbl(_out, r, NULL, 4u,
                                       D_INTERNAL_QUATERNION_BIG_NORMALIZE, q, q,
-                                      0.0L);
+                                      0.0);
 
     return;
 }
@@ -940,7 +1126,7 @@ d_quaternion_normalize_fast_dbl(
     const double xy  = xx + yy;
     const double xyz = xy + zz;
     const double sum = xyz + ww;
-    size_t    i   = 0u;
+    size_t       i   = 0u;
 
     // a zero quaternion: left as it is
     if (sum == (double)0)
@@ -1000,8 +1186,8 @@ d_quaternion_rotate_fast_dbl(
 // d_quaternion_rotate_dbl
 //   _out = q v q^-1, the 3-vector _v turned by the rotation _q names, for any
 // q not 0: each part the kernel's pair rounded once
-// (d_internal_quaternion_rotate_ldbl). v = 0 is left as it is; q = 0, or a NaN
-// or infinite part, gives a NaN in each part.
+// (D_INTERNAL_MATH_WORK(d_internal_quaternion_rotate)). v = 0 is left as it is;
+// q = 0, or a NaN or infinite part, gives a NaN in each part.
 D_MATH_FN_KERNEL void
 d_quaternion_rotate_dbl(
     double*       _out,
@@ -1009,22 +1195,22 @@ d_quaternion_rotate_dbl(
     const double* _v
 )
 {
-    long double q[4] = { 0.0L, 0.0L, 0.0L, 0.0L };
-    long double v[3] = { 0.0L, 0.0L, 0.0L };
-    long double spare[3] = { 0.0L, 0.0L, 0.0L };
-    struct dj_internal_complex_part_ldbl r[3] =
-        { { { 0.0L, 0.0L }, 0 },
-          { { 0.0L, 0.0L }, 0 },
-          { { 0.0L, 0.0L }, 0 } };
-    size_t      i    = 0u;
+    dj_internal_math_work q[4]     = { 0.0, 0.0, 0.0, 0.0 };
+    dj_internal_math_work v[3]     = { 0.0, 0.0, 0.0 };
+    dj_internal_math_work spare[3] = { 0.0, 0.0, 0.0 };
+    struct D_INTERNAL_MATH_WORK(dj_internal_complex_part) r[3] =
+        { { { 0.0, 0.0 }, 0 },
+          { { 0.0, 0.0 }, 0 },
+          { { 0.0, 0.0 }, 0 } };
+    size_t                i    = 0u;
 
     d_internal_quaternion_widen_dbl(q, _q, 4u);
     d_internal_quaternion_widen_dbl(v, _v, 3u);
 
     // no rotation: a zero q, a NaN or an infinity
-    if ( (!d_internal_quaternion_finite_ldbl(q, 4u))  ||
-         (!d_internal_quaternion_finite_ldbl(v, 3u))  ||
-         (d_internal_quaternion_is_zero_ldbl(q, 4u)) )
+    if ( (!D_INTERNAL_MATH_WORK(d_internal_quaternion_finite)(q, 4u))  ||
+         (!D_INTERNAL_MATH_WORK(d_internal_quaternion_finite)(v, 3u))  ||
+         (D_INTERNAL_MATH_WORK(d_internal_quaternion_is_zero)(q, 4u)) )
     {
         d_internal_quaternion_nans_dbl(_out, 3u);
 
@@ -1032,7 +1218,7 @@ d_quaternion_rotate_dbl(
     }
 
     // the zero vector: as it is
-    if (d_internal_quaternion_is_zero_ldbl(v, 3u))
+    if (D_INTERNAL_MATH_WORK(d_internal_quaternion_is_zero)(v, 3u))
     {
         for (i = 0u; i < 3u; ++i)
         {
@@ -1042,9 +1228,9 @@ d_quaternion_rotate_dbl(
         return;
     }
 
-    d_internal_quaternion_rotate_ldbl(r, spare, q, v);
+    D_INTERNAL_MATH_WORK(d_internal_quaternion_rotate)(r, spare, q, v);
     d_internal_quaternion_settled_dbl(_out, r, spare, 3u,
-                                D_INTERNAL_QUATERNION_BIG_ROTATE, v, q, 0.0L);
+                                D_INTERNAL_QUATERNION_BIG_ROTATE, v, q, 0.0);
 
     return;
 }
@@ -1100,41 +1286,42 @@ d_quaternion_to_matrix3_fast_dbl(
 
 // d_quaternion_to_matrix3_dbl
 //   _out (3 x 3, by rows) = the rotation matrix of _q, any q not 0, each
-// entry the kernel's pair rounded once (d_internal_quaternion_to_matrix3_ldbl).
-// q = 0, or a NaN or infinite part, gives NaN entries.
+// entry the kernel's pair rounded once
+// (D_INTERNAL_MATH_WORK(d_internal_quaternion_to_matrix3)). q = 0, or a NaN or
+// infinite part, gives NaN entries.
 D_MATH_FN_KERNEL void
 d_quaternion_to_matrix3_dbl(
     double*       _out,
     const double* _q
 )
 {
-    long double q[4] = { 0.0L, 0.0L, 0.0L, 0.0L };
-    struct dj_internal_complex_part_ldbl r[9] =
-        { { { 0.0L, 0.0L }, 0 },
-          { { 0.0L, 0.0L }, 0 },
-          { { 0.0L, 0.0L }, 0 },
-          { { 0.0L, 0.0L }, 0 },
-          { { 0.0L, 0.0L }, 0 },
-          { { 0.0L, 0.0L }, 0 },
-          { { 0.0L, 0.0L }, 0 },
-          { { 0.0L, 0.0L }, 0 },
-          { { 0.0L, 0.0L }, 0 } };
+    dj_internal_math_work q[4] = { 0.0, 0.0, 0.0, 0.0 };
+    struct D_INTERNAL_MATH_WORK(dj_internal_complex_part) r[9] =
+        { { { 0.0, 0.0 }, 0 },
+          { { 0.0, 0.0 }, 0 },
+          { { 0.0, 0.0 }, 0 },
+          { { 0.0, 0.0 }, 0 },
+          { { 0.0, 0.0 }, 0 },
+          { { 0.0, 0.0 }, 0 },
+          { { 0.0, 0.0 }, 0 },
+          { { 0.0, 0.0 }, 0 },
+          { { 0.0, 0.0 }, 0 } };
 
     d_internal_quaternion_widen_dbl(q, _q, 4u);
 
     // no rotation: a zero q, a NaN or an infinity
-    if ( (!d_internal_quaternion_finite_ldbl(q, 4u)) ||
-         (d_internal_quaternion_is_zero_ldbl(q, 4u)) )
+    if ( (!D_INTERNAL_MATH_WORK(d_internal_quaternion_finite)(q, 4u)) ||
+         (D_INTERNAL_MATH_WORK(d_internal_quaternion_is_zero)(q, 4u)) )
     {
         d_internal_quaternion_nans_dbl(_out, 9u);
 
         return;
     }
 
-    d_internal_quaternion_to_matrix3_ldbl(r, q);
+    D_INTERNAL_MATH_WORK(d_internal_quaternion_to_matrix3)(r, q);
     d_internal_quaternion_settled_dbl(_out, r, NULL, 9u,
                                 D_INTERNAL_QUATERNION_BIG_TO_MATRIX3, q, q,
-                                0.0L);
+                                0.0);
 
     return;
 }
@@ -1149,9 +1336,9 @@ d_quaternion_to_matrix4_fast_dbl(
     const double* _q
 )
 {
-    double    r[9] = { (double)0, (double)0, (double)0,
-                    (double)0, (double)0, (double)0,
-                    (double)0, (double)0, (double)0 };
+    double r[9] = { (double)0, (double)0, (double)0,
+                 (double)0, (double)0, (double)0,
+                 (double)0, (double)0, (double)0 };
     size_t i    = 0u;
 
     d_quaternion_to_matrix3_fast_dbl(r, _q);
@@ -1177,9 +1364,9 @@ d_quaternion_to_matrix4_dbl(
     const double* _q
 )
 {
-    double    r[9] = { (double)0, (double)0, (double)0,
-                    (double)0, (double)0, (double)0,
-                    (double)0, (double)0, (double)0 };
+    double r[9] = { (double)0, (double)0, (double)0,
+                 (double)0, (double)0, (double)0,
+                 (double)0, (double)0, (double)0 };
     size_t i    = 0u;
 
     d_quaternion_to_matrix3_dbl(r, _q);
@@ -1202,30 +1389,31 @@ d_quaternion_to_matrix4_dbl(
 // d_internal_quaternion_from_matrix3_pure_dbl, d_quaternion_from_matrix3_dbl
 //   _out = the unit quaternion, w >= 0, of the rotation matrix _m (3 x 3, by
 // rows), by Shepperd's method
-// (d_internal_quaternion_from_matrix3_kernel_pure_ldbl), each part rounded
-// once: to_matrix3's inverse, q or -q. A NaN or infinite entry gives NaNs. The
-// pure body a constant expression from C++14, the library one on the C
-// library's square root, the same value.
+// (D_INTERNAL_MATH_WORK(d_internal_quaternion_from_matrix3_kernel_pure)), each
+// part rounded once: to_matrix3's inverse, q or -q. A NaN or infinite entry
+// gives NaNs. The pure body a constant expression from C++14, the library one
+// on the C library's square root, the same value.
 D_MATH_FN_KERNEL void
 d_internal_quaternion_from_matrix3_pure_dbl(
     double*       _out,
     const double* _m
 )
 {
-    long double m[9] = { 0.0L, 0.0L, 0.0L, 0.0L, 0.0L,
-                         0.0L, 0.0L, 0.0L, 0.0L };
-    long double spare[4] = { 0.0L, 0.0L, 0.0L, 0.0L };
-    struct dj_internal_complex_part_ldbl r[4] =
-        { { { 0.0L, 0.0L }, 0 },
-          { { 0.0L, 0.0L }, 0 },
-          { { 0.0L, 0.0L }, 0 },
-          { { 0.0L, 0.0L }, 0 } };
+    dj_internal_math_work m[9] = { 0.0, 0.0, 0.0, 0.0, 0.0,
+                                   0.0, 0.0, 0.0, 0.0 };
+    dj_internal_math_work spare[4] = { 0.0, 0.0, 0.0, 0.0 };
+    struct D_INTERNAL_MATH_WORK(dj_internal_complex_part) r[4] =
+        { { { 0.0, 0.0 }, 0 },
+          { { 0.0, 0.0 }, 0 },
+          { { 0.0, 0.0 }, 0 },
+          { { 0.0, 0.0 }, 0 } };
 
     d_internal_quaternion_widen_dbl(m, _m, 9u);
-    d_internal_quaternion_from_matrix3_kernel_pure_ldbl(r, spare, m);
+    D_INTERNAL_MATH_WORK(
+        d_internal_quaternion_from_matrix3_kernel_pure)(r, spare, m);
     d_internal_quaternion_settled_dbl(_out, r, spare, 4u,
                                 D_INTERNAL_QUATERNION_BIG_FROM_MATRIX3, m, m,
-                                0.0L);
+                                0.0);
 
     return;
 }
@@ -1236,20 +1424,20 @@ d_internal_quaternion_from_matrix3_lib_dbl(
     const double* _m
 )
 {
-    long double m[9] = { 0.0L, 0.0L, 0.0L, 0.0L, 0.0L,
-                         0.0L, 0.0L, 0.0L, 0.0L };
-    long double spare[4] = { 0.0L, 0.0L, 0.0L, 0.0L };
-    struct dj_internal_complex_part_ldbl r[4] =
-        { { { 0.0L, 0.0L }, 0 },
-          { { 0.0L, 0.0L }, 0 },
-          { { 0.0L, 0.0L }, 0 },
-          { { 0.0L, 0.0L }, 0 } };
+    dj_internal_math_work m[9] = { 0.0, 0.0, 0.0, 0.0, 0.0,
+                                   0.0, 0.0, 0.0, 0.0 };
+    dj_internal_math_work spare[4] = { 0.0, 0.0, 0.0, 0.0 };
+    struct D_INTERNAL_MATH_WORK(dj_internal_complex_part) r[4] =
+        { { { 0.0, 0.0 }, 0 },
+          { { 0.0, 0.0 }, 0 },
+          { { 0.0, 0.0 }, 0 },
+          { { 0.0, 0.0 }, 0 } };
 
     d_internal_quaternion_widen_dbl(m, _m, 9u);
-    d_internal_quaternion_from_matrix3_ldbl(r, spare, m);
+    D_INTERNAL_MATH_WORK(d_internal_quaternion_from_matrix3)(r, spare, m);
     d_internal_quaternion_settled_dbl(_out, r, spare, 4u,
                                 D_INTERNAL_QUATERNION_BIG_FROM_MATRIX3, m, m,
-                                0.0L);
+                                0.0);
 
     return;
 }
@@ -1345,11 +1533,11 @@ d_quaternion_from_matrix4_dbl(
 // d_quaternion_from_two_vectors_dbl
 //   _out = the unit quaternion of the shortest rotation turning the direction
 // of the 3-vector _a into _b's
-// (d_internal_quaternion_from_two_vectors_kernel_pure_ldbl), each part rounded
-// once: exactly opposed, a half turn about an axis perpendicular to a; a zero
-// vector, the identity; a NaN or infinite part, NaNs. The pure body a constant
-// expression from C++14, the library one on the C library's square root, the
-// same value.
+// (D_INTERNAL_MATH_WORK(d_internal_quaternion_from_two_vectors_kernel_pure)),
+// each part rounded once: exactly opposed, a half turn about an axis
+// perpendicular to a; a zero vector, the identity; a NaN or infinite part,
+// NaNs. The pure body a constant expression from C++14, the library one on the
+// C library's square root, the same value.
 D_MATH_FN_KERNEL void
 d_internal_quaternion_from_two_vectors_pure_dbl(
     double*       _out,
@@ -1357,20 +1545,21 @@ d_internal_quaternion_from_two_vectors_pure_dbl(
     const double* _b
 )
 {
-    long double a[3] = { 0.0L, 0.0L, 0.0L };
-    long double b[3] = { 0.0L, 0.0L, 0.0L };
-    struct dj_internal_complex_part_ldbl r[4] =
-        { { { 0.0L, 0.0L }, 0 },
-          { { 0.0L, 0.0L }, 0 },
-          { { 0.0L, 0.0L }, 0 },
-          { { 0.0L, 0.0L }, 0 } };
+    dj_internal_math_work a[3] = { 0.0, 0.0, 0.0 };
+    dj_internal_math_work b[3] = { 0.0, 0.0, 0.0 };
+    struct D_INTERNAL_MATH_WORK(dj_internal_complex_part) r[4] =
+        { { { 0.0, 0.0 }, 0 },
+          { { 0.0, 0.0 }, 0 },
+          { { 0.0, 0.0 }, 0 },
+          { { 0.0, 0.0 }, 0 } };
 
     d_internal_quaternion_widen_dbl(a, _a, 3u);
     d_internal_quaternion_widen_dbl(b, _b, 3u);
-    d_internal_quaternion_from_two_vectors_kernel_pure_ldbl(r, a, b);
+    D_INTERNAL_MATH_WORK(
+        d_internal_quaternion_from_two_vectors_kernel_pure)(r, a, b);
     d_internal_quaternion_settled_dbl(_out, r, NULL, 4u,
                                 D_INTERNAL_QUATERNION_BIG_FROM_TWO_VECTORS, a,
-                                b, 0.0L);
+                                b, 0.0);
 
     return;
 }
@@ -1382,20 +1571,20 @@ d_internal_quaternion_from_two_vectors_lib_dbl(
     const double* _b
 )
 {
-    long double a[3] = { 0.0L, 0.0L, 0.0L };
-    long double b[3] = { 0.0L, 0.0L, 0.0L };
-    struct dj_internal_complex_part_ldbl r[4] =
-        { { { 0.0L, 0.0L }, 0 },
-          { { 0.0L, 0.0L }, 0 },
-          { { 0.0L, 0.0L }, 0 },
-          { { 0.0L, 0.0L }, 0 } };
+    dj_internal_math_work a[3] = { 0.0, 0.0, 0.0 };
+    dj_internal_math_work b[3] = { 0.0, 0.0, 0.0 };
+    struct D_INTERNAL_MATH_WORK(dj_internal_complex_part) r[4] =
+        { { { 0.0, 0.0 }, 0 },
+          { { 0.0, 0.0 }, 0 },
+          { { 0.0, 0.0 }, 0 },
+          { { 0.0, 0.0 }, 0 } };
 
     d_internal_quaternion_widen_dbl(a, _a, 3u);
     d_internal_quaternion_widen_dbl(b, _b, 3u);
-    d_internal_quaternion_from_two_vectors_ldbl(r, a, b);
+    D_INTERNAL_MATH_WORK(d_internal_quaternion_from_two_vectors)(r, a, b);
     d_internal_quaternion_settled_dbl(_out, r, NULL, 4u,
                                 D_INTERNAL_QUATERNION_BIG_FROM_TWO_VECTORS, a,
-                                b, 0.0L);
+                                b, 0.0);
 
     return;
 }
@@ -1437,8 +1626,8 @@ d_quaternion_from_two_vectors_dbl(
 // d_internal_quaternion_from_axis_angle_pure_dbl
 //   _out = the rotation of _angle radians about _axis, which need not be a
 // unit vector: (axis sin(a/2) / |axis|, cos(a/2)), each part the kernel's
-// rounded once (d_internal_quaternion_axis_ldbl). A zero axis names no
-// rotation:
+// rounded once (D_INTERNAL_MATH_WORK(d_internal_quaternion_axis)). A zero axis
+// names no rotation:
 // the identity; an infinite or NaN part, or angle, gives the formula's values
 // as written.
 D_MATH_FN_KERNEL void
@@ -1448,13 +1637,13 @@ d_internal_quaternion_from_axis_angle_pure_dbl(
     double        _angle
 )
 {
-    long double a[3]     = { 0.0L, 0.0L, 0.0L };
-    long double spare[4] = { 0.0L, 0.0L, 0.0L, 0.0L };
-    struct dj_internal_complex_part_ldbl r[4] =
-        { { { 0.0L, 0.0L }, 0 },
-          { { 0.0L, 0.0L }, 0 },
-          { { 0.0L, 0.0L }, 0 },
-          { { 0.0L, 0.0L }, 0 } };
+    dj_internal_math_work a[3]     = { 0.0, 0.0, 0.0 };
+    dj_internal_math_work spare[4] = { 0.0, 0.0, 0.0, 0.0 };
+    struct D_INTERNAL_MATH_WORK(dj_internal_complex_part) r[4] =
+        { { { 0.0, 0.0 }, 0 },
+          { { 0.0, 0.0 }, 0 },
+          { { 0.0, 0.0 }, 0 },
+          { { 0.0, 0.0 }, 0 } };
 
     // a zero axis names no rotation
     if (d_internal_quaternion_all_zero_dbl(_axis, 3u))
@@ -1484,10 +1673,11 @@ d_internal_quaternion_from_axis_angle_pure_dbl(
     }
 
     d_internal_quaternion_widen_dbl(a, _axis, 3u);
-    d_internal_quaternion_axis_ldbl(r, spare, a, (long double)_angle, false);
+    D_INTERNAL_MATH_WORK(d_internal_quaternion_axis)(
+        r, spare, a, (dj_internal_math_work)_angle, false);
     d_internal_quaternion_settled_dbl(_out, r, spare, 4u,
                                       D_INTERNAL_QUATERNION_BIG_FROM_AXIS, a, a,
-                                      (long double)_angle);
+                                      (dj_internal_math_work)_angle);
 
     return;
 }
@@ -1503,13 +1693,13 @@ d_internal_quaternion_from_unit_axis_angle_pure_dbl(
     double        _angle
 )
 {
-    long double a[3]     = { 0.0L, 0.0L, 0.0L };
-    long double spare[4] = { 0.0L, 0.0L, 0.0L, 0.0L };
-    struct dj_internal_complex_part_ldbl r[4] =
-        { { { 0.0L, 0.0L }, 0 },
-          { { 0.0L, 0.0L }, 0 },
-          { { 0.0L, 0.0L }, 0 },
-          { { 0.0L, 0.0L }, 0 } };
+    dj_internal_math_work a[3]     = { 0.0, 0.0, 0.0 };
+    dj_internal_math_work spare[4] = { 0.0, 0.0, 0.0, 0.0 };
+    struct D_INTERNAL_MATH_WORK(dj_internal_complex_part) r[4] =
+        { { { 0.0, 0.0 }, 0 },
+          { { 0.0, 0.0 }, 0 },
+          { { 0.0, 0.0 }, 0 },
+          { { 0.0, 0.0 }, 0 } };
 
     // an infinity or a NaN: the formula as written
     if ( (!d_internal_quaternion_all_finite_dbl(_axis, 3u)) ||
@@ -1527,16 +1717,19 @@ d_internal_quaternion_from_unit_axis_angle_pure_dbl(
     }
 
     d_internal_quaternion_widen_dbl(a, _axis, 3u);
-    d_internal_quaternion_axis_ldbl(r, spare, a, (long double)_angle, true);
+    D_INTERNAL_MATH_WORK(d_internal_quaternion_axis)(
+        r, spare, a, (dj_internal_math_work)_angle, true);
     d_internal_quaternion_settled_dbl(_out, r, spare, 4u,
                                 D_INTERNAL_QUATERNION_BIG_FROM_UNIT_AXIS, a,
-                                a, (long double)_angle);
+                                a, (dj_internal_math_work)_angle);
 
     return;
 }
 
 // d_internal_quaternion_from_axis_angle_lib_dbl
-//   the same formula in the family's type on the C library's sine and cosine.
+//   the same formula in the family's type on the C library's sine and cosine;
+// ours where |axis|, the sine or their quotient passes the range or is below
+// the normal numbers.
 D_INLINE void
 d_internal_quaternion_from_axis_angle_lib_dbl(
     double*       _out,
@@ -1553,18 +1746,33 @@ d_internal_quaternion_from_axis_angle_lib_dbl(
         _out[1] = (double)0;
         _out[2] = (double)0;
         _out[3] = (double)1;
+
+        return;
     }
-    else
+
     {
         const double half = _angle / (double)2;
         const double sine = d_math_sin_dbl(half);
         const double s    = sine / length;
 
-        _out[0] = _axis[0] * s;
-        _out[1] = _axis[1] * s;
-        _out[2] = _axis[2] * s;
-        _out[3] = d_math_cos_dbl(half);
+        // each a normal number, or no turn at all
+        if ( (length >= DBL_MIN)  &&
+             (length <= DBL_MAX)  &&
+             ( (_angle == (double)0) ||
+               ( (d_internal_complex_abs_dbl(sine) >= DBL_MIN)  &&
+                 (d_internal_complex_abs_dbl(s) >= DBL_MIN)     &&
+                 (d_internal_complex_abs_dbl(s) <= DBL_MAX) ) ) )
+        {
+            _out[0] = _axis[0] * s;
+            _out[1] = _axis[1] * s;
+            _out[2] = _axis[2] * s;
+            _out[3] = d_math_cos_dbl(half);
+
+            return;
+        }
     }
+
+    d_internal_quaternion_from_axis_angle_pure_dbl(_out, _axis, _angle);
 
     return;
 }
@@ -1648,8 +1856,9 @@ d_quaternion_from_unit_axis_angle_dbl(
 
 // d_internal_quaternion_nlerp_pure_dbl, d_quaternion_nlerp_dbl
 //   _out = the normalized linear interpolation from _a (t = 0) to _b (t = 1),
-// along the shorter arc (d_internal_quaternion_nlerp_kernel_pure_ldbl), each
-// part rounded once:
+// along the shorter arc
+// (D_INTERNAL_MATH_WORK(d_internal_quaternion_nlerp_kernel_pure)), each part
+// rounded once:
 // the cheap curve between two rotations, whose speed varies along it. A NaN
 // or infinite part, of t too, gives NaNs. The pure body a constant expression
 // from C++14, the library one on the C library's square root, the same value.
@@ -1661,22 +1870,22 @@ d_internal_quaternion_nlerp_pure_dbl(
     double        _t
 )
 {
-    long double a[4] = { 0.0L, 0.0L, 0.0L, 0.0L };
-    long double b[4] = { 0.0L, 0.0L, 0.0L, 0.0L };
-    long double spare[4] = { 0.0L, 0.0L, 0.0L, 0.0L };
-    struct dj_internal_complex_part_ldbl r[4] =
-        { { { 0.0L, 0.0L }, 0 },
-          { { 0.0L, 0.0L }, 0 },
-          { { 0.0L, 0.0L }, 0 },
-          { { 0.0L, 0.0L }, 0 } };
+    dj_internal_math_work a[4]     = { 0.0, 0.0, 0.0, 0.0 };
+    dj_internal_math_work b[4]     = { 0.0, 0.0, 0.0, 0.0 };
+    dj_internal_math_work spare[4] = { 0.0, 0.0, 0.0, 0.0 };
+    struct D_INTERNAL_MATH_WORK(dj_internal_complex_part) r[4] =
+        { { { 0.0, 0.0 }, 0 },
+          { { 0.0, 0.0 }, 0 },
+          { { 0.0, 0.0 }, 0 },
+          { { 0.0, 0.0 }, 0 } };
 
     d_internal_quaternion_widen_dbl(a, _a, 4u);
     d_internal_quaternion_widen_dbl(b, _b, 4u);
-    d_internal_quaternion_nlerp_kernel_pure_ldbl(r, spare, a, b,
-                                                 (long double)_t);
+    D_INTERNAL_MATH_WORK(d_internal_quaternion_nlerp_kernel_pure)(
+        r, spare, a, b, (dj_internal_math_work)_t);
     d_internal_quaternion_settled_dbl(_out, r, spare, 4u,
                                       D_INTERNAL_QUATERNION_BIG_NLERP, a, b,
-                                      (long double)_t);
+                                      (dj_internal_math_work)_t);
 
     return;
 }
@@ -1689,21 +1898,22 @@ d_internal_quaternion_nlerp_lib_dbl(
     double        _t
 )
 {
-    long double a[4] = { 0.0L, 0.0L, 0.0L, 0.0L };
-    long double b[4] = { 0.0L, 0.0L, 0.0L, 0.0L };
-    long double spare[4] = { 0.0L, 0.0L, 0.0L, 0.0L };
-    struct dj_internal_complex_part_ldbl r[4] =
-        { { { 0.0L, 0.0L }, 0 },
-          { { 0.0L, 0.0L }, 0 },
-          { { 0.0L, 0.0L }, 0 },
-          { { 0.0L, 0.0L }, 0 } };
+    dj_internal_math_work a[4]     = { 0.0, 0.0, 0.0, 0.0 };
+    dj_internal_math_work b[4]     = { 0.0, 0.0, 0.0, 0.0 };
+    dj_internal_math_work spare[4] = { 0.0, 0.0, 0.0, 0.0 };
+    struct D_INTERNAL_MATH_WORK(dj_internal_complex_part) r[4] =
+        { { { 0.0, 0.0 }, 0 },
+          { { 0.0, 0.0 }, 0 },
+          { { 0.0, 0.0 }, 0 },
+          { { 0.0, 0.0 }, 0 } };
 
     d_internal_quaternion_widen_dbl(a, _a, 4u);
     d_internal_quaternion_widen_dbl(b, _b, 4u);
-    d_internal_quaternion_nlerp_ldbl(r, spare, a, b, (long double)_t);
+    D_INTERNAL_MATH_WORK(
+        d_internal_quaternion_nlerp)(r, spare, a, b, (dj_internal_math_work)_t);
     d_internal_quaternion_settled_dbl(_out, r, spare, 4u,
                                       D_INTERNAL_QUATERNION_BIG_NLERP, a, b,
-                                      (long double)_t);
+                                      (dj_internal_math_work)_t);
 
     return;
 }
@@ -1739,9 +1949,9 @@ d_quaternion_nlerp_dbl(
 // d_internal_quaternion_slerp_pure_dbl
 //   _out = the spherical linear interpolation from _a (t = 0) to _b (t = 1),
 // both unit quaternions, along the shorter arc at a constant speed
-// (d_internal_quaternion_slerp_ldbl), each part rounded once: the angle from
-// atan2 of the chords, accurate near 0, and a at t = 0, b or -b at t = 1,
-// exactly. A NaN or infinite part, of t too, gives NaNs.
+// (D_INTERNAL_MATH_WORK(d_internal_quaternion_slerp)), each part rounded once:
+// the angle from atan2 of the chords, accurate near 0, and a at t = 0, b or -b
+// at t = 1, exactly. A NaN or infinite part, of t too, gives NaNs.
 D_MATH_FN_KERNEL void
 d_internal_quaternion_slerp_pure_dbl(
     double*       _out,
@@ -1750,30 +1960,83 @@ d_internal_quaternion_slerp_pure_dbl(
     double        _t
 )
 {
-    long double a[4] = { 0.0L, 0.0L, 0.0L, 0.0L };
-    long double b[4] = { 0.0L, 0.0L, 0.0L, 0.0L };
-    long double spare[4] = { 0.0L, 0.0L, 0.0L, 0.0L };
-    struct dj_internal_complex_part_ldbl r[4] =
-        { { { 0.0L, 0.0L }, 0 },
-          { { 0.0L, 0.0L }, 0 },
-          { { 0.0L, 0.0L }, 0 },
-          { { 0.0L, 0.0L }, 0 } };
+    dj_internal_math_work a[4]     = { 0.0, 0.0, 0.0, 0.0 };
+    dj_internal_math_work b[4]     = { 0.0, 0.0, 0.0, 0.0 };
+    dj_internal_math_work spare[4] = { 0.0, 0.0, 0.0, 0.0 };
+    struct D_INTERNAL_MATH_WORK(dj_internal_complex_part) r[4] =
+        { { { 0.0, 0.0 }, 0 },
+          { { 0.0, 0.0 }, 0 },
+          { { 0.0, 0.0 }, 0 },
+          { { 0.0, 0.0 }, 0 } };
 
     d_internal_quaternion_widen_dbl(a, _a, 4u);
     d_internal_quaternion_widen_dbl(b, _b, 4u);
-    d_internal_quaternion_slerp_ldbl(r, spare, a, b, (long double)_t);
+    D_INTERNAL_MATH_WORK(
+        d_internal_quaternion_slerp)(r, spare, a, b, (dj_internal_math_work)_t);
     d_internal_quaternion_settled_dbl(_out, r, spare, 4u,
                                       D_INTERNAL_QUATERNION_BIG_SLERP, a, b,
-                                      (long double)_t);
+                                      (dj_internal_math_work)_t);
 
     return;
+}
+
+// d_internal_quaternion_slerp_plain_dbl
+//   whether slerp's library body serves _a, _b and _t: each part at most a
+// quarter of the largest value, so that no chord passes it, and none a NaN; and
+// _t in [0, 1], as what the angle's rounding costs grows with it.
+D_INLINE bool
+d_internal_quaternion_slerp_plain_dbl(
+    const double* _a,
+    const double* _b,
+    double        _t
+)
+{
+    const double most = DBL_MAX / (double)4;
+    size_t       i    = 0u;
+
+    for (i = 0u; i < 4u; ++i)
+    {
+        if (!( (d_internal_complex_abs_dbl(_a[i]) <= most) &&
+               (d_internal_complex_abs_dbl(_b[i]) <= most) ))
+        {
+            return false;
+        }
+    }
+
+    return (_t >= (double)0) && (_t <= (double)1);
+}
+
+// d_internal_quaternion_opposed_dbl
+//   whether _a . _b < 0, each part finite: by vector.h's dot product, but where
+// it is little enough to have lost digits, or its sign, below the normal
+// numbers, by the kernel's
+// (D_INTERNAL_MATH_WORK(d_internal_quaternion_dot_sign)).
+D_INLINE bool
+d_internal_quaternion_opposed_dbl(
+    const double* _a,
+    const double* _b
+)
+{
+    const double          d    = d_vector_dot_dbl(_a, _b, 4u);
+    dj_internal_math_work a[4] = { 0.0, 0.0, 0.0, 0.0 };
+    dj_internal_math_work b[4] = { 0.0, 0.0, 0.0, 0.0 };
+
+    if (d_internal_complex_abs_dbl(d) >= (DBL_MIN / DBL_EPSILON))
+    {
+        return (d < (double)0);
+    }
+
+    d_internal_quaternion_widen_dbl(a, _a, 4u);
+    d_internal_quaternion_widen_dbl(b, _b, 4u);
+
+    return (D_INTERNAL_MATH_WORK(d_internal_quaternion_dot_sign)(a, b) < 0.0);
 }
 
 // d_internal_quaternion_slerp_lib_dbl
 //   the same algorithm in the family's type on the C library's: theta = 2
 // atan2(|a - b|, |a + b|) by vector.h's scaled norms, the sines the library's,
-// each part the sum of the two products; NaNs where the arithmetic gives
-// them.
+// each part the sum of the two products; ours where those do not serve
+// (slerp_plain, above).
 D_INLINE void
 d_internal_quaternion_slerp_lib_dbl(
     double*       _out,
@@ -1787,9 +2050,17 @@ d_internal_quaternion_slerp_lib_dbl(
     double       b[4]    = { zero, zero, zero, zero };
     double       diff[4] = { zero, zero, zero, zero };
     double       sum[4]  = { zero, zero, zero, zero };
-    const double d       = d_vector_dot_dbl(_a, _b, 4u);
-    const double flip    = (d < zero) ? -one : one;
-    size_t    i       = 0u;
+    double       flip    = one;
+    size_t       i       = 0u;
+
+    if (!d_internal_quaternion_slerp_plain_dbl(_a, _b, _t))
+    {
+        d_internal_quaternion_slerp_pure_dbl(_out, _a, _b, _t);
+
+        return;
+    }
+
+    flip = d_internal_quaternion_opposed_dbl(_a, _b) ? -one : one;
 
     // the shorter arc's end, and the chords to it and through it
     for (i = 0u; i < 4u; ++i)
@@ -1875,13 +2146,13 @@ d_internal_quaternion_exp_pure_dbl(
     const double* _q
 )
 {
-    long double q[4]     = { 0.0L, 0.0L, 0.0L, 0.0L };
-    long double spare[4] = { 0.0L, 0.0L, 0.0L, 0.0L };
-    struct dj_internal_complex_part_ldbl r[4] =
-        { { { 0.0L, 0.0L }, 0 },
-          { { 0.0L, 0.0L }, 0 },
-          { { 0.0L, 0.0L }, 0 },
-          { { 0.0L, 0.0L }, 0 } };
+    dj_internal_math_work q[4]     = { 0.0, 0.0, 0.0, 0.0 };
+    dj_internal_math_work spare[4] = { 0.0, 0.0, 0.0, 0.0 };
+    struct D_INTERNAL_MATH_WORK(dj_internal_complex_part) r[4] =
+        { { { 0.0, 0.0 }, 0 },
+          { { 0.0, 0.0 }, 0 },
+          { { 0.0, 0.0 }, 0 },
+          { { 0.0, 0.0 }, 0 } };
 
     // along im alone: the complex function
     if ( (_q[1] == (double)0) &&
@@ -1901,17 +2172,17 @@ d_internal_quaternion_exp_pure_dbl(
     d_internal_quaternion_widen_dbl(q, _q, 4u);
 
     // a NaN: NaNs
-    if ( (d_internal_quaternion_has_nan_ldbl(q, 4u)) )
+    if ( (D_INTERNAL_MATH_WORK(d_internal_quaternion_has_nan)(q, 4u)) )
     {
         d_internal_quaternion_nans_dbl(_out, 4u);
 
         return;
     }
 
-    d_internal_quaternion_exp_ldbl(r, spare, q);
+    D_INTERNAL_MATH_WORK(d_internal_quaternion_exp)(r, spare, q);
     d_internal_quaternion_settled_dbl(_out, r, spare, 4u,
                                       D_INTERNAL_QUATERNION_BIG_EXP, q, q,
-                                      0.0L);
+                                      0.0);
 
     return;
 }
@@ -1922,8 +2193,8 @@ d_internal_quaternion_exp_lib_dbl(
     const double* _q
 )
 {
-    double    r[4] = { (double)0, (double)0,
-                    (double)0, (double)0 };
+    double r[4] = { (double)0, (double)0,
+                 (double)0, (double)0 };
     size_t i    = 0u;
 
     // along im alone: the complex function
@@ -1952,14 +2223,34 @@ d_internal_quaternion_exp_lib_dbl(
     {
         const struct dj_internal_quaternion_plain_plane_dbl p =
             d_internal_quaternion_plain_plane_of_dbl(_q);
-        const struct dj_complex_dbl c = d_complex_exp_dbl(
-            d_complex_make_dbl(p.w, p.r));
+
+        const double rest = d_internal_quaternion_plain_rest_dbl(p, _q);
+        const struct dj_complex_dbl turn =
+            d_internal_quaternion_exp_turn_dbl(p, rest);
+        const struct dj_complex_dbl c = d_internal_quaternion_turned_dbl(
+            d_complex_exp_dbl(d_complex_make_dbl(p.w, p.r)),
+            turn, rest);
+
+        // |v| past the range or below the normal numbers, its rest more than
+        // the first order gives, or a value past the range, whose part along u
+        // may be in it: ours
+        if ( (!p.ordinary)                                   ||
+             (!d_internal_quaternion_turn_little_dbl(turn))  ||
+             ( (!d_internal_complex_finite_dbl(c))              &&
+               (d_internal_complex_finite_dbl(
+                    d_complex_make_dbl(p.w, p.r))) ) )
+        {
+            d_internal_quaternion_exp_pure_dbl(_out, _q);
+
+            return;
+        }
 
         // the imaginary part along u
         for (i = 0u; i < 3u; ++i)
         {
             r[i] = d_internal_quaternion_part_along_dbl(p.u[i], c.part[1]);
         }
+
         r[3] = c.part[0];
     }
 
@@ -2007,13 +2298,13 @@ d_internal_quaternion_log_pure_dbl(
     const double* _q
 )
 {
-    long double q[4]     = { 0.0L, 0.0L, 0.0L, 0.0L };
-    long double spare[4] = { 0.0L, 0.0L, 0.0L, 0.0L };
-    struct dj_internal_complex_part_ldbl r[4] =
-        { { { 0.0L, 0.0L }, 0 },
-          { { 0.0L, 0.0L }, 0 },
-          { { 0.0L, 0.0L }, 0 },
-          { { 0.0L, 0.0L }, 0 } };
+    dj_internal_math_work q[4]     = { 0.0, 0.0, 0.0, 0.0 };
+    dj_internal_math_work spare[4] = { 0.0, 0.0, 0.0, 0.0 };
+    struct D_INTERNAL_MATH_WORK(dj_internal_complex_part) r[4] =
+        { { { 0.0, 0.0 }, 0 },
+          { { 0.0, 0.0 }, 0 },
+          { { 0.0, 0.0 }, 0 },
+          { { 0.0, 0.0 }, 0 } };
 
     // along im alone: the complex function
     if ( (_q[1] == (double)0) &&
@@ -2033,17 +2324,17 @@ d_internal_quaternion_log_pure_dbl(
     d_internal_quaternion_widen_dbl(q, _q, 4u);
 
     // a NaN: NaNs
-    if ( (d_internal_quaternion_has_nan_ldbl(q, 4u)) )
+    if ( (D_INTERNAL_MATH_WORK(d_internal_quaternion_has_nan)(q, 4u)) )
     {
         d_internal_quaternion_nans_dbl(_out, 4u);
 
         return;
     }
 
-    d_internal_quaternion_log_ldbl(r, spare, q);
+    D_INTERNAL_MATH_WORK(d_internal_quaternion_log)(r, spare, q);
     d_internal_quaternion_settled_dbl(_out, r, spare, 4u,
                                       D_INTERNAL_QUATERNION_BIG_LOG, q, q,
-                                      0.0L);
+                                      0.0);
 
     return;
 }
@@ -2054,8 +2345,8 @@ d_internal_quaternion_log_lib_dbl(
     const double* _q
 )
 {
-    double    r[4] = { (double)0, (double)0,
-                    (double)0, (double)0 };
+    double r[4] = { (double)0, (double)0,
+                 (double)0, (double)0 };
     size_t i    = 0u;
 
     // along im alone: the complex function
@@ -2084,30 +2375,42 @@ d_internal_quaternion_log_lib_dbl(
     {
         const struct dj_internal_quaternion_plain_plane_dbl p =
             d_internal_quaternion_plain_plane_of_dbl(_q);
-        const struct dj_complex_dbl c = d_complex_log_dbl(
-            d_complex_make_dbl(p.w, p.r));
 
-        const double tiny =
-            d_internal_math_pow2_dbl(-((DBL_MANT_DIG / 2) + 2));
+        // |v| past the range or below the normal numbers: ours
+        if (!p.ordinary)
+        {
+            d_internal_quaternion_log_pure_dbl(_out, _q);
 
-        // r far below w > 0: v / w, atan2(r, w) / r being 1 / w
-        if ( (p.w > (double)0)                      &&
-             (!d_internal_complex_is_inf_dbl(p.w))  &&
-             (p.r < (p.w * tiny)) )
-        {
-            for (i = 0u; i < 3u; ++i)
-            {
-                r[i] = _q[i] / _q[3];
-            }
+            return;
         }
-        else
+
         {
-            for (i = 0u; i < 3u; ++i)
+            const struct dj_complex_dbl c = d_complex_log_dbl(
+                d_complex_make_dbl(p.w, p.r));
+            const double tiny =
+                d_internal_math_pow2_dbl(-((DBL_MANT_DIG / 2) + 2));
+
+            // r far below w > 0: v / w, atan2(r, w) / r being 1 / w
+            if ( (p.w > (double)0)                      &&
+                 (!d_internal_complex_is_inf_dbl(p.w))  &&
+                 (p.r < (p.w * tiny)) )
             {
-                r[i] = d_internal_quaternion_part_along_dbl(p.u[i], c.part[1]);
+                for (i = 0u; i < 3u; ++i)
+                {
+                    r[i] = _q[i] / _q[3];
+                }
             }
+            else
+            {
+                for (i = 0u; i < 3u; ++i)
+                {
+                    r[i] =
+                        d_internal_quaternion_part_along_dbl(p.u[i], c.part[1]);
+                }
+            }
+
+            r[3] = c.part[0];
         }
-        r[3] = c.part[0];
     }
 
     // the parts, after every read of _q
@@ -2154,13 +2457,13 @@ d_internal_quaternion_sqrt_pure_dbl(
     const double* _q
 )
 {
-    long double q[4]     = { 0.0L, 0.0L, 0.0L, 0.0L };
-    long double spare[4] = { 0.0L, 0.0L, 0.0L, 0.0L };
-    struct dj_internal_complex_part_ldbl r[4] =
-        { { { 0.0L, 0.0L }, 0 },
-          { { 0.0L, 0.0L }, 0 },
-          { { 0.0L, 0.0L }, 0 },
-          { { 0.0L, 0.0L }, 0 } };
+    dj_internal_math_work q[4]     = { 0.0, 0.0, 0.0, 0.0 };
+    dj_internal_math_work spare[4] = { 0.0, 0.0, 0.0, 0.0 };
+    struct D_INTERNAL_MATH_WORK(dj_internal_complex_part) r[4] =
+        { { { 0.0, 0.0 }, 0 },
+          { { 0.0, 0.0 }, 0 },
+          { { 0.0, 0.0 }, 0 },
+          { { 0.0, 0.0 }, 0 } };
 
     // along im alone: the complex function
     if ( (_q[1] == (double)0) &&
@@ -2180,17 +2483,17 @@ d_internal_quaternion_sqrt_pure_dbl(
     d_internal_quaternion_widen_dbl(q, _q, 4u);
 
     // a NaN: NaNs
-    if ( (d_internal_quaternion_has_nan_ldbl(q, 4u)) )
+    if ( (D_INTERNAL_MATH_WORK(d_internal_quaternion_has_nan)(q, 4u)) )
     {
         d_internal_quaternion_nans_dbl(_out, 4u);
 
         return;
     }
 
-    d_internal_quaternion_sqrt_ldbl(r, spare, q);
+    D_INTERNAL_MATH_WORK(d_internal_quaternion_sqrt)(r, spare, q);
     d_internal_quaternion_settled_dbl(_out, r, spare, 4u,
                                       D_INTERNAL_QUATERNION_BIG_SQRT, q, q,
-                                      0.0L);
+                                      0.0);
 
     return;
 }
@@ -2201,8 +2504,8 @@ d_internal_quaternion_sqrt_lib_dbl(
     const double* _q
 )
 {
-    double    r[4] = { (double)0, (double)0,
-                    (double)0, (double)0 };
+    double r[4] = { (double)0, (double)0,
+                 (double)0, (double)0 };
     size_t i    = 0u;
 
     // along im alone: the complex function
@@ -2231,30 +2534,43 @@ d_internal_quaternion_sqrt_lib_dbl(
     {
         const struct dj_internal_quaternion_plain_plane_dbl p =
             d_internal_quaternion_plain_plane_of_dbl(_q);
-        const struct dj_complex_dbl c = d_complex_sqrt_dbl(
-            d_complex_make_dbl(p.w, p.r));
 
-        // the real part the larger, q finite: v / (2 Re), as 2 Re Im = r
-        if ( (!d_internal_complex_is_inf_dbl(p.r))  &&
-             (!d_internal_complex_is_inf_dbl(p.w))  &&
-             (c.part[0] >= c.part[1])               &&
-             (c.part[0] > (double)0) )
+        // |v| past the range or below the normal numbers: ours
+        if (!p.ordinary)
         {
-            const double twice = (double)2 * c.part[0];
+            d_internal_quaternion_sqrt_pure_dbl(_out, _q);
 
-            for (i = 0u; i < 3u; ++i)
-            {
-                r[i] = _q[i] / twice;
-            }
+            return;
         }
-        else
+
         {
-            for (i = 0u; i < 3u; ++i)
+            const struct dj_complex_dbl c = d_complex_sqrt_dbl(
+                d_complex_make_dbl(p.w, p.r));
+
+            // the real part the larger, q finite: v / (2 Re), as 2 Re Im = r
+            if ( (!d_internal_complex_is_inf_dbl(p.r))  &&
+                 (!d_internal_complex_is_inf_dbl(p.w))  &&
+                 (c.part[0] >= c.part[1])               &&
+                 (c.part[0] > (double)0) )
             {
-                r[i] = d_internal_quaternion_part_along_dbl(p.u[i], c.part[1]);
+                const double twice = (double)2 * c.part[0];
+
+                for (i = 0u; i < 3u; ++i)
+                {
+                    r[i] = _q[i] / twice;
+                }
             }
+            else
+            {
+                for (i = 0u; i < 3u; ++i)
+                {
+                    r[i] =
+                        d_internal_quaternion_part_along_dbl(p.u[i], c.part[1]);
+                }
+            }
+
+            r[3] = c.part[0];
         }
-        r[3] = c.part[0];
     }
 
     // the parts, after every read of _q
@@ -2302,13 +2618,13 @@ d_internal_quaternion_pow_pure_dbl(
     double        _p
 )
 {
-    long double q[4]     = { 0.0L, 0.0L, 0.0L, 0.0L };
-    long double spare[4] = { 0.0L, 0.0L, 0.0L, 0.0L };
-    struct dj_internal_complex_part_ldbl r[4] =
-        { { { 0.0L, 0.0L }, 0 },
-          { { 0.0L, 0.0L }, 0 },
-          { { 0.0L, 0.0L }, 0 },
-          { { 0.0L, 0.0L }, 0 } };
+    dj_internal_math_work q[4]     = { 0.0, 0.0, 0.0, 0.0 };
+    dj_internal_math_work spare[4] = { 0.0, 0.0, 0.0, 0.0 };
+    struct D_INTERNAL_MATH_WORK(dj_internal_complex_part) r[4] =
+        { { { 0.0, 0.0 }, 0 },
+          { { 0.0, 0.0 }, 0 },
+          { { 0.0, 0.0 }, 0 },
+          { { 0.0, 0.0 }, 0 } };
 
     // along im alone: the complex function
     if ( (_q[1] == (double)0) &&
@@ -2329,7 +2645,7 @@ d_internal_quaternion_pow_pure_dbl(
     d_internal_quaternion_widen_dbl(q, _q, 4u);
 
     // a NaN: NaNs
-    if ( (d_internal_quaternion_has_nan_ldbl(q, 4u)) ||
+    if ( (D_INTERNAL_MATH_WORK(d_internal_quaternion_has_nan)(q, 4u)) ||
          (_p != _p) )
     {
         d_internal_quaternion_nans_dbl(_out, 4u);
@@ -2337,10 +2653,11 @@ d_internal_quaternion_pow_pure_dbl(
         return;
     }
 
-    d_internal_quaternion_pow_ldbl(r, spare, q, (long double)_p);
+    D_INTERNAL_MATH_WORK(d_internal_quaternion_pow)(r, spare, q,
+                                                    (dj_internal_math_work)_p);
     d_internal_quaternion_settled_dbl(_out, r, spare, 4u,
                                       D_INTERNAL_QUATERNION_BIG_POW, q, q,
-                                      (long double)_p);
+                                      (dj_internal_math_work)_p);
 
     return;
 }
@@ -2352,8 +2669,8 @@ d_internal_quaternion_pow_lib_dbl(
     double        _p
 )
 {
-    double    r[4] = { (double)0, (double)0,
-                    (double)0, (double)0 };
+    double r[4] = { (double)0, (double)0,
+                 (double)0, (double)0 };
     size_t i    = 0u;
 
     // along im alone: the complex function
@@ -2384,15 +2701,35 @@ d_internal_quaternion_pow_lib_dbl(
     {
         const struct dj_internal_quaternion_plain_plane_dbl p =
             d_internal_quaternion_plain_plane_of_dbl(_q);
-        const struct dj_complex_dbl c = d_complex_pow_dbl(
-            d_complex_make_dbl(p.w, p.r),
-            d_complex_make_dbl(_p, (double)0));
+
+        const double rest = d_internal_quaternion_plain_rest_dbl(p, _q);
+        const struct dj_complex_dbl turn =
+            d_internal_quaternion_pow_turn_dbl(p, rest, _p);
+        const struct dj_complex_dbl c = d_internal_quaternion_turned_dbl(
+            d_complex_pow_dbl(d_complex_make_dbl(p.w, p.r),
+                              d_complex_make_dbl(_p, (double)0)),
+            turn, rest);
+
+        // |v| past the range or below the normal numbers, its rest more than
+        // the first order gives, or a value past the range, whose part along u
+        // may be in it: ours
+        if ( (!p.ordinary)                                   ||
+             (!d_internal_quaternion_turn_little_dbl(turn))  ||
+             ( (!d_internal_complex_finite_dbl(c))              &&
+               (d_internal_complex_finite_dbl(
+                    d_complex_make_dbl(p.w, p.r))) ) )
+        {
+            d_internal_quaternion_pow_pure_dbl(_out, _q, _p);
+
+            return;
+        }
 
         // the imaginary part along u
         for (i = 0u; i < 3u; ++i)
         {
             r[i] = d_internal_quaternion_part_along_dbl(p.u[i], c.part[1]);
         }
+
         r[3] = c.part[0];
     }
 

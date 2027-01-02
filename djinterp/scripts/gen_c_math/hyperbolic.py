@@ -3,23 +3,26 @@
 One module of scripts/gen_c_math_float.py, which runs them all; see it."""
 
 from .common import (FAMILIES, banner, instantiate, overload_section)
+from .in_double import (kernels_in_double)
 
 
 # -----------------------------------------------------------------------------
 # hyperbolic.h
 # -----------------------------------------------------------------------------
-# As tangent.h's: one kernel, written once in long double on exponential.h's
-# and elementary.h's, and every family rounding its pairs once.
+# As tangent.h's: one kernel, written once in long double, on exponential.h's
+# and elementary.h's, and in double by the same text (S833), and every family
+# rounding its pairs once.
 
 HYPERBOLIC_KERNELS = r"""
 //==============================================================================
-// 1.  THE KERNELS (long double)
+// 1.  THE KERNELS (long double and double)
 //==============================================================================
-// Every family's hyperbolic functions and their inverses are computed here, in
-// long double, as exact pairs - elementary.h's (its section 1.1) - and
-// rounded once by the family: a float or double result is the kernel's value
-// rounded once more, a long double result is the kernel's value. Nothing
-// depends on long double's format beyond <float.h>.
+// Every family's hyperbolic functions and their inverses are computed here,
+// as exact pairs - elementary.h's (its section 1.1) - and rounded once by the
+// family: long double's in long double, and float's and double's by the same
+// text in double, in the sections from 1.3 on, or in long double too where
+// the target evaluates double wider (math_common.h, section 4.3; S833).
+// Nothing depends on a format beyond <float.h>.
 
 
 // 1.1    The hyperbolic sine and cosine
@@ -676,10 +679,12 @@ HYPERBOLIC_HEAD = r"""
 /*
 TABLE OF CONTENTS
 =================
-1.  THE KERNELS (long double)
-    -------------------------
+1.  THE KERNELS (long double and double)
+    ------------------------------------
     1.  The hyperbolic sine and cosine
     2.  The inverse hyperbolic functions
+    3.  The hyperbolic sine and cosine, in double
+    4.  The inverse hyperbolic functions, in double
 2.  THE FLOAT FAMILY (_f)
     ---------------------
     1.  Internal helpers
@@ -762,22 +767,23 @@ def hyperbolic():
         "  Each function has one name and two bodies, as in elementary.h. The",
         "pure one is pure arithmetic, so the same text is a constant expression",
         "from C++14; the library one calls the C library (std:: in C++), fast at",
-        "run time. The pure bodies are computed once, in long double, as exact",
-        "pairs - near 0 by their series, further out from exponential.h's",
+        "run time. The pure bodies are computed as exact pairs, float's and",
+        "double's of doubles and long double's of long doubles, by one text",
+        "(S833) - near 0 by their series, further out from exponential.h's",
         "kernels, the inverses from its logarithms - and rounded once to the",
-        "family, or, where the pair, good to some 2^-(P + 26) of itself, P long",
-        "double's precision, leaves in doubt which of two values is the nearer,",
+        "family, or, where the pair, good to some 2^-(P + 26) of itself, P that",
+        "type's precision, leaves in doubt which of two values is the nearer,",
         "worked out again in 256 bits (precision/big_functions.h): so each is the",
         "correctly rounded value, the same bits whatever long double is, MSVC's",
         "double or a quad's 113 bits (S811, S816). The library's need not be so",
-        "close -",
-        "glibc's are up to three ulps from these - and so the two bodies can",
-        "differ in their last bits. C++ before C++11 has no asinh, acosh or",
+        "close - glibc's are up to three ulps from these - and so the two bodies",
+        "can differ in their last bits. C++ before C++11 has no asinh, acosh or",
         "atanh, and there their library bodies are the pure ones.",
     ]
-    text = banner("hyperbolic.h", lines, "2026.10.09", "2026.12.26")
+    text = banner("hyperbolic.h", lines, "2026.10.09", "2026.12.27")
     text += "\n" + HYPERBOLIC_HEAD
     text += HYPERBOLIC_KERNELS
+    text += kernels_in_double(HYPERBOLIC_KERNELS, 2)
     for i, (suffix, ctype, prefix, prose) in enumerate(FAMILIES):
         upper = prose.upper()
         body = HYPERBOLIC_TEMPLATE.replace("@SECTION@", str(i + 2)).replace("@UPPER@", upper)
@@ -787,7 +793,7 @@ def hyperbolic():
         body = body.replace("@CASINH@", {"float": "asinhf", "double": "asinh", "long double": "asinhl"}[ctype])
         body = body.replace("@CACOSH@", {"float": "acoshf", "double": "acosh", "long double": "acoshl"}[ctype])
         body = body.replace("@CATANH@", {"float": "atanhf", "double": "atanh", "long double": "atanhl"}[ctype])
-        text += instantiate(body, suffix, ctype, prefix, prose)
+        text += instantiate(body, suffix, ctype, prefix, prose, True)
     text += overload_section("5.  ONE NAME FOR EVERY FAMILY (C++)", HYPERBOLIC_OVERLOADS)
     text += HYPERBOLIC_TAIL
     return text

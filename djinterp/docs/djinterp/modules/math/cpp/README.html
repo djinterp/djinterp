@@ -773,11 +773,11 @@ must inline, as it is told the other two's outside testing builds, so a
 call through the table builds at every optimization level, gcc's
 <code>-Og</code> included (chunk 26).</li>
 <li><code>D_MATH_FN_KERNEL</code>: a large kernel of pure arithmetic
-that many functions share, as <code>complex_number.h</code>'s long
-double kernels serve its three families: <code>constexpr</code> from
-C++14, as <code>D_CONSTEXPR_CPP14_INLINE</code> is, but never forced
-inline, so that a translation unit compiles it once however many callers
-it has (chunk 37).</li>
+that many functions share, as <code>complex_number.h</code>'s kernels
+serve its three families: <code>constexpr</code> from C++14, as
+<code>D_CONSTEXPR_CPP14_INLINE</code> is, but never forced inline, so
+that a translation unit compiles it once however many callers it has
+(chunk 37).</li>
 <li><code>D_MATH_FN_KERNEL_RT</code>: such a kernel that calls the C
 library, so never <code>constexpr</code>: the eigenvalue paths' library
 bodies (chunk 38).</li>
@@ -1246,27 +1246,28 @@ once: a product's parts by exact products, a quotient by the conjugate
 over the squared modulus and a residual's step, each part within a step
 of the correctly rounded one (S281), a zero part of the sign the
 textbook formula gives it, a quotient's as a product's (S382). The
-<code>_c</code> forms are one long double kernel for the three families,
-compiled once in a unit (<code>D_MATH_FN_KERNEL</code>, S282); the plain
-forms the same algorithms in each family's type on the C library's real
-functions, but for the plain <code>pow</code>'s general case, the
-<code>_c</code> kernel's (S283). The values at the cuts, the zeros, the
-infinities and the NaNs are C99's Annex G's, as C17 corrects them
-(S284), and in C a value converts to and from <code>_Complex</code>
-(S285). Where a target evaluates float and double wider than their
-types, as a 32-bit x87 does, their exact steps are taken in long double
-(S287). The real functions it needs, <code>log1p</code> and
-<code>expm1</code> in <code>exponential.h</code>, <code>asinh</code>,
-<code>acosh</code> and <code>atanh</code> in <code>hyperbolic.h</code>,
-are the core's too, in every family and both forms, their long double
-kernels and exp's within 0.53 of an ulp (S286). Each function's bound in
-steps is in the header's banner, and
+<code>_c</code> forms are one kernel for the three families, compiled
+once in a unit (<code>D_MATH_FN_KERNEL</code>, S282), and since chunk
+115 once more in <code>double</code>, which <code>float</code> and
+<code>double</code> take (S833); the plain forms the same algorithms in
+each family's type on the C library's real functions, but for the plain
+<code>pow</code>'s general case, the <code>_c</code> kernel's (S283).
+The values at the cuts, the zeros, the infinities and the NaNs are C99's
+Annex G's, as C17 corrects them (S284), and in C a value converts to and
+from <code>_Complex</code> (S285). Where a target evaluates float and
+double wider than their types, as a 32-bit x87 does, their exact steps
+are taken in long double (S287). The real functions it needs,
+<code>log1p</code> and <code>expm1</code> in <code>exponential.h</code>,
+<code>asinh</code>, <code>acosh</code> and <code>atanh</code> in
+<code>hyperbolic.h</code>, are the core's too, in every family and both
+forms, their long double kernels and exp's within 0.53 of an ulp (S286).
+Each function's bound in steps is in the header's banner, and
 <code>tests/djinterp/modules/math/c/t_complex.c</code> checks them
 against references made by mpmath, kept beside it (S288). Chunk 42 adds
 the five C99 has only for real arguments, <code>exp2</code>,
 <code>log2</code>, <code>log10</code>, <code>log1p</code> and
-<code>expm1</code> of a complex number: each one long double kernel of
-pure arithmetic, its parts carried as pairs to past twice the value's
+<code>expm1</code> of a complex number: each one kernel of pure
+arithmetic, its parts carried as pairs to past twice the value's
 precision and rounded once, and both forms of every family that kernel
 rounded to the family, as standard C's library has none of them to be
 faster with, glibc and the UCRT giving <code>clog10</code> alone (S342);
@@ -1467,17 +1468,17 @@ against references mpmath computes,
 <code>math_tests_expr_cmatrix_refs.h</code>.</p>
 <p><strong>Whole powers in pairs.</strong> Chunk 45 (S370, as S368
 recommended). <code>complex_number.h</code>'s whole powers, z^n for n
-from -2^30 to 2^30, are repeated squaring carried in long double's
-pairs, each product's parts exact sums of exact products, the result
-scaled by a power of two and rounded once: the <code>_c</code> kernel's
-to each family, and the plain forms by the same kernel, bit for bit, as
-no C library has a faster whole power to lean on. A power exact in twice
-long double's precision comes exactly; each part is within a step of the
-part correctly rounded where it is at least |n| 2^(4 - P) of the larger
-part, P long double's precision, and below that, where it may cancel
-past what the pairs carry, within |n| 2^(3 - 2P) of the larger part, so
-a part that cancels is no longer some steps of the larger part off, as
-chunk 44's references found. <code>quaternion.h</code>'s
+from -2^30 to 2^30, are repeated squaring carried in pairs of the
+kernel's type, each product's parts exact sums of exact products, the
+result scaled by a power of two and rounded once: the <code>_c</code>
+kernel's to each family, and the plain forms by the same kernel, bit for
+bit, as no C library has a faster whole power to lean on. A power exact
+in twice long double's precision comes exactly; each part is within a
+step of the part correctly rounded where it is at least |n| 2^(4 - P) of
+the larger part, P long double's precision, and below that, where it may
+cancel past what the pairs carry, within |n| 2^(3 - 2P) of the larger
+part, so a part that cancels is no longer some steps of the larger part
+off, as chunk 44's references found. <code>quaternion.h</code>'s
 <code>pow_c</code>, whose plane's power it is, is bounded of each part
 again. <code>t_complex.c</code> checks 1,027 powers in the three
 families at points where a part cancels, against
@@ -3100,6 +3101,87 @@ term is simplified, where it was made a number: <code>0 / 0</code> was
 0, and <code>log(0) - log(0)</code>, now <code>0 * log(0)</code>, was 0
 too. What may have a value still drops, <code>x - x</code> to 0
 (S832).</p>
+<p><strong><code>float</code>'s and <code>double</code>'s functions in
+<code>double</code>'s own arithmetic.</strong> Chunk 115 (S833 to S837),
+as the owner ruled on S811. A pure function of either was computed in
+pairs of <code>long double</code>s, which an x87 multiplies slowly. It
+is computed in pairs of <code>double</code>s now, by the same kernels:
+their text is written once, and
+<code>scripts/gen_c_math/in_double.py</code> makes the same of it in
+<code>double</code>. Where a target evaluates <code>double</code> wider,
+a 32-bit x87, the working type stays <code>long double</code>
+(<code>math_common.h</code>, section 4.3). The values are the same, bit
+for bit, and a call takes 0.56 of the time in the mean of 80
+functions:</p>
+<table>
+<thead>
+<tr class="header">
+<th>ns a call</th>
+<th style="text-align: right;">before</th>
+<th style="text-align: right;">now</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>asin</code></td>
+<td style="text-align: right;">588</td>
+<td style="text-align: right;">279</td>
+</tr>
+<tr class="even">
+<td><code>atan2</code></td>
+<td style="text-align: right;">401</td>
+<td style="text-align: right;">199</td>
+</tr>
+<tr class="odd">
+<td><code>sinh</code></td>
+<td style="text-align: right;">442</td>
+<td style="text-align: right;">267</td>
+</tr>
+<tr class="even">
+<td><code>exp</code> of a <code>float</code></td>
+<td style="text-align: right;">254</td>
+<td style="text-align: right;">75</td>
+</tr>
+<tr class="odd">
+<td><code>sin</code> of a <code>float</code></td>
+<td style="text-align: right;">190</td>
+<td style="text-align: right;">88</td>
+</tr>
+<tr class="even">
+<td><code>pow</code> of <code>float</code>s</td>
+<td style="text-align: right;">670</td>
+<td style="text-align: right;">429</td>
+</tr>
+<tr class="odd">
+<td>a complex <code>exp</code></td>
+<td style="text-align: right;">923</td>
+<td style="text-align: right;">451</td>
+</tr>
+<tr class="even">
+<td>a complex <code>pow</code></td>
+<td style="text-align: right;">2,390</td>
+<td style="text-align: right;">1,243</td>
+</tr>
+<tr class="odd">
+<td>a rotation by a quaternion</td>
+<td style="text-align: right;">1,113</td>
+<td style="text-align: right;">364</td>
+</tr>
+<tr class="even">
+<td><code>slerp</code></td>
+<td style="text-align: right;">3,603</td>
+<td style="text-align: right;">1,944</td>
+</tr>
+</tbody>
+</table>
+<p>Each series has as many terms as its type's 53, 64 or 113 bits ask
+(S837). The library form of a quaternion's <code>exp</code>,
+<code>log</code>, <code>sqrt</code>, <code>pow</code>,
+<code>slerp</code> and rotation about an axis, which the plain names
+call, is within 5 steps of the largest part at any argument:
+<code>exp</code> was without a right digit at a vector part of length
+10^16, and <code>slerp</code> took the longer arc near the least numbers
+(S836).</p>
 <p><strong>Decimal text.</strong> <code>decimal.h</code> reads a decimal
 number of any length as the nearest <code>float</code>,
 <code>double</code> or <code>long double</code>, ties to even, whatever

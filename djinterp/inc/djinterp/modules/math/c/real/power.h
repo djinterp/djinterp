@@ -10,24 +10,24 @@
 * pure one is pure arithmetic, so the same text is a constant expression
 * from C++14; the library one calls the C library (std:: in C++), fast at
 * run time. cbrt_pure is correctly rounded, as elementary.h's sqrt_pure is:
-* Newton's iteration in long double, then the family's last bit settled
-* exactly. The library's cube root need not be - glibc's differs from it
-* at about half of all doubles - and C++ before C++11 has none, so that
-* there cbrt's library body is cbrt_pure. The float and long double
-* families' pow_pure is exp(y log x) carried some 18 bits past long double,
-* the exact powers - integer powers, roots' powers, powers of 2 -
-* computed exactly, and worked out again in 256 bits where that leaves in
-* doubt which of two values is the nearer (precision/big_functions.h,
-* S816): correctly rounded. The
-* double family's is correctly rounded in double arithmetic alone, on
-* log's and exp's phases, each with a proven bound, but for pow's
-* hardest cases, which no search has found (section 3.3, S638); its
-* library pow is that one (ruling 12, S640), but where
-* D_CFG_MATH_LIBRARY is 1 or double is evaluated wider than double,
-* where it is the C library's. hypot_pure is correctly rounded, as
-* cbrt_pure is: the root of the squares' sum in long double, its last bit
-* settled by an exact sum, with no overflow or underflow on the way;
-* C++ before C++11 has no hypot either.
+* Newton's iteration, in double for float and double and in long double
+* for long double (S833), then the family's last bit settled exactly. The
+* library's cube root need not be - glibc's differs from it at about half
+* of all doubles - and C++ before C++11 has none, so that there cbrt's
+* library body is cbrt_pure. The float and long double families' pow_pure is
+* exp(y log x) carried some 18 bits past double or long double, the exact
+* powers - integer powers, roots' powers, powers of 2 - computed exactly,
+* and worked out again in 256 bits where that leaves in doubt which of two
+* values is the nearer (precision/big_functions.h, S816): correctly
+* rounded. The double family's is correctly rounded in double arithmetic
+* alone, on log's and exp's phases, each with a proven bound, but for
+* pow's hardest cases, which no search has found (section 3.3, S638); its
+* library pow is that one (ruling 12, S640), but where D_CFG_MATH_LIBRARY
+* is 1 or double is evaluated wider than double, where it is the C
+* library's. hypot_pure is correctly rounded, as cbrt_pure is: the root of the
+* squares' sum in the same type, its last bit settled by an exact sum,
+* with no overflow or underflow on the way; C++ before C++11 has no hypot
+* either.
 *
 *   Its text is in 5 parts, each a header that stands alone, included
 * below in order (S436).
@@ -67,18 +67,22 @@
 * path:      /inc/djinterp/modules/math/c/real/power.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  THE KERNELS (long double)
-    -------------------------
+1.  THE KERNELS (long double and double)
+    ------------------------------------
     1.  The sign of a cube about a midpoint
     2.  The cube root's approximation
     3.  Exact powers
     4.  The root of a sum of two squares
+    5.  The sign of a cube about a midpoint, in double
+    6.  The cube root's approximation, in double
+    7.  Exact powers, in double
+    8.  The root of a sum of two squares, in double
 2.  THE FLOAT FAMILY (_f)
     ---------------------
     1.  Internal helpers

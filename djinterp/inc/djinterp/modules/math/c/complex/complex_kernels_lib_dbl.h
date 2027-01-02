@@ -11,7 +11,7 @@
 *
 * HOW TO USE
 * ----------
-*   Include complex_number.h, which includes its fifteen parts in order; or
+*   Include complex_number.h, which includes its seventeen parts in order; or
 * this part alone, which includes the parts before it whose names it uses.
 *
 * OPTIONS
@@ -26,7 +26,7 @@
 * path:      /inc/djinterp/modules/math/c/complex/complex_kernels_lib_dbl.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef DJINTERP_C_MATH_COMPLEX_KERNELS_LIB_DBL_H
@@ -53,7 +53,6 @@
 // the parts before this one whose names it uses
 #include "./complex_types.h"
 #include "./complex_arith_dbl.h"
-#include "./complex_arith_ldbl.h"
 #include "./complex_kernels_pure.h"
 
 
@@ -185,32 +184,34 @@ d_internal_complex_log_modulus_dbl(
          (lesser < (double)1.0) )
     {
 #if D_MATH_DBL_EVAL_WIDE
-        // the squares and their sums as long double pairs, as the
+        // the squares and their sums as pairs of the working type, as the
         // arithmetic's are where double is evaluated wider (section 2)
-        const struct dj_internal_math_pair_ldbl bb =
-            d_internal_math_product_exact_ldbl((long double)big,
-                                               (long double)big);
-        const struct dj_internal_math_pair_ldbl ss =
-            d_internal_math_product_exact_ldbl((long double)lesser,
-                                               (long double)lesser);
-        const long double m2 = bb.high + (ss.high + ss.low);
+        const struct D_INTERNAL_MATH_WORK(dj_internal_math_pair) bb =
+            D_INTERNAL_MATH_WORK(d_internal_math_product_exact)(
+                (dj_internal_math_work)big, (dj_internal_math_work)big);
+        const struct D_INTERNAL_MATH_WORK(dj_internal_math_pair) ss =
+            D_INTERNAL_MATH_WORK(d_internal_math_product_exact)(
+                (dj_internal_math_work)lesser, (dj_internal_math_work)lesser);
+        const dj_internal_math_work m2 = bb.high + (ss.high + ss.low);
 
-        if ( (m2 >= 0.5L) &&
-             (m2 <= 2.0L) )
+        if ( (m2 >= 0.5) &&
+             (m2 <= 2.0) )
         {
             // each sum exact until the last, as below
-            const struct dj_internal_math_pair_ldbl t1 =
-                d_internal_math_two_sum_ldbl(bb.high, -1.0L);
-            const struct dj_internal_math_pair_ldbl head =
-                d_internal_math_two_sum_ldbl(t1.high, ss.high);
-            const struct dj_internal_math_pair_ldbl upper =
-                d_internal_math_two_sum_ldbl(head.high, t1.low);
-            const struct dj_internal_math_pair_ldbl lower =
-                d_internal_math_two_sum_ldbl(bb.low, ss.low);
-            const struct dj_internal_math_pair_ldbl both =
-                d_internal_math_two_sum_ldbl(upper.high, lower.high);
-            const struct dj_internal_math_pair_ldbl v =
-                d_internal_math_two_sum_ldbl(
+            const struct D_INTERNAL_MATH_WORK(dj_internal_math_pair) t1 =
+                D_INTERNAL_MATH_WORK(d_internal_math_two_sum)(bb.high, -1.0);
+            const struct D_INTERNAL_MATH_WORK(dj_internal_math_pair) head =
+                D_INTERNAL_MATH_WORK(d_internal_math_two_sum)(t1.high, ss.high);
+            const struct D_INTERNAL_MATH_WORK(dj_internal_math_pair) upper =
+                D_INTERNAL_MATH_WORK(
+                    d_internal_math_two_sum)(head.high, t1.low);
+            const struct D_INTERNAL_MATH_WORK(dj_internal_math_pair) lower =
+                D_INTERNAL_MATH_WORK(d_internal_math_two_sum)(bb.low, ss.low);
+            const struct D_INTERNAL_MATH_WORK(dj_internal_math_pair) both =
+                D_INTERNAL_MATH_WORK(d_internal_math_two_sum)(upper.high,
+                                                              lower.high);
+            const struct D_INTERNAL_MATH_WORK(dj_internal_math_pair) v =
+                D_INTERNAL_MATH_WORK(d_internal_math_two_sum)(
                     both.high,
                     both.low + ((head.low + upper.low) + lower.low));
 
@@ -478,16 +479,18 @@ d_internal_complex_pow_general_dbl(
     struct dj_complex_dbl _w
 )
 {
-    const struct dj_complex_ldbl z = d_internal_complex_make_ldbl(
-        (long double)_z.part[0], (long double)_z.part[1]);
-    const struct dj_complex_ldbl w = d_internal_complex_make_ldbl(
-        (long double)_w.part[0], (long double)_w.part[1]);
-    const struct dj_internal_complex_parts_ldbl p =
-        d_internal_complex_pow_general_parts_ldbl(z, w);
+    const struct D_INTERNAL_MATH_WORK(dj_complex) z =
+        D_INTERNAL_MATH_WORK(d_internal_complex_make)(
+        (dj_internal_math_work)_z.part[0], (dj_internal_math_work)_z.part[1]);
+    const struct D_INTERNAL_MATH_WORK(dj_complex) w =
+        D_INTERNAL_MATH_WORK(d_internal_complex_make)(
+        (dj_internal_math_work)_w.part[0], (dj_internal_math_work)_w.part[1]);
+    const struct D_INTERNAL_MATH_WORK(dj_internal_complex_parts) p =
+        D_INTERNAL_MATH_WORK(d_internal_complex_pow_general_parts)(z, w);
 
     return d_internal_complex_parts_settled_dbl(
-        p, d_internal_complex_pow_spare_ldbl(p, 0, z, w),
-        d_internal_complex_pow_spare_ldbl(p, 1, z, w),
+        p, D_INTERNAL_MATH_WORK(d_internal_complex_pow_spare)(p, 0, z, w),
+        D_INTERNAL_MATH_WORK(d_internal_complex_pow_spare)(p, 1, z, w),
         D_INTERNAL_COMPLEX_BIG_POW, z, w);
 }
 
@@ -502,16 +505,17 @@ d_internal_complex_pow_int_dbl(
     int                   _n
 )
 {
-    const struct dj_complex_ldbl z = d_internal_complex_make_ldbl(
-        (long double)_z.part[0], (long double)_z.part[1]);
-    const struct dj_complex_ldbl w = d_internal_complex_make_ldbl(
-        (long double)_n, 0.0L);
-    const struct dj_internal_complex_parts_ldbl p =
-        d_internal_complex_pow_int_parts_ldbl(z, _n);
+    const struct D_INTERNAL_MATH_WORK(dj_complex) z =
+        D_INTERNAL_MATH_WORK(d_internal_complex_make)(
+        (dj_internal_math_work)_z.part[0], (dj_internal_math_work)_z.part[1]);
+    const struct D_INTERNAL_MATH_WORK(dj_complex) w = D_INTERNAL_MATH_WORK(
+        d_internal_complex_make)((dj_internal_math_work)_n, 0.0);
+    const struct D_INTERNAL_MATH_WORK(dj_internal_complex_parts) p =
+        D_INTERNAL_MATH_WORK(d_internal_complex_pow_int_parts)(z, _n);
 
     return d_internal_complex_parts_settled_dbl(
-        p, d_internal_complex_pow_spare_ldbl(p, 0, z, w),
-        d_internal_complex_pow_spare_ldbl(p, 1, z, w),
+        p, D_INTERNAL_MATH_WORK(d_internal_complex_pow_spare)(p, 0, z, w),
+        D_INTERNAL_MATH_WORK(d_internal_complex_pow_spare)(p, 1, z, w),
         D_INTERNAL_COMPLEX_BIG_POW, z, w);
 }
 
@@ -1257,19 +1261,21 @@ d_internal_complex_one_less_squares_dbl(
 )
 {
 #if D_MATH_DBL_EVAL_WIDE
-    // as long double pairs where double is evaluated wider (section 2), the sum
-    // rounded once
-    const struct dj_internal_math_pair_ldbl aa =
-        d_internal_math_product_exact_ldbl((long double)_a, (long double)_a);
-    const struct dj_internal_math_pair_ldbl bb =
-        d_internal_math_product_exact_ldbl((long double)_b, (long double)_b);
-    const struct dj_internal_math_pair_ldbl t1 =
-        d_internal_math_two_sum_ldbl(1.0L, -aa.high);
-    const struct dj_internal_math_pair_ldbl t2 =
-        d_internal_math_two_sum_ldbl(t1.high, -bb.high);
-    const struct dj_internal_math_pair_ldbl v =
-        d_internal_math_two_sum_ldbl(t2.high,
-                                     (t1.low + t2.low) - (aa.low + bb.low));
+    // as pairs of the working type where double is evaluated wider (section 2),
+    // the sum rounded once
+    const struct D_INTERNAL_MATH_WORK(dj_internal_math_pair) aa =
+        D_INTERNAL_MATH_WORK(d_internal_math_product_exact)(
+            (dj_internal_math_work)_a, (dj_internal_math_work)_a);
+    const struct D_INTERNAL_MATH_WORK(dj_internal_math_pair) bb =
+        D_INTERNAL_MATH_WORK(d_internal_math_product_exact)(
+            (dj_internal_math_work)_b, (dj_internal_math_work)_b);
+    const struct D_INTERNAL_MATH_WORK(dj_internal_math_pair) t1 =
+        D_INTERNAL_MATH_WORK(d_internal_math_two_sum)(1.0, -aa.high);
+    const struct D_INTERNAL_MATH_WORK(dj_internal_math_pair) t2 =
+        D_INTERNAL_MATH_WORK(d_internal_math_two_sum)(t1.high, -bb.high);
+    const struct D_INTERNAL_MATH_WORK(dj_internal_math_pair) v =
+        D_INTERNAL_MATH_WORK(d_internal_math_two_sum)(t2.high,
+                                   (t1.low + t2.low) - (aa.low + bb.low));
 
     return d_internal_math_round_pair_dbl(v.high, v.low);
 #else  // D_MATH_DBL_EVAL_WIDE

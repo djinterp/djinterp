@@ -24,14 +24,14 @@
 *
 *   C99's 22 functions: real, imag, conj and proj, exact, once, with the
 * arithmetic; the other 18 with two bodies, as every real function in the
-* core: the pure body a constant expression from C++14, one long double
-* kernel of pure arithmetic shared by the three families
-* (D_MATH_FN_KERNEL), each of its parts a pair of long doubles and a power
-* of 2, rounded once to the family, or where that leaves a doubt worked out
-* in 256 bits (S811, S816) - or, where the argument lies on
-* an axis and a part of the value is a real function's, the family's own
-* real function; the library body the same algorithms in the family's own
-* type on the C library's real functions, fast. The algorithms are the
+* core: the pure body a constant expression from C++14, one kernel of pure
+* arithmetic, in double for float and double and in long double for long
+* double (math_common.h, section 4.3; S833), each of its parts a pair and
+* a power of 2, rounded once to the family, or where that leaves a doubt
+* worked out in 256 bits (S811, S816) - or, where the argument lies on an
+* axis and a part of the value is a real function's, the family's own real
+* function; the library body the same algorithms in the family's own type
+* on the C library's real functions, fast. The algorithms are the
 * published ones (S268): Kahan's for the square root, the tangents and the
 * cuts; Hull, Fairgrieve and Tang's for the inverse functions, as
 * FreeBSD's catrig.c writes them; log near the unit circle by log1p of the
@@ -42,19 +42,19 @@
 * expression cannot raise one.
 *
 *   And the five C99 has only for real arguments, of a complex number:
-* exp2, log2, log10, log1p and expm1 (S342). Each is one long double
-* kernel of pure arithmetic, its parts carried as pairs and rounded once:
-* log |z| and arg z as power.h's and tangent.h's pairs, times 1/ln b as a
-* pair; log |1 + z| of 1 + w, w = 2x + x^2 + y^2 summed exactly, and 1 +
-* z's angle with 1 + x as a pair; e^x - 1 and e^x by series in pairs, and
-* sin and cos by their own, so that expm1's real part, (e^x - 1) - 2 e^x
-* sin^2(y/2), cancels near the curve e^x cos y = 1 only to some 2^-(P+28)
-* of its terms; and y ln 2 reduced by pi/2 exactly for every y, by 2 ln 2
-* / pi's digits as elementary.h reduces x by 2/pi's (S344). Both bodies
-* are the kernel rounded to the family, as standard C's library has none
-* of them to be faster with, C99 reserving their names and glibc and the
-* UCRT giving clog10 alone (S266); on the real axis, where the value is
-* real, each form is the family's real function in that form, and y's zero
+* exp2, log2, log10, log1p and expm1 (S342). Each is one kernel of pure
+* arithmetic, its parts carried as pairs and rounded once: log |z| and arg
+* z as power.h's and tangent.h's pairs, times 1/ln b as a pair; log |1 +
+* z| of 1 + w, w = 2x + x^2 + y^2 summed exactly, and 1 + z's angle with 1
+* + x as a pair; e^x - 1 and e^x by series in pairs, and sin and cos by
+* their own, so that expm1's real part, (e^x - 1) - 2 e^x sin^2(y/2),
+* cancels near the curve e^x cos y = 1 only to some 2^-(P+28) of its
+* terms; and y ln 2 reduced by pi/2 exactly for every y, by 2 ln 2 / pi's
+* digits as elementary.h reduces x by 2/pi's (S344). Both bodies are the
+* kernel rounded to the family, as standard C's library has none of them
+* to be faster with, C99 reserving their names and glibc and the UCRT
+* giving clog10 alone (S266); on the real axis, where the value is real,
+* each form is the family's real function in that form, and y's zero
 * (S343). Where a part is infinite or NaN, the value of the function each
 * is a form of: clog's for log2 and log10, the angle over ln b, and for
 * log1p at 1 + z; cexp's for exp2, y ln 2 for y, and for expm1, less 1.
@@ -76,36 +76,38 @@
 *   A product's and a quotient's parts are the exact ones rounded once,
 * whatever finite numbers they are of: where a pair leaves a doubt, by the
 * four products themselves, whose sum is taken exactly, and for a quotient
-* by the exact sign of what those leave at a midpoint (S817). A pure body's
-* part is a pair good to some 2^-(P + 26) of itself, P long double's
-* precision, and where that does not tell which of two values is the nearer
-* the function is worked out again in 256 bits (section 2.4): so it is the
-* exact part correctly rounded, the same bits whatever long double is -
-* MSVC's double, the x87's 64 bits, ARM64's 113 - and with a fused multiply-
-* add or without (S811, S816), but for a chance of one in some 2^170.
-* Where its first term lies on the middle between two values and the next is
-* too little for those bits, as a part some 2^100 times the other can put
-* it, the side of the next one tells; of a power to a complex exponent
-* nothing does, and there it is rounded as if on the middle. And an angle
-* of w log z past some 2^190 costs a power its last bits, past 2^255 all.
-* D_CFG_MATH_LAST_PHASE (cfg_precision.h) turns the last phase off, or
-* asks it for every part.
+* by the exact sign of what those leave at a midpoint (S817). A pure
+* body's part is a pair good to some 2^-(P + 26) of itself, P the
+* precision of the type it is computed in, and where that does not tell
+* which of two values is the nearer the function is worked out again in
+* 256 bits (section 2.4): so it is the exact part correctly rounded, the
+* same bits whatever long double is - MSVC's double, the x87's 64 bits,
+* ARM64's 113 - and with a fused multiply- add or without (S811, S816),
+* but for a chance of one in some 2^170. Where its first term lies on the
+* middle between two values and the next is too little for those bits, as
+* a part some 2^100 times the other can put it, the side of the next one
+* tells; of a power to a complex exponent nothing does, and there it is
+* rounded as if on the middle. 1 +- 0i to any finite w is 1 with the zero
+* of Re w times that one (S834). And an angle of w log z past some 2^190
+* costs a power its last bits, past 2^255 all. D_CFG_MATH_LAST_PHASE
+* (cfg_precision.h) turns the last phase off, or asks it for every part.
 * tests/djinterp/modules/math/c/core/t_long_double.c and
 * precision/t_big_functions.c hold each function to it.
 *
 *   A whole power, z^n for n from -2^30 to 2^30, is repeated squaring
-* carried in long double's pairs, each part rounded once, in both bodies
+* carried in the same pairs, each part rounded once, in both bodies
 * (S370), and where a part cancels past what those carry squared again in
 * 256 bits: each part correctly rounded, as t_complex.c checks it at the
-* points of math_tests_complex_pow_refs.h, where a part cancels (0 in every
-* family). The library body's whole power is the pure body's, bit for bit.
+* points of math_tests_complex_pow_refs.h, where a part cancels (0 in
+* every family). The library body's whole power is the pure body's, bit
+* for bit.
 *
-*   Its text is in 15 parts, each a header that stands alone, included
+*   Its text is in 17 parts, each a header that stands alone, included
 * below in order (S436).
 *
 * HOW TO USE
 * ----------
-*   Include it from C or C++; it includes its fifteen parts. A complex number
+*   Include it from C or C++; it includes its seventeen parts. A complex number
 * is struct dj_complex_dbl (and _f, _ld), the real part first:
 * d_complex_add_dbl and the arithmetic, then C99's 22 functions,
 * d_complex_exp_dbl, _log, _sqrt, _pow and the rest; complex.hpp is its C++
@@ -136,7 +138,7 @@
 * path:      /inc/djinterp/modules/math/c/complex/complex_number.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.27
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -156,7 +158,7 @@ TABLE OF CONTENTS
     4.  The functions in 256 bits
 3.  THE KERNELS
     -----------
-    1.  Pure arithmetic, in pairs of long doubles
+    1.  Pure arithmetic, in pairs
     2.  On the C library, in float
     3.  On the C library, in double
     4.  On the C library, in long double
@@ -177,33 +179,39 @@ TABLE OF CONTENTS
 /*
 THE PARTS
 =========
-complex_types.h                   the complex types, every family
-complex_arith_f.h                 the arithmetic, the float family
-complex_arith_dbl.h               the arithmetic, the double family
-complex_arith_ldbl.h              the arithmetic, the long double family
-complex_big.h                     the functions in 256 bits, which settle a
-                                  part that its pair of long doubles leaves too
-                                  near the middle between two values
-complex_kernels_pure.h            the functions' kernels in pure arithmetic, in
-                                  pairs of long doubles: a part and its
-                                  rounding, exp, log, sqrt and pow
-complex_kernels_pure_functions.h  the functions' kernels in pure arithmetic, in
-                                  pairs of long doubles: the hyperbolic
-                                  functions, the inverse circular and
-                                  hyperbolic functions, tan, atan, log1p, expm1
-                                  and exp2
-complex_kernels_lib_f.h           the functions' kernels on the C library, in
-                                  float
-complex_kernels_lib_dbl.h         the functions' kernels on the C library, in
-                                  double
-complex_kernels_lib_ldbl.h        the functions' kernels on the C library, in
-                                  long double
-complex_functions_f.h             C99's complex functions, the float family
-complex_functions_dbl.h           C99's complex functions, the double family
-complex_functions_ldbl.h          C99's complex functions, the long double
-                                  family
-complex_functions_c99.h           C99's _Complex, every family (C only)
-complex_cpp.h                     one name for every family (C++)
+complex_types.h                       the complex types, every family
+complex_arith_f.h                     the arithmetic, the float family
+complex_arith_dbl.h                   the arithmetic, the double family
+complex_arith_ldbl.h                  the arithmetic, the long double family
+complex_big.h                         the functions in 256 bits, which settle a
+                                      part that its pair of long doubles leaves
+                                      too near the middle between two values
+complex_kernels_pure.h                the functions' kernels in pure
+                                      arithmetic, in pairs of long doubles and
+                                      of doubles: a part and its rounding
+complex_kernels_pure_powers.h         the functions' kernels in pure
+                                      arithmetic, in pairs of long doubles and
+                                      of doubles: exp, log, sqrt and pow
+complex_kernels_pure_functions.h      the functions' kernels in pure
+                                      arithmetic, in pairs of long doubles: the
+                                      hyperbolic functions, the inverse
+                                      circular and hyperbolic functions, tan,
+                                      atan, log1p, expm1 and exp2
+complex_kernels_pure_functions_dbl.h  the same functions' kernels in pairs of
+                                      doubles
+complex_kernels_lib_f.h               the functions' kernels on the C library,
+                                      in float
+complex_kernels_lib_dbl.h             the functions' kernels on the C library,
+                                      in double
+complex_kernels_lib_ldbl.h            the functions' kernels on the C library,
+                                      in long double
+complex_functions_f.h                 C99's complex functions, the float family
+complex_functions_dbl.h               C99's complex functions, the double
+                                      family
+complex_functions_ldbl.h              C99's complex functions, the long double
+                                      family
+complex_functions_c99.h               C99's _Complex, every family (C only)
+complex_cpp.h                         one name for every family (C++)
 */
 
 #ifndef DJINTERP_C_MATH_COMPLEX_NUMBER_H
@@ -215,7 +223,9 @@ complex_cpp.h                     one name for every family (C++)
 #include "./complex_arith_ldbl.h"
 #include "./complex_big.h"
 #include "./complex_kernels_pure.h"
+#include "./complex_kernels_pure_powers.h"
 #include "./complex_kernels_pure_functions.h"
+#include "./complex_kernels_pure_functions_dbl.h"
 #include "./complex_kernels_lib_f.h"
 #include "./complex_kernels_lib_dbl.h"
 #include "./complex_kernels_lib_ldbl.h"

@@ -46,6 +46,15 @@ enum dj_internal_quaternion_big
     D_INTERNAL_QUATERNION_BIG_POW
 };
 
+// dj_internal_quaternion_big_args_ldbl
+//   struct: a function's operands as long doubles.
+struct dj_internal_quaternion_big_args_ldbl
+{
+    long double a[9];
+    long double b[9];
+};
+
+@ARGS@
 // d_internal_quaternion_big_of_ldbl
 //   _out = _v's _n parts, exactly; where any is infinite, the direction of the
 // infinities instead: +-1 for each of those and 0 for the others.
@@ -1600,4 +1609,48 @@ d_internal_quaternion_big_value_ldbl(
 
     return;
 }
+"""
+
+
+# the operands of a function, from the type its kernel has them in
+QUAT_BIG_ARGS = r"""// d_internal_quaternion_args_of_ldbl
+//   _a and _b, the operands of _which, as long doubles, exactly: a matrix's 9
+// parts, a vector's 3 or a quaternion's 4 each.
+D_MATH_FN_COLD struct dj_internal_quaternion_big_args_ldbl
+d_internal_quaternion_args_of_ldbl(
+    enum dj_internal_quaternion_big _which,
+    const long double*              _a,
+    const long double*              _b
+)
+{
+    const bool   vectors =
+        ( (_which == D_INTERNAL_QUATERNION_BIG_FROM_TWO_VECTORS) ||
+          (_which == D_INTERNAL_QUATERNION_BIG_FROM_AXIS)        ||
+          (_which == D_INTERNAL_QUATERNION_BIG_FROM_UNIT_AXIS) );
+    const size_t whole   =
+        (_which == D_INTERNAL_QUATERNION_BIG_FROM_MATRIX3) ? 9u
+                                                           : 4u;
+    const size_t left    =
+        ( (vectors) ||
+          (_which == D_INTERNAL_QUATERNION_BIG_ROTATE) ) ? 3u
+                                                         : whole;
+    const size_t right   = vectors ? 3u : whole;
+    struct dj_internal_quaternion_big_args_ldbl result = {
+        { 0.0L, 0.0L, 0.0L, 0.0L, 0.0L, 0.0L, 0.0L, 0.0L, 0.0L },
+        { 0.0L, 0.0L, 0.0L, 0.0L, 0.0L, 0.0L, 0.0L, 0.0L, 0.0L } };
+    size_t       i       = 0u;
+
+    for (i = 0u; i < left; ++i)
+    {
+        result.a[i] = _a[i];
+    }
+
+    for (i = 0u; i < right; ++i)
+    {
+        result.b[i] = _b[i];
+    }
+
+    return result;
+}
+
 """

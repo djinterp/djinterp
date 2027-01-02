@@ -25,7 +25,7 @@
 * path:      /inc/djinterp/modules/math/c/linear_algebra/vector/vector_dbl.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -904,9 +904,8 @@ d_internal_vector_in_ld_sum_of_dbl(
 // elementary.h's d_internal_math_round_pair_dbl rounds a kernel's pair - the
 // high part converted, and where it lies exactly between two values of double
 // the low part's sign deciding. Each such midpoint is a value of long double,
-// so the high part, the sum rounded to long double rather than to long double,
-// lies on one only where it is the sum's own rounding or the sum is the
-// midpoint.
+// so the high part, the sum rounded to long double, lies on one only where it
+// is the sum's own rounding or the sum is the midpoint.
 D_CONSTEXPR_CPP14_INLINE double
 d_internal_vector_in_ld_round_dbl(
     struct dj_internal_math_pair_ldbl _p,
@@ -918,8 +917,7 @@ d_internal_vector_in_ld_round_dbl(
     const long double low  = (_k == 0) ? _p.low
                                : d_internal_vector_scale_ldbl(_p.low, _k);
 
-    return d_internal_math_round_pair_dbl((long double)high,
-                                          (long double)low);
+    return d_internal_math_round_pair_dbl(high, low);
 }
 
 // d_internal_vector_in_ld_dot_dbl

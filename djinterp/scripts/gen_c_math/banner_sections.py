@@ -305,7 +305,7 @@ SECTIONS = {
         "chosen by name (S404, S406).",
         REFINE),
     "quaternion.h": (
-        "Include it from C or C++; it includes its seven parts. A "
+        "Include it from C or C++; it includes its nine parts. A "
         "quaternion is the caller's array [x, y, z, w]: d_quaternion_multiply_dbl, "
         "_inverse, _from_axis_angle, _rotate, _slerp, _exp, _log and the "
         "rest, with _f and _ld beside them; quaternion.hpp is its C++ "
@@ -355,7 +355,7 @@ SECTIONS = {
         "which its name calls.",
         LEVELS),
     "complex_number.h": (
-        "Include it from C or C++; it includes its fifteen parts. A complex "
+        "Include it from C or C++; it includes its seventeen parts. A complex "
         "number is struct dj_complex_dbl (and _f, _ld), the real part first: "
         "d_complex_add_dbl and the arithmetic, then C99's 22 functions, "
         "d_complex_exp_dbl, _log, _sqrt, _pow and the rest; complex.hpp is its "

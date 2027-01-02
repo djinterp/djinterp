@@ -27,15 +27,16 @@
 * path:      /inc/djinterp/modules/math/c/core/exact_arithmetic.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  THE KERNELS (long double)
-    -------------------------
+1.  THE KERNELS (long double and double)
+    ------------------------------------
     1.  Exact sums and products, and pairs
+    7.  Exact sums and products, and pairs, in double
 2.  THE FLOAT FAMILY (_f)
     ---------------------
     1.  Internal helpers
@@ -72,18 +73,21 @@ TABLE OF CONTENTS
 
 
 //==============================================================================
-// 1.  THE KERNELS (long double)
+// 1.  THE KERNELS (long double and double)
 //==============================================================================
-// What every family's sine, cosine, arc-sine and arc-cosine - and
-// tangent.h's tangent and arc-tangents - are computed with, once, in long
-// double: exact sums and products (which exponential.h's kernels use too),
-// 2/pi to as many bits as the widest long double reaches, the reduction of an
-// argument by its nearest multiple of pi/2, the sine and cosine of what
-// remains, the arc-tangent of the unit interval, and the arc-sine and
-// arc-cosine on it; each result kept as an exact pair - a value and the
-// rounding error below it - so that a family rounds it once. Nothing depends
-// on long double's format beyond <float.h>: the text is the same for an x87's
-// 64 bits, for a long double that is double, and for a quad's 113 bits.
+// What every family's sine, cosine, arc-sine and arc-cosine - and tangent.h's
+// tangent and arc-tangents - are computed with: exact sums and products
+// (which exponential.h's kernels use too), 2/pi to as many bits as the widest
+// long double reaches, the reduction of an argument by its nearest multiple
+// of pi/2, the sine and cosine of what remains, the arc-tangent of the unit
+// interval, and the arc-sine and arc-cosine on it; each result kept as an
+// exact pair - a value and the rounding error below it - so that a family
+// rounds it once. Each is there in long double, for the long double family,
+// and in double, for the two others where double is evaluated in double
+// (math_common.h, section 4.3). Nothing depends on long double's format
+// beyond <float.h>: the text is the same for an x87's 64 bits, for a long
+// double that is double, for a quad's 113 bits, and, but for the names, for
+// double.
 
 // the reduction reaches a long double of at most 120 bits whose values lie
 // below 2^16384: an x87's, a quad's, and double's
@@ -467,6 +471,381 @@ d_internal_math_expansion_rounded_ldbl(
     return result;
 }
 
+// 1.7    Exact sums and products, and pairs, in double
+//------------------------------------------------------------------------------
+
+// dj_internal_math_pair_dbl
+//   struct: a value as an unevaluated sum, high + low, the low part below the
+// high part's rounding.
+struct dj_internal_math_pair_dbl
+{
+    double high;
+    double low;
+};
+
+// d_internal_math_two_sum_dbl
+//   _a + _b exactly, as high + low: Knuth's two-sum, which needs no order
+// between the operands' magnitudes.
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_dbl
+d_internal_math_two_sum_dbl(
+    double _a,
+    double _b
+)
+{
+    struct dj_internal_math_pair_dbl result = { 0.0, 0.0 };
+    double a_part = 0.0;
+    double b_part = 0.0;
+
+    result.high = _a + _b;
+    a_part      = result.high - _b;
+    b_part      = result.high - a_part;
+    result.low  = (_a - a_part) + (_b - b_part);
+
+    return result;
+}
+
+// d_internal_math_nearest_int_dbl
+//   the integer nearest _x, |_x| below 2^30, a half's away from 0, so that _x
+// less it is exact, by Sterbenz's lemma or as _x itself. What is added is 1/2
+// less its last place: 1/2 itself would round the value just below 1/2 up to 1.
+D_CONSTEXPR_CPP14_INLINE int
+d_internal_math_nearest_int_dbl(
+    double _x
+)
+{
+    const double half = 0.5 - (DBL_EPSILON / 4.0);
+
+    return (int)((_x < 0.0) ? (_x - half) : (_x + half));
+}
+
+// d_internal_math_product_exact_dbl
+//   _a * _b exactly, as high + low: the low part by a fused multiply-add
+// where the target has one for double, and otherwise by Dekker's
+// product, each factor split by Veltkamp's constant 2^ceil(P/2) + 1, P
+// double's precision (float_order.h); both exact, so both give the same bits
+// (math_common.h, section 5). The factors must be normal (or zero) and their
+// product far from overflow.
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_dbl
+d_internal_math_product_exact_dbl(
+    double _a,
+    double _b
+)
+{
+    struct dj_internal_math_pair_dbl result = { 0.0, 0.0 };
+
+#if D_MATH_DBL_FMA
+    if (D_MATH_RUN_TIME())
+    {
+        result.high = _a * _b;
+        result.low  = D_MATH_DBL_FMA_OF(_a, _b, -result.high);
+
+        return result;
+    }
+#endif  // D_MATH_DBL_FMA
+
+    const double split = d_internal_math_veltkamp_dbl();
+    const double ta    = split * _a;
+    const double a_hi  = ta - (ta - _a);
+    const double a_lo  = _a - a_hi;
+    const double tb    = split * _b;
+    const double b_hi  = tb - (tb - _b);
+    const double b_lo  = _b - b_hi;
+
+    result.high = _a * _b;
+    result.low  = ( (((a_hi * b_hi) - result.high) + (a_hi * b_lo)) +
+                    (a_lo * b_hi) ) +
+                  (a_lo * b_lo);
+
+    return result;
+}
+
+// The sum, the product and the quotient of two pairs are pairs again: the
+// highs' sum or product exactly, by Knuth's two-sum or Dekker's product, the
+// lows' terms added to what that left, and the whole renormalized by a two-sum
+// - off by a few units of the low part's last place, some 2^(-2P) of the value,
+// or, where a sum cancels, of its larger term.
+
+// d_internal_math_pair_of_dbl
+//   _high + _low as a pair, _low below _high's last place.
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_dbl
+d_internal_math_pair_of_dbl(
+    double _high,
+    double _low
+)
+{
+    struct dj_internal_math_pair_dbl result = { 0.0, 0.0 };
+
+    result.high = _high;
+    result.low  = _low;
+
+    return result;
+}
+
+// d_internal_math_pair_sum_dbl
+//   _a + _b, both pairs, as a pair.
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_dbl
+d_internal_math_pair_sum_dbl(
+    struct dj_internal_math_pair_dbl _a,
+    struct dj_internal_math_pair_dbl _b
+)
+{
+    const struct dj_internal_math_pair_dbl s =
+        d_internal_math_two_sum_dbl(_a.high, _b.high);
+
+    return d_internal_math_two_sum_dbl(s.high, s.low + (_a.low + _b.low));
+}
+
+// d_internal_math_pair_negated_dbl
+//   -_p, exactly.
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_dbl
+d_internal_math_pair_negated_dbl(
+    struct dj_internal_math_pair_dbl _p
+)
+{
+    return d_internal_math_pair_of_dbl(-_p.high, -_p.low);
+}
+
+// d_internal_math_pair_product_dbl
+//   _a _b, both pairs, as a pair; the highs normal or zero, their product far
+// from overflow.
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_dbl
+d_internal_math_pair_product_dbl(
+    struct dj_internal_math_pair_dbl _a,
+    struct dj_internal_math_pair_dbl _b
+)
+{
+    const struct dj_internal_math_pair_dbl p =
+        d_internal_math_product_exact_dbl(_a.high, _b.high);
+
+    return d_internal_math_two_sum_dbl(p.high,
+                                       p.low + ((_a.high * _b.low) +
+                                               (_a.low * _b.high)));
+}
+
+// d_internal_math_slight_dbl
+//   2^-(P / 2 + 1), P double's precision: the square of what lies below it
+// is less than a quarter of a step beside 1. Written out for the precisions
+// there are, exact as written, and built for any other.
+D_CONSTEXPR_CPP14_INLINE double
+d_internal_math_slight_dbl(void)
+{
+#if (DBL_MANT_DIG == 53)
+    // 2^-27
+    return 7.450580596923828125e-09;
+#elif (DBL_MANT_DIG == 64)
+    // 2^-33
+    return 1.16415321826934814453125e-10;
+#elif (DBL_MANT_DIG == 113)
+    // 2^-57
+    return 6.938893903907228377647697925567626953125e-18;
+#else
+    return d_internal_math_pow2_dbl(-(DBL_MANT_DIG / 2) - 1);
+#endif
+}
+
+// d_internal_math_vast_dbl
+//   2^((P + 32) / 2): beside the square of what lies above it, 1 is less than
+// any family's rounding sees. Written out as the one above.
+D_CONSTEXPR_CPP14_INLINE double
+d_internal_math_vast_dbl(void)
+{
+#if (DBL_MANT_DIG == 53)
+    // 2^42
+    return 4398046511104.0;
+#elif (DBL_MANT_DIG == 64)
+    // 2^48
+    return 281474976710656.0;
+#elif (DBL_MANT_DIG == 113)
+    // 2^72
+    return 4722366482869645213696.0;
+#else
+    return d_internal_math_pow2_dbl((DBL_MANT_DIG + 32) / 2);
+#endif
+}
+
+// d_internal_math_low_toward_dbl
+//   _low, or, where _rest is not 0, the next value on the side of its sign: a
+// pair's low part that keeps the sign of what lies below it, so that a pair
+// whose value is a hair off a midpoint of a family's is not taken to be on it.
+// 5/8 of an epsilon of _low is from 5/8 to 5/4 of its last place, so that the
+// one rounding goes to the next value; of a _low of 0 it is _rest itself.
+D_CONSTEXPR_CPP14_INLINE double
+d_internal_math_low_toward_dbl(
+    double _low,
+    double _rest
+)
+{
+    const double step = ((_low < 0.0) ? -_low : _low) *
+                        (0.625 * DBL_EPSILON);
+
+    if (_low == 0.0)
+    {
+        return _rest;
+    }
+
+    if (_rest > 0.0)
+    {
+        return _low + step;
+    }
+
+    return (_rest < 0.0) ? (_low - step) : _low;
+}
+
+// d_internal_math_pair_quotient_dbl
+//   _u / _n, both pairs, as a pair, |_u| and |_n| where Dekker's product of
+// the quotient and _n is exact: the quotient q of the high parts, and d, the
+// residual u - q n over n's, which keeps the sign of what it leaves
+// (low_toward, above). A zero is q itself, of its sign.
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_dbl
+d_internal_math_pair_quotient_dbl(
+    struct dj_internal_math_pair_dbl _u,
+    struct dj_internal_math_pair_dbl _n
+)
+{
+    const double q = _u.high / _n.high;
+
+    // a zero: itself, its sign kept
+    if (q == 0.0)
+    {
+        return d_internal_math_pair_of_dbl(q, 0.0);
+    }
+
+    {
+        const struct dj_internal_math_pair_dbl t =
+            d_internal_math_product_exact_dbl(q, _n.high);
+        // u's high part less t's is exact, the two within an ulp
+        const struct dj_internal_math_pair_dbl rest =
+            d_internal_math_two_sum_dbl((_u.high - t.high) - t.low,
+                                        _u.low - (q * _n.low));
+        const double d = rest.high / _n.high;
+        const struct dj_internal_math_pair_dbl e =
+            d_internal_math_product_exact_dbl(d, _n.high);
+        const double left =
+            (((rest.high - e.high) - e.low) + rest.low) - (d * _n.low);
+
+        return d_internal_math_two_sum_dbl(
+            q, d_internal_math_low_toward_dbl(d, left));
+    }
+}
+
+// d_internal_math_pair_sum_settled_dbl
+//   _a + _b, both pairs, as a pair whose low part keeps the sign of what the
+// sum loses (low_toward, above).
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_dbl
+d_internal_math_pair_sum_settled_dbl(
+    struct dj_internal_math_pair_dbl _a,
+    struct dj_internal_math_pair_dbl _b
+)
+{
+    const struct dj_internal_math_pair_dbl s =
+        d_internal_math_two_sum_dbl(_a.high, _b.high);
+    const struct dj_internal_math_pair_dbl l =
+        d_internal_math_two_sum_dbl(_a.low, _b.low);
+    const struct dj_internal_math_pair_dbl t =
+        d_internal_math_two_sum_dbl(s.low, l.high);
+
+    return d_internal_math_two_sum_dbl(
+        s.high, d_internal_math_low_toward_dbl(t.high, t.low + l.low));
+}
+
+// A sum of doubles held exactly as an expansion: nonoverlapping parts,
+// the least first, each term added by Shewchuk's grow-expansion - the term
+// carried up through the parts by two-sums, what each leaves kept and its
+// zeros dropped. The sum's sign is its largest part's.
+
+// dj_internal_math_expansion_dbl
+//   struct: an exact sum of up to 16 doubles, as nonoverlapping parts,
+// the least first, and how many parts are in use.
+struct dj_internal_math_expansion_dbl
+{
+    double part[16];
+    int    count;
+};
+
+// d_internal_math_expansion_grow_dbl
+//   _e + _b, exactly, as an expansion of at most one more part.
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_expansion_dbl
+d_internal_math_expansion_grow_dbl(
+    struct dj_internal_math_expansion_dbl _e,
+    double                                _b
+)
+{
+    struct dj_internal_math_expansion_dbl result = { { 0.0 }, 0 };
+    double                                carry  = _b;
+    int                                   i      = 0;
+
+    for (i = 0; i < _e.count; ++i)
+    {
+        const struct dj_internal_math_pair_dbl s =
+            d_internal_math_two_sum_dbl(carry, _e.part[i]);
+
+        carry = s.high;
+
+        if (s.low != 0.0)
+        {
+            result.part[result.count] = s.low;
+            ++result.count;
+        }
+    }
+
+    if (carry != 0.0)
+    {
+        result.part[result.count] = carry;
+        ++result.count;
+    }
+
+    return result;
+}
+
+// d_internal_math_expansion_rounded_dbl
+//   the expansion _e as a pair: its sum rounded once to double, ties to
+// even, and what that leaves, rounded, which is 0 only where nothing is left.
+// Its parts are added from the largest down until a sum leaves something; that
+// is half a gap where the sum fell midway, and then the next part's sign
+// decides, as Python's fsum has it.
+D_MATH_FN_KERNEL struct dj_internal_math_pair_dbl
+d_internal_math_expansion_rounded_dbl(
+    struct dj_internal_math_expansion_dbl _e
+)
+{
+    struct dj_internal_math_pair_dbl result = { 0.0, 0.0 };
+    int i = _e.count - 1;
+
+    if (i < 0)
+    {
+        return result;
+    }
+
+    result.high = _e.part[i];
+
+    while ( (i > 0) &&
+            (result.low == 0.0) )
+    {
+        --i;
+        result = d_internal_math_two_sum_dbl(result.high, _e.part[i]);
+    }
+
+    if ( (i > 0) &&
+         (result.low != 0.0) )
+    {
+        const double rest  = _e.part[i - 1];
+        const double twice = result.low + result.low;
+        const double next  = result.high + twice;
+
+        // midway, and more on the side away from the even one
+        if ( ((result.low > 0.0) == (rest > 0.0)) &&
+             ((next - result.high) == twice) )
+        {
+            result.high = next;
+            result.low  = -result.low;
+        }
+
+        result.low = result.low + rest;
+    }
+
+    return result;
+}
+
 
 //==============================================================================
 // 2.  THE FLOAT FAMILY (_f)
@@ -498,37 +877,39 @@ d_internal_math_nan_f(void)
 
 // d_internal_math_round_pair_f
 //   a kernel's _hi + _lo rounded once to the family's type: _hi is the sum
-// rounded to long double, and converting it rounds again, which is the same
-// rounding but where _hi lies exactly between two values of the type - the
+// rounded to the working type, and converting it rounds again, which is the
+// same rounding but where _hi lies exactly between two values of the type - the
 // first rounding having landed on the midpoint, as it does for log(1 - 2^-52)
-// and exp(2^-53) - and then _lo's sign decides. A finite _hi past the
-// type's range is an infinity, but for the midpoint above the largest finite
-// value with the sum below it, which rounds there. A long double is _hi.
+// and exp(2^-53) - and then _lo's sign decides. A finite _hi past the type's
+// range is an infinity, but for the midpoint above the largest finite value
+// with the sum below it, which rounds there. As wide a value is _hi.
 D_CONSTEXPR_CPP14_INLINE float
 d_internal_math_round_pair_f(
-    long double _hi,
-    long double _lo
+    dj_internal_math_work _hi,
+    dj_internal_math_work _lo
 )
 {
-    const float nearest = (float)_hi;
+    const float           nearest = (float)_hi;
     // what the second rounding moved, exactly: at most half a gap
-    const long double rest = _hi - (long double)nearest;
+    const dj_internal_math_work rest = _hi - (dj_internal_math_work)nearest;
 
     // a finite _hi the conversion took past the largest finite value
     if ( ( (nearest > FLT_MAX) ||
-           (nearest < -FLT_MAX) )  &&
-         (_hi <= LDBL_MAX)         &&
-         (_hi >= -LDBL_MAX) )
+           (nearest < -FLT_MAX) )           &&
+         (_hi <= D_INTERNAL_MATH_WORK_MAX)  &&
+         (_hi >= -D_INTERNAL_MATH_WORK_MAX) )
     {
-        const long double gap = (long double)FLT_MAX -
-                                (long double)d_math_next_down_f(FLT_MAX);
-        const long double mid = (nearest > (float)0) ?
-                                    ((long double)FLT_MAX + (gap / 2.0L)) :
-                                    (-(long double)FLT_MAX - (gap / 2.0L));
+        const dj_internal_math_work below =
+            (dj_internal_math_work)d_math_next_down_f(FLT_MAX);
+        const dj_internal_math_work gap   =
+            (dj_internal_math_work)FLT_MAX - below;
+        const dj_internal_math_work mid   = (nearest > (float)0)
+            ? ((dj_internal_math_work)FLT_MAX + (gap / 2.0))
+            : (-(dj_internal_math_work)FLT_MAX - (gap / 2.0));
 
         // the midpoint above it, the sum below: the largest finite value
         if ( (_hi == mid) &&
-             ( (nearest > (float)0) ? (_lo < 0.0L) : (_lo > 0.0L) ) )
+             ( (nearest > (float)0) ? (_lo < 0.0) : (_lo > 0.0) ) )
         {
             return (nearest > (float)0) ? FLT_MAX : -FLT_MAX;
         }
@@ -538,16 +919,16 @@ d_internal_math_round_pair_f(
 
     // the sum on _hi's side away from nearest: where _hi is the midpoint, the
     // value of the type as far on that side, exactly
-    if ( ( (rest > 0.0L) &&
-           (_lo > 0.0L) )  ||
-         ( (rest < 0.0L) &&
-           (_lo < 0.0L) ) )
+    if ( ( (rest > 0.0) &&
+           (_lo > 0.0) )  ||
+         ( (rest < 0.0) &&
+           (_lo < 0.0) ) )
     {
-        const long double other = _hi + rest;
+        const dj_internal_math_work other = _hi + rest;
 
         if ( (other <= FLT_MAX)   &&
              (other >= -FLT_MAX)  &&
-             ((long double)(float)other == other) )
+             ((dj_internal_math_work)(float)other == other) )
         {
             return (float)other;
         }
@@ -1127,14 +1508,7 @@ d_internal_math_sqrt_unit_f(
 // 3.1    Internal helpers
 //------------------------------------------------------------------------------
 
-// dj_internal_math_pair_dbl
-//   struct: a value as an unevaluated sum, high + low, the low part below the
-// high part's rounding.
-struct dj_internal_math_pair_dbl
-{
-    double high;
-    double low;
-};
+// dj_internal_math_pair_dbl is section 1's (1.7), which the kernels share.
 
 // d_internal_math_nan_dbl
 //   a quiet NaN: a constant expression where the build defines NAN.
@@ -1150,37 +1524,39 @@ d_internal_math_nan_dbl(void)
 
 // d_internal_math_round_pair_dbl
 //   a kernel's _hi + _lo rounded once to the family's type: _hi is the sum
-// rounded to long double, and converting it rounds again, which is the same
-// rounding but where _hi lies exactly between two values of the type - the
+// rounded to the working type, and converting it rounds again, which is the
+// same rounding but where _hi lies exactly between two values of the type - the
 // first rounding having landed on the midpoint, as it does for log(1 - 2^-52)
-// and exp(2^-53) - and then _lo's sign decides. A finite _hi past the
-// type's range is an infinity, but for the midpoint above the largest finite
-// value with the sum below it, which rounds there. A long double is _hi.
+// and exp(2^-53) - and then _lo's sign decides. A finite _hi past the type's
+// range is an infinity, but for the midpoint above the largest finite value
+// with the sum below it, which rounds there. As wide a value is _hi.
 D_CONSTEXPR_CPP14_INLINE double
 d_internal_math_round_pair_dbl(
-    long double _hi,
-    long double _lo
+    dj_internal_math_work _hi,
+    dj_internal_math_work _lo
 )
 {
     const double nearest = (double)_hi;
     // what the second rounding moved, exactly: at most half a gap
-    const long double rest = _hi - (long double)nearest;
+    const dj_internal_math_work rest = _hi - (dj_internal_math_work)nearest;
 
     // a finite _hi the conversion took past the largest finite value
     if ( ( (nearest > DBL_MAX) ||
-           (nearest < -DBL_MAX) )  &&
-         (_hi <= LDBL_MAX)         &&
-         (_hi >= -LDBL_MAX) )
+           (nearest < -DBL_MAX) )           &&
+         (_hi <= D_INTERNAL_MATH_WORK_MAX)  &&
+         (_hi >= -D_INTERNAL_MATH_WORK_MAX) )
     {
-        const long double gap = (long double)DBL_MAX -
-                                (long double)d_math_next_down_dbl(DBL_MAX);
-        const long double mid = (nearest > (double)0) ?
-                                    ((long double)DBL_MAX + (gap / 2.0L)) :
-                                    (-(long double)DBL_MAX - (gap / 2.0L));
+        const dj_internal_math_work below =
+            (dj_internal_math_work)d_math_next_down_dbl(DBL_MAX);
+        const dj_internal_math_work gap   =
+            (dj_internal_math_work)DBL_MAX - below;
+        const dj_internal_math_work mid   = (nearest > (double)0)
+            ? ((dj_internal_math_work)DBL_MAX + (gap / 2.0))
+            : (-(dj_internal_math_work)DBL_MAX - (gap / 2.0));
 
         // the midpoint above it, the sum below: the largest finite value
         if ( (_hi == mid) &&
-             ( (nearest > (double)0) ? (_lo < 0.0L) : (_lo > 0.0L) ) )
+             ( (nearest > (double)0) ? (_lo < 0.0) : (_lo > 0.0) ) )
         {
             return (nearest > (double)0) ? DBL_MAX : -DBL_MAX;
         }
@@ -1190,16 +1566,16 @@ d_internal_math_round_pair_dbl(
 
     // the sum on _hi's side away from nearest: where _hi is the midpoint, the
     // value of the type as far on that side, exactly
-    if ( ( (rest > 0.0L) &&
-           (_lo > 0.0L) )  ||
-         ( (rest < 0.0L) &&
-           (_lo < 0.0L) ) )
+    if ( ( (rest > 0.0) &&
+           (_lo > 0.0) )  ||
+         ( (rest < 0.0) &&
+           (_lo < 0.0) ) )
     {
-        const long double other = _hi + rest;
+        const dj_internal_math_work other = _hi + rest;
 
         if ( (other <= DBL_MAX)   &&
              (other >= -DBL_MAX)  &&
-             ((long double)(double)other == other) )
+             ((dj_internal_math_work)(double)other == other) )
         {
             return (double)other;
         }
@@ -1802,7 +2178,7 @@ d_internal_math_nan_ldbl(void)
 // first rounding having landed on the midpoint, as it does for log(1 - 2^-52)
 // and exp(2^-53) - and then _lo's sign decides. A finite _hi past the
 // type's range is an infinity, but for the midpoint above the largest finite
-// value with the sum below it, which rounds there. A long double is _hi.
+// value with the sum below it, which rounds there. As wide a value is _hi.
 D_CONSTEXPR_CPP14_INLINE long double
 d_internal_math_round_pair_ldbl(
     long double _hi,

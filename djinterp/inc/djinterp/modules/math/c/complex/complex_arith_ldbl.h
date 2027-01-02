@@ -11,7 +11,7 @@
 *
 * HOW TO USE
 * ----------
-*   Include complex_number.h, which includes its fifteen parts in order; or
+*   Include complex_number.h, which includes its seventeen parts in order; or
 * this part alone, which includes the parts before it whose names it uses.
 *
 * OPTIONS
@@ -26,7 +26,7 @@
 * path:      /inc/djinterp/modules/math/c/complex/complex_arith_ldbl.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.26
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef DJINTERP_C_MATH_COMPLEX_ARITH_LDBL_H
@@ -215,9 +215,9 @@ d_internal_complex_dot_exact_ldbl(
     }
 
     {
-        const long double term[4] = { (long double)_p.low, (long double)_q.low,
-                                      (long double)_p.high,
-                                      (long double)_q.high };
+        const long double term[4] =
+            { (long double)_p.low, (long double)_q.low,
+              (long double)_p.high, (long double)_q.high };
         struct dj_internal_math_expansion_ldbl e = { { 0.0L }, 0 };
         struct dj_internal_math_pair_ldbl      s = { 0.0L, 0.0L };
         int                                    i = 0;
@@ -296,8 +296,8 @@ d_internal_complex_dot_pair_ldbl(
 // d_internal_complex_dot_ldbl
 //   _a _b + _c _d, rounded once from its exact terms, as the pair's high
 // part (d_internal_complex_dot_pair_ldbl); where a target evaluates float and
-// double wider than their types, as a 32-bit x87 does, the long double pair
-// of d_internal_complex_dot_wide_ldbl rounded once.
+// double wider than their types, as a 32-bit x87 does, the pair of
+// d_internal_complex_dot_wide_ldbl rounded once.
 D_CONSTEXPR_CPP14_INLINE long double
 d_internal_complex_dot_ldbl(
     long double _a,
@@ -956,7 +956,7 @@ d_internal_complex_div_apart_ldbl(
 // d_internal_complex_over_ldbl, with nothing scaled where the operands lie
 // within the safe range, and otherwise by d_internal_complex_div_apart_ldbl.
 // Where a target evaluates float and double wider than their types, n and the
-// numerator are long double pairs, which need no scale, as in
+// numerator are pairs of a wider type, which need no scale, as in
 // d_internal_complex_dot_wide_ldbl, and each quotient the _over_wide one's.
 D_CONSTEXPR_CPP14_INLINE struct dj_complex_ldbl
 d_internal_complex_div_finite_ldbl(
