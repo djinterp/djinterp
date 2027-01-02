@@ -15,11 +15,11 @@
 * path:      /src/djinterp/tools/dawk/dtoc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.15
-*                                                            revised: 2026.12.31
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dtoc.h"  // corresponding header
 // std
-#include <ctype.h>    // isdigit, tolower
+#include <ctype.h>    // isalpha, isdigit, tolower
 #include <stdbool.h>  // bool, true, false
 #include <stddef.h>   // size_t, NULL
 #include <stdio.h>    // FILE, fprintf, fread, fwrite, snprintf
@@ -467,7 +467,8 @@ d_internal_toc_number(
 // dj_internal_toc_entry
 //   struct: one heading of the body, or one line of the table: its number's
 // parts, how many there are, its name where it has one, the line it is on,
-// and, once matched, the entry of the other list that names it.
+// how many lines beneath that one hold a further name of the same entry, and,
+// once matched, the entry of the other list that names it.
 struct dj_internal_toc_entry
 {
     unsigned    numbers[D_INTERNAL_TOC_DEPTH];
@@ -475,6 +476,7 @@ struct dj_internal_toc_entry
     const char* name;
     size_t      name_length;
     size_t      line;
+    size_t      further;
     size_t      partner;
     bool        matched;
 };
@@ -924,7 +926,7 @@ d_internal_toc_body(
 // dj_internal_toc_table
 //   struct: where a text's banner ends and its table stands: the banner's
 // last line, the table's opening and closing lines, and the first line of
-// the table that is neither an entry nor an underline.
+// the table that is no entry, no further name of one and no underline.
 struct dj_internal_toc_table
 {
     bool   banner;
@@ -1052,8 +1054,65 @@ d_internal_toc_underline(
 }
 
 /**
+ * @brief Whether a line with no ordinal holds a further name of the entry
+ *        above it: "An entry names one symbol a line", and one that covers
+ *        two or more "puts each other on a line of its own beneath it, in
+ *        the first name's column".
+ *
+ * A section's title and a subsection's "is words, not symbols, and stays on
+ * one line", so a section takes none, and a subsection a name with an
+ * underscore alone.
+ *
+ * @param[in] _lines    the lines.
+ * @param[in] _entries  the entries read so far.
+ * @param[in] _at       the line.
+ * @return true if so; false otherwise.
+ */
+static
+bool
+d_internal_toc_further(
+    const struct dj_internal_toc_lines*   _lines,
+    const struct dj_internal_toc_entries* _entries,
+    size_t                                _at
+)
+{
+    // no entry to belong to
+    if (_entries->count == 0u)
+    {
+        return false;
+    }
+
+    const struct dj_internal_toc_entry* const entry  =
+        &_entries->items[_entries->count - 1u];
+    const struct dj_internal_toc_line* const  line   = &_lines->items[_at];
+    const size_t                              column =
+        (size_t)(entry->name - _lines->items[entry->line].text);
+    const size_t                              from   =
+        d_internal_toc_indent(line);
+    const size_t                              length =
+        d_internal_toc_trimmed(line) - from;
+    const unsigned char                       first  =
+        (unsigned char)line->text[from];
+
+    // directly beneath, in the first name's column, and one name
+    return ( (_at == entry->line + entry->further + 1u)  &&
+             (from == column)                            &&
+             ( (isalpha(first)) ||
+               (first == '_') )                          &&
+             (!memchr(line->text + from,
+                      ' ',
+                      length))                           &&
+             ( (entry->depth > 2u) ||
+               ( (entry->depth == 2u) &&
+                 (memchr(line->text + from,
+                         '_',
+                         length) != NULL) ) ) );
+}
+
+/**
  * @brief Reads the table's entries: each line `N.` and a name, its depth
- *        found from its indentation against the lines above it.
+ *        found from its indentation against the lines above it, and the
+ *        lines beneath it that hold its further names.
  *
  * @param[in]     _lines    the lines.
  * @param[in,out] _table    the table; receives its first unread line.
@@ -1061,9 +1120,9 @@ d_internal_toc_underline(
  * @return true when read; false when memory runs out.
  *
  * Long as one table line meets each test of its form in turn: an empty line
- * or an underline, its ordinal with its `.` and a blank, its depth against the
- * lines indented less, then its name; the tests share the line's cursor and
- * the depths still open.
+ * or an underline, its ordinal with its `.` and a blank, or else a further
+ * name of the entry above, its depth against the lines indented less, then
+ * its name; the tests share the line's cursor and the depths still open.
  */
 static
 bool
@@ -1117,7 +1176,13 @@ d_internal_toc_entries(
              (from >= line->length)             ||
              (line->text[from] != ' ') )
         {
-            if (!_table->unread)
+            if (d_internal_toc_further(_lines,
+                                       _entries,
+                                       at))
+            {
+                ++_entries->items[_entries->count - 1u].further;
+            }
+            else if (!_table->unread)
             {
                 _table->unread      = true;
                 _table->unread_line = at;
@@ -1251,9 +1316,153 @@ d_internal_toc_finding(
 }
 
 /**
- * @brief Whether a table line's name names its heading: the same, letters'
- *        case aside, or the heading's name, a blank and a note.
+ * @brief Whether a name stands at a place of another, letters' case aside.
  *
+ * @param[in] _in      the name looked in.
+ * @param[in] _length  its length.
+ * @param[in] _at      the place.
+ * @param[in] _name    the name looked for.
+ * @param[in] _size    its length.
+ * @return true if so; false otherwise.
+ */
+static
+bool
+d_internal_toc_stands(
+    const char* _in,
+    size_t      _length,
+    size_t      _at,
+    const char* _name,
+    size_t      _size
+)
+{
+    if ( (_at > _length) ||
+         (_length - _at < _size) )
+    {
+        return false;
+    }
+
+    // each letter, its case aside
+    for (size_t at = 0u; at < _size; ++at)
+    {
+        if (tolower((unsigned char)_in[_at + at]) !=
+            tolower((unsigned char)_name[at]))
+        {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+/**
+ * @brief Past what parts two names of one heading: blanks, and a `,`, a `/`
+ *        or `and` between them.
+ *
+ * @param[in] _body  the heading.
+ * @param[in] _at    where the first of the two ends.
+ * @return where the second begins, or `_at` where nothing parts them.
+ */
+static
+size_t
+d_internal_toc_parted(
+    const struct dj_internal_toc_entry* _body,
+    size_t                              _at
+)
+{
+    static const char and_text[] = "and ";
+    size_t            at         = _at;
+    bool              parted     = false;
+
+    while ( (at < _body->name_length) &&
+            ( (_body->name[at] == ' ')  ||
+              (_body->name[at] == ',')  ||
+              (_body->name[at] == '/') ) )
+    {
+        parted = ( (parted) ||
+                   (_body->name[at] != ' ') );
+        ++at;
+    }
+
+    // `A and B`, and `A, and B`
+    if ( (at > _at) &&
+         (d_internal_toc_stands(_body->name,
+                                _body->name_length,
+                                at,
+                                and_text,
+                                sizeof(and_text) - 1u)) )
+    {
+        parted  = true;
+        at     += sizeof(and_text) - 1u;
+    }
+
+    return (parted) ? at : _at;
+}
+
+/**
+ * @brief Whether an entry's names, the first and each beneath it, are those
+ *        that its heading gives on one line, in their order.
+ *
+ * @param[in] _lines  the lines.
+ * @param[in] _table  the table's entry, with a further name at least.
+ * @param[in] _body   the heading, with a name.
+ * @return true if so; false otherwise.
+ */
+static
+bool
+d_internal_toc_all_named(
+    const struct dj_internal_toc_lines* _lines,
+    const struct dj_internal_toc_entry* _table,
+    const struct dj_internal_toc_entry* _body
+)
+{
+    size_t at = 0u;
+
+    // the first name, then each beneath it, parted from the one before
+    for (size_t more = 0u; more <= _table->further; ++more)
+    {
+        const struct dj_internal_toc_line* const line   =
+            &_lines->items[_table->line + more];
+        const size_t                             from   =
+            (more == 0u) ? (size_t)(_table->name - line->text)
+                         : d_internal_toc_indent(line);
+        const size_t                             length =
+            d_internal_toc_trimmed(line) - from;
+
+        if (more > 0u)
+        {
+            const size_t next = d_internal_toc_parted(_body,
+                                                      at);
+
+            if (next == at)
+            {
+                return false;
+            }
+
+            at = next;
+        }
+
+        if (!d_internal_toc_stands(_body->name,
+                                   _body->name_length,
+                                   at,
+                                   line->text + from,
+                                   length))
+        {
+            return false;
+        }
+
+        at += length;
+    }
+
+    return ( (at == _body->name_length) ||
+             (_body->name[at] == ' ') );
+}
+
+/**
+ * @brief Whether a table line's name names its heading: the same, letters'
+ *        case aside, or the heading's name, a blank and a note, or, where
+ *        the line has further names beneath it, all that the heading gives.
+ *
+ * @param[in] _lines  the lines.
  * @param[in] _table  the table's entry.
  * @param[in] _body   the heading.
  * @return true if so; false otherwise.
@@ -1261,6 +1470,7 @@ d_internal_toc_finding(
 static
 bool
 d_internal_toc_agrees(
+    const struct dj_internal_toc_lines* _lines,
     const struct dj_internal_toc_entry* _table,
     const struct dj_internal_toc_entry* _body
 )
@@ -1271,23 +1481,21 @@ d_internal_toc_agrees(
         return true;
     }
 
-    if (_table->name_length < _body->name_length)
+    if ( (d_internal_toc_stands(_table->name,
+                                _table->name_length,
+                                0u,
+                                _body->name,
+                                _body->name_length)) &&
+         ( (_table->name_length == _body->name_length) ||
+           (_table->name[_body->name_length] == ' ') ) )
     {
-        return false;
+        return true;
     }
 
-    // the heading's name, its case aside
-    for (size_t at = 0u; at < _body->name_length; ++at)
-    {
-        if (tolower((unsigned char)_table->name[at]) !=
-            tolower((unsigned char)_body->name[at]))
-        {
-            return false;
-        }
-    }
-
-    return ( (_table->name_length == _body->name_length) ||
-             (_table->name[_body->name_length] == ' ') );
+    return ( (_table->further > 0u) &&
+             (d_internal_toc_all_named(_lines,
+                                       _table,
+                                       _body)) );
 }
 
 /**
@@ -1416,6 +1624,7 @@ d_internal_toc_numbering(
  *        what the table leaves out, what it names wrong, and what it names
  *        that the body has not.
  *
+ * @param[in]     _lines     the text's lines.
  * @param[in,out] _body      the headings; each receives its match.
  * @param[in,out] _table     the table's entries; each receives its match.
  * @param[in]     _fix       whether the run mends what can be mended.
@@ -1425,10 +1634,11 @@ d_internal_toc_numbering(
 static
 bool
 d_internal_toc_match(
-    struct dj_internal_toc_entries* _body,
-    struct dj_internal_toc_entries* _table,
-    bool                            _fix,
-    struct dj_toc_findings*         _findings
+    const struct dj_internal_toc_lines* _lines,
+    struct dj_internal_toc_entries*     _body,
+    struct dj_internal_toc_entries*     _table,
+    bool                                _fix,
+    struct dj_toc_findings*             _findings
 )
 {
     bool ok = true;
@@ -1469,7 +1679,8 @@ d_internal_toc_match(
                                          ( (_fix) &&
                                            (heading->name != NULL) ));
         }
-        else if (!d_internal_toc_agrees(&_table->items[heading->partner],
+        else if (!d_internal_toc_agrees(_lines,
+                                        &_table->items[heading->partner],
                                         heading))
         {
             ok = d_internal_toc_finding(_findings,
@@ -1541,13 +1752,14 @@ d_internal_toc_row_order(
 }
 
 /**
- * @brief Writes one line of the table: its indentation, its ordinal and its
- *        name, and for a section the underline beneath the name.
+ * @brief Writes one entry of the table: its indentation, its ordinal and its
+ *        name, beneath it each further name in the first one's column, and
+ *        for a section the underline beneath the name.
  *
  * @param[in,out] _out        the buffer.
+ * @param[in]     _lines      the text's lines, which hold the further names.
  * @param[in]     _entry      the entry: its number and depth.
- * @param[in]     _name       the name to write.
- * @param[in]     _length     its length.
+ * @param[in]     _named      the entry whose names are written.
  * @param[in]     _underline  the underline's length, for a section.
  * @param[in]     _nl         the line end.
  * @return true when written; false when memory runs out.
@@ -1556,9 +1768,9 @@ static
 bool
 d_internal_toc_write_entry(
     struct dj_internal_toc_buffer*      _out,
+    const struct dj_internal_toc_lines* _lines,
     const struct dj_internal_toc_entry* _entry,
-    const char*                         _name,
-    size_t                              _length,
+    const struct dj_internal_toc_entry* _named,
     size_t                              _underline,
     const char*                         _nl
 )
@@ -1588,11 +1800,35 @@ d_internal_toc_write_entry(
                                  ' ',
                                  pad))                         &&
           (d_internal_toc_append(_out,
-                                 _name,
-                                 _length))                     &&
+                                 _named->name,
+                                 _named->name_length))         &&
           (d_internal_toc_append(_out,
                                  _nl,
                                  strlen(_nl))) );
+
+    // each further name, in the first one's column
+    for (size_t more = 1u;
+         ( (ok) &&
+           (more <= _named->further) );
+         ++more)
+    {
+        const struct dj_internal_toc_line* const line =
+            &_lines->items[_named->line + more];
+        const size_t                             from =
+            d_internal_toc_indent(line);
+
+        ok = ( (d_internal_toc_repeat(_out,
+                                      ' ',
+                                      indent[_entry->depth - 1u] +
+                                      width + pad))  &&
+               (d_internal_toc_append(_out,
+                                      line->text + from,
+                                      d_internal_toc_trimmed(line) -
+                                      from))         &&
+               (d_internal_toc_append(_out,
+                                      _nl,
+                                      strlen(_nl))) );
+    }
 
     // a section's underline, beneath its name
     if ( (ok) &&
@@ -1617,6 +1853,7 @@ d_internal_toc_write_entry(
  *        its table line's name where it has one, and each table line no
  *        heading claimed, in the order of their numbers.
  *
+ * @param[in]     _lines  the text's lines.
  * @param[in]     _body   the headings, matched.
  * @param[in]     _table  the table's entries, matched.
  * @param[in]     _added  whether to write the headings the table left out.
@@ -1633,6 +1870,7 @@ d_internal_toc_write_entry(
 static
 bool
 d_internal_toc_write(
+    const struct dj_internal_toc_lines*   _lines,
     const struct dj_internal_toc_entries* _body,
     const struct dj_internal_toc_entries* _table,
     bool                                  _added,
@@ -1719,9 +1957,9 @@ d_internal_toc_write(
                                         named->name_length);
 
         ok = d_internal_toc_write_entry(_out,
+                                        _lines,
                                         row,
-                                        named->name,
-                                        named->name_length,
+                                        named,
                                         under,
                                         _nl);
     }
@@ -1990,7 +2228,8 @@ d_internal_toc_add_table(
         ( (d_internal_toc_append(&table,
                                  _run->nl,
                                  strlen(_run->nl)))  &&
-          (d_internal_toc_write(&_run->body,
+          (d_internal_toc_write(&_run->lines,
+                                &_run->body,
                                 &_run->entries,
                                 true,
                                 _run->nl,
@@ -2040,12 +2279,14 @@ d_internal_toc_rewrite(
     struct dj_internal_toc_buffer kept  = {0};
     struct dj_internal_toc_buffer whole = {0};
     bool                          ok    =
-        ( (d_internal_toc_write(&_run->body,
+        ( (d_internal_toc_write(&_run->lines,
+                                &_run->body,
                                 &_run->entries,
                                 false,
                                 _run->nl,
                                 &kept)) &&
-          (d_internal_toc_write(&_run->body,
+          (d_internal_toc_write(&_run->lines,
+                                &_run->body,
                                 &_run->entries,
                                 true,
                                 _run->nl,
@@ -2259,7 +2500,8 @@ d_internal_toc_tabled(
     const size_t before  = _findings->count;
     const bool   whole   = ( (_twice) ||
                              (_run->table.unread) );
-    bool         ok      = d_internal_toc_match(&_run->body,
+    bool         ok      = d_internal_toc_match(&_run->lines,
+                                                &_run->body,
                                                 &_run->entries,
                                                 ( (_fix) &&
                                                   (!whole) ),

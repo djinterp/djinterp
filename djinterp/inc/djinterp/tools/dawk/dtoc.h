@@ -11,13 +11,16 @@
 *   MENDED. A header with numbered headings and no table gets one, after its
 * banner. A heading the table leaves out is added, under its name. A table
 * laid out other than the guide's way - its title, its indentation, its
-* ordinals, an underline's length, an empty line - is laid out again.
+* ordinals, an underline's length, an empty line - is laid out again. An
+* entry that covers two or more symbols keeps the others on lines of their
+* own beneath it, in the first one's column, as the guide has them; its
+* heading may give them all on its one line.
 *   SAID, FOR A HAND. A table line that names no heading of the body, a table
 * line whose name is not its heading's, a heading with no name line to copy,
-* a table line that is neither an entry nor an underline, and a heading
-* numbered out of turn are reported and left: each wants a decision the body
-* alone cannot make. Where a table line names its heading and then adds a
-* note, as `0.  CONFIGURATION SYSTEM (0.1 to 0.6 in ...)` does, the two
+* a table line that is no entry, no entry's further name and no underline, and
+* a heading numbered out of turn are reported and left: each wants a decision
+* the body alone cannot make. Where a table line names its heading and then
+* adds a note, as `0.  CONFIGURATION SYSTEM (0.1 to 0.6 in ...)` does, the two
 * agree and the note is kept.
 *   A file whose headings repeat a number, or whose table holds a line it
 * cannot read, is left whole: rewriting it would guess.
@@ -49,7 +52,7 @@
 * path:      /inc/djinterp/tools/dawk/dtoc.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -98,7 +101,7 @@ enum dj_toc_kind
     D_TOC_ORPHAN,        // a table line naming no heading of the body
     D_TOC_NAME,          // a table line whose name is not its heading's
     D_TOC_UNNAMED,       // a heading with no name line to copy
-    D_TOC_UNREAD,        // a table line that is no entry and no underline
+    D_TOC_UNREAD,        // a table line that is no entry, name or underline
     D_TOC_NUMBERING,     // a heading numbered out of turn, or twice
     D_TOC_KIND_COUNT     // how many kinds there are
 };
