@@ -8,6 +8,8 @@ it:
   inc/djinterp/modules/parse/c/cli/arg_parser
   inc/djinterp/modules/parse/cpp/cli/arg_parser
   src/djinterp/modules/parse/c/cli/arg_parser
+  tests/djinterp/modules/parse/c/cli/arg_parser
+  tests/djinterp/modules/parse/cpp/cli/arg_parser
 
 src/djinterp/c/text/text_wrap.c wraps a description as CLI11 does.
 CLI11 is at https://github.com/CLIUtils/CLI11.
