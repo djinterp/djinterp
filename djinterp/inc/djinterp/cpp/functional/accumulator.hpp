@@ -49,7 +49,7 @@
 * path:      /inc/djinterp/cpp/functional/accumulator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.12.28
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -2172,6 +2172,8 @@ NS_INTERNAL
             std::get<I>(m_accs).step(_value);
             m_step_helper(_value,
                           std::integral_constant<std::size_t, I + 1>());
+
+            return;
         }
 
         template<std::size_t I>
@@ -2180,7 +2182,9 @@ NS_INTERNAL
             const input_type&,
             std::integral_constant<std::size_t, I>
         )
-        {}
+        {
+            return;
+        }
 
         template<std::size_t I,
                  typename... SoFar>
