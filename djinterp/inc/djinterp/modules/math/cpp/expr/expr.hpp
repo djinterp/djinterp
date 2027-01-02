@@ -29,37 +29,40 @@
 * so that parse with that syntax reads it back (S696).
 *   ENTRIES. Each member is a term-level entry's: str() expr_render's, eval
 * expr_evaluate's, compile expr_compile's, subs expr_substitute's, simplify
-* expr_simplify's, diff expr_derivative's, integrate expr_integrate's and
-* derivative_at expr_derivative_at's; parse and try_parse are
+* expr_simplify's, diff expr_derivative's, integrate expr_integrate's,
+* derivative_at expr_derivative_at's, sum expr_sum's, product
+* expr_product's, series expr_series's, limit expr_limit's and taylor
+* expr_taylor's; parse and try_parse are
 * expr_parse_declared's. Each answers as its entry does, so that a step that
 * fills an entry fills its member too.
-*   STEPS. Step 17 (2e) filled the handle and the entries, and step 18
-* (2f) the entries subs and simplify are: subs("x", t) puts t in place of x,
-* and simplify() folds constants, applies identities and collects like
-* terms (simplify.hpp). Until step 25 (4a), diff gave a handle of
-* expr_derivative's error not_yet; its second part added simplify with
-* declarations, simplify(declare("x", expr_domain::real)), and domain.hpp
-* among the headers this one includes; its third part filled diff, the
-* derivative simplified, of any order, with declarations as simplify takes
-* them; its fourth part gave the handle the declarations its text gives
-* (parse.hpp). Step 26 (4b) added integrate and derivative_at, the numeric
-* calculus (numeric.hpp). Step 24 (3f), its second part, named
-* complex.hpp and quaternion.hpp among the headers this one includes, which
-* it had read only through the others. Chunk 47 added compile, a term
-* compiled once for a type, and program.hpp among the headers (S395). Chunk
-* 48 renamed four headers whose names math had twice, complex.hpp,
-* quaternion.hpp, matrix.hpp and series.hpp, complex_kind.hpp,
-* quaternion_kind.hpp, matrix_kind.hpp and summation.hpp, and split
-* function.hpp and matrix.hpp: the tables function_table.hpp, the
-* arithmetic arithmetic.hpp, the relations and logic logic.hpp, and the
-* matrices' functions matrix_function.hpp (S400, S401).
+*   STEPS. Step 17 (2e) filled the handle and the entries, and step 18 (2f) the
+* entries subs and simplify are: subs("x", t) puts t in place of x, and
+* simplify() folds constants, applies identities and collects like terms
+* (simplify.hpp). Until step 25 (4a), diff gave a handle of expr_derivative's
+* error not_yet; its second part added simplify with declarations,
+* simplify(declare("x", expr_domain::real)), and domain.hpp among the headers
+* this one includes; its third part filled diff, the derivative simplified, of
+* any order, with declarations as simplify takes them; its fourth part gave the
+* handle the declarations its text gives (parse.hpp). Step 26 (4b) added
+* integrate and derivative_at, the numeric calculus (numeric.hpp); step 27 (4c),
+* its first part, sum, product, series, limit and taylor (summation.hpp). Step
+* 24 (3f), its second part, named complex.hpp and quaternion.hpp among the
+* headers this one includes, which it had read only through the others. Chunk 47
+* added compile, a term compiled once for a type, and program.hpp among the
+* headers (S395). Chunk 48 renamed four headers whose names math had twice,
+* complex.hpp, quaternion.hpp, matrix.hpp and series.hpp, complex_kind.hpp,
+* quaternion_kind.hpp, matrix_kind.hpp and summation.hpp, and split function.hpp
+* and matrix.hpp: the tables function_table.hpp, the arithmetic arithmetic.hpp,
+* the relations and logic logic.hpp, and the matrices' functions
+* matrix_function.hpp (S400, S401).
 *
 * HOW TO USE
 * ----------
 *   Include it, or math.hpp, from C++11, for the whole run-time language:
 * math::parse(text) gives a handle, math::expr, whose members chain, diff,
-* simplify, subs, str and eval<T>, integrate<T> and derivative_at<T>;
-* math::try_parse gives a result to branch on.
+* simplify, subs, taylor, str and eval<T>, integrate<T>, derivative_at<T>,
+* sum<T>, product<T>, series<T> and limit<T>; math::try_parse gives a
+* result to branch on.
 * A text declares its variables' domains after the term, "...; x: real";
 * math::declare gives them to simplify and diff in code.
 *
@@ -68,7 +71,8 @@
 *   parse takes an expr_syntax, implied multiplication and absolute bars each
 * off by default; eval takes an expr_context, its real_results off by default
 * (expr_common.hpp); integrate and derivative_at take their options
-* (numeric_options.hpp).
+* (numeric_options.hpp), and sum, series and limit theirs
+* (summation_options.hpp).
 *
 * CONFIGURATION
 * -------------
@@ -407,6 +411,203 @@ public:
                                         _point,
                                         _bindings,
                                         _options);
+    }
+
+    /**
+     * @brief The expression's sum over an index from one integer to
+     *        another, in float, double or long double (step 27, 4c).
+     *
+     * @param[in] _index     the index variable.
+     * @param[in] _from      its first value.
+     * @param[in] _to        its last value.
+     * @param[in] _bindings  the values of its other variables.
+     * @param[in] _options   the summation (summation_options.hpp).
+     * @return expr_sum<Type>'s sum, or its error, or the error the handle
+     *         holds.
+     */
+    template<typename Type>
+    D_NODISCARD expr_result<Type>
+    sum(
+        const std::string&      _index,
+        dj_math_imax            _from,
+        dj_math_imax            _to,
+        const expr_bindings&    _bindings = expr_bindings(),
+        const expr_sum_options& _options  = expr_sum_options()
+    ) const
+    {
+        // an error: passed on
+        if (!m_ok)
+        {
+            return err<Type, expr_error>(m_error);
+        }
+
+        return expr_sum<Type>(m_term,
+                              _index,
+                              _from,
+                              _to,
+                              _bindings,
+                              _options);
+    }
+
+    /**
+     * @brief The expression's product over an index from one integer to
+     *        another, in float, double or long double (step 27, 4c).
+     *
+     * @param[in] _index     the index variable.
+     * @param[in] _from      its first value.
+     * @param[in] _to        its last value.
+     * @param[in] _bindings  the values of its other variables.
+     * @return expr_product<Type>'s product, or its error, or the error the
+     *         handle holds.
+     */
+    template<typename Type>
+    D_NODISCARD expr_result<Type>
+    product(
+        const std::string&   _index,
+        dj_math_imax         _from,
+        dj_math_imax         _to,
+        const expr_bindings& _bindings = expr_bindings()
+    ) const
+    {
+        // an error: passed on
+        if (!m_ok)
+        {
+            return err<Type, expr_error>(m_error);
+        }
+
+        return expr_product<Type>(m_term,
+                                  _index,
+                                  _from,
+                                  _to,
+                                  _bindings);
+    }
+
+    /**
+     * @brief The expression's infinite series over an index from an integer
+     *        on, in float, double or long double (step 27, 4c).
+     *
+     * @param[in] _index     the index variable.
+     * @param[in] _from      its first value.
+     * @param[in] _bindings  the values of its other variables.
+     * @param[in] _options   the method, most terms and tolerance
+     *                       (summation_options.hpp).
+     * @return expr_series<Type>'s sum, or its error, or the error the handle
+     *         holds.
+     */
+    template<typename Type>
+    D_NODISCARD expr_result<Type>
+    series(
+        const std::string&         _index,
+        dj_math_imax               _from,
+        const expr_bindings&       _bindings = expr_bindings(),
+        const expr_series_options& _options  = expr_series_options()
+    ) const
+    {
+        // an error: passed on
+        if (!m_ok)
+        {
+            return err<Type, expr_error>(m_error);
+        }
+
+        return expr_series<Type>(m_term,
+                                 _index,
+                                 _from,
+                                 _bindings,
+                                 _options);
+    }
+
+    /**
+     * @brief The expression's limit as a variable nears a point,
+     *        numerically, in float, double or long double (step 27, 4c).
+     *
+     * @param[in] _variable  the variable.
+     * @param[in] _point     the point, an infinity too.
+     * @param[in] _bindings  the values of its other variables.
+     * @param[in] _options   the side, first step and tolerance
+     *                       (summation_options.hpp).
+     * @return expr_limit<Type>'s limit, or its error, or the error the
+     *         handle holds.
+     */
+    template<typename Type>
+    D_NODISCARD expr_result<Type>
+    limit(
+        const std::string&        _variable,
+        Type                      _point,
+        const expr_bindings&      _bindings = expr_bindings(),
+        const expr_limit_options& _options  = expr_limit_options()
+    ) const
+    {
+        // an error: passed on
+        if (!m_ok)
+        {
+            return err<Type, expr_error>(m_error);
+        }
+
+        return expr_limit<Type>(m_term,
+                                _variable,
+                                _point,
+                                _bindings,
+                                _options);
+    }
+
+    /**
+     * @brief A handle of the expression's Taylor polynomial in a variable
+     *        about a point, its declarations and _declared read
+     *        (step 27, 4c).
+     *
+     * @param[in] _variable  the variable.
+     * @param[in] _point     the point, a term.
+     * @param[in] _order     the polynomial's degree.
+     * @param[in] _declared  declarations read after the handle's.
+     * @return a handle of the polynomial, holding the declarations read; or
+     *         of expr_taylor's error; this handle where it holds an error.
+     */
+    D_NODISCARD expr
+    taylor(
+        const std::string&       _variable,
+        const expr_term&         _point,
+        unsigned                 _order,
+        const expr_declarations& _declared
+    ) const
+    {
+        // an error: passed on
+        if (!m_ok)
+        {
+            return *this;
+        }
+
+        const expr_declarations      declared   = joined(_declared);
+        const expr_result<expr_term> polynomial = expr_taylor(m_term,
+                                                              _variable,
+                                                              _point,
+                                                              _order,
+                                                              declared);
+
+        return ( (polynomial.is_ok()) ? expr(polynomial.value(),
+                                             declared)
+                                      : expr(polynomial.error()) );
+    }
+
+    /**
+     * @brief A handle of the expression's Taylor polynomial in a variable
+     *        about a point, its declarations read (step 27, 4c).
+     *
+     * @param[in] _variable  the variable.
+     * @param[in] _point     the point, a term.
+     * @param[in] _order     the polynomial's degree.
+     * @return as the member taking declarations gives it.
+     */
+    D_NODISCARD expr
+    taylor(
+        const std::string& _variable,
+        const expr_term&   _point,
+        unsigned           _order
+    ) const
+    {
+        return taylor(_variable,
+                      _point,
+                      _order,
+                      expr_declarations());
     }
 
     /**

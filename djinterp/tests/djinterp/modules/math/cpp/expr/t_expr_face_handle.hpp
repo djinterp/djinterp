@@ -29,27 +29,6 @@ namespace
     // 12. CALCULUS
     //==========================================================================
 
-    // d_tests_numeric
-    //   the stubs of 4c's numeric entries, in one type; 4b's, filled in
-    // chunk 99, are section 18's.
-    template<typename Type>
-    bool
-    d_tests_numeric(
-        const m::expr_term& _term
-    )
-    {
-        const m::expr_bindings y = m::at("y", 1);
-
-        return ( (d_tests_not_yet(m::expr_sum<Type>(_term, "x", 1, 10, y),
-                                  "expr_sum<Type>: not yet (step 27, 4c)"))  &&
-                 (d_tests_not_yet(m::expr_product<Type>(_term, "x", 1, 10),
-                                  "expr_product<Type>: not yet (step 27, "
-                                  "4c)"))                                    &&
-                 (d_tests_not_yet(m::expr_limit<Type>(_term, "x", Type(0)),
-                                  "expr_limit<Type>: not yet (step 27, "
-                                  "4c)")) );
-    }
-
     // d_tests_units
     //   im, jm and km (S271, S275): from step 22 (3d) names of the constant
     // table, each read as a constant and never a variable; im, from step 23
@@ -154,7 +133,8 @@ namespace
     }
 
     // d_tests_calculus
-    //   the stubs of Phase 4.
+    //   the stub of Phase 4 left, 4d's; 4b's entries, filled in chunk 99,
+    // are section 18's, and 4c's, filled in chunk 100, section 19's.
     void
     d_tests_calculus()
     {
@@ -164,20 +144,6 @@ namespace
                              1) &&
                         (static_cast<int>(m::expr_quadrature::romberg) == 4),
                         "the quadrature rules numbered 1 to 4");
-        D_TESTS_EXPECT( d_tests_numeric<float>(sum),
-                        "4c's numeric entries in float: not yet");
-        D_TESTS_EXPECT( d_tests_numeric<double>(sum),
-                        "4c's numeric entries in double: not yet");
-        D_TESTS_EXPECT( d_tests_numeric<long double>(sum),
-                        "4c's numeric entries in long double: not yet");
-        D_TESTS_EXPECT( d_tests_not_yet(m::expr_taylor(sum,
-                                                       "x",
-                                                       m::expr_number(
-                                                           m::value(0)),
-                                                       4),
-                                        "expr_taylor: not yet (step 27, "
-                                        "4c)"),
-                        "expr_taylor: not yet");
         D_TESTS_EXPECT( d_tests_not_yet(m::expr_antiderivative(sum, "x"),
                                         "expr_antiderivative: not yet (step "
                                         "28, 4d)"),

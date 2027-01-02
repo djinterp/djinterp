@@ -10,11 +10,15 @@
 * and what a name declared twice does; and the defaults of the numeric
 * calculus's options (expr/numeric_options.hpp, chunk 99): a definite
 * integral's rule, its subintervals and Romberg's levels, and the
-* derivative at a point's difference.
-*   The stack's, the subintervals' and the levels' knobs are of the value
-* model, numbers validated as such; the places' are each 0 or 1; the word is
-* a string literal; the redeclaration's, the rule's and the difference's are
-* enumerated, each naming one of its values, and are refused otherwise. Each is
+* derivative at a point's difference; and the defaults of the sums',
+* series' and limits' options (expr/summation_options.hpp, chunk 100): a
+* finite sum's summation, an infinite series' method and most terms, and a
+* limit's side.
+*   The stack's, the subintervals', the levels' and the terms' knobs are of
+* the value model, numbers validated as such; the places' are each 0 or 1;
+* the word is a string literal; the redeclaration's, the rule's, the
+* difference's, the summation's, the series' and the side's are enumerated,
+* each naming one of its values, and are refused otherwise. Each is
 * #ifndef-guarded, so a definition made before the language is first
 * included - with -D, in cfg_custom.h, or in the including file - wins over
 * the default here.
@@ -24,15 +28,18 @@
 *             D_CFG_MATH_EXPR_DECLARE_*, D_CFG_MATH_EXPR_REDECLARE
 *             modules/math/cpp/expr/numeric_options.hpp ->
 *             D_CFG_MATH_EXPR_QUADRATURE*, D_CFG_MATH_EXPR_DIFFERENCE
+*             modules/math/cpp/expr/summation_options.hpp ->
+*             D_CFG_MATH_EXPR_SUMMATION, D_CFG_MATH_EXPR_SERIES*,
+*             D_CFG_MATH_EXPR_LIMIT_SIDE
 *   requires: cfg_common.h (user overrides, the testing preset,
 *             D_CFG_IS_INT_LITERAL, D_CFG_IS_BOOL)
 *
 * HOW TO USE
 * ----------
 *   Not included by a caller: dconfig.h includes it, and so do
-* expr/program.hpp, expr/expr_common_options.hpp and
-* expr/numeric_options.hpp. Set a knob before the first of them, with -D, in
-* cfg_custom.h or in the including file:
+* expr/program.hpp, expr/expr_common_options.hpp, expr/numeric_options.hpp
+* and expr/summation_options.hpp. Set a knob before the first of them, with
+* -D, in cfg_custom.h or in the including file:
 * -DD_CFG_MATH_EXPR_DECLARE_BEFORE=1 lets every text declare before its term
 * too; -DD_CFG_MATH_EXPR_REDECLARE=D_CFG_MATH_EXPR_REDECLARE_KEEP_LAST keeps
 * a name's last declaration, as declare does.
@@ -43,7 +50,8 @@
 * its values the option's, each described in its options header: the
 * declarations' places, word and redeclaration an expr_syntax's
 * (expr/expr_common_options.hpp); the integral's rule, subintervals and
-* levels, and the difference (expr/numeric_options.hpp).
+* levels, and the difference (expr/numeric_options.hpp); the summation, the
+* series' method and terms, and the limit's side (expr/summation_options.hpp).
 *
 * CONFIGURATION
 * -------------
@@ -53,7 +61,9 @@
 * by default, the word before them in one place, "where", and what a name
 * declared twice does, refused by default; a definite integral's rule,
 * Romberg's by default, its subintervals, 128, and Romberg's most levels, 20;
-* and the derivative at a point's difference, Ridders' by default.
+* the derivative at a point's difference, Ridders' by default; a finite sum's
+* summation, compensated by default; an infinite series' method, Levin's by
+* default, and most terms, 2^20; and a limit's side, both by default.
 *
 *
 * requires:  C99   <--> C23, or
@@ -84,6 +94,16 @@ TABLE OF CONTENTS
          2.  D_CFG_MATH_EXPR_DIFFERENCE_FORWARD
          3.  D_CFG_MATH_EXPR_DIFFERENCE_BACKWARD
          4.  D_CFG_MATH_EXPR_DIFFERENCE_RIDDERS
+    4.  A finite sum's summation
+         1.  D_CFG_MATH_EXPR_SUMMATION_PLAIN
+         2.  D_CFG_MATH_EXPR_SUMMATION_COMPENSATED
+    5.  An infinite series' method
+         1.  D_CFG_MATH_EXPR_SERIES_DIRECT
+         2.  D_CFG_MATH_EXPR_SERIES_LEVIN
+    6.  A limit's side
+         1.  D_CFG_MATH_EXPR_LIMIT_BOTH
+         2.  D_CFG_MATH_EXPR_LIMIT_LEFT
+         3.  D_CFG_MATH_EXPR_LIMIT_RIGHT
 2.  KNOBS
     -----
     1.  A compiled term
@@ -100,6 +120,11 @@ TABLE OF CONTENTS
          2.  D_CFG_MATH_EXPR_QUADRATURE_SUBINTERVALS
          3.  D_CFG_MATH_EXPR_QUADRATURE_LEVELS
          4.  D_CFG_MATH_EXPR_DIFFERENCE
+    4.  Sums, series and limits
+         1.  D_CFG_MATH_EXPR_SUMMATION
+         2.  D_CFG_MATH_EXPR_SERIES
+         3.  D_CFG_MATH_EXPR_SERIES_TERMS
+         4.  D_CFG_MATH_EXPR_LIMIT_SIDE
 */
 
 #ifndef DJINTERP_CONFIG_CPP_MATH_EXPR_CFG_EXPR_H
@@ -194,6 +219,55 @@ TABLE OF CONTENTS
 //   constant: Ridders' extrapolation of central differences, its steps
 // shrinking from an eighth of the point's scale, the best of its table.
 #define D_CFG_MATH_EXPR_DIFFERENCE_RIDDERS          4
+
+// 1.4    A finite sum's summation
+//------------------------------------------------------------------------------
+// How a finite sum adds its terms, in the sum's type (expr/summation.hpp,
+// chunk 100).
+
+// 1.4.1
+// D_CFG_MATH_EXPR_SUMMATION_PLAIN
+//   constant: each term added to the sum in turn.
+#define D_CFG_MATH_EXPR_SUMMATION_PLAIN             1
+
+// 1.4.2
+// D_CFG_MATH_EXPR_SUMMATION_COMPENSATED
+//   constant: Neumaier's compensated summation: each addition's rounding
+// error kept, and added back at the end.
+#define D_CFG_MATH_EXPR_SUMMATION_COMPENSATED       2
+
+// 1.5    An infinite series' method
+//------------------------------------------------------------------------------
+
+// 1.5.1
+// D_CFG_MATH_EXPR_SERIES_DIRECT
+//   constant: the terms added, compensated, until the tail their ratio
+// bounds is within the tolerance, four terms in a row.
+#define D_CFG_MATH_EXPR_SERIES_DIRECT               1
+
+// 1.5.2
+// D_CFG_MATH_EXPR_SERIES_LEVIN
+//   constant: Levin's u-transformation of the partial sums, its estimate
+// the one of least change, the direct test beside it.
+#define D_CFG_MATH_EXPR_SERIES_LEVIN                2
+
+// 1.6    A limit's side
+//------------------------------------------------------------------------------
+
+// 1.6.1
+// D_CFG_MATH_EXPR_LIMIT_BOTH
+//   constant: from both sides, which must agree.
+#define D_CFG_MATH_EXPR_LIMIT_BOTH                  1
+
+// 1.6.2
+// D_CFG_MATH_EXPR_LIMIT_LEFT
+//   constant: from below the point.
+#define D_CFG_MATH_EXPR_LIMIT_LEFT                  2
+
+// 1.6.3
+// D_CFG_MATH_EXPR_LIMIT_RIGHT
+//   constant: from above the point.
+#define D_CFG_MATH_EXPR_LIMIT_RIGHT                 3
 
 
 //==============================================================================
@@ -369,6 +443,72 @@ TABLE OF CONTENTS
       (D_CFG_MATH_EXPR_DIFFERENCE < 1)                     ||                 \
       (D_CFG_MATH_EXPR_DIFFERENCE > 4) )
     #error "cfg_expr.h: D_CFG_MATH_EXPR_DIFFERENCE must name one of its values"
+#endif
+
+// 2.4    Sums, series and limits
+//------------------------------------------------------------------------------
+// The defaults of the options a finite sum, an infinite series and a limit
+// are given (expr/summation_options.hpp, chunk 100). A caller's options set
+// each at run time, whatever these say; a series' and a limit's tolerances
+// and a limit's first step are run-time options alone, chosen for the
+// type by default.
+
+// 2.4.1
+// D_CFG_MATH_EXPR_SUMMATION
+//   knob: a finite sum's summation, one of section 1.4's values;
+// D_CFG_MATH_EXPR_SUMMATION_COMPENSATED by default.
+#ifndef D_CFG_MATH_EXPR_SUMMATION
+    #define D_CFG_MATH_EXPR_SUMMATION D_CFG_MATH_EXPR_SUMMATION_COMPENSATED
+#endif  // D_CFG_MATH_EXPR_SUMMATION
+
+// validated: one of section 1.4's values, 1 or 2, named
+#if ( (!D_CFG_IS_INT_LITERAL(D_CFG_MATH_EXPR_SUMMATION))  ||                  \
+      (D_CFG_MATH_EXPR_SUMMATION < 1)                     ||                  \
+      (D_CFG_MATH_EXPR_SUMMATION > 2) )
+    #error "cfg_expr.h: D_CFG_MATH_EXPR_SUMMATION must name one of its values"
+#endif
+
+// 2.4.2
+// D_CFG_MATH_EXPR_SERIES
+//   knob: an infinite series' method, one of section 1.5's values;
+// D_CFG_MATH_EXPR_SERIES_LEVIN by default.
+#ifndef D_CFG_MATH_EXPR_SERIES
+    #define D_CFG_MATH_EXPR_SERIES D_CFG_MATH_EXPR_SERIES_LEVIN
+#endif  // D_CFG_MATH_EXPR_SERIES
+
+// validated: one of section 1.5's values, 1 or 2, named
+#if ( (!D_CFG_IS_INT_LITERAL(D_CFG_MATH_EXPR_SERIES))  ||                     \
+      (D_CFG_MATH_EXPR_SERIES < 1)                     ||                     \
+      (D_CFG_MATH_EXPR_SERIES > 2) )
+    #error "cfg_expr.h: D_CFG_MATH_EXPR_SERIES must name one of its values"
+#endif
+
+// 2.4.3
+// D_CFG_MATH_EXPR_SERIES_TERMS
+//   knob: the most terms an infinite series reads, from 1, 1048576 (2^20)
+// by default; Levin's transformation reads 31 at most of those not 0.
+#ifndef D_CFG_MATH_EXPR_SERIES_TERMS
+    #define D_CFG_MATH_EXPR_SERIES_TERMS 1048576
+#endif  // D_CFG_MATH_EXPR_SERIES_TERMS
+
+// validated: a number from 1
+#if ( (D_CFG_MATH_EXPR_SERIES_TERMS) < 1 )
+    #error "cfg_expr.h: D_CFG_MATH_EXPR_SERIES_TERMS must be from 1"
+#endif
+
+// 2.4.4
+// D_CFG_MATH_EXPR_LIMIT_SIDE
+//   knob: a limit's side, one of section 1.6's values;
+// D_CFG_MATH_EXPR_LIMIT_BOTH by default.
+#ifndef D_CFG_MATH_EXPR_LIMIT_SIDE
+    #define D_CFG_MATH_EXPR_LIMIT_SIDE D_CFG_MATH_EXPR_LIMIT_BOTH
+#endif  // D_CFG_MATH_EXPR_LIMIT_SIDE
+
+// validated: one of section 1.6's values, 1 to 3, named
+#if ( (!D_CFG_IS_INT_LITERAL(D_CFG_MATH_EXPR_LIMIT_SIDE))  ||                 \
+      (D_CFG_MATH_EXPR_LIMIT_SIDE < 1)                     ||                 \
+      (D_CFG_MATH_EXPR_LIMIT_SIDE > 3) )
+    #error "cfg_expr.h: D_CFG_MATH_EXPR_LIMIT_SIDE must name one of its values"
 #endif
 
 

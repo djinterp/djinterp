@@ -572,7 +572,7 @@ level, constant expressions from C++14 (chunk 46, S336); made from a
 </tr>
 <tr class="even">
 <td><code>expr/</code></td>
-<td>31</td>
+<td>32</td>
 <td>C++11, empty below</td>
 <td>the run-time expression language (chunks 28 to 36 and 39 to 48):
 every header of Phases 2 to 4 in place, its types whole; numbers,
@@ -651,7 +651,13 @@ each floating-point type, Romberg's by default, and its derivative at a
 point by four differences, Ridders' by default, its options
 <code>numeric_options.hpp</code>'s and the handle's
 <code>integrate</code> and <code>derivative_at</code> (chunk 99, step
-26, S700 to S710); the rest stubs</td>
+26, S700 to S710); sums and products, infinite series by Levin's
+transformation, limits by Richardson's extrapolation and Taylor
+polynomials with exact coefficients, <code>summation.hpp</code>, their
+options <code>summation_options.hpp</code>'s and the handle's
+<code>sum</code>, <code>product</code>, <code>series</code>,
+<code>limit</code> and <code>taylor</code> (chunk 100, step 27's first
+part, S711 to S720); the rest stubs</td>
 </tr>
 </tbody>
 </table>
@@ -2699,6 +2705,27 @@ knobs their defaults (S706), and the handle's <code>integrate</code> and
 Kronrod rule and infinite ranges are proposed after 4c (S708). The face
 test gains section 18 (S709). Its zip comes with chunks 92 to 96's and
 98's, cut again after Monday's kit (S710).</p>
+<p><strong>Sums, series, limits and Taylor polynomials.</strong> Chunk
+100 (S711 to S720), step 27 (4c), its first part.
+<code>expr_sum&lt;T&gt;</code> and <code>expr_product&lt;T&gt;</code>
+take a term over an index from one integer to another, the sum
+compensated by default (S711). <code>expr_series&lt;T&gt;</code> sums an
+infinite series by Levin's u-transformation of its partial sums, beside
+a direct test of its tail; a series that does not settle within the
+tolerance, or whose terms do not shrink, is <code>no_convergence</code>
+(S712, S713). <code>expr_limit&lt;T&gt;</code> finds a limit
+numerically, by Richardson's extrapolation from either side or both, at
+an infinity in 1/x, an infinite limit said as one (S714).
+<code>expr_taylor</code> gives the Taylor polynomial about a number or a
+variable, its coefficients exact (S715). Their options are
+<code>summation_options.hpp</code>'s and <code>cfg_expr.h</code>'s knobs
+their defaults (S716); the handle has <code>sum</code>,
+<code>product</code>, <code>series</code>, <code>limit</code> and
+<code>taylor</code> (S717). The calls in the language,
+<code>sum(f, k, a, b)</code> and the rest, are 4c's second part,
+proposed next (S718). The face test gains section 19 (S719). Its zip
+comes with chunks 92 to 96's, 98's and 99's, cut again after Monday's
+kit (S720).</p>
 <p><strong>Decimal text.</strong> <code>decimal.h</code> reads a decimal
 number of any length as the nearest <code>float</code>,
 <code>double</code> or <code>long double</code>, ties to even, whatever
@@ -2839,7 +2866,8 @@ inc/djinterp/modules/math/cpp/          the C++ faces
   expr/                the run-time expression language (C++11): token,
                        operator, parse, term, evaluate, render,
                        substitute, simplify, derivative, numeric (its
-                       options in numeric_options), summation,
+                       options in numeric_options), summation (its
+                       options in summation_options),
                        antiderivative; function_table, the
                        function and constant tables; arithmetic, the
                        functions&#39; evaluators and ^ and mod; logic, the

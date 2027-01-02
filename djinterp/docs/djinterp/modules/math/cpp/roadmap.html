@@ -1080,7 +1080,9 @@ structure); 4a (declared domains, chunk 94)</td>
 <td><code>expr.hpp</code></td>
 <td>6, the handle, and every header</td>
 <td>2e; 4a (its declarations, chunk 96); 4b (<code>integrate</code>,
-<code>derivative_at</code>, chunk 99)</td>
+<code>derivative_at</code>, chunk 99); 4c (<code>sum</code>,
+<code>product</code>, <code>series</code>, <code>limit</code>,
+<code>taylor</code>, chunk 100)</td>
 </tr>
 <tr class="odd">
 <td><code>matrix_kind.hpp</code></td>
@@ -1110,9 +1112,14 @@ structure); 4a (declared domains, chunk 94)</td>
 <tr class="even">
 <td><code>summation.hpp</code></td>
 <td>Phase 4</td>
-<td>4c</td>
+<td>4c (its first part, chunk 100)</td>
 </tr>
 <tr class="odd">
+<td><code>summation_options.hpp</code></td>
+<td>Phase 4, the sums', series' and limits' options</td>
+<td>4c (chunk 100)</td>
+</tr>
+<tr class="even">
 <td><code>antiderivative.hpp</code></td>
 <td>Phase 4</td>
 <td>4d</td>
@@ -1692,7 +1699,9 @@ mark in the text, as <code>x: real</code>, which chunk 96 made (S678 to
 S684), and with it 4a is done. The owner's notes of 2026.12.21 made the
 declarations' places and a name declared twice the caller's choice,
 chunk 98 (S691 to S699). 4b is done in chunk 99 (S700 to S710): the
-numeric calculus. 4c is next.</p>
+numeric calculus. 4c's first part is done in chunk 100 (S711 to S720):
+sums, series, limits and Taylor polynomials; its second part, the calls
+in the language, is next (S718).</p>
 <ul class="task-list">
 <li><label><input type="checkbox" checked="" /><strong>4a</strong> (step
 25) (chunks 92, 94, 95 and 96) The symbolic derivative: rules for each
@@ -1720,9 +1729,19 @@ four differences, Ridders' by default; their options and knobs; the
 handle's <code>integrate</code> and <code>derivative_at</code>. An
 adaptive rule and infinite ranges are proposed after 4c
 (S708).</label></li>
-<li><label><input type="checkbox" /><strong>4c</strong> (step 27) Sums,
-products, sequences and series. Taylor series from 4a. Limits, numeric
-first.</label></li>
+<li><label><input type="checkbox" /><strong>4c</strong> (step 27) (chunk
+100, its first part) Sums, products, sequences and series. Taylor series
+from 4a. Limits, numeric first. Chunk 100's (S711 to S720):
+<code>expr_sum&lt;T&gt;</code> and <code>expr_product&lt;T&gt;</code>,
+compensated by default; <code>expr_series&lt;T&gt;</code>, by Levin's
+u-transformation beside a direct test, <code>no_convergence</code> where
+it does not settle; <code>expr_limit&lt;T&gt;</code>, by Richardson's
+extrapolation from either side or both, at an infinity in 1/x, an
+infinite limit said as one; a sequence's limit is a limit at an
+infinity; <code>expr_taylor</code>, exact coefficients about a number or
+a variable; their options and knobs; the handle's members. Left: the
+calls in the language, <code>sum(f, k, a, b)</code> and the rest
+(S718).</label></li>
 <li><label><input type="checkbox" /><strong>4d</strong> (step 28)
 Antiderivatives from a table of elementary forms. This is later work:
 symbolic integration in general is large.</label></li>
