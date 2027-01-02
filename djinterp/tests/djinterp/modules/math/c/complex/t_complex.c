@@ -60,7 +60,7 @@
 * path:      /tests/djinterp/modules/math/c/complex/t_complex.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.27
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 // std
 #include <float.h>   // the families' digits and least exponents
@@ -497,17 +497,13 @@ d_tests_same(
 // 2.  AGAINST THE REFERENCES
 //==============================================================================
 // The bounds, in steps of each part, for float, double and long double, the
-// pure bodies' first and the plain names' after. A pure body is the long double
-// kernel rounded once to the family: within 1 step for float and double,
-// where long double carries 11 bits past double's, and its own bound for
-// long double. A library body is the same algorithm in the family's type on
-// the C library's real functions: their error, a few steps, and the kernel's;
-// the plain pow's general case is the pure kernel's (complex_number.h, S266).
-// The five are the kernel rounded once in both bodies, off the real axis, where
-// the references lie: within a step of the part correctly rounded, the kernel's
-// pairs carrying it past twice the family's precision (complex_number.h, S342).
-// Where long double is no wider than double, double's _c bound is long double's
-// (d_tests_bound).
+// pure bodies' first and the plain names' after. A pure body is a pair of long
+// doubles, some 30 bits past long double's own, rounded once to the family:
+// within 1 step in each, whatever long double is (complex_number.h, S811). A
+// library body is the same algorithm in the family's type on the C library's
+// real functions: their error, a few steps, and the algorithm's; the plain
+// pow's general case is the pure kernel's (S266), and so are the five's, off
+// the real axis, where the references lie (S342).
 
 // dj_tests_bounds
 //   struct: an operation's bounds.
@@ -519,27 +515,27 @@ struct dj_tests_bounds
 
 static const struct dj_tests_bounds g_bounds[D_TESTS_ABS + 1] =
 {
-    { { 1u, 1u, 3u }, { 4u, 4u, 4u } },  // exp
-    { { 1u, 1u, 2u }, { 3u, 3u, 3u } },  // log
-    { { 1u, 1u, 2u }, { 3u, 3u, 3u } },  // sqrt
-    { { 1u, 1u, 3u }, { 4u, 4u, 4u } },  // sin
-    { { 1u, 1u, 3u }, { 4u, 4u, 4u } },  // cos
-    { { 1u, 1u, 4u }, { 5u, 5u, 6u } },  // tan
-    { { 1u, 1u, 2u }, { 4u, 4u, 4u } },  // asin
-    { { 1u, 1u, 3u }, { 4u, 4u, 4u } },  // acos
-    { { 1u, 1u, 2u }, { 4u, 4u, 4u } },  // atan
-    { { 1u, 1u, 2u }, { 4u, 4u, 4u } },  // sinh
-    { { 1u, 1u, 3u }, { 4u, 4u, 4u } },  // cosh
-    { { 1u, 1u, 4u }, { 5u, 5u, 6u } },  // tanh
-    { { 1u, 1u, 3u }, { 4u, 4u, 4u } },  // asinh
-    { { 1u, 1u, 2u }, { 4u, 4u, 4u } },  // acosh
-    { { 1u, 1u, 2u }, { 4u, 4u, 4u } },  // atanh
+    { { 1u, 1u, 1u }, { 4u, 4u, 4u } },  // exp
+    { { 1u, 1u, 1u }, { 3u, 3u, 3u } },  // log
+    { { 1u, 1u, 1u }, { 3u, 3u, 3u } },  // sqrt
+    { { 1u, 1u, 1u }, { 4u, 4u, 4u } },  // sin
+    { { 1u, 1u, 1u }, { 4u, 4u, 4u } },  // cos
+    { { 1u, 1u, 1u }, { 5u, 5u, 6u } },  // tan
+    { { 1u, 1u, 1u }, { 4u, 4u, 4u } },  // asin
+    { { 1u, 1u, 1u }, { 4u, 4u, 4u } },  // acos
+    { { 1u, 1u, 1u }, { 4u, 4u, 4u } },  // atan
+    { { 1u, 1u, 1u }, { 4u, 4u, 4u } },  // sinh
+    { { 1u, 1u, 1u }, { 4u, 4u, 4u } },  // cosh
+    { { 1u, 1u, 1u }, { 5u, 5u, 6u } },  // tanh
+    { { 1u, 1u, 1u }, { 4u, 4u, 4u } },  // asinh
+    { { 1u, 1u, 1u }, { 4u, 4u, 4u } },  // acosh
+    { { 1u, 1u, 1u }, { 4u, 4u, 4u } },  // atanh
     { { 1u, 1u, 1u }, { 1u, 1u, 1u } },  // exp2
     { { 1u, 1u, 1u }, { 1u, 1u, 1u } },  // log2
     { { 1u, 1u, 1u }, { 1u, 1u, 1u } },  // log10
     { { 1u, 1u, 1u }, { 1u, 1u, 1u } },  // log1p
     { { 1u, 1u, 1u }, { 1u, 1u, 1u } },  // expm1
-    { { 1u, 1u, 2u }, { 2u, 2u, 3u } },  // pow
+    { { 1u, 1u, 1u }, { 2u, 2u, 3u } },  // pow
     { { 1u, 1u, 1u }, { 2u, 2u, 2u } }   // abs and arg
 };
 
@@ -555,19 +551,8 @@ d_tests_bound(
 {
     const int index = (_op > D_TESTS_ABS) ? D_TESTS_ABS : _op;
 
-    if (!_pure)
-    {
-        return (unsigned long)g_bounds[index].plain[_family];
-    }
-
-    // long double no wider than double: double's kernel is long double's
-    if ( (_family == 1) &&
-         (LDBL_MANT_DIG < (DBL_MANT_DIG + 8)) )
-    {
-        return (unsigned long)g_bounds[index].pure[2];
-    }
-
-    return (unsigned long)g_bounds[index].pure[_family];
+    return (unsigned long)(_pure ? g_bounds[index].pure[_family]
+                                 : g_bounds[index].plain[_family]);
 }
 
 // The product and the quotient are each rounded once (complex_number.h, S281):

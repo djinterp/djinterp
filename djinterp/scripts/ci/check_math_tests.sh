@@ -19,10 +19,12 @@
 #            SSE; and g++ so on the x87. A harness with a C++14 section (it
 #            tests __cplusplus >= 201402L, where it checks that its kernels
 #            are constant expressions with the run time's bits) 4 ways more:
-#            g++ and clang++ at C++14 and C++20. Each face test 64 ways: g++
-#            and clang++, 64- and 32-bit, the C++ ladder's 8 rungs, plain and
-#            testing (-DD_TESTING=1). Needs gcc, g++, clang and clang++ and
-#            their 32-bit libraries.
+#            g++ and clang++ at C++14 and C++20. A harness whose banner has
+#            it built with -mlong-double-64 2 more, by gcc at C99: long
+#            double as wide as double, and of 113 bits. Each face test 64
+#            ways: g++ and clang++, 64- and 32-bit, the C++ ladder's 8 rungs,
+#            plain and testing (-DD_TESTING=1). Needs gcc, g++, clang and
+#            clang++ and their 32-bit libraries.
 #     fused  where the compiler fuses multiplies and adds: each harness by gcc
 #            and clang in GNU C11, and from C++14 by g++ and clang++ in GNU
 #            C++14 and C++20 too, and each face test by g++ and clang++ in GNU
@@ -33,6 +35,13 @@
 #            clang++, and a processor with the instruction.
 #   ISO strict C++98 is -std=c++98 -DD_CFG_ENV_ISO_STRICT=1
 # -DRE_STD_CFG_ISO_STRICT=1; with -m32 it leaves no 64-bit integer at all.
+#   One tier more, msvc, is a model of Windows as MSVC has it, on x86-64
+# Linux: each harness at C17 and each face test at C++20, testing, by MinGW-w64
+# with long double as wide as double, on the C library MSVC's programs run on
+# - the Universal CRT, as wine has it, for the math functions and for numbers
+# written and read (tests/djinterp/modules/math/msvc/) - and run by wine. MSVC
+# itself compiles nothing here: what it refuses shows on Windows alone. Needs
+# MinGW-w64's gcc and g++ of the posix kind, and wine.
 # Harnesses build with -O2 -Wall -Wextra -Werror -pedantic-errors, face tests
 # with -Wall -Wextra -Werror -Wshadow -pedantic-errors, and both link -lm.
 #
@@ -45,10 +54,12 @@
 #                                   [--list]
 #                                   [name ...]
 #              smoke   the default
+#              msvc    in a tier's place: the model of MSVC, above
 #              --save  also writes every build's line, sorted, to <file>
 #              --list  prints each build's command instead of running it
 #              name    only the tests named (t_decomp, t_eigen_face, ...)
 #   env:     JOBS      parallel builds        (default: processor count)
+#            WINEPREFIX  wine's own folder, for msvc (default: a new one)
 #   exit:    0 when every build passes, 1 when one does not, 2 when the run
 #            cannot be made (an unknown tier, option or name, a missing
 #            compiler, no 32-bit support for the full tier, or no fused
@@ -57,7 +68,7 @@
 # path:      /scripts/ci/check_math_tests.sh
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.14
-#                                                            revised: 2026.12.05
+#                                                            revised: 2026.12.25
 #*******************************************************************************
 set -u
 export LC_ALL=C
@@ -85,6 +96,9 @@ while [[ $# -gt 0 ]]; do
             ;;
         --list)
             list=1
+            ;;
+        msvc)
+            tier="msvc"
             ;;
         -h|--help)
             sed -n '/^#   usage/,/^#            compiler/p' "$0" | sed 's/^#//'
@@ -135,6 +149,101 @@ wanted() {
     return 1
 }
 
+# the msvc tier's: MinGW-w64's compilers, where its model of the C library
+# lies, and what each test is built with: long double as wide as double, none of
+# the older C library's own inline functions, what the model takes the place of
+# (msvc_model.h), the stack CMake asks for, and no DLL of MinGW-w64's
+mingw="x86_64-w64-mingw32"
+model="tests/djinterp/modules/math/msvc"
+narrow="-mlong-double-64 -D__USE_MINGW_ANSI_STDIO=0 -D__CRT__NO_INLINE"
+msvc="$narrow -DD_TESTING=1 -include $model/msvc_model.h -static"
+msvc="$msvc -Wl,--allow-multiple-definition -Wl,--stack,8388608"
+runner=""
+
+# model_step <command ...>
+#   one step of the model's making: what it says shown, and the run ended,
+# where it fails.
+model_step() {
+    local log
+    if ! log="$("$@" 2>&1)"; then
+        echo "the model of MSVC cannot be made: $*" >&2
+        head -n 5 <<< "$log" >&2
+        exit 2
+    fi
+}
+
+# model_make
+#   the model of MSVC's C library, as a libm.a for each language that names
+# what every test links: the model's own objects, the Universal CRT's functions
+# by an import library, and core v2's units, for a face test that calls them;
+# and wine, by which each test is run, with a folder of its own.
+model_make() {
+    local tool dll name unit units="$tmp/units"
+    for tool in gcc-posix g++-posix objdump dlltool ar; do
+        if ! command -v "$mingw-$tool" > /dev/null 2>&1; then
+            echo "$mingw-$tool not found: the msvc tier needs MinGW-w64 and" \
+                 "wine. On Ubuntu:" >&2
+            echo "  sudo apt-get install g++-mingw-w64-x86-64-posix wine64" >&2
+            exit 2
+        fi
+    done
+    runner="$(command -v wine64 || command -v wine ||
+              ls /usr/lib/wine/wine64 2> /dev/null)"
+    dll="$(find -L /usr/lib /usr/local/lib /opt \
+                -path '*x86_64-windows/ucrtbase.dll' 2> /dev/null | head -n 1)"
+    if [[ -z "$runner" || -z "$dll" ]]; then
+        echo "wine not found, or its ucrtbase.dll: the msvc tier runs the" \
+             "tests by it. On Ubuntu: sudo apt-get install wine64" >&2
+        exit 2
+    fi
+
+    mkdir -p "$tmp/msvc-c" "$tmp/msvc-c++" "$units"
+    # shellcheck disable=SC2086
+    model_step "$mingw-gcc-posix" -std=gnu17 -O1 -fno-builtin $narrow \
+               -c "$model/msvc_model.c" -o "$tmp/model.o"
+    # shellcheck disable=SC2086
+    model_step "$mingw-g++-posix" -std=c++17 -O1 $narrow \
+               -c "$model/msvc_streams.cpp" -o "$tmp/streams.o"
+    for unit in src/djinterp/modules/parse/c/expr/*.c \
+                src/djinterp/modules/parse/c/{diagnostic,storage}.c; do
+        # shellcheck disable=SC2086
+        model_step "$mingw-gcc-posix" -std=c17 -O1 $narrow -DD_TESTING=1 \
+                   -Iinc -c "$unit" -o "$units/$(basename "$unit" .c).o"
+    done
+    model_step "$mingw-ar" rcs "$tmp/units.a" "$units"/*.o
+
+    # the functions the DLL has, of double and of float, by its own names
+    "$mingw-objdump" -p "$dll" |
+        awk '/\[Ordinal\/Name Pointer\] Table/ { on = 1; next }
+             on && /\[/ { print $NF }' | sort -u > "$tmp/exports"
+    {
+        echo "LIBRARY ucrtbase.dll"
+        echo "EXPORTS"
+        echo "__stdio_common_vsprintf"
+        echo "__stdio_common_vsscanf"
+        for name in acos acosh asin asinh atan atan2 atanh cbrt ceil copysign \
+                    cos cosh erf erfc exp exp2 expm1 fabs fdim floor fma fmax \
+                    fmin fmod frexp hypot ilogb ldexp lgamma llrint llround \
+                    log log10 log1p log2 logb lrint lround modf nan nearbyint \
+                    nextafter pow remainder remquo rint round scalbln scalbn \
+                    sin sinh sqrt tan tanh tgamma trunc; do
+            grep -x -e "$name" -e "${name}f" "$tmp/exports"
+        done
+    } > "$tmp/ucrt.def"
+    model_step "$mingw-dlltool" -d "$tmp/ucrt.def" -l "$tmp/ucrt.a"
+    echo "INPUT ( $tmp/model.o ) GROUP ( $tmp/ucrt.a $tmp/units.a )" \
+        > "$tmp/msvc-c/libm.a"
+    echo "INPUT ( $tmp/streams.o $tmp/model.o )" \
+         "GROUP ( $tmp/ucrt.a $tmp/units.a )" > "$tmp/msvc-c++/libm.a"
+
+    # wine's folder, made once; Ubuntu's 9.0 wants XDG_RUNTIME_DIR to be there
+    export WINEPREFIX="${WINEPREFIX:-$tmp/wine}" WINEARCH=win64 WINEDEBUG=-all
+    export WINEDLLOVERRIDES="mscoree,mshtml="
+    export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-$tmp}"
+    mkdir -p "$XDG_RUNTIME_DIR"
+    model_step "$runner" wineboot -u
+}
+
 # rung_flags <rung>
 #   the flags that select one of the C++ ladder's rungs.
 rung_flags() {
@@ -153,6 +262,11 @@ while read -r src; do
     wanted "$t" || continue
     if [[ "$tier" == smoke ]]; then
         echo "$t|gcc-c99|$src|gcc -std=c99 $warn_c" >> "$tmp/jobs"
+        continue
+    fi
+    if [[ "$tier" == msvc ]]; then
+        echo "$t|mingw-c17-msvc|$src|$mingw-gcc-posix -std=c17 $warn_c $msvc" \
+             "-L$tmp/msvc-c" >> "$tmp/jobs"
         continue
     fi
     if [[ "$tier" == fused ]]; then
@@ -199,6 +313,12 @@ while read -r src; do
                 done
             done
         fi
+        if grep -q -e '-mlong-double-64' "$src"; then
+            for width in 64 128; do
+                echo "$t|gcc-c99-long-double-$width|$src|gcc -std=c99 $warn_c" \
+                     "-mlong-double-$width"
+            done
+        fi
     } >> "$tmp/jobs"
 done < "$tmp/harnesses"
 while read -r src; do
@@ -209,6 +329,11 @@ while read -r src; do
             echo "$t|g++-$rung-$host_bits-plain|$src|g++" \
                  "$(rung_flags "$rung") $warn_cpp" >> "$tmp/jobs"
         done
+        continue
+    fi
+    if [[ "$tier" == msvc ]]; then
+        echo "$t|mingw-c++20-msvc|$src|$mingw-g++-posix -std=c++20 $warn_cpp" \
+             "$msvc -Wa,-mbig-obj -L$tmp/msvc-c++" >> "$tmp/jobs"
         continue
     fi
     if [[ "$tier" == fused ]]; then
@@ -250,6 +375,11 @@ if [[ "$tier" == smoke ]]; then
 else
     compilers="gcc g++ clang clang++"
 fi
+if [[ "$tier" == msvc ]]; then
+    compilers="$mingw-gcc-posix $mingw-g++-posix"
+    model_make
+fi
+export runner
 for cc in $compilers; do
     if ! command -v "$cc" > /dev/null 2>&1; then
         echo "$cc not found: the $tier tier needs $compilers" >&2
@@ -295,9 +425,9 @@ if ! log="$($cmd -Iinc "$src" -o "$exe" -lm 2>&1)"; then
     exit 0
 fi
 # (bash's own notice of a crash goes nowhere: the line below reports it)
-{ "$exe" > "$exe.out" 2>&1; } 2> /dev/null
+{ $runner "$exe" > "$exe.out" 2>&1; } 2> /dev/null
 status=$?
-last="$(tail -n 1 "$exe.out")"
+last="$(tail -n 1 "$exe.out" | tr -d '\r')"
 rm -f "$exe" "$exe.out"
 if [[ $status -eq 0 && "$last" =~ ,\ 0\ failures$ ]]; then
     echo "$name $label ok $last"

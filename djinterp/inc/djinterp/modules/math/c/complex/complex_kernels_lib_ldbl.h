@@ -26,7 +26,7 @@
 * path:      /inc/djinterp/modules/math/c/complex/complex_kernels_lib_ldbl.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 #ifndef DJINTERP_C_MATH_COMPLEX_KERNELS_LIB_LDBL_H
@@ -47,11 +47,11 @@
 #include "../core/math_common.h"              // D_CONSTEXPR_CPP14_INLINE
 #include "../core/nearest_integer.h"          // ours of floor
 #include "../real/power.h"                    // ours of hypot and pow
+#include "../core/scalar.h"                   // ours of ldexp
 #include "../real/trigonometric/tangent.h"    // ours of atan2
 // the parts before this one whose names it uses
 #include "./complex_arith.h"
 #include "./complex_kernels_pure.h"
-#include "./complex_kernels_pure_functions.h"
 
 
 // no multiply and add fused by the compiler in this header, where it can be
@@ -65,14 +65,14 @@
 // 3.4    On the C library, in long double
 //------------------------------------------------------------------------------
 
-// d_internal_complex_exp_times_lib_ldbl
+// d_internal_complex_exp_times_ldbl
 //   e^_x _c _k, _x finite, _k 1 or 1/2, without the overflow of e^_x where the
 // product is in range: past ln(MAX) as (e^(x/2) _c) (e^(x/2) _k), x/2 exact,
 // within 3 ulps; past twice that, where only a _c near the least value has a
 // product in range, by e^(x/4) four times. _k is taken on the last factor and
 // never on _c, half of whose least value is 0.
 D_INLINE long double
-d_internal_complex_exp_times_lib_ldbl(
+d_internal_complex_exp_times_ldbl(
     long double _x,
     long double _c,
     long double _k
@@ -102,35 +102,11 @@ d_internal_complex_exp_times_lib_ldbl(
     }
 }
 
-// d_internal_complex_exp_times_ldbl
-//   function: ours, d_internal_complex_exp_times_pure_ldbl, or the C library's
-// body, d_internal_complex_exp_times_lib_ldbl, as D_CFG_MATH_LIBRARY says
-// (math_common.h); ours in a C++ constant evaluation (S536).
-D_MATH_FN_EITHER long double
-d_internal_complex_exp_times_ldbl(
-    long double _x,
-    long double _c,
-    long double _k
-)
-{
-#if D_MATH_OURS
-    return d_internal_complex_exp_times_pure_ldbl(_x, _c, _k);
-#else
-#ifdef D_MATH_CONSTANT_EVALUATED
-    if (D_MATH_CONSTANT_EVALUATED())
-    {
-        return d_internal_complex_exp_times_pure_ldbl(_x, _c, _k);
-    }
-#endif  // D_MATH_CONSTANT_EVALUATED
-    return d_internal_complex_exp_times_lib_ldbl(_x, _c, _k);
-#endif  // D_MATH_OURS
-}
-
-// d_internal_complex_exp_kernel_lib_ldbl
+// d_internal_complex_exp_ldbl
 //   e^_z: e^x (cos y + i sin y), and Annex G's values (G.6.3.1) where a part
 // is an infinity or a NaN: conj(exp z) = exp(conj z) throughout.
 D_INLINE struct dj_complex_ldbl
-d_internal_complex_exp_kernel_lib_ldbl(
+d_internal_complex_exp_ldbl(
     struct dj_complex_ldbl _z
 )
 {
@@ -185,36 +161,14 @@ d_internal_complex_exp_kernel_lib_ldbl(
                                           (long double)1));
 }
 
-// d_internal_complex_exp_ldbl
-//   function: ours, d_internal_complex_exp_kernel_pure_ldbl, or the C library's
-// body, d_internal_complex_exp_kernel_lib_ldbl, as D_CFG_MATH_LIBRARY says
-// (math_common.h); ours in a C++ constant evaluation (S536).
-D_MATH_FN_EITHER struct dj_complex_ldbl
-d_internal_complex_exp_ldbl(
-    struct dj_complex_ldbl _z
-)
-{
-#if D_MATH_OURS
-    return d_internal_complex_exp_kernel_pure_ldbl(_z);
-#else
-#ifdef D_MATH_CONSTANT_EVALUATED
-    if (D_MATH_CONSTANT_EVALUATED())
-    {
-        return d_internal_complex_exp_kernel_pure_ldbl(_z);
-    }
-#endif  // D_MATH_CONSTANT_EVALUATED
-    return d_internal_complex_exp_kernel_lib_ldbl(_z);
-#endif  // D_MATH_OURS
-}
-
-// d_internal_complex_log_modulus_lib_ldbl
+// d_internal_complex_log_modulus_ldbl
 //   log |_z|, both parts finite and one nonzero: near the unit circle, for
 // |z|^2 in [1/2, 2], log1p(x^2 + y^2 - 1) / 2, the argument's terms exact
 // and summed so that only their sum rounds; elsewhere log(hypot(x, y)),
 // scaled by a power of 2 past half the range or into the normal numbers, the
 // scale's ln 2 added back.
 D_INLINE long double
-d_internal_complex_log_modulus_lib_ldbl(
+d_internal_complex_log_modulus_ldbl(
     long double _x,
     long double _y
 )
@@ -282,36 +236,12 @@ d_internal_complex_log_modulus_lib_ldbl(
     return d_math_log_ldbl(d_math_hypot_ldbl(_x, _y));
 }
 
-// d_internal_complex_log_modulus_ldbl
-//   function: ours, d_internal_complex_log_modulus_pure_ldbl, or the C
-// library's body, d_internal_complex_log_modulus_lib_ldbl, as
-// D_CFG_MATH_LIBRARY says (math_common.h); ours in a C++ constant evaluation
-// (S536).
-D_MATH_FN_EITHER long double
-d_internal_complex_log_modulus_ldbl(
-    long double _x,
-    long double _y
-)
-{
-#if D_MATH_OURS
-    return d_internal_complex_log_modulus_pure_ldbl(_x, _y);
-#else
-#ifdef D_MATH_CONSTANT_EVALUATED
-    if (D_MATH_CONSTANT_EVALUATED())
-    {
-        return d_internal_complex_log_modulus_pure_ldbl(_x, _y);
-    }
-#endif  // D_MATH_CONSTANT_EVALUATED
-    return d_internal_complex_log_modulus_lib_ldbl(_x, _y);
-#endif  // D_MATH_OURS
-}
-
-// d_internal_complex_log_kernel_lib_ldbl
+// d_internal_complex_log_ldbl
 //   log _z: log |z| + i arg z, the angle atan2's, so that Annex G's values
 // (G.6.3.2) follow from hypot's and atan2's own - log(+-0 + i0) is -inf + i0
 // or i pi, an infinite part gives +inf, a NaN with a finite part NaNs.
 D_INLINE struct dj_complex_ldbl
-d_internal_complex_log_kernel_lib_ldbl(
+d_internal_complex_log_ldbl(
     struct dj_complex_ldbl _z
 )
 {
@@ -334,36 +264,14 @@ d_internal_complex_log_kernel_lib_ldbl(
         angle);
 }
 
-// d_internal_complex_log_ldbl
-//   function: ours, d_internal_complex_log_kernel_pure_ldbl, or the C library's
-// body, d_internal_complex_log_kernel_lib_ldbl, as D_CFG_MATH_LIBRARY says
-// (math_common.h); ours in a C++ constant evaluation (S536).
-D_MATH_FN_EITHER struct dj_complex_ldbl
-d_internal_complex_log_ldbl(
-    struct dj_complex_ldbl _z
-)
-{
-#if D_MATH_OURS
-    return d_internal_complex_log_kernel_pure_ldbl(_z);
-#else
-#ifdef D_MATH_CONSTANT_EVALUATED
-    if (D_MATH_CONSTANT_EVALUATED())
-    {
-        return d_internal_complex_log_kernel_pure_ldbl(_z);
-    }
-#endif  // D_MATH_CONSTANT_EVALUATED
-    return d_internal_complex_log_kernel_lib_ldbl(_z);
-#endif  // D_MATH_OURS
-}
-
-// d_internal_complex_sqrt_kernel_lib_ldbl
+// d_internal_complex_sqrt_ldbl
 //   sqrt _z, the principal root, Kahan's: t = sqrt((|x| + |z|) / 2), then
 // (t, y / 2t) for x >= 0 and (|y| / 2t, +-t) for x < 0, the sign y's;
 // scaled by 4^k where |x| + |z| would overflow or underflow. Annex G's values
 // (G.6.4.2): an infinite y gives +inf + i y, a NaN with a finite part NaNs,
 // -inf gives +0 + i(+-inf) and +inf gives +inf + i(+-0).
 D_INLINE struct dj_complex_ldbl
-d_internal_complex_sqrt_kernel_lib_ldbl(
+d_internal_complex_sqrt_ldbl(
     struct dj_complex_ldbl _z
 )
 {
@@ -454,36 +362,13 @@ d_internal_complex_sqrt_kernel_lib_ldbl(
     }
 }
 
-// d_internal_complex_sqrt_ldbl
-//   function: ours, d_internal_complex_sqrt_kernel_pure_ldbl, or the C
-// library's body, d_internal_complex_sqrt_kernel_lib_ldbl, as
-// D_CFG_MATH_LIBRARY says (math_common.h); ours in a C++ constant evaluation
-// (S536).
-D_MATH_FN_EITHER struct dj_complex_ldbl
-d_internal_complex_sqrt_ldbl(
-    struct dj_complex_ldbl _z
-)
-{
-#if D_MATH_OURS
-    return d_internal_complex_sqrt_kernel_pure_ldbl(_z);
-#else
-#ifdef D_MATH_CONSTANT_EVALUATED
-    if (D_MATH_CONSTANT_EVALUATED())
-    {
-        return d_internal_complex_sqrt_kernel_pure_ldbl(_z);
-    }
-#endif  // D_MATH_CONSTANT_EVALUATED
-    return d_internal_complex_sqrt_kernel_lib_ldbl(_z);
-#endif  // D_MATH_OURS
-}
-
-// d_internal_complex_cispi_lib_ldbl
+// d_internal_complex_cispi_ldbl
 //   cos(pi _r) + i sin(pi _r), |_r| <= 1, by the octant of _r: its distance
 // from 0, 1/2 or 1, exact by Sterbenz's lemma, times pi, so that the angle
 // handed to sin and cos is small and accurate, and 0, 1/2 and 1 give their
 // exact values.
 D_INLINE struct dj_complex_ldbl
-d_internal_complex_cispi_lib_ldbl(
+d_internal_complex_cispi_ldbl(
     long double _r
 )
 {
@@ -519,33 +404,11 @@ d_internal_complex_cispi_lib_ldbl(
     return d_internal_complex_make_ldbl(c, negative ? -s : s);
 }
 
-// d_internal_complex_cispi_ldbl
-//   function: ours, d_internal_complex_cispi_pure_ldbl, or the C library's
-// body, d_internal_complex_cispi_lib_ldbl, as D_CFG_MATH_LIBRARY says
-// (math_common.h); ours in a C++ constant evaluation (S536).
-D_MATH_FN_EITHER struct dj_complex_ldbl
-d_internal_complex_cispi_ldbl(
-    long double _r
-)
-{
-#if D_MATH_OURS
-    return d_internal_complex_cispi_pure_ldbl(_r);
-#else
-#ifdef D_MATH_CONSTANT_EVALUATED
-    if (D_MATH_CONSTANT_EVALUATED())
-    {
-        return d_internal_complex_cispi_pure_ldbl(_r);
-    }
-#endif  // D_MATH_CONSTANT_EVALUATED
-    return d_internal_complex_cispi_lib_ldbl(_r);
-#endif  // D_MATH_OURS
-}
-
-// d_internal_complex_turn_lib_ldbl
+// d_internal_complex_turn_ldbl
 //   cos(pi _a) + i sin(pi _a) for any finite _a: _a less its nearest even
 // integer, exact, into [-1, 1], then cispi.
 D_INLINE struct dj_complex_ldbl
-d_internal_complex_turn_lib_ldbl(
+d_internal_complex_turn_ldbl(
     long double _a
 )
 {
@@ -557,29 +420,7 @@ d_internal_complex_turn_lib_ldbl(
     return d_internal_complex_cispi_ldbl(r);
 }
 
-// d_internal_complex_turn_ldbl
-//   function: ours, d_internal_complex_turn_pure_ldbl, or the C library's body,
-// d_internal_complex_turn_lib_ldbl, as D_CFG_MATH_LIBRARY says (math_common.h);
-// ours in a C++ constant evaluation (S536).
-D_MATH_FN_EITHER struct dj_complex_ldbl
-d_internal_complex_turn_ldbl(
-    long double _a
-)
-{
-#if D_MATH_OURS
-    return d_internal_complex_turn_pure_ldbl(_a);
-#else
-#ifdef D_MATH_CONSTANT_EVALUATED
-    if (D_MATH_CONSTANT_EVALUATED())
-    {
-        return d_internal_complex_turn_pure_ldbl(_a);
-    }
-#endif  // D_MATH_CONSTANT_EVALUATED
-    return d_internal_complex_turn_lib_ldbl(_a);
-#endif  // D_MATH_OURS
-}
-
-// d_internal_complex_pow_general_lib_ldbl
+// d_internal_complex_pow_general_ldbl
 //   _z^_w = exp(w log z) by the pure kernel's general case (section 3.1),
 // rounded once to the family. C99's formula in the family's own type would
 // carry the error exp magnifies, |w log z| times log's - hundreds of steps
@@ -588,97 +429,45 @@ d_internal_complex_turn_ldbl(
 // (S266), so the library pow is fast only where section 3's pow takes a case
 // of its own first, on the family's real functions.
 D_INLINE struct dj_complex_ldbl
-d_internal_complex_pow_general_lib_ldbl(
-    struct dj_complex_ldbl _z,
-    struct dj_complex_ldbl _w
-)
-{
-    const struct dj_complex_ldbl r = d_internal_complex_pow_general_pure_ldbl(
-        d_internal_complex_make_ldbl((long double)_z.part[0],
-                                     (long double)_z.part[1]),
-        d_internal_complex_make_ldbl((long double)_w.part[0],
-                                     (long double)_w.part[1]));
-
-    return d_internal_complex_make_ldbl((long double)r.part[0],
-                                        (long double)r.part[1]);
-}
-
-// d_internal_complex_pow_general_ldbl
-//   function: ours, d_internal_complex_pow_general_pure_ldbl, or the C
-// library's body, d_internal_complex_pow_general_lib_ldbl, as
-// D_CFG_MATH_LIBRARY says (math_common.h); ours in a C++ constant evaluation
-// (S536).
-D_MATH_FN_EITHER struct dj_complex_ldbl
 d_internal_complex_pow_general_ldbl(
     struct dj_complex_ldbl _z,
     struct dj_complex_ldbl _w
 )
 {
-#if D_MATH_OURS
-    return d_internal_complex_pow_general_pure_ldbl(_z, _w);
-#else
-#ifdef D_MATH_CONSTANT_EVALUATED
-    if (D_MATH_CONSTANT_EVALUATED())
-    {
-        return d_internal_complex_pow_general_pure_ldbl(_z, _w);
-    }
-#endif  // D_MATH_CONSTANT_EVALUATED
-    return d_internal_complex_pow_general_lib_ldbl(_z, _w);
-#endif  // D_MATH_OURS
-}
-
-// d_internal_complex_pow_int_lib_ldbl
-//   _z^_n, _z finite and not 0, _n an int not 0: the pure kernel's (section
-// 3.1), its repeated squaring carried in pairs, rounded to long double once
-// and then to the family, as the pure body's is (S370): no faster in the
-// family's own type to the same precision, so the library body's whole power
-// is the pure body's, bit for bit.
-D_INLINE struct dj_complex_ldbl
-d_internal_complex_pow_int_lib_ldbl(
-    struct dj_complex_ldbl _z,
-    int                    _n
-)
-{
-    const struct dj_complex_ldbl r = d_internal_complex_pow_int_pure_ldbl(
-        d_internal_complex_make_ldbl((long double)_z.part[0],
-                                     (long double)_z.part[1]),
-        _n);
-
-    return d_internal_complex_make_ldbl((long double)r.part[0],
-                                        (long double)r.part[1]);
+    return d_internal_complex_parts_rounded_ldbl(
+        d_internal_complex_pow_general_parts_ldbl(
+            d_internal_complex_make_ldbl((long double)_z.part[0],
+                                         (long double)_z.part[1]),
+            d_internal_complex_make_ldbl((long double)_w.part[0],
+                                         (long double)_w.part[1])));
 }
 
 // d_internal_complex_pow_int_ldbl
-//   function: ours, d_internal_complex_pow_int_pure_ldbl, or the C library's
-// body, d_internal_complex_pow_int_lib_ldbl, as D_CFG_MATH_LIBRARY says
-// (math_common.h); ours in a C++ constant evaluation (S536).
-D_MATH_FN_EITHER struct dj_complex_ldbl
+//   _z^_n, _z finite and not 0, _n an int not 0: the pure kernel's (section
+// 3.1), its repeated squaring carried in pairs, rounded once to the family, as
+// the pure body's is (S370): no faster in the family's own type to the same
+// precision, so the library body's whole power is the pure body's, bit for bit.
+D_INLINE struct dj_complex_ldbl
 d_internal_complex_pow_int_ldbl(
     struct dj_complex_ldbl _z,
     int                    _n
 )
 {
-#if D_MATH_OURS
-    return d_internal_complex_pow_int_pure_ldbl(_z, _n);
-#else
-#ifdef D_MATH_CONSTANT_EVALUATED
-    if (D_MATH_CONSTANT_EVALUATED())
-    {
-        return d_internal_complex_pow_int_pure_ldbl(_z, _n);
-    }
-#endif  // D_MATH_CONSTANT_EVALUATED
-    return d_internal_complex_pow_int_lib_ldbl(_z, _n);
-#endif  // D_MATH_OURS
+    return d_internal_complex_parts_rounded_ldbl(
+        d_internal_complex_pow_int_parts_ldbl(
+            d_internal_complex_make_ldbl((long double)_z.part[0],
+                                         (long double)_z.part[1]),
+            _n));
 }
 
-// d_internal_complex_pow_kernel_lib_ldbl
+// d_internal_complex_pow_ldbl
 //   _z^_w, the principal value exp(w log z), with these exact: z^0 is 1 for
 // every z; a whole w, from -2^30 to 2^30, repeated squaring; a positive real
 // z to a real w the real pow, and a negative real or imaginary one |z|^w
 // times cos + i sin of w pi or w pi/2, by turns, so that (-4)^(1/2) is 2i;
 // 0^w is 0 for Re w > 0, +inf for a real w < 0, and NaNs otherwise.
 D_INLINE struct dj_complex_ldbl
-d_internal_complex_pow_kernel_lib_ldbl(
+d_internal_complex_pow_ldbl(
     struct dj_complex_ldbl _z,
     struct dj_complex_ldbl _w
 )
@@ -777,35 +566,12 @@ d_internal_complex_pow_kernel_lib_ldbl(
     return d_internal_complex_pow_general_ldbl(_z, _w);
 }
 
-// d_internal_complex_pow_ldbl
-//   function: ours, d_internal_complex_pow_kernel_pure_ldbl, or the C library's
-// body, d_internal_complex_pow_kernel_lib_ldbl, as D_CFG_MATH_LIBRARY says
-// (math_common.h); ours in a C++ constant evaluation (S536).
-D_MATH_FN_EITHER struct dj_complex_ldbl
-d_internal_complex_pow_ldbl(
-    struct dj_complex_ldbl _z,
-    struct dj_complex_ldbl _w
-)
-{
-#if D_MATH_OURS
-    return d_internal_complex_pow_kernel_pure_ldbl(_z, _w);
-#else
-#ifdef D_MATH_CONSTANT_EVALUATED
-    if (D_MATH_CONSTANT_EVALUATED())
-    {
-        return d_internal_complex_pow_kernel_pure_ldbl(_z, _w);
-    }
-#endif  // D_MATH_CONSTANT_EVALUATED
-    return d_internal_complex_pow_kernel_lib_ldbl(_z, _w);
-#endif  // D_MATH_OURS
-}
-
-// d_internal_complex_cosh_sinh_times_lib_ldbl
+// d_internal_complex_cosh_sinh_times_ldbl
 //   cosh(_x) _c and sinh(_x) _c at once, _x finite: past ln(MAX) both are
 // e^|x| / 2 times _c, by the exponential's scaled product, the sine's sign
 // x's.
 D_INLINE struct dj_complex_ldbl
-d_internal_complex_cosh_sinh_times_lib_ldbl(
+d_internal_complex_cosh_sinh_times_ldbl(
     long double _x,
     long double _c,
     long double _s
@@ -832,36 +598,11 @@ d_internal_complex_cosh_sinh_times_lib_ldbl(
     }
 }
 
-// d_internal_complex_cosh_sinh_times_ldbl
-//   function: ours, d_internal_complex_cosh_sinh_times_pure_ldbl, or the C
-// library's body, d_internal_complex_cosh_sinh_times_lib_ldbl, as
-// D_CFG_MATH_LIBRARY says (math_common.h); ours in a C++ constant evaluation
-// (S536).
-D_MATH_FN_EITHER struct dj_complex_ldbl
-d_internal_complex_cosh_sinh_times_ldbl(
-    long double _x,
-    long double _c,
-    long double _s
-)
-{
-#if D_MATH_OURS
-    return d_internal_complex_cosh_sinh_times_pure_ldbl(_x, _c, _s);
-#else
-#ifdef D_MATH_CONSTANT_EVALUATED
-    if (D_MATH_CONSTANT_EVALUATED())
-    {
-        return d_internal_complex_cosh_sinh_times_pure_ldbl(_x, _c, _s);
-    }
-#endif  // D_MATH_CONSTANT_EVALUATED
-    return d_internal_complex_cosh_sinh_times_lib_ldbl(_x, _c, _s);
-#endif  // D_MATH_OURS
-}
-
-// d_internal_complex_sinh_kernel_lib_ldbl
+// d_internal_complex_sinh_ldbl
 //   sinh _z = sinh x cos y + i cosh x sin y, Annex G's values (G.6.2.5) at
 // the infinities and NaNs: it is odd and conj(sinh z) = sinh(conj z).
 D_INLINE struct dj_complex_ldbl
-d_internal_complex_sinh_kernel_lib_ldbl(
+d_internal_complex_sinh_ldbl(
     struct dj_complex_ldbl _z
 )
 {
@@ -928,34 +669,11 @@ d_internal_complex_sinh_kernel_lib_ldbl(
     return d_internal_complex_make_ldbl(nan, nan);
 }
 
-// d_internal_complex_sinh_ldbl
-//   function: ours, d_internal_complex_sinh_kernel_pure_ldbl, or the C
-// library's body, d_internal_complex_sinh_kernel_lib_ldbl, as
-// D_CFG_MATH_LIBRARY says (math_common.h); ours in a C++ constant evaluation
-// (S536).
-D_MATH_FN_EITHER struct dj_complex_ldbl
-d_internal_complex_sinh_ldbl(
-    struct dj_complex_ldbl _z
-)
-{
-#if D_MATH_OURS
-    return d_internal_complex_sinh_kernel_pure_ldbl(_z);
-#else
-#ifdef D_MATH_CONSTANT_EVALUATED
-    if (D_MATH_CONSTANT_EVALUATED())
-    {
-        return d_internal_complex_sinh_kernel_pure_ldbl(_z);
-    }
-#endif  // D_MATH_CONSTANT_EVALUATED
-    return d_internal_complex_sinh_kernel_lib_ldbl(_z);
-#endif  // D_MATH_OURS
-}
-
-// d_internal_complex_cosh_kernel_lib_ldbl
+// d_internal_complex_cosh_ldbl
 //   cosh _z = cosh x cos y + i sinh x sin y, Annex G's values (G.6.2.4) at
 // the infinities and NaNs: it is even and conj(cosh z) = cosh(conj z).
 D_INLINE struct dj_complex_ldbl
-d_internal_complex_cosh_kernel_lib_ldbl(
+d_internal_complex_cosh_ldbl(
     struct dj_complex_ldbl _z
 )
 {
@@ -1018,30 +736,7 @@ d_internal_complex_cosh_kernel_lib_ldbl(
     return d_internal_complex_make_ldbl(nan, nan);
 }
 
-// d_internal_complex_cosh_ldbl
-//   function: ours, d_internal_complex_cosh_kernel_pure_ldbl, or the C
-// library's body, d_internal_complex_cosh_kernel_lib_ldbl, as
-// D_CFG_MATH_LIBRARY says (math_common.h); ours in a C++ constant evaluation
-// (S536).
-D_MATH_FN_EITHER struct dj_complex_ldbl
-d_internal_complex_cosh_ldbl(
-    struct dj_complex_ldbl _z
-)
-{
-#if D_MATH_OURS
-    return d_internal_complex_cosh_kernel_pure_ldbl(_z);
-#else
-#ifdef D_MATH_CONSTANT_EVALUATED
-    if (D_MATH_CONSTANT_EVALUATED())
-    {
-        return d_internal_complex_cosh_kernel_pure_ldbl(_z);
-    }
-#endif  // D_MATH_CONSTANT_EVALUATED
-    return d_internal_complex_cosh_kernel_lib_ldbl(_z);
-#endif  // D_MATH_OURS
-}
-
-// d_internal_complex_tanh_kernel_lib_ldbl
+// d_internal_complex_tanh_ldbl
 //   tanh _z by Kahan's formula: t = tan y, b = 1 + t^2, s = sinh x, r =
 // sqrt(1 + s^2), tanh z = (b r s + i t) / (1 + b s^2); past (P + 4) ln 2 / 2,
 // where tanh x is +-1 in the type, +-1 + i 4 sin y cos y e^(-2|x|). Annex G's
@@ -1049,7 +744,7 @@ d_internal_complex_cosh_ldbl(
 // tanh(conj z), +inf + iy gives 1 + i0 sin 2y, +-0 + i(inf or NaN) +-0 +
 // iNaN.
 D_INLINE struct dj_complex_ldbl
-d_internal_complex_tanh_kernel_lib_ldbl(
+d_internal_complex_tanh_ldbl(
     struct dj_complex_ldbl _z
 )
 {
@@ -1129,35 +824,12 @@ d_internal_complex_tanh_kernel_lib_ldbl(
     }
 }
 
-// d_internal_complex_tanh_ldbl
-//   function: ours, d_internal_complex_tanh_kernel_pure_ldbl, or the C
-// library's body, d_internal_complex_tanh_kernel_lib_ldbl, as
-// D_CFG_MATH_LIBRARY says (math_common.h); ours in a C++ constant evaluation
-// (S536).
-D_MATH_FN_EITHER struct dj_complex_ldbl
-d_internal_complex_tanh_ldbl(
-    struct dj_complex_ldbl _z
-)
-{
-#if D_MATH_OURS
-    return d_internal_complex_tanh_kernel_pure_ldbl(_z);
-#else
-#ifdef D_MATH_CONSTANT_EVALUATED
-    if (D_MATH_CONSTANT_EVALUATED())
-    {
-        return d_internal_complex_tanh_kernel_pure_ldbl(_z);
-    }
-#endif  // D_MATH_CONSTANT_EVALUATED
-    return d_internal_complex_tanh_kernel_lib_ldbl(_z);
-#endif  // D_MATH_OURS
-}
-
-// d_internal_complex_half_excess_lib_ldbl
+// d_internal_complex_half_excess_ldbl
 //   f(_a, _b) of Hull, Fairgrieve and Tang, with _h = hypot(_a, _b): half of
 // _h - _b, written so that it never subtracts nearly equal values: (_h - _b)
 // / 2 for _b < 0, _a / 2 for _b = 0, and _a^2 / (_h + _b) / 2 otherwise.
 D_INLINE long double
-d_internal_complex_half_excess_lib_ldbl(
+d_internal_complex_half_excess_ldbl(
     long double _a,
     long double _b,
     long double _h
@@ -1176,32 +848,21 @@ d_internal_complex_half_excess_lib_ldbl(
     return ((_a * _a) / (_h + _b)) / (long double)2;
 }
 
-// d_internal_complex_half_excess_ldbl
-//   function: ours, d_internal_complex_half_excess_pure_ldbl, or the C
-// library's body, d_internal_complex_half_excess_lib_ldbl, as
-// D_CFG_MATH_LIBRARY says (math_common.h); ours in a C++ constant evaluation
-// (S536).
-D_MATH_FN_EITHER long double
-d_internal_complex_half_excess_ldbl(
-    long double _a,
-    long double _b,
-    long double _h
-)
+// dj_internal_complex_hard_work_ldbl
+//   struct: what d_internal_complex_hard_work_of_ldbl finds of z = x + iy, x
+// and y nonnegative: the real part of asinh z (rx), and the imaginary
+// part's two ways, B = y / A where it is usable, else the arguments of an
+// atan2.
+struct dj_internal_complex_hard_work_ldbl
 {
-#if D_MATH_OURS
-    return d_internal_complex_half_excess_pure_ldbl(_a, _b, _h);
-#else
-#ifdef D_MATH_CONSTANT_EVALUATED
-    if (D_MATH_CONSTANT_EVALUATED())
-    {
-        return d_internal_complex_half_excess_pure_ldbl(_a, _b, _h);
-    }
-#endif  // D_MATH_CONSTANT_EVALUATED
-    return d_internal_complex_half_excess_lib_ldbl(_a, _b, _h);
-#endif  // D_MATH_OURS
-}
+    long double  rx;           // Re asinh(x + iy) = log(A + sqrt(A^2 - 1))
+    bool b_is_usable;  // whether asin(B) gives the imaginary part
+    long double  b;            // B = y / A
+    long double  sqrt_a2my2;   // sqrt(A^2 - y^2), for atan2(new_y, it)
+    long double  new_y;        // y, scaled with it
+};
 
-// d_internal_complex_hard_work_of_lib_ldbl
+// d_internal_complex_hard_work_of_ldbl
 //   Hull, Fairgrieve and Tang's A and B of x + iy, x and y nonnegative and
 // finite, below 1/EPSILON: R = |z + i|, S = |z - i|, A = (R + S) / 2 and B =
 // y / A, so that asinh z = log(A + sqrt(A^2 - 1)) + i asin B, with A - 1
@@ -1209,7 +870,7 @@ d_internal_complex_half_excess_ldbl(
 // FreeBSD's catrig.c writes them: A below 10 takes log1p of A - 1, B past
 // 0.6417 takes atan2 of y and sqrt(A^2 - y^2).
 D_INLINE struct dj_internal_complex_hard_work_ldbl
-d_internal_complex_hard_work_of_lib_ldbl(
+d_internal_complex_hard_work_of_ldbl(
     long double _x,
     long double _y
 )
@@ -1319,35 +980,11 @@ d_internal_complex_hard_work_of_lib_ldbl(
     return result;
 }
 
-// d_internal_complex_hard_work_of_ldbl
-//   function: ours, d_internal_complex_hard_work_of_pure_ldbl, or the C
-// library's body, d_internal_complex_hard_work_of_lib_ldbl, as
-// D_CFG_MATH_LIBRARY says (math_common.h); ours in a C++ constant evaluation
-// (S536).
-D_MATH_FN_EITHER struct dj_internal_complex_hard_work_ldbl
-d_internal_complex_hard_work_of_ldbl(
-    long double _x,
-    long double _y
-)
-{
-#if D_MATH_OURS
-    return d_internal_complex_hard_work_of_pure_ldbl(_x, _y);
-#else
-#ifdef D_MATH_CONSTANT_EVALUATED
-    if (D_MATH_CONSTANT_EVALUATED())
-    {
-        return d_internal_complex_hard_work_of_pure_ldbl(_x, _y);
-    }
-#endif  // D_MATH_CONSTANT_EVALUATED
-    return d_internal_complex_hard_work_of_lib_ldbl(_x, _y);
-#endif  // D_MATH_OURS
-}
-
-// d_internal_complex_log_large_lib_ldbl
+// d_internal_complex_log_large_ldbl
 //   log _z for |_z| past 1/EPSILON and finite, without hypot's overflow:
 // past half the range both parts halved and ln 2 added, as for log |z|.
 D_INLINE struct dj_complex_ldbl
-d_internal_complex_log_large_lib_ldbl(
+d_internal_complex_log_large_ldbl(
     struct dj_complex_ldbl _z
 )
 {
@@ -1356,35 +993,13 @@ d_internal_complex_log_large_lib_ldbl(
         d_math_atan2_ldbl(_z.part[1], _z.part[0]));
 }
 
-// d_internal_complex_log_large_ldbl
-//   function: ours, d_internal_complex_log_large_pure_ldbl, or the C library's
-// body, d_internal_complex_log_large_lib_ldbl, as D_CFG_MATH_LIBRARY says
-// (math_common.h); ours in a C++ constant evaluation (S536).
-D_MATH_FN_EITHER struct dj_complex_ldbl
-d_internal_complex_log_large_ldbl(
-    struct dj_complex_ldbl _z
-)
-{
-#if D_MATH_OURS
-    return d_internal_complex_log_large_pure_ldbl(_z);
-#else
-#ifdef D_MATH_CONSTANT_EVALUATED
-    if (D_MATH_CONSTANT_EVALUATED())
-    {
-        return d_internal_complex_log_large_pure_ldbl(_z);
-    }
-#endif  // D_MATH_CONSTANT_EVALUATED
-    return d_internal_complex_log_large_lib_ldbl(_z);
-#endif  // D_MATH_OURS
-}
-
-// d_internal_complex_asinh_kernel_lib_ldbl
+// d_internal_complex_asinh_ldbl
 //   asinh _z: Hull, Fairgrieve and Tang's algorithm, as FreeBSD's catrig.c
 // has it, on |x| and |y|, the signs put back: past 1/EPSILON log(2z) by the
 // logarithm of large values; below sqrt(6 EPSILON) / 4 in both parts z
 // itself; and Annex G's values (G.6.2.2) at the infinities and NaNs.
 D_INLINE struct dj_complex_ldbl
-d_internal_complex_asinh_kernel_lib_ldbl(
+d_internal_complex_asinh_ldbl(
     struct dj_complex_ldbl _z
 )
 {
@@ -1458,35 +1073,12 @@ d_internal_complex_asinh_kernel_lib_ldbl(
     }
 }
 
-// d_internal_complex_asinh_ldbl
-//   function: ours, d_internal_complex_asinh_kernel_pure_ldbl, or the C
-// library's body, d_internal_complex_asinh_kernel_lib_ldbl, as
-// D_CFG_MATH_LIBRARY says (math_common.h); ours in a C++ constant evaluation
-// (S536).
-D_MATH_FN_EITHER struct dj_complex_ldbl
-d_internal_complex_asinh_ldbl(
-    struct dj_complex_ldbl _z
-)
-{
-#if D_MATH_OURS
-    return d_internal_complex_asinh_kernel_pure_ldbl(_z);
-#else
-#ifdef D_MATH_CONSTANT_EVALUATED
-    if (D_MATH_CONSTANT_EVALUATED())
-    {
-        return d_internal_complex_asinh_kernel_pure_ldbl(_z);
-    }
-#endif  // D_MATH_CONSTANT_EVALUATED
-    return d_internal_complex_asinh_kernel_lib_ldbl(_z);
-#endif  // D_MATH_OURS
-}
-
-// d_internal_complex_acos_kernel_lib_ldbl
+// d_internal_complex_acos_ldbl
 //   acos _z: Hull, Fairgrieve and Tang's algorithm on |y| and |x|, as
 // FreeBSD's catrig.c has it: the real part from B or atan2, signed by x, the
 // imaginary part -sign(y) Re asinh; and Annex G's values (G.6.1.1).
 D_INLINE struct dj_complex_ldbl
-d_internal_complex_acos_kernel_lib_ldbl(
+d_internal_complex_acos_ldbl(
     struct dj_complex_ldbl _z
 )
 {
@@ -1567,35 +1159,12 @@ d_internal_complex_acos_kernel_lib_ldbl(
     }
 }
 
-// d_internal_complex_acos_ldbl
-//   function: ours, d_internal_complex_acos_kernel_pure_ldbl, or the C
-// library's body, d_internal_complex_acos_kernel_lib_ldbl, as
-// D_CFG_MATH_LIBRARY says (math_common.h); ours in a C++ constant evaluation
-// (S536).
-D_MATH_FN_EITHER struct dj_complex_ldbl
-d_internal_complex_acos_ldbl(
-    struct dj_complex_ldbl _z
-)
-{
-#if D_MATH_OURS
-    return d_internal_complex_acos_kernel_pure_ldbl(_z);
-#else
-#ifdef D_MATH_CONSTANT_EVALUATED
-    if (D_MATH_CONSTANT_EVALUATED())
-    {
-        return d_internal_complex_acos_kernel_pure_ldbl(_z);
-    }
-#endif  // D_MATH_CONSTANT_EVALUATED
-    return d_internal_complex_acos_kernel_lib_ldbl(_z);
-#endif  // D_MATH_OURS
-}
-
-// d_internal_complex_acosh_kernel_lib_ldbl
+// d_internal_complex_acosh_ldbl
 //   acosh _z from acos _z, as FreeBSD's catrig.c takes it: i acos z or
 // -i acos z, whichever has a nonnegative real part, and Annex G's values
 // (G.6.2.1) where a part is a NaN.
 D_INLINE struct dj_complex_ldbl
-d_internal_complex_acosh_kernel_lib_ldbl(
+d_internal_complex_acosh_ldbl(
     struct dj_complex_ldbl _z
 )
 {
@@ -1629,35 +1198,12 @@ d_internal_complex_acosh_kernel_lib_ldbl(
         d_internal_complex_copysign_ldbl(rx, _z.part[1]));
 }
 
-// d_internal_complex_acosh_ldbl
-//   function: ours, d_internal_complex_acosh_kernel_pure_ldbl, or the C
-// library's body, d_internal_complex_acosh_kernel_lib_ldbl, as
-// D_CFG_MATH_LIBRARY says (math_common.h); ours in a C++ constant evaluation
-// (S536).
-D_MATH_FN_EITHER struct dj_complex_ldbl
-d_internal_complex_acosh_ldbl(
-    struct dj_complex_ldbl _z
-)
-{
-#if D_MATH_OURS
-    return d_internal_complex_acosh_kernel_pure_ldbl(_z);
-#else
-#ifdef D_MATH_CONSTANT_EVALUATED
-    if (D_MATH_CONSTANT_EVALUATED())
-    {
-        return d_internal_complex_acosh_kernel_pure_ldbl(_z);
-    }
-#endif  // D_MATH_CONSTANT_EVALUATED
-    return d_internal_complex_acosh_kernel_lib_ldbl(_z);
-#endif  // D_MATH_OURS
-}
-
-// d_internal_complex_one_less_squares_lib_ldbl
+// d_internal_complex_one_less_squares_ldbl
 //   1 - _a^2 - _b^2, _a and _b nonnegative and finite: the squares exact,
 // their high parts summed with -1 exactly, so that the cancellation near
 // the unit circle loses nothing but the last rounding.
 D_CONSTEXPR_CPP14_INLINE long double
-d_internal_complex_one_less_squares_lib_ldbl(
+d_internal_complex_one_less_squares_ldbl(
     long double _a,
     long double _b
 )
@@ -1674,38 +1220,14 @@ d_internal_complex_one_less_squares_lib_ldbl(
     return t2.high + ((t1.low + t2.low) - (aa.low + bb.low));
 }
 
-// d_internal_complex_one_less_squares_ldbl
-//   function: ours, d_internal_complex_one_less_squares_pure_ldbl, or the C
-// library's body, d_internal_complex_one_less_squares_lib_ldbl, as
-// D_CFG_MATH_LIBRARY says (math_common.h); ours in a C++ constant evaluation
-// (S536).
-D_MATH_FN_EITHER long double
-d_internal_complex_one_less_squares_ldbl(
-    long double _a,
-    long double _b
-)
-{
-#if D_MATH_OURS
-    return d_internal_complex_one_less_squares_pure_ldbl(_a, _b);
-#else
-#ifdef D_MATH_CONSTANT_EVALUATED
-    if (D_MATH_CONSTANT_EVALUATED())
-    {
-        return d_internal_complex_one_less_squares_pure_ldbl(_a, _b);
-    }
-#endif  // D_MATH_CONSTANT_EVALUATED
-    return d_internal_complex_one_less_squares_lib_ldbl(_a, _b);
-#endif  // D_MATH_OURS
-}
-
-// d_internal_complex_atanh_kernel_lib_ldbl
+// d_internal_complex_atanh_ldbl
 //   atanh _z: as FreeBSD's catrig.c has it, Kahan's formulas - Re =
 // log1p(4|x| / ((|x| - 1)^2 + y^2)) / 4, Im = atan2(2|y|, 1 - x^2 - y^2) / 2
 // - the second's 1 - x^2 - y^2 here taken exactly; far from 0, Re (1/z) +
 // i(+-pi/2), by the quotient; near 0, z itself; and Annex G's values
 // (G.6.2.3) at the infinities and NaNs.
 D_INLINE struct dj_complex_ldbl
-d_internal_complex_atanh_kernel_lib_ldbl(
+d_internal_complex_atanh_ldbl(
     struct dj_complex_ldbl _z
 )
 {
@@ -1820,36 +1342,13 @@ d_internal_complex_atanh_kernel_lib_ldbl(
     }
 }
 
-// d_internal_complex_atanh_ldbl
-//   function: ours, d_internal_complex_atanh_kernel_pure_ldbl, or the C
-// library's body, d_internal_complex_atanh_kernel_lib_ldbl, as
-// D_CFG_MATH_LIBRARY says (math_common.h); ours in a C++ constant evaluation
-// (S536).
-D_MATH_FN_EITHER struct dj_complex_ldbl
-d_internal_complex_atanh_ldbl(
-    struct dj_complex_ldbl _z
-)
-{
-#if D_MATH_OURS
-    return d_internal_complex_atanh_kernel_pure_ldbl(_z);
-#else
-#ifdef D_MATH_CONSTANT_EVALUATED
-    if (D_MATH_CONSTANT_EVALUATED())
-    {
-        return d_internal_complex_atanh_kernel_pure_ldbl(_z);
-    }
-#endif  // D_MATH_CONSTANT_EVALUATED
-    return d_internal_complex_atanh_kernel_lib_ldbl(_z);
-#endif  // D_MATH_OURS
-}
-
 // d_internal_complex_sin_ldbl, d_internal_complex_cos_ldbl,
 // d_internal_complex_tan_ldbl
 //   sin z = -i sinh(iz), cos z = cosh(iz), tan z = -i tanh(iz): Annex G's
 // definitions (G.6, its first paragraph), so that their special values are
 // the hyperbolic functions' turned.
 D_INLINE struct dj_complex_ldbl
-d_internal_complex_sin_kernel_lib_ldbl(
+d_internal_complex_sin_ldbl(
     struct dj_complex_ldbl _z
 )
 {
@@ -1857,60 +1356,16 @@ d_internal_complex_sin_kernel_lib_ldbl(
         d_internal_complex_sinh_ldbl(d_internal_complex_turned_ldbl(_z)));
 }
 
-// d_internal_complex_sin_ldbl
-//   function: ours, d_internal_complex_sin_kernel_pure_ldbl, or the C library's
-// body, d_internal_complex_sin_kernel_lib_ldbl, as D_CFG_MATH_LIBRARY says
-// (math_common.h); ours in a C++ constant evaluation (S536).
-D_MATH_FN_EITHER struct dj_complex_ldbl
-d_internal_complex_sin_ldbl(
-    struct dj_complex_ldbl _z
-)
-{
-#if D_MATH_OURS
-    return d_internal_complex_sin_kernel_pure_ldbl(_z);
-#else
-#ifdef D_MATH_CONSTANT_EVALUATED
-    if (D_MATH_CONSTANT_EVALUATED())
-    {
-        return d_internal_complex_sin_kernel_pure_ldbl(_z);
-    }
-#endif  // D_MATH_CONSTANT_EVALUATED
-    return d_internal_complex_sin_kernel_lib_ldbl(_z);
-#endif  // D_MATH_OURS
-}
-
 D_INLINE struct dj_complex_ldbl
-d_internal_complex_cos_kernel_lib_ldbl(
+d_internal_complex_cos_ldbl(
     struct dj_complex_ldbl _z
 )
 {
     return d_internal_complex_cosh_ldbl(d_internal_complex_turned_ldbl(_z));
 }
 
-// d_internal_complex_cos_ldbl
-//   function: ours, d_internal_complex_cos_kernel_pure_ldbl, or the C library's
-// body, d_internal_complex_cos_kernel_lib_ldbl, as D_CFG_MATH_LIBRARY says
-// (math_common.h); ours in a C++ constant evaluation (S536).
-D_MATH_FN_EITHER struct dj_complex_ldbl
-d_internal_complex_cos_ldbl(
-    struct dj_complex_ldbl _z
-)
-{
-#if D_MATH_OURS
-    return d_internal_complex_cos_kernel_pure_ldbl(_z);
-#else
-#ifdef D_MATH_CONSTANT_EVALUATED
-    if (D_MATH_CONSTANT_EVALUATED())
-    {
-        return d_internal_complex_cos_kernel_pure_ldbl(_z);
-    }
-#endif  // D_MATH_CONSTANT_EVALUATED
-    return d_internal_complex_cos_kernel_lib_ldbl(_z);
-#endif  // D_MATH_OURS
-}
-
 D_INLINE struct dj_complex_ldbl
-d_internal_complex_tan_kernel_lib_ldbl(
+d_internal_complex_tan_ldbl(
     struct dj_complex_ldbl _z
 )
 {
@@ -1918,33 +1373,11 @@ d_internal_complex_tan_kernel_lib_ldbl(
         d_internal_complex_tanh_ldbl(d_internal_complex_turned_ldbl(_z)));
 }
 
-// d_internal_complex_tan_ldbl
-//   function: ours, d_internal_complex_tan_kernel_pure_ldbl, or the C library's
-// body, d_internal_complex_tan_kernel_lib_ldbl, as D_CFG_MATH_LIBRARY says
-// (math_common.h); ours in a C++ constant evaluation (S536).
-D_MATH_FN_EITHER struct dj_complex_ldbl
-d_internal_complex_tan_ldbl(
-    struct dj_complex_ldbl _z
-)
-{
-#if D_MATH_OURS
-    return d_internal_complex_tan_kernel_pure_ldbl(_z);
-#else
-#ifdef D_MATH_CONSTANT_EVALUATED
-    if (D_MATH_CONSTANT_EVALUATED())
-    {
-        return d_internal_complex_tan_kernel_pure_ldbl(_z);
-    }
-#endif  // D_MATH_CONSTANT_EVALUATED
-    return d_internal_complex_tan_kernel_lib_ldbl(_z);
-#endif  // D_MATH_OURS
-}
-
 // d_internal_complex_asin_ldbl, d_internal_complex_atan_ldbl
 //   asin z = -i asinh(iz) and atan z = -i atanh(iz), each the swapped
 // function of the swapped argument (Annex G, G.6).
 D_INLINE struct dj_complex_ldbl
-d_internal_complex_asin_kernel_lib_ldbl(
+d_internal_complex_asin_ldbl(
     struct dj_complex_ldbl _z
 )
 {
@@ -1952,59 +1385,13 @@ d_internal_complex_asin_kernel_lib_ldbl(
         d_internal_complex_asinh_ldbl(d_internal_complex_swapped_ldbl(_z)));
 }
 
-// d_internal_complex_asin_ldbl
-//   function: ours, d_internal_complex_asin_kernel_pure_ldbl, or the C
-// library's body, d_internal_complex_asin_kernel_lib_ldbl, as
-// D_CFG_MATH_LIBRARY says (math_common.h); ours in a C++ constant evaluation
-// (S536).
-D_MATH_FN_EITHER struct dj_complex_ldbl
-d_internal_complex_asin_ldbl(
-    struct dj_complex_ldbl _z
-)
-{
-#if D_MATH_OURS
-    return d_internal_complex_asin_kernel_pure_ldbl(_z);
-#else
-#ifdef D_MATH_CONSTANT_EVALUATED
-    if (D_MATH_CONSTANT_EVALUATED())
-    {
-        return d_internal_complex_asin_kernel_pure_ldbl(_z);
-    }
-#endif  // D_MATH_CONSTANT_EVALUATED
-    return d_internal_complex_asin_kernel_lib_ldbl(_z);
-#endif  // D_MATH_OURS
-}
-
 D_INLINE struct dj_complex_ldbl
-d_internal_complex_atan_kernel_lib_ldbl(
+d_internal_complex_atan_ldbl(
     struct dj_complex_ldbl _z
 )
 {
     return d_internal_complex_swapped_ldbl(
         d_internal_complex_atanh_ldbl(d_internal_complex_swapped_ldbl(_z)));
-}
-
-// d_internal_complex_atan_ldbl
-//   function: ours, d_internal_complex_atan_kernel_pure_ldbl, or the C
-// library's body, d_internal_complex_atan_kernel_lib_ldbl, as
-// D_CFG_MATH_LIBRARY says (math_common.h); ours in a C++ constant evaluation
-// (S536).
-D_MATH_FN_EITHER struct dj_complex_ldbl
-d_internal_complex_atan_ldbl(
-    struct dj_complex_ldbl _z
-)
-{
-#if D_MATH_OURS
-    return d_internal_complex_atan_kernel_pure_ldbl(_z);
-#else
-#ifdef D_MATH_CONSTANT_EVALUATED
-    if (D_MATH_CONSTANT_EVALUATED())
-    {
-        return d_internal_complex_atan_kernel_pure_ldbl(_z);
-    }
-#endif  // D_MATH_CONSTANT_EVALUATED
-    return d_internal_complex_atan_kernel_lib_ldbl(_z);
-#endif  // D_MATH_OURS
 }
 
 // the including file's own fusing again

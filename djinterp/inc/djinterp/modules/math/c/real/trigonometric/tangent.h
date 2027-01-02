@@ -47,7 +47,7 @@
 * path:      /inc/djinterp/modules/math/c/real/trigonometric/tangent.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.09
-*                                                            revised: 2026.12.17
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 /*
@@ -161,7 +161,7 @@ d_internal_math_tan_of_ldbl(
 
 // d_internal_math_atan_of_ldbl
 //   atan(_x) as high + low, _x not NaN; an infinity gives +-pi/2.
-D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_ldbl
+D_MATH_FN_KERNEL struct dj_internal_math_pair_ldbl
 d_internal_math_atan_of_ldbl(
     long double _x
 )
@@ -212,7 +212,7 @@ d_internal_math_atan_of_ldbl(
 
 // d_internal_math_atan2_of_ldbl
 //   atan2(_y, _x) as high + low, _y and _x finite and nonzero.
-D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_ldbl
+D_MATH_FN_KERNEL struct dj_internal_math_pair_ldbl
 d_internal_math_atan2_of_ldbl(
     long double _y,
     long double _x
@@ -320,7 +320,7 @@ d_math_tan_f(
 // infinity gives +-pi/2, rounded to the family; NaN gives NaN; -0 stays -0.
 // atan is the C library's.
 
-D_CONSTEXPR_CPP14_INLINE float
+D_MATH_FN_KERNEL float
 d_internal_math_atan_pure_f(
     float _x
 )
@@ -405,7 +405,7 @@ d_internal_math_turns_f(
                      : value;
 }
 
-D_CONSTEXPR_CPP14_INLINE float
+D_MATH_FN_KERNEL float
 d_internal_math_atan2_pure_f(
     float _y,
     float _x
@@ -530,7 +530,7 @@ d_math_atan2_f(
 // infinity gives +-pi/2, rounded to the family; NaN gives NaN; -0 stays -0.
 // atan is the C library's.
 
-D_CONSTEXPR_CPP14_INLINE double
+D_MATH_FN_KERNEL double
 d_internal_math_atan_pure_dbl(
     double _x
 )
@@ -615,7 +615,7 @@ d_internal_math_turns_dbl(
                      : value;
 }
 
-D_CONSTEXPR_CPP14_INLINE double
+D_MATH_FN_KERNEL double
 d_internal_math_atan2_pure_dbl(
     double _y,
     double _x
@@ -800,7 +800,7 @@ d_math_tan_ldbl(
 // infinity gives +-pi/2, rounded to the family; NaN gives NaN; -0 stays -0.
 // atan is the C library's.
 
-D_CONSTEXPR_CPP14_INLINE long double
+D_MATH_FN_KERNEL long double
 d_internal_math_atan_pure_ldbl(
     long double _x
 )
@@ -885,7 +885,7 @@ d_internal_math_turns_ldbl(
                      : value;
 }
 
-D_CONSTEXPR_CPP14_INLINE long double
+D_MATH_FN_KERNEL long double
 d_internal_math_atan2_pure_ldbl(
     long double _y,
     long double _x

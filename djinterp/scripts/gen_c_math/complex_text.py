@@ -58,9 +58,9 @@ CPLX_ARITH = r"""
 // Dekker's product and two-sum, rounded once (Kahan's way, its error within
 // 2 ulps of each part); a quotient multiplies by the conjugate over the
 // squared modulus, each sum so formed, the denominator's low part kept. The
-// factors are scaled by powers of 2 where a square or a product could
-// overflow or lose its low part to underflow, each by its own, so that a
-// part far below the other is kept, and the result scaled back once. A zero part takes the sign the textbook formula gives it, a
+// operands are first scaled by powers of 2 so that no square or product
+// overflows or loses its low part to underflow, and the result scaled back
+// once. A zero part takes the sign the textbook formula gives it, a
 // quotient's as a product's (S382), and an infinity C99's Annex G's
 // recovery (G.5.1, its examples), so that an infinite operand gives an
 // infinity where the formula's terms are NaN.
@@ -310,33 +310,37 @@ d_internal_cplx_@S@_dot(
 }
 
 // d_internal_cplx_@S@_over
-//   (_u.high + _u.low) / (_n.high + _n.low), _n.high in [1, 8): the quotient
-// q of the high parts, then the residual u - q n formed exactly of Dekker's
-// product of q and n's high part, and q plus the residual over n, rounded
-// once, so that the quotient is within a step of the correctly rounded one.
-// A zero is q itself, the numerator's formula's zero over n, of its sign
-// (S382); a quotient too near the subnormals for Dekker's product is q less
-// q n_lo / n.
-D_CONSTEXPR_CPP14_INLINE @T@
+//   (_u.high + _u.low) / (_n.high + _n.low), as a pair, _n.high in [1, 8), or
+// a sum of squares within the safe range (d_internal_cplx_@S@_settled, below):
+// the quotient q of the high parts, then the residual u - q n formed exactly
+// of Dekker's product of q and n's high part, and the sum of q and the
+// residual over n, so that its high part is within a step of the correctly
+// rounded quotient. A zero is q itself, the numerator's formula's zero over n,
+// of its sign (S382); a quotient too near the subnormals for Dekker's product
+// is q less q n_lo / n.
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_@S@_pair
 d_internal_cplx_@S@_over(
     struct dj_internal_math_@S@_pair _u,
     struct dj_internal_math_@S@_pair _n
 )
 {
-    const @T@ q0    = _u.high / _n.high;
-    const @T@ least =
-        @MIN@ * d_internal_math_@S@_pow2(@P@ + 4);
+    const @T@ q0 = _u.high / _n.high;
+    struct dj_internal_math_@S@_pair result = { (@T@)0, (@T@)0 };
+
+    result.high = q0;
 
     // a zero: itself, its sign kept
     if (q0 == (@T@)0)
     {
-        return q0;
+        return result;
     }
 
     // too near the subnormals for Dekker's product
-    if (d_internal_cplx_@S@_abs(q0) < least)
+    if (d_internal_cplx_@S@_abs(q0) < @LEAST@)
     {
-        return q0 - (q0 * (_n.low / _n.high));
+        result.high = q0 - (q0 * (_n.low / _n.high));
+
+        return result;
     }
 
     {
@@ -346,7 +350,7 @@ d_internal_cplx_@S@_over(
         const @T@ head = (_u.high - t.high) - t.low;
         const @T@ r    = (head + _u.low) - (q0 * _n.low);
 
-        return q0 + (r / _n.high);
+        return d_internal_cplx_@S@_two_sum(q0, r / _n.high);
     }
 }
 
@@ -366,121 +370,49 @@ d_internal_cplx_@S@_exponent(
 }
 
 // d_internal_cplx_@S@_scale
-//   _x 2^_k, rounded once: in steps of at most 2^(EMAX - 1), so that no step
-// overflows or underflows before the last, which rounds where the result is
-// subnormal.
+//   _x 2^_k, rounded once (scalar.h's own ldexp).
 D_CONSTEXPR_CPP14_INLINE @T@
 d_internal_cplx_@S@_scale(
     @T@ _x,
     int _k
 )
 {
-    @T@ value = _x;
-    int left  = _k;
-
-    // whole steps up or down while more than one is left
-    while (left > (@EMAX@ - 1))
-    {
-        value = value * d_internal_math_@S@_pow2(@EMAX@ - 1);
-        left  = left - (@EMAX@ - 1);
-    }
-
-    while (left < (@EMIN@ - 1))
-    {
-        value = value * d_internal_math_@S@_pow2(@EMIN@ - 1);
-        left  = left - (@EMIN@ - 1);
-    }
-
-    return value * d_internal_math_@S@_pow2(left);
+    return d_internal_math_@S@_ldexp_pure(_x, _k);
 }
 
-// dj_internal_cplx_@S@_scaled_sum
-//   struct: a sum of products as d_internal_cplx_@S@_dot_scaled forms it: a
-// pair, to be taken times 2^exponent.
-struct dj_internal_cplx_@S@_scaled_sum
-{
-#if @WIDE@
-    struct dj_internal_math_pair_ldbl value;  // the sum, over 2^exponent
-#else  // @WIDE@
-    struct dj_internal_math_@S@_pair value;  // the sum, over 2^exponent
-#endif  // @WIDE@
-    int exponent;
-};
-
-// d_internal_cplx_@S@_dot_scaled
-//   _a _b + _c _d for any finite values, as d_internal_cplx_@S@_dot_pair and
-// _dot_wide form it: each factor taken into [1, 2) by its own power of 2, and
-// the lesser product put below the greater by their distance, which past
-// 2^-3P only its sign is felt through and which stops there. So no product
-// overflows or loses its low part, and none is lost beside a greater one that
-// belongs to the other part. Where both are 0 the sum is the formula's zero.
-D_CONSTEXPR_CPP14_INLINE struct dj_internal_cplx_@S@_scaled_sum
-d_internal_cplx_@S@_dot_scaled(
-    @T@ _a,
-    @T@ _b,
-    @T@ _c,
-    @T@ _d
-)
-{
-    struct dj_internal_cplx_@S@_scaled_sum result = { { 0, 0 }, 0 };
-    const bool p_zero = ( (_a == (@T@)0) ||
-                          (_b == (@T@)0) );
-    const bool q_zero = ( (_c == (@T@)0) ||
-                          (_d == (@T@)0) );
-    const int  ea     = (_a == (@T@)0) ? 0 : d_internal_cplx_@S@_exponent(_a);
-    const int  eb     = (_b == (@T@)0) ? 0 : d_internal_cplx_@S@_exponent(_b);
-    const int  ec     = (_c == (@T@)0) ? 0 : d_internal_cplx_@S@_exponent(_c);
-    const int  ed     = (_d == (@T@)0) ? 0 : d_internal_cplx_@S@_exponent(_d);
-    const int  least  = -(3 * @P@);
-    // each product's distance above the other, 0 beside a product that is 0
-    const int  apart  = ( (p_zero) ||
-                          (q_zero) ) ? 0 : ((ea + eb) - (ec + ed));
-    // how far below the greater each is put
-    const int  p_down = (apart >= 0) ? 0 : ((apart > least) ? apart : least);
-    const int  q_down = (apart <= 0) ? 0 : ((-apart > least) ? -apart : least);
-
-    result.exponent = ( (p_zero) ||
-                        ( (!q_zero) &&
-                          (apart < 0) ) ) ? (ec + ed) : (ea + eb);
-
-    {
-        const @T@ a = d_internal_cplx_@S@_scale(_a, p_down - ea);
-        const @T@ b = d_internal_cplx_@S@_scale(_b, -eb);
-        const @T@ c = d_internal_cplx_@S@_scale(_c, q_down - ec);
-        const @T@ d = d_internal_cplx_@S@_scale(_d, -ed);
-
-#if @WIDE@
-        result.value = d_internal_cplx_@S@_dot_wide(a, b, c, d);
-#else  // @WIDE@
-        result.value = d_internal_cplx_@S@_dot_pair(a, b, c, d);
-#endif  // @WIDE@
-    }
-
-    return result;
-}
-
-// d_internal_cplx_@S@_dot_far
-//   _a _b + _c _d for any finite values, d_internal_cplx_@S@_dot_scaled's sum
-// rounded and scaled back.
+#if !@WIDE@
+// d_internal_cplx_@S@_scale_pair
+//   (_p.high + _p.low) 2^_k, _p.high the sum rounded, rounded once: the high
+// part scaled, and, where that is subnormal and the high part lay halfway
+// between two such values, the one on the low part's side.
 D_CONSTEXPR_CPP14_INLINE @T@
-d_internal_cplx_@S@_dot_far(
-    @T@ _a,
-    @T@ _b,
-    @T@ _c,
-    @T@ _d
+d_internal_cplx_@S@_scale_pair(
+    struct dj_internal_math_@S@_pair _p,
+    int                              _k
 )
 {
-    const struct dj_internal_cplx_@S@_scaled_sum sum =
-        d_internal_cplx_@S@_dot_scaled(_a, _b, _c, _d);
+    const @T@ value = d_internal_cplx_@S@_scale(_p.high, _k);
 
-#if @WIDE@
-    return d_internal_cplx_@S@_scale(
-        d_internal_math_@S@_round_pair(sum.value.high, sum.value.low),
-        sum.exponent);
-#else  // @WIDE@
-    return d_internal_cplx_@S@_scale(sum.value.high, sum.exponent);
-#endif  // @WIDE@
+    // normal, and then exact, or an infinity
+    if ( (_p.low == (@T@)0) ||
+         (d_internal_cplx_@S@_abs(value) >= @MIN@) )
+    {
+        return value;
+    }
+
+    {
+        // twice what the scaling rounded off, a whole gap from a midpoint
+        const @T@ rest  = _p.high - d_internal_cplx_@S@_scale(value, -_k);
+        const @T@ twice = rest + rest;
+        const @T@ gap   = d_internal_cplx_@S@_scale(twice, _k);
+
+        return ( (gap != (@T@)0)                                      &&
+                 ((rest > (@T@)0) == (_p.low > (@T@)0))               &&
+                 (d_internal_cplx_@S@_scale(gap, -_k) == twice) )
+                   ? (value + gap) : value;
+    }
 }
+#endif  // !@WIDE@
 
 // d_internal_cplx_@S@_magnitude_exponent
 //   the binade of the larger part's magnitude of _z, both parts finite and
@@ -497,25 +429,24 @@ d_internal_cplx_@S@_magnitude_exponent(
 }
 
 // d_internal_cplx_@S@_safe
-//   whether every part of _z lies where Dekker's products of the parts with
-// another value's of the same reach neither overflow nor lose their low
-// parts: from 2^(EMIN/2 + P) to 2^(EMAX/2 - P), or 0.
+//   whether every part of _z is 0 or lies where Dekker's products of the parts
+// with another value's of the same reach neither overflow nor lose their low
+// parts: from 2^(EMIN/2 + P) to 2^(EMAX/2 - P), P the precision, or a little
+// within, written out, as a call would build them each time.
 D_CONSTEXPR_CPP14_INLINE bool
 d_internal_cplx_@S@_safe(
     struct dj_cplx_@S@ _z
 )
 {
-    const @T@ low  = d_internal_math_@S@_pow2((@EMIN@ / 2) + @P@);
-    const @T@ high = d_internal_math_@S@_pow2((@EMAX@ / 2) - @P@);
-    const @T@ a    = d_internal_cplx_@S@_abs(_z.part[0]);
-    const @T@ b    = d_internal_cplx_@S@_abs(_z.part[1]);
+    const @T@ a = d_internal_cplx_@S@_abs(_z.part[0]);
+    const @T@ b = d_internal_cplx_@S@_abs(_z.part[1]);
 
     return ( ( (a == (@T@)0) ||
-               ( (a >= low) &&
-                 (a <= high) ) ) &&
+               ( (a >= @SAFELOW@) &&
+                 (a <= @SAFEHIGH@) ) ) &&
              ( (b == (@T@)0) ||
-               ( (b >= low) &&
-                 (b <= high) ) ) );
+               ( (b >= @SAFELOW@) &&
+                 (b <= @SAFEHIGH@) ) ) );
 }
 
 // d_internal_cplx_@S@_finite
@@ -544,31 +475,94 @@ d_internal_cplx_@S@_scaled_by(
         d_internal_cplx_@S@_scale(_z.part[1], _k));
 }
 
+#if !@WIDE@
+// d_internal_cplx_@S@_dot_apart
+//   _a _b + _c _d as a pair and, in *_e, its power of 2, whatever the finite
+// factors' sizes (S812): each factor at its own binade, so that a small one
+// beside a large keeps its bits, and the lesser product as far below the
+// greater as it lies, or 2^(EMIN/2) of it, where its sign alone can count.
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_@S@_pair
+d_internal_cplx_@S@_dot_apart(
+    int* _e,
+    @T@  _a,
+    @T@  _b,
+    @T@  _c,
+    @T@  _d
+)
+{
+    const bool first  = ( (_a != (@T@)0) &&
+                          (_b != (@T@)0) );
+    const bool second = ( (_c != (@T@)0) &&
+                          (_d != (@T@)0) );
+    const int  ea     = first ? d_internal_cplx_@S@_exponent(_a) : 0;
+    const int  eb     = first ? d_internal_cplx_@S@_exponent(_b) : 0;
+    const int  ec     = second ? d_internal_cplx_@S@_exponent(_c) : 0;
+    const int  ed     = second ? d_internal_cplx_@S@_exponent(_d) : 0;
+    const int  p      = first ? (ea + eb) : (ec + ed);
+    const int  q      = second ? (ec + ed) : p;
+    const int  e      = (p > q) ? p : q;
+    const int  least  = @EMIN@ / 2;
+    const int  down_p = ((p - e) < least) ? least : (p - e);
+    const int  down_q = ((q - e) < least) ? least : (q - e);
+
+    *_e = e;
+
+    // a zero product as it is, of its sign
+    return d_internal_cplx_@S@_dot_pair(
+        first ? d_internal_cplx_@S@_scale(_a, down_p - ea) : (_a * _b),
+        first ? d_internal_cplx_@S@_scale(_b, -eb) : (@T@)1,
+        second ? d_internal_cplx_@S@_scale(_c, down_q - ec) : (_c * _d),
+        second ? d_internal_cplx_@S@_scale(_d, -ed) : (@T@)1);
+}
+
+// d_internal_cplx_@S@_mul_apart
+//   _z _w, both finite, of any size: each part by the one above, scaled back.
+D_MATH_FN_COLD struct dj_cplx_@S@
+d_internal_cplx_@S@_mul_apart(
+    struct dj_cplx_@S@ _z,
+    struct dj_cplx_@S@ _w
+)
+{
+    int ex = 0;
+    int ey = 0;
+    const struct dj_internal_math_@S@_pair x =
+        d_internal_cplx_@S@_dot_apart(&ex, _z.part[0], _w.part[0],
+                                      -_z.part[1], _w.part[1]);
+    const struct dj_internal_math_@S@_pair y =
+        d_internal_cplx_@S@_dot_apart(&ey, _z.part[0], _w.part[1],
+                                      _z.part[1], _w.part[0]);
+
+    return d_internal_cplx_@S@_make(d_internal_cplx_@S@_scale_pair(x, ex),
+                                    d_internal_cplx_@S@_scale_pair(y, ey));
+}
+#endif  // !@WIDE@
+
 // d_internal_cplx_@S@_mul_finite
-//   _z _w, both finite: the parts by d_internal_cplx_@S@_dot where both
-// operands are in the safe range, and otherwise by d_internal_cplx_@S@_dot_far.
+//   _z _w, both finite: the parts by d_internal_cplx_@S@_dot, or, where an
+// operand leaves the safe range, by d_internal_cplx_@S@_mul_apart. Where the
+// target evaluates @T@ wider than its type its products leave no range.
 D_CONSTEXPR_CPP14_INLINE struct dj_cplx_@S@
 d_internal_cplx_@S@_mul_finite(
     struct dj_cplx_@S@ _z,
     struct dj_cplx_@S@ _w
 )
 {
-    // within the safe range: the parts as they are
-    if ( (d_internal_cplx_@S@_safe(_z)) &&
-         (d_internal_cplx_@S@_safe(_w)) )
-    {
-        return d_internal_cplx_@S@_make(
-            d_internal_cplx_@S@_dot(_z.part[0], _w.part[0],
-                                    -_z.part[1], _w.part[1]),
-            d_internal_cplx_@S@_dot(_z.part[0], _w.part[1],
-                                    _z.part[1], _w.part[0]));
-    }
+    const @T@ a = _z.part[0];
+    const @T@ b = _z.part[1];
+    const @T@ c = _w.part[0];
+    const @T@ d = _w.part[1];
 
-    return d_internal_cplx_@S@_make(
-        d_internal_cplx_@S@_dot_far(_z.part[0], _w.part[0],
-                                    -_z.part[1], _w.part[1]),
-        d_internal_cplx_@S@_dot_far(_z.part[0], _w.part[1],
-                                    _z.part[1], _w.part[0]));
+#if !@WIDE@
+    // past the safe range: each factor at its own binade
+    if ( (!d_internal_cplx_@S@_safe(_z)) ||
+         (!d_internal_cplx_@S@_safe(_w)) )
+    {
+        return d_internal_cplx_@S@_mul_apart(_z, _w);
+    }
+#endif  // !@WIDE@
+
+    return d_internal_cplx_@S@_make(d_internal_cplx_@S@_dot(a, c, -b, d),
+                                    d_internal_cplx_@S@_dot(a, d, b, c));
 }
 
 // d_internal_cplx_@S@_unit_or_zero
@@ -688,9 +682,10 @@ d_cplx_@S@_sub(
 }
 
 // d_cplx_@S@_mul
-//   function: _z _w, each part within 2 ulps where no part of the operands
-// is an infinity or a NaN; and where the formula's terms give NaN for both
-// parts while an operand is infinite, the infinity Annex G recovers (G.5.1).
+//   function: _z _w, each part the exact one rounded once where no part of the
+// operands is an infinity or a NaN, however far apart they lie (S812); and
+// where the formula's terms give NaN for both parts while an operand is
+// infinite, the infinity Annex G recovers (G.5.1).
 D_CONSTEXPR_CPP14_INLINE struct dj_cplx_@S@
 d_cplx_@S@_mul(
     struct dj_cplx_@S@ _z,
@@ -748,33 +743,58 @@ d_cplx_@S@_mul(
     }
 }
 
-// d_internal_cplx_@S@_level
-//   whether each part of _z is 0 or, in _scaled, which is _z with its larger
-// part taken into [1, 2), no less than EPSILON^2: so that no part was lost to
-// the scale, and Dekker's product of two such parts keeps its low one.
+#if !@WIDE@
+// d_internal_cplx_@S@_settled
+//   whether _q, d_internal_cplx_@S@_over's quotient of _u by a sum of squares
+// within the safe range, had each of its steps exact: a zero, or neither _u nor
+// _q too near the subnormals for Dekker's product.
 D_CONSTEXPR_CPP14_INLINE bool
-d_internal_cplx_@S@_level(
-    struct dj_cplx_@S@ _z,
-    struct dj_cplx_@S@ _scaled
+d_internal_cplx_@S@_settled(
+    struct dj_internal_math_@S@_pair _u,
+    struct dj_internal_math_@S@_pair _q
 )
 {
-    const @T@ least = @EPS@ * @EPS@;
-
-    return ( ( (_z.part[0] == (@T@)0) ||
-               (d_internal_cplx_@S@_abs(_scaled.part[0]) >= least) ) &&
-             ( (_z.part[1] == (@T@)0) ||
-               (d_internal_cplx_@S@_abs(_scaled.part[1]) >= least) ) );
+    return ( (_u.high == (@T@)0) ||
+             ( (d_internal_cplx_@S@_abs(_u.high) >= @LEASTSUM@) &&
+               (d_internal_cplx_@S@_abs(_q.high) >= @LEAST@) ) );
 }
 
+// d_internal_cplx_@S@_div_apart
+//   _z / _w, both finite, of any size and _w not 0: the products by
+// d_internal_cplx_@S@_dot_apart, each quotient scaled back.
+D_MATH_FN_COLD struct dj_cplx_@S@
+d_internal_cplx_@S@_div_apart(
+    struct dj_cplx_@S@ _z,
+    struct dj_cplx_@S@ _w
+)
+{
+    const @T@ a  = _z.part[0];
+    const @T@ b  = _z.part[1];
+    const @T@ c  = _w.part[0];
+    const @T@ d  = _w.part[1];
+    int       en = 0;
+    int       ex = 0;
+    int       ey = 0;
+    const struct dj_internal_math_@S@_pair n =
+        d_internal_cplx_@S@_dot_apart(&en, c, c, d, d);
+    const struct dj_internal_math_@S@_pair x =
+        d_internal_cplx_@S@_dot_apart(&ex, a, c, b, d);
+    const struct dj_internal_math_@S@_pair y =
+        d_internal_cplx_@S@_dot_apart(&ey, b, c, -a, d);
+
+    return d_internal_cplx_@S@_make(
+        d_internal_cplx_@S@_scale_pair(d_internal_cplx_@S@_over(x, n), ex - en),
+        d_internal_cplx_@S@_scale_pair(d_internal_cplx_@S@_over(y, n), ey - en));
+}
+#endif  // !@WIDE@
+
 // d_internal_cplx_@S@_div_finite
-//   _z / _w, both finite and _w not 0: both scaled to a larger part in
-// [1, 2), so that the squared modulus n of _w, a pair, lies in [1, 8), which a
-// lesser part lost to that scale is too small to change; the numerator's parts
-// as pairs, each with its power of 2: of the scaled operands, where no part is
-// far below the other, and otherwise of the parts as they are, by
-// d_internal_cplx_@S@_dot_scaled; each over n by d_internal_cplx_@S@_over, and
-// scaled by the powers of 2 left. Where a target evaluates float and double
-// wider than their types, n and the numerator are long double pairs, as in
+//   _z / _w = (a + bi)(c - di) / (c^2 + d^2), both finite and _w not 0: the
+// numerator's parts as pairs, each over n = c^2 + d^2's by
+// d_internal_cplx_@S@_over, with nothing scaled where the operands lie within
+// the safe range, and otherwise by d_internal_cplx_@S@_div_apart. Where a
+// target evaluates float and double wider than their types, n and the numerator
+// are long double pairs, which need no scale, as in
 // d_internal_cplx_@S@_dot_wide, and each quotient the _over_wide one's.
 D_CONSTEXPR_CPP14_INLINE struct dj_cplx_@S@
 d_internal_cplx_@S@_div_finite(
@@ -782,87 +802,54 @@ d_internal_cplx_@S@_div_finite(
     struct dj_cplx_@S@ _w
 )
 {
-    struct dj_internal_cplx_@S@_scaled_sum re = { { 0, 0 }, 0 };
-    struct dj_internal_cplx_@S@_scaled_sum im = { { 0, 0 }, 0 };
-    const int ew = d_internal_cplx_@S@_magnitude_exponent(_w);
-    const struct dj_cplx_@S@ w = d_internal_cplx_@S@_scaled_by(_w, -ew);
-    const bool zero = ( (_z.part[0] == (@T@)0) &&
-                        (_z.part[1] == (@T@)0) );
-    const int ez = zero ? 0 : d_internal_cplx_@S@_magnitude_exponent(_z);
-    const struct dj_cplx_@S@ z = d_internal_cplx_@S@_scaled_by(_z, -ez);
+    const @T@ a = _z.part[0];
+    const @T@ b = _z.part[1];
+    const @T@ c = _w.part[0];
+    const @T@ d = _w.part[1];
 
-    // the numerator (a + bi)(c - di)
-    if ( (d_internal_cplx_@S@_level(_z, z)) &&
-         (d_internal_cplx_@S@_level(_w, w)) )
-    {
 #if @WIDE@
-        re.value = d_internal_cplx_@S@_dot_wide(z.part[0], w.part[0],
-                                                z.part[1], w.part[1]);
-        im.value = d_internal_cplx_@S@_dot_wide(z.part[1], w.part[0],
-                                                -z.part[0], w.part[1]);
-#else  // @WIDE@
-        re.value = d_internal_cplx_@S@_dot_pair(z.part[0], w.part[0],
-                                                z.part[1], w.part[1]);
-        im.value = d_internal_cplx_@S@_dot_pair(z.part[1], w.part[0],
-                                                -z.part[0], w.part[1]);
-#endif  // @WIDE@
-        re.exponent = ez + ew;
-        im.exponent = ez + ew;
-    }
-    else
-    {
-        re = d_internal_cplx_@S@_dot_scaled(_z.part[0], _w.part[0],
-                                            _z.part[1], _w.part[1]);
-        im = d_internal_cplx_@S@_dot_scaled(_z.part[1], _w.part[0],
-                                            -_z.part[0], _w.part[1]);
-    }
+    const struct dj_internal_math_pair_ldbl n =
+        d_internal_cplx_@S@_dot_wide(c, c, d, d);
 
-    {
-#if @WIDE@
-        // n = c^2 + d^2, exactly as a long double pair, then one pair again
-        const struct dj_internal_math_pair_ldbl cc =
-            d_internal_math_product_exact_ldbl((long double)w.part[0],
-                                             (long double)w.part[0]);
-        const struct dj_internal_math_pair_ldbl dd =
-            d_internal_math_product_exact_ldbl((long double)w.part[1],
-                                             (long double)w.part[1]);
-        const struct dj_internal_math_pair_ldbl n0 =
-            d_internal_math_two_sum_ldbl(cc.high, dd.high);
-        const struct dj_internal_math_pair_ldbl n =
-            d_internal_math_two_sum_ldbl(n0.high, n0.low + (cc.low + dd.low));
-
-        return d_internal_cplx_@S@_make(
-            d_internal_cplx_@S@_scale(d_internal_cplx_@S@_over_wide(re.value, n),
-                                      re.exponent - (2 * ew)),
-            d_internal_cplx_@S@_scale(d_internal_cplx_@S@_over_wide(im.value, n),
-                                      im.exponent - (2 * ew)));
+    return d_internal_cplx_@S@_make(
+        d_internal_cplx_@S@_over_wide(
+            d_internal_cplx_@S@_dot_wide(a, c, b, d), n),
+        d_internal_cplx_@S@_over_wide(
+            d_internal_cplx_@S@_dot_wide(b, c, -a, d), n));
 #else  // @WIDE@
-        // n = c^2 + d^2, exactly as high + low, then one pair again
-        const struct dj_internal_math_@S@_pair cc =
-            d_internal_cplx_@S@_product(w.part[0], w.part[0]);
-        const struct dj_internal_math_@S@_pair dd =
-            d_internal_cplx_@S@_product(w.part[1], w.part[1]);
-        const struct dj_internal_math_@S@_pair n0 =
-            d_internal_cplx_@S@_two_sum(cc.high, dd.high);
+    // within the safe range: the parts as they are
+    if ( (d_internal_cplx_@S@_safe(_z)) &&
+         (d_internal_cplx_@S@_safe(_w)) )
+    {
         const struct dj_internal_math_@S@_pair n =
-            d_internal_cplx_@S@_two_sum(n0.high, n0.low + (cc.low + dd.low));
+            d_internal_cplx_@S@_dot_pair(c, c, d, d);
+        const struct dj_internal_math_@S@_pair u =
+            d_internal_cplx_@S@_dot_pair(a, c, b, d);
+        const struct dj_internal_math_@S@_pair v =
+            d_internal_cplx_@S@_dot_pair(b, c, -a, d);
+        const struct dj_internal_math_@S@_pair x =
+            d_internal_cplx_@S@_over(u, n);
+        const struct dj_internal_math_@S@_pair y =
+            d_internal_cplx_@S@_over(v, n);
 
-        return d_internal_cplx_@S@_make(
-            d_internal_cplx_@S@_scale(d_internal_cplx_@S@_over(re.value, n),
-                                      re.exponent - (2 * ew)),
-            d_internal_cplx_@S@_scale(d_internal_cplx_@S@_over(im.value, n),
-                                      im.exponent - (2 * ew)));
-#endif  // @WIDE@
+        if ( (d_internal_cplx_@S@_settled(u, x)) &&
+             (d_internal_cplx_@S@_settled(v, y)) )
+        {
+            return d_internal_cplx_@S@_make(x.high, y.high);
+        }
     }
+
+    return d_internal_cplx_@S@_div_apart(_z, _w);
+#endif  // @WIDE@
 }
 
 // d_cplx_@S@_div
 //   function: _z / _w, each part within a step of the correctly rounded one
-// (d_internal_cplx_@S@_over) where no part of the operands
-// is an infinity or a NaN and _w is not 0; and where the formula gives NaN
-// for both parts, the infinity or the zero Annex G recovers (G.5.1): an
-// infinity for a nonzero _z over 0, an infinity for an infinite _z over a
-// finite _w, a zero for a finite _z over an infinite _w.
+// (d_internal_cplx_@S@_over) where no part of the operands is an infinity or a
+// NaN, however far apart they lie (S812), and _w is not 0; and where the
+// formula gives NaN for both parts, the infinity or the zero Annex G recovers
+// (G.5.1): an infinity for a nonzero _z over 0, an infinity for an infinite _z
+// over a finite _w, a zero for a finite _z over an infinite _w.
 D_CONSTEXPR_CPP14_INLINE struct dj_cplx_@S@
 d_cplx_@S@_div(
     struct dj_cplx_@S@ _z,

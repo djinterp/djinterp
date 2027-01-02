@@ -17,9 +17,12 @@
 * sqrt_pure is correctly rounded, so the two square roots agree bit for bit.
 * asin_pure, acos_pure, sin_pure and cos_pure are computed once, in long double,
 * as exact pairs - the sine's argument reduced by pi/2 exactly, however large
-* - and rounded once to the family, within an ulp of the library's. The
-* double family's sine and cosine are circular.h's, correctly rounded in
-* doubles (chunk 71).
+* - and rounded once to the family, within an ulp of the library's. An
+* arc-sine's and an arc-cosine's pair is good to some 2^-(P + 30) of
+* itself, P long double's precision, so that float's and double's are
+* the same bits whatever long double is, MSVC's double or a quad's 113
+* bits (S811). The double family's sine and cosine are circular.h's,
+* correctly rounded in doubles (chunk 71).
 *
 *   Its text is in 6 parts, each a header that stands alone, included
 * below in order (S436).
@@ -57,7 +60,7 @@
 * path:      /inc/djinterp/modules/math/c/real/elementary.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 /*
@@ -65,7 +68,7 @@ TABLE OF CONTENTS
 =================
 1.  THE KERNELS (long double)
     -------------------------
-    1.  Exact sums and products
+    1.  Exact sums and products, and pairs
     2.  The digits of 2/pi
     3.  Reduction by pi/2
     4.  Sine and cosine of the reduced argument

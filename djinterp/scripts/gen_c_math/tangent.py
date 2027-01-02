@@ -70,7 +70,7 @@ d_internal_math_tan_of_ldbl(
 
 // d_internal_math_atan_of_ldbl
 //   atan(_x) as high + low, _x not NaN; an infinity gives +-pi/2.
-D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_ldbl
+D_MATH_FN_KERNEL struct dj_internal_math_pair_ldbl
 d_internal_math_atan_of_ldbl(
     long double _x
 )
@@ -121,7 +121,7 @@ d_internal_math_atan_of_ldbl(
 
 // d_internal_math_atan2_of_ldbl
 //   atan2(_y, _x) as high + low, _y and _x finite and nonzero.
-D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_ldbl
+D_MATH_FN_KERNEL struct dj_internal_math_pair_ldbl
 d_internal_math_atan2_of_ldbl(
     long double _y,
     long double _x
@@ -209,7 +209,7 @@ d_math_@S@_tan(
 // infinity gives +-pi/2, rounded to the family; NaN gives NaN; -0 stays -0.
 // atan is the C library's.
 
-D_CONSTEXPR_CPP14_INLINE @T@
+D_MATH_FN_KERNEL @T@
 d_math_@S@_atan_c(
     @T@ _x
 )
@@ -272,7 +272,7 @@ d_internal_math_@S@_turns(
                      : value;
 }
 
-D_CONSTEXPR_CPP14_INLINE @T@
+D_MATH_FN_KERNEL @T@
 d_math_@S@_atan2_c(
     @T@ _y,
     @T@ _x
@@ -445,7 +445,7 @@ def tangent():
         "tangent is circular.h's, which this header includes: correctly rounded",
         "in doubles on its reduction and the sine's table (chunk 78).",
     ]
-    text = banner("tangent.h", lines, "2026.10.09", "2026.12.17")
+    text = banner("tangent.h", lines, "2026.10.09", "2026.12.25")
     text += "\n" + TANGENT_HEAD
     text += TANGENT_KERNELS
     for i, (suffix, ctype, prefix, prose) in enumerate(FAMILIES):

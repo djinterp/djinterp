@@ -26,7 +26,7 @@
 * path:      /inc/djinterp/modules/math/c/complex/complex_functions_c99.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.17
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 /*
@@ -57,6 +57,7 @@ TABLE OF CONTENTS
 #include "../core/math_common.h"              // D_CONSTEXPR_CPP14_INLINE
 #include "../core/nearest_integer.h"          // ours of floor
 #include "../real/power.h"                    // ours of hypot and pow
+#include "../core/scalar.h"                   // ours of ldexp
 #include "../real/trigonometric/tangent.h"    // ours of atan2
 // the parts before this one whose names it uses
 #include "./complex_arith.h"

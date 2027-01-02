@@ -436,22 +436,6 @@ d_internal_math_log1p_of_ldbl(
     }
 }
 
-// d_internal_math_log1p_of_pair_ldbl
-//   log(1 + _u.high + _u.low), _u.high > -1, as high + low: log1p's core of
-// the high part, and the low part over 1 + the high part, its own second
-// order below 2^-2P of the result.
-D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_ldbl
-d_internal_math_log1p_of_pair_ldbl(
-    struct dj_internal_math_pair_ldbl _u
-)
-{
-    const struct dj_internal_math_pair_ldbl l =
-        d_internal_math_log1p_of_ldbl(_u.high);
-
-    return d_internal_math_two_sum_ldbl(l.high,
-                                      l.low + (_u.low / (1.0L + _u.high)));
-}
-
 // d_internal_math_expm1_of_ldbl
 //   e^_x - 1, as high + low, for _x from 2^-P in magnitude, below which the
 // family's value is _x's own, to (P + 2) ln 2, past which it is e^x's, and

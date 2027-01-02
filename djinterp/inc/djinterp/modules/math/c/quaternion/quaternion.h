@@ -18,8 +18,9 @@
 * and nlerp are each one long double kernel, its parts carried as pairs
 * where they cancel - every product of two parts exact by Dekker's, every
 * sum of products Ogita, Rump and Oishi's Dot2 - and each family's part
-* the kernel's rounded once, the operands scaled by powers of 2 where
-* Dekker's products could overflow or lose their low parts; float's and
+* the kernel's rounded once, each factor scaled by a power of 2 where
+* Dekker's products could overflow or lose their low parts, so that a
+* small part beside a large one keeps its bits (S812); float's and
 * double's product, inverse and quotients the same in double's pairs where
 * double is evaluated in its own type, as SSE evaluates it, some ten times
 * faster than the x87's long double. The product's parts are as accurate
@@ -31,17 +32,17 @@
 * library's root, the two giving the same bits.
 *
 *   slerp, exp, log, sqrt and real powers have two bodies, as the
-* elementary functions do: the pure body one long double kernel on the
-* core's pure functions; the library body the same algorithm in the family's
-* type on the C library's. slerp along the shorter arc, its angle 2
-* atan2(|a - b|, |a + b|), accurate near 0 where acos(a . b) is not, a at
-* t = 0 and b at t = 1 exactly. exp, log, sqrt and pow are the complex
-* functions in q's plane, principal values (S275): f(q) = Re f(w + r i) +
-* u Im f(w + r i), r = |v|, u = v / r; for v along im alone,
-* complex_number.h's function itself, bit for bit, y and z as they are;
-* log(-1) is pi im. In the pure kernels r is a pair and f corrected to
-* first order for its low part, and log and sqrt take q scaled by a power
-* of 2 where it leaves the range Dekker's products need.
+* elementary functions do: the pure body one long double kernel, each of
+* its parts a pair and a power of 2, rounded once to the family (S811);
+* the library body the same algorithm in the family's type on the C
+* library's. slerp along the shorter arc, its angle 2 atan2(|a - b|, |a +
+* b|), accurate near 0 where acos(a . b) is not, a at t = 0 and b at t = 1
+* exactly. exp, log, sqrt and pow are the complex functions in q's plane,
+* principal values (S275): f(q) = Re f(w + r i) + u Im f(w + r i), r =
+* |v|, u = v / r; for v along im alone, complex_number.h's function
+* itself, bit for bit, y and z as they are; log(-1) is pi im. In the pure
+* kernels r, u and the angle are pairs, and a whole power is q squared
+* again and again, no root taken (S370).
 *
 *   The former formulas stay, in the family's type, as the _fast forms of
 * the product, the rotation, its matrices and normalization (by a
@@ -66,20 +67,25 @@
 * 1 but where its sum cancels, by u^2 times its terms' magnitudes
 * (measured 0, but 8 for double where a sum cancels to 2^-50 of its
 * terms); the inverse, the two quotients, the rotation and its matrix, the
-* norm, normalization and Shepperd's method within 1 (measured 0, but 1
-* for long double's rotation); two vectors' quaternion and nlerp within 1
-* for float and double and 2 for long double (measured 0, 0 and 1);
-* slerp_c within 1 step of its largest part, as its parts are sums that
-* may cancel, and 2 for long double (measured 0, 0 and 2); exp_pure, log_pure,
-* sqrt_pure and pow_pure within 1 for float and double and 4 for long double
-* (measured 0, and 2 each), a whole power in q's plane being
-* complex_number.h's, carried in pairs (S370). slerp's library body within
-* 4 steps of its largest part (measured 2); the library bodies of exp,
-* log, sqrt and pow, which take |v| rounded once in the family's type,
-* within 12, 4, 4 and 12 steps of the largest part where |v| is below 16
-* and |p| below 8 (measured 8, 3, 2 and 5): exp's and pow's grow with |v|
-* and p, as the cosine of a rounded |v| does. Where long double carries no
-* more bits than double, as with MSVC, double's bounds are long double's.
+* norm, normalization, Shepperd's method, two vectors' quaternion, nlerp
+* and the pure bodies of slerp, exp, log, sqrt and pow within 1 in every
+* family, measured 0. slerp's library body within 4 steps of its largest
+* part (measured 2); the library bodies of exp, log, sqrt and pow, which
+* take |v| rounded once in the family's type, within 12, 4, 4 and 12 steps
+* of the largest part where |v| is below 16 and |p| below 8 (measured 8,
+* 3, 2 and 5): exp's and pow's grow with |v| and p, as the cosine of a
+* rounded |v| does.
+*
+*   Each of these but the library bodies is good to some 2^-(P + 24) of
+* itself before its one rounding, P long double's precision, so that a
+* float's and a double's parts have the same bits whatever long double is
+* - MSVC's double, the x87's 64 bits, ARM64's 113 - but where the exact
+* part lies as near a midpoint: one double in some 2^23 where long double
+* is double (S811). tests/djinterp/modules/math/c/core/t_long_double.c
+* holds them to it. exp and pow keep it up to an angle of some 2^25
+* radians where long double is double and 2^45 on the x87 (S813), slerp
+* for unit quaternions, and Shepperd's method for a rotation's matrix, or
+* nearly one.
 *
 *   Its text is in 5 parts, each a header that stands alone, included
 * below in order (S436).
@@ -114,7 +120,7 @@
 * path:      /inc/djinterp/modules/math/c/quaternion/quaternion.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 /*

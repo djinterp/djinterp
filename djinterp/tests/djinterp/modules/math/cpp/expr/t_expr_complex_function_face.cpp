@@ -44,7 +44,7 @@
 * path:      /tests/djinterp/modules/math/cpp/expr/t_expr_complex_function_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.01
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/math/cpp/expr/evaluate.hpp"
 // std
@@ -992,20 +992,21 @@ namespace
         D_TESTS_EXPECT( (d_tests_valued("sqrt(-9/4)",
                                         d_tests_complex(0, 1, 3, 2)))  &&
                         (d_tests_dense_is(d_tests_value_of("sqrt(-2)"),
-                                          sqrt(m::complex<long double>(
+                                          sqrt_c(m::complex<long double>(
                                               -2.0L))))                &&
                         (d_tests_dense_is(d_tests_value_of("log(-1)"),
-                                          log(m::complex<long double>(
+                                          log_c(m::complex<long double>(
                                               -1.0L))))                &&
                         (d_tests_dense_is(d_tests_value_of("(-8) ^ (1/3)"),
-                                          pow(m::complex<long double>(-8.0L),
-                                              m::complex<long double>(
-                                                  1.0L / 3.0L))))      &&
+                                          pow_c(m::complex<long double>(-8.0L),
+                                                m::complex<long double>(
+                                                    1.0L / 3.0L))))    &&
                         (d_tests_valued("cbrt(-8)", m::value(-2)))     &&
                         (d_tests_valued("(-8) ^ 2", m::value(64))),
                         "of exact arguments: exact where the value is a "
-                        "Gaussian rational, otherwise long double's; cbrt(-8) "
-                        "-2, the real root, and (-8) ^ 2 real");
+                        "Gaussian rational, otherwise long double's pure "
+                        "body's; cbrt(-8) -2, the real root, and (-8) ^ 2 "
+                        "real");
 
         return;
     }

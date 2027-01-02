@@ -26,7 +26,7 @@
 * path:      /inc/djinterp/modules/math/c/complex/complex_kernels_lib_dbl.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 #ifndef DJINTERP_C_MATH_COMPLEX_KERNELS_LIB_DBL_H
@@ -47,6 +47,7 @@
 #include "../core/math_common.h"              // D_CONSTEXPR_CPP14_INLINE
 #include "../core/nearest_integer.h"          // ours of floor
 #include "../real/power.h"                    // ours of hypot and pow
+#include "../core/scalar.h"                   // ours of ldexp
 #include "../real/trigonometric/tangent.h"    // ours of atan2
 // the parts before this one whose names it uses
 #include "./complex_arith.h"
@@ -466,35 +467,30 @@ d_internal_complex_pow_general_dbl(
     struct dj_complex_dbl _w
 )
 {
-    const struct dj_complex_ldbl r = d_internal_complex_pow_general_pure_ldbl(
-        d_internal_complex_make_ldbl((long double)_z.part[0],
-                                     (long double)_z.part[1]),
-        d_internal_complex_make_ldbl((long double)_w.part[0],
-                                     (long double)_w.part[1]));
-
-    return d_internal_complex_make_dbl((double)r.part[0],
-                                       (double)r.part[1]);
+    return d_internal_complex_parts_rounded_dbl(
+        d_internal_complex_pow_general_parts_ldbl(
+            d_internal_complex_make_ldbl((long double)_z.part[0],
+                                         (long double)_z.part[1]),
+            d_internal_complex_make_ldbl((long double)_w.part[0],
+                                         (long double)_w.part[1])));
 }
 
 // d_internal_complex_pow_int_dbl
 //   _z^_n, _z finite and not 0, _n an int not 0: the pure kernel's (section
-// 3.1), its repeated squaring carried in pairs, rounded to long double once
-// and then to the family, as the pure body's is (S370): no faster in the
-// family's own type to the same precision, so the library body's whole power
-// is the pure body's, bit for bit.
+// 3.1), its repeated squaring carried in pairs, rounded once to the family, as
+// the pure body's is (S370): no faster in the family's own type to the same
+// precision, so the library body's whole power is the pure body's, bit for bit.
 D_INLINE struct dj_complex_dbl
 d_internal_complex_pow_int_dbl(
     struct dj_complex_dbl _z,
     int                   _n
 )
 {
-    const struct dj_complex_ldbl r = d_internal_complex_pow_int_pure_ldbl(
-        d_internal_complex_make_ldbl((long double)_z.part[0],
-                                     (long double)_z.part[1]),
-        _n);
-
-    return d_internal_complex_make_dbl((double)r.part[0],
-                                       (double)r.part[1]);
+    return d_internal_complex_parts_rounded_dbl(
+        d_internal_complex_pow_int_parts_ldbl(
+            d_internal_complex_make_ldbl((long double)_z.part[0],
+                                         (long double)_z.part[1]),
+            _n));
 }
 
 // d_internal_complex_pow_dbl

@@ -6,9 +6,10 @@
 *   The accurate functions against math_tests_quaternion_refs.h's references,
 * computed by mpmath: each part's distance in steps (float_order.h) from the
 * correctly rounded one, its largest for each function, family and form
-* printed and held to the bound quaternion.h states - for slerp, whose parts are
-* sums that may cancel, the distance in steps of the largest part. The pure
-* and library bodies of what takes a root alone give the same bits.
+* printed and held to the bound quaternion.h states: one step for every pure
+* body, and for the library bodies of slerp, exp, log, sqrt and pow a few steps
+* of the largest part. The pure and library bodies of what takes a root alone
+* give the same bits.
 *
 *   The _fast forms against the former formulas written out here in the
 * same order, bit for bit. Identities: q q*, q q^-1 and the quotients, the
@@ -33,7 +34,7 @@
 * path:      /tests/djinterp/modules/math/c/quaternion/t_quaternion.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.05
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 // std
 #include <float.h>   // LDBL_MANT_DIG, FLT_MAX_EXP
@@ -158,7 +159,7 @@ static const struct dj_tests_table g_tables[D_TESTS_FUNCTIONS] =
     D_TESTS_TABLE(from_matrix3,     9, 4, 2, true,  false, false),
     D_TESTS_TABLE(from_two_vectors, 6, 4, 2, true,  false, false),
     D_TESTS_TABLE(nlerp,            9, 4, 2, true,  false, false),
-    D_TESTS_TABLE(slerp,            9, 4, 2, false, true,  true),
+    D_TESTS_TABLE(slerp,            9, 4, 2, false, false, true),
     D_TESTS_TABLE(exp,              4, 4, 2, false, false, true),
     D_TESTS_TABLE(log,              4, 4, 2, false, false, true),
     D_TESTS_TABLE(sqrt,             4, 4, 2, false, false, true),
@@ -166,9 +167,10 @@ static const struct dj_tests_table g_tables[D_TESTS_FUNCTIONS] =
 };
 
 // the bounds quaternion.h states, in steps: [function][form][family], form 0
-// the accurate or pure one, 1 the library one; slerp's, and the library exp's,
-// log's, sqrt's and pow's, of the largest part, the library exp's and pow's at
-// the references' |v| below 16 and |p| below 8, as their error grows with them
+// the accurate or pure one, whatever long double is (S811), 1 the library one;
+// the library slerp's, exp's, log's, sqrt's and pow's of the largest part, its
+// exp's and pow's at the references' |v| below 16 and |p| below 8, as their
+// error grows with them
 static const unsigned long g_bounds[D_TESTS_FUNCTIONS][2][3] =
 {
     { {  1,  1,  1 }, {  0,  0,  0 } },   // multiply
@@ -180,34 +182,18 @@ static const unsigned long g_bounds[D_TESTS_FUNCTIONS][2][3] =
     { {  1,  1,  1 }, {  1,  1,  1 } },   // norm
     { {  1,  1,  1 }, {  1,  1,  1 } },   // normalize
     { {  1,  1,  1 }, {  1,  1,  1 } },   // from_matrix3
-    { {  1,  1,  2 }, {  1,  1,  2 } },   // from_two_vectors
-    { {  1,  1,  2 }, {  1,  1,  2 } },   // nlerp
-    { {  1,  1,  2 }, {  4,  4,  4 } },   // slerp
-    { {  1,  1,  4 }, { 12, 12, 12 } },   // exp
-    { {  1,  1,  4 }, {  4,  4,  4 } },   // log
-    { {  1,  1,  4 }, {  4,  4,  4 } },   // sqrt
-    { {  1,  1,  4 }, { 12, 12, 12 } }    // pow
+    { {  1,  1,  1 }, {  1,  1,  1 } },   // from_two_vectors
+    { {  1,  1,  1 }, {  1,  1,  1 } },   // nlerp
+    { {  1,  1,  1 }, {  4,  4,  4 } },   // slerp
+    { {  1,  1,  1 }, { 12, 12, 12 } },   // exp
+    { {  1,  1,  1 }, {  4,  4,  4 } },   // log
+    { {  1,  1,  1 }, {  4,  4,  4 } },   // sqrt
+    { {  1,  1,  1 }, { 12, 12, 12 } }    // pow
 };
 
 // the largest distance measured, and the rows: [function][form][family]
 static unsigned long g_worst[D_TESTS_FUNCTIONS][2][3];
 static unsigned long g_rows[D_TESTS_FUNCTIONS][2][3];
-
-// d_tests_bound
-//   the bound of a function's form in a family: double's is long double's where
-// that is no wider, as with MSVC, since its kernel is long double's.
-static unsigned long
-d_tests_bound(
-    int _fn,
-    int _form,
-    int _family
-)
-{
-    const bool narrow = ( (_family == 1) &&
-                          (LDBL_MANT_DIG < (DBL_MANT_DIG + 8)) );
-
-    return g_bounds[_fn][_form][narrow ? 2 : _family];
-}
 
 // D_TESTS_POWER_STEP
 //   constant: the power of two that a part is scaled by at a time: half of long
@@ -718,7 +704,7 @@ d_tests_reference_row(
             ++g_rows[_fn][form][family];
 
             // past the bound, and any allowance: which row
-            if (excess > d_tests_bound(_fn, form, family))
+            if (excess > g_bounds[_fn][form][family])
             {
                 char what[96];
 

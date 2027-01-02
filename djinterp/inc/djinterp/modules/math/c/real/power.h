@@ -63,7 +63,7 @@
 * path:      /inc/djinterp/modules/math/c/real/power.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
-*                                                            revised: 2026.12.17
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 /*
@@ -74,7 +74,7 @@ TABLE OF CONTENTS
     1.  Exact sums of many terms
     2.  The sign of a cube about a midpoint
     3.  The cube root's approximation
-    4.  Sums and products of pairs
+    4.  The exponential, in pairs
     5.  The logarithm, past long double's precision
     6.  The exponential of a pair, past long double's precision
     7.  Exact powers

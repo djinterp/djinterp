@@ -173,11 +173,12 @@ SPLITS = {
         ("complex_arith.h", None,
          "the complex types and their arithmetic, every family"),
         ("complex_kernels_pure.h", r"^// 3\.  THE KERNELS",
-         "the functions' kernels in pure arithmetic, in long double: exp, "
-         "log, sqrt and pow"),
+         "the functions' kernels in pure arithmetic, in pairs of long "
+         "doubles: a part and its rounding, exp, log, sqrt and pow"),
         ("complex_kernels_pure_functions.h",
-         r"^// d_internal_complex_cosh_sinh_times_pure_ldbl$",
-         "the functions' kernels in pure arithmetic, in long double: the "
+         r"^// d_internal_complex_sinh_parts_ldbl$",
+         "the functions' kernels in pure arithmetic, in pairs of long "
+         "doubles: the "
          "hyperbolic functions, the inverse circular and hyperbolic "
          "functions, tan, atan, log1p, expm1 and exp2"),
         ("complex_kernels_lib_f.h", r"^// 3\.2    ",
@@ -274,34 +275,36 @@ SPLITS = {
 PART_CREATED = "2026.11.21"
 # a part made after PART_CREATED: its own date
 PART_CREATED_AT = {"exponential_dbl_log.h": "2026.11.25",
-                   "power_kernels.h": "2026.12.17", "power_f.h": "2026.12.17",
+                   "power_kernels.h": "2026.12.25", "power_f.h": "2026.12.17",
                    "power_dbl.h": "2026.12.17", "power_ldbl.h": "2026.12.17",
                    "power_cpp.h": "2026.12.17"}
 PART_DATE = "2026.12.03"
 SPLIT_DATE = "2026.11.28"
 # a split header revised since SPLIT_DATE: its own date
-SPLIT_REVISED = {"exponential.h": "2026.12.11", "power.h": "2026.12.17",
-                 "circular.h": "2026.12.21",
-                 "quaternion.h": "2026.12.24"}
+SPLIT_REVISED = {"exponential.h": "2026.12.11", "power.h": "2026.12.25",
+                 "circular.h": "2026.12.21", "elementary.h": "2026.12.25",
+                 "complex_number.h": "2026.12.25",
+                 "quaternion.h": "2026.12.25"}
 # a part revised since PART_DATE: its own date
 PART_REVISED = {"fixed_point.h": "2026.12.10", "reduction.h": "2026.12.22",
-                "exact_arithmetic.h": "2026.12.22",
+                "exact_arithmetic.h": "2026.12.25",
+                "asin_acos.h": "2026.12.25",
                 "coord_cpp.h": "2026.12.18", "exponential_dbl.h": "2026.12.22",
                 "exponential_dbl_log.h": "2026.12.11",
                 "sin_table.h": "2026.12.11", "sin_cos_dbl.h": "2026.12.11",
-                "tan_dbl.h": "2026.12.11", "power_kernels.h": "2026.12.17",
+                "tan_dbl.h": "2026.12.11", "power_kernels.h": "2026.12.25",
                 "power_f.h": "2026.12.17", "power_dbl.h": "2026.12.22",
                 "power_ldbl.h": "2026.12.17", "power_cpp.h": "2026.12.17",
-                "complex_arith.h": "2026.12.24", "complex_cpp.h": "2026.12.17",
-                "complex_functions_c99.h": "2026.12.17",
-                "complex_functions_dbl.h": "2026.12.17",
-                "complex_functions_f.h": "2026.12.17",
-                "complex_functions_ldbl.h": "2026.12.17",
-                "complex_kernels_lib_dbl.h": "2026.12.24",
-                "complex_kernels_lib_f.h": "2026.12.24",
-                "complex_kernels_lib_ldbl.h": "2026.12.24",
-                "complex_kernels_pure.h": "2026.12.24",
-                "complex_kernels_pure_functions.h": "2026.12.24",
+                "complex_arith.h": "2026.12.25", "complex_cpp.h": "2026.12.25",
+                "complex_functions_c99.h": "2026.12.25",
+                "complex_functions_dbl.h": "2026.12.25",
+                "complex_functions_f.h": "2026.12.25",
+                "complex_functions_ldbl.h": "2026.12.25",
+                "complex_kernels_lib_dbl.h": "2026.12.25",
+                "complex_kernels_lib_f.h": "2026.12.25",
+                "complex_kernels_lib_ldbl.h": "2026.12.25",
+                "complex_kernels_pure.h": "2026.12.25",
+                "complex_kernels_pure_functions.h": "2026.12.25",
                 "complex_matrix_dbl.h": "2026.12.24",
                 "complex_matrix_f.h": "2026.12.24",
                 "complex_matrix_ldbl.h": "2026.12.24",
@@ -321,10 +324,12 @@ PART_REVISED = {"fixed_point.h": "2026.12.10", "reduction.h": "2026.12.22",
                 "decomp_ldbl_hessenberg.h": "2026.12.22",
                 "decomp_ldbl_hessenberg_pure.h": "2026.12.22",
                 "vector_dbl.h": "2026.12.26", "vector_f.h": "2026.12.26",
-                "vector_ldbl.h": "2026.12.26", "quaternion_f.h": "2026.12.22",
-                "quaternion_kernels.h": "2026.12.24",
-                "exponential_kernels.h": "2026.12.22",
-                "trigonometric_kernels.h": "2026.12.22"}
+                "vector_ldbl.h": "2026.12.26", "quaternion_f.h": "2026.12.25",
+                "quaternion_dbl.h": "2026.12.25",
+                "quaternion_ldbl.h": "2026.12.25",
+                "quaternion_kernels.h": "2026.12.25",
+                "exponential_kernels.h": "2026.12.25",
+                "trigonometric_kernels.h": "2026.12.25"}
 
 
 def strip_c_comments(text):

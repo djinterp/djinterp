@@ -28,7 +28,7 @@
 * path:      /inc/djinterp/modules/math/c/real/trigonometric/trigonometric_kernels.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 #ifndef DJINTERP_C_MATH_REAL_TRIGONOMETRIC_KERNELS_H
@@ -590,11 +590,14 @@ d_internal_math_trig_ldbl(
 // reduced by the nearest of 0, 1/4, 1/2, 3/4 and 1, c: atan u = atan c +
 // atan t, t = (u - c) / (1 + c u), |t| <= 1/8, carried as t + t_lo (u - c
 // exact by Sterbenz's lemma, the quotient's residual by Dekker's product).
-// atan t = t - t^3/3 + t^5/5 - ..., to its 24th term, past a quad's
-// precision; atan c and pi/2 are each held as a head of at most 32 bits,
-// exact as written, and the rest; and the heads and t are summed exactly -
-// q pi/2 + atan c is exact for each q - so that only the last addition
-// rounds, and what it rounds off is kept.
+// atan t = t - t z (1/3 - z (1/5 - z (1/7 - z (1/9 - z q)))), z = t^2, its
+// first terms in pairs, each coefficient a head of 32 bits, exact as written,
+// and the rest; q = 1/11 - z/13 + ... in long double, as z^5 puts its error
+// below 2^-33 of t's last place. atan c and pi/2 are such heads and rests too,
+// and the heads are summed exactly, so that the angle is good to some
+// 2^-(P + 30) of itself, P long double's precision: a family's value is the
+// correctly rounded one, and so the same whatever long double is, but where
+// the angle lies as near a midpoint (S811).
 
 // d_internal_math_ratio_ldbl
 //   (_n_hi + _n_lo) / (_d_hi + _d_lo) as high + low, for 0 <= _n <= _d,
@@ -644,7 +647,7 @@ d_internal_math_ratio_ldbl(
 //   _quarters pi/2 + atan(_u), or _quarters pi/2 - atan(_u) when _minus is
 // true, as high + low, for _u = _u_hi + _u_lo in [0, 1] and _quarters 0, 1
 // or 2.
-D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_ldbl
+D_MATH_FN_KERNEL struct dj_internal_math_pair_ldbl
 d_internal_math_atan_reduced_ldbl(
     long double _u_hi,
     long double _u_lo,
@@ -690,45 +693,63 @@ d_internal_math_atan_reduced_ldbl(
     }
 
     {
-        // t = (u - c) / (1 + c u): the numerator exact, the denominator as
-        // a pair, the quotient with its residual
-        const long double num  = _u_hi - c;
-        const struct dj_internal_math_pair_ldbl cu =
-            d_internal_math_product_exact_ldbl(c, _u_hi);
-        const struct dj_internal_math_pair_ldbl den =
-            d_internal_math_two_sum_ldbl(1.0L, cu.high);
-        const long double den_lo = den.low + (cu.low + (c * _u_lo));
-        const long double t_hi   = num / den.high;
-        const struct dj_internal_math_pair_ldbl td =
-            d_internal_math_product_exact_ldbl(t_hi, den.high);
-        const long double t_lo   = ( ((num - td.high) - td.low) +
-                                     (_u_lo - (t_hi * den_lo)) ) / den.high;
-        const long double z      = t_hi * t_hi;
-        long double       h      = 0.0L;
-        int               j      = 0;
+        // t = (u - c) / (1 + c u) as a pair, u - c's head exact
+        const struct dj_internal_math_pair_ldbl t =
+            d_internal_math_pair_quotient_ldbl(
+                d_internal_math_two_sum_ldbl(_u_hi - c, _u_lo),
+                d_internal_math_pair_sum_ldbl(
+                    d_internal_math_pair_of_ldbl(1.0L, 0.0L),
+                    d_internal_math_pair_product_ldbl(
+                        d_internal_math_pair_of_ldbl(c, 0.0L),
+                        d_internal_math_pair_of_ldbl(_u_hi, _u_lo))));
+        const struct dj_internal_math_pair_ldbl z =
+            d_internal_math_pair_product_ldbl(t, t);
+        // 1/3, 1/5, 1/7 and 1/9: heads of 32 bits, exact as written
+        const struct dj_internal_math_pair_ldbl a[4] = {
+            { 0.33333333325572311878204345703125L,
+              7.761021455128987630208333333333333333333e-11L },
+            { 0.19999999995343387126922607421875L,
+              4.656612873077392578125e-11L },
+            { 0.142857142840512096881866455078125L,
+              1.663076026099068777901785714285714285714e-11L },
+            { 0.11111111109494231641292572021484375L,
+              1.616879469818539089626736111111111111111e-11L } };
+        struct dj_internal_math_pair_ldbl s = { 0.0L, 0.0L };
+        long double                     q = 0.0L;
+        int                             j = 0;
 
-        // -1/3 + z/5 - z^2/7 + ..., from its 24th term in
-        for (j = 24; j >= 1; --j)
+        // 1/11 - z/13 + z^2/15 - ..., from the last term that counts in
+        for (j = (LDBL_MANT_DIG > 64) ? 22 : 14; j >= 5; --j)
         {
-            h = ((((j % 2) != 0) ? -1.0L : 1.0L) /
-                 (long double)((2 * j) + 1)) +
-                (z * h);
+            q = (1.0L / (long double)((2 * j) + 1)) - (z.high * q);
         }
 
-        {
-            // atan t - t
-            const long double tail = (t_hi * z) * h;
-            // q pi/2 +- atan c is exact, and so is its sum with +-t; then
-            // the small parts below them
-            const struct dj_internal_math_pair_ldbl head =
-                d_internal_math_two_sum_ldbl(base_hi + (sign * at_hi),
-                                             sign * t_hi);
-            const long double lesser = head.low +
-                                       ( (base_lo + (sign * at_lo)) +
-                                         (sign * (t_lo + tail)) );
+        // 1/9 - z q, then 1/7 - z (...) down to 1/3, in pairs
+        s.high = -q;
 
-            return d_internal_math_two_sum_ldbl(head.high, lesser);
+        for (j = 3; j >= 0; --j)
+        {
+            s = d_internal_math_pair_sum_ldbl(
+                a[j], d_internal_math_pair_product_ldbl(z, s));
+
+            if (j > 0)
+            {
+                s.high = -s.high;
+                s.low  = -s.low;
+            }
         }
+
+        // atan t = t - t z (...), then q pi/2 +- atan c, whose heads' sum is
+        // exact, and +-atan t
+        s = d_internal_math_pair_product_ldbl(
+            d_internal_math_pair_product_ldbl(t, z), s);
+        s = d_internal_math_pair_sum_ldbl(
+            t, d_internal_math_pair_of_ldbl(-s.high, -s.low));
+
+        return d_internal_math_pair_sum_ldbl(
+            d_internal_math_two_sum_ldbl(base_hi + (sign * at_hi),
+                                         base_lo + (sign * at_lo)),
+            d_internal_math_pair_of_ldbl(sign * s.high, sign * s.low));
     }
 }
 
@@ -787,7 +808,7 @@ d_internal_math_cathetus_ldbl(
 
 // d_internal_math_asin_of_ldbl
 //   asin(_x) as high + low, for -1 <= _x <= 1.
-D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_ldbl
+D_MATH_FN_KERNEL struct dj_internal_math_pair_ldbl
 d_internal_math_asin_of_ldbl(
     long double _x
 )
@@ -825,7 +846,7 @@ d_internal_math_asin_of_ldbl(
 
 // d_internal_math_acos_of_ldbl
 //   acos(_x) as high + low, for -1 <= _x <= 1.
-D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_ldbl
+D_MATH_FN_KERNEL struct dj_internal_math_pair_ldbl
 d_internal_math_acos_of_ldbl(
     long double _x
 )

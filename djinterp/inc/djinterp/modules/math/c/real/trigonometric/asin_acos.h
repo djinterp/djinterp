@@ -26,7 +26,7 @@
 * path:      /inc/djinterp/modules/math/c/real/trigonometric/asin_acos.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 #ifndef DJINTERP_C_MATH_REAL_TRIGONOMETRIC_ASIN_ACOS_H
@@ -64,7 +64,7 @@
 // value outside [-1, 1], or NaN, gives NaN, as the library's do; asin keeps a
 // zero's sign, and acos(1) is +0.
 
-D_CONSTEXPR_CPP14_INLINE float
+D_MATH_FN_KERNEL float
 d_internal_math_asin_pure_f(
     float _x
 )
@@ -125,7 +125,7 @@ d_math_asin_f(
 #endif  // D_MATH_OURS
 }
 
-D_CONSTEXPR_CPP14_INLINE float
+D_MATH_FN_KERNEL float
 d_internal_math_acos_pure_f(
     float _x
 )
@@ -188,7 +188,7 @@ d_math_acos_f(
 // value outside [-1, 1], or NaN, gives NaN, as the library's do; asin keeps a
 // zero's sign, and acos(1) is +0.
 
-D_CONSTEXPR_CPP14_INLINE double
+D_MATH_FN_KERNEL double
 d_internal_math_asin_pure_dbl(
     double _x
 )
@@ -249,7 +249,7 @@ d_math_asin_dbl(
 #endif  // D_MATH_OURS
 }
 
-D_CONSTEXPR_CPP14_INLINE double
+D_MATH_FN_KERNEL double
 d_internal_math_acos_pure_dbl(
     double _x
 )
@@ -312,7 +312,7 @@ d_math_acos_dbl(
 // value outside [-1, 1], or NaN, gives NaN, as the library's do; asin keeps a
 // zero's sign, and acos(1) is +0.
 
-D_CONSTEXPR_CPP14_INLINE long double
+D_MATH_FN_KERNEL long double
 d_internal_math_asin_pure_ldbl(
     long double _x
 )
@@ -373,7 +373,7 @@ d_math_asin_ldbl(
 #endif  // D_MATH_OURS
 }
 
-D_CONSTEXPR_CPP14_INLINE long double
+D_MATH_FN_KERNEL long double
 d_internal_math_acos_pure_ldbl(
     long double _x
 )
