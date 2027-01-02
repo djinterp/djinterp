@@ -23,9 +23,10 @@
 * or give its facts to a sink, for JSON, text or a log record:
 *     d_desc_run_facts(&sink, D_DESC_OF(dj_parse_expr_signature), &signature);
 *   A signature's facts nest its operators, under "operators", and its roles,
-* under "roles", and a term's nest its nodes, under "nodes": each a level
-* keyed by its place from 0, in the order it is stored. A sink that does not
-* want the contents layer is given none of them.
+* under "roles", and a term's nest its nodes, under "nodes": each a list, in
+* the order it is stored, an item keyed by its place from 0. The JSON machine
+* writes a list as an array, so a node's place is its index. A sink that does
+* not want the contents layer is given none of them.
 *
 * OPTIONS
 * -------
@@ -44,7 +45,7 @@
 * path:      /inc/djinterp/modules/parse/c/expr/describe.h
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.29
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -110,7 +111,7 @@ extern const struct dj_desc_type dj_desc_type_dj_parse_expr_signature;
 // transparent, commutative, associative and idempotent; and a mixfix one's
 // keyword_count, lead, tail, list_hole, min_items, max_items (none where a
 // list has no bound), row_operator, rows_operator and hole_mode. A mixfix
-// one's contents are its keywords, a level each under "keywords", and its
+// one's contents are its keywords, a list under "keywords", and its
 // list's separators, "separator" and "row_separator": the class and the
 // spelling of each.
 extern const struct dj_desc_type dj_desc_type_dj_parse_expr_op;

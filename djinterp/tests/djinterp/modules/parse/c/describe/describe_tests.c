@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/parse/c/describe/describe_tests.c
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.29
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./describe_tests.h"  // corresponding header
 
@@ -692,7 +692,7 @@ d_tests_describe_signature_facts
   A signature's facts, whole.
   Tests the following:
   - its own, in order, no two members of one name
-  - each operator and each role, under its place, its facts in order; what
+  - each operator and each role, an item of its list, its facts in order; what
     one does not have is null
 */
 bool
@@ -742,28 +742,27 @@ d_tests_describe_signature_facts(void)
         "\"operator_count\":2,\"role_count\":2,\"juxtapose\":2,"
         "\"juxtapose_asks\":false,\"operator_capacity\":4,"
         "\"role_capacity\":8,"
-        "\"operators\":{\"0\":{\"type\":\"expression operator\",\"id\":1,"
+        "\"operators\":[{\"type\":\"expression operator\",\"id\":1,"
         "\"spelling\":\"+\",\"form\":\"infix\",\"precedence\":50,"
         "\"association\":\"left\",\"join\":null,\"flatten\":true,"
         "\"word\":false,\"transparent\":false,\"commutative\":true,"
         "\"associative\":false,\"idempotent\":false"
         D_TESTS_DESCRIBE_NOT_MIXFIX
-        ",\"1\":{\"type\":\"expression operator\",\"id\":2,\"spelling\":null,"
+        ",{\"type\":\"expression operator\",\"id\":2,\"spelling\":null,"
         "\"form\":\"infix\",\"precedence\":60,\"association\":\"right\","
         "\"join\":null,\"flatten\":false,\"word\":false,"
         "\"transparent\":false,\"commutative\":false,\"associative\":false,"
         "\"idempotent\":false"
         D_TESTS_DESCRIBE_NOT_MIXFIX
-        "},"
-        "\"roles\":{\"0\":{\"type\":\"expression role\",\"class\":9,"
+        "],"
+        "\"roles\":[{\"type\":\"expression role\",\"class\":9,"
         "\"position\":\"operand\",\"kind\":\"atom\",\"operator\":null,"
         "\"modes\":null,\"callable\":true,\"callee\":false,"
         "\"adjacent\":false,\"no_juxtapose\":false},"
-        "\"1\":{\"type\":\"expression role\",\"class\":6,"
-        "\"position\":\"operator\",\"kind\":\"operator\",\"operator\":1,"
-        "\"modes\":4,\"callable\":false,\"callee\":false,\"adjacent\":true,"
-        "\"no_juxtapose\":false}"
-        "}}"));
+        "{\"type\":\"expression role\",\"class\":6,\"position\":\"operator\","
+        "\"kind\":\"operator\",\"operator\":1,\"modes\":4,\"callable\":false,"
+        "\"callee\":false,\"adjacent\":true,\"no_juxtapose\":false}"
+        "]}"));
 
     return true;
 #else
@@ -798,8 +797,8 @@ d_tests_describe_operator_facts(void)
         ",\"keyword_count\":2,\"lead\":true,\"tail\":false,"
         "\"list_hole\":true,\"min_items\":0,\"max_items\":null,"
         "\"row_operator\":6,\"rows_operator\":7,\"hole_mode\":2,"
-        "\"keywords\":{\"0\":{\"class\":20,\"spelling\":\"[\"},\"1\":{"
-        "\"class\":21,\"spelling\":null}},"
+        "\"keywords\":[{\"class\":20,\"spelling\":\"[\"},{\"class\":21,"
+        "\"spelling\":null}],"
         "\"separator\":{\"class\":22,\"spelling\":\",\"},"
         "\"row_separator\":{\"class\":23,\"spelling\":\";\"}}"));
 
@@ -815,7 +814,7 @@ d_tests_describe_operator_facts(void)
                     (strstr(dj_internal_json,
                             "\"min_items\":null,") != NULL)   &&
                     (strstr(dj_internal_json,
-                            "\"keywords\":{") != NULL)        &&
+                            "\"keywords\":[") != NULL)        &&
                     (strstr(dj_internal_json,
                             "separator") == NULL) );
 
@@ -830,8 +829,8 @@ d_tests_describe_term_facts
   A term's facts, whole.
   Tests the following:
   - its own, the holes counted
-  - each node under its place, what its kind does not have null, and an
-    application's children, each by its place
+  - each node, an item of its list, what its kind does not have null, and an
+    application's children, each by its place among them
 */
 bool
 d_tests_describe_term_facts(void)
@@ -850,22 +849,21 @@ d_tests_describe_term_facts(void)
         "{\"type\":\"expression term\",\"node_count\":3,\"depth\":2,"
         "\"root\":2,\"holes\":1,\"arguments\":2,\"node_capacity\":4,"
         "\"argument_capacity\":2,"
-        "\"nodes\":{\"0\":{\"type\":\"expression node\",\"kind\":\"leaf\","
+        "\"nodes\":[{\"type\":\"expression node\",\"kind\":\"leaf\","
         "\"operator\":null,\"operand_count\":null,\"class\":9,\"value\":42,"
         "\"depth\":1,\"offset\":1,\"length\":1,\"grouped\":true,"
         "\"chain\":false,\"juxtaposed\":false,\"flattened\":false,"
         "\"rows\":false},"
-        "\"1\":{\"type\":\"expression node\",\"kind\":\"hole\","
-        "\"operator\":null,\"operand_count\":null,\"class\":null,"
-        "\"value\":null,\"depth\":1,\"offset\":4,\"length\":0,"
-        "\"grouped\":false,\"chain\":false,\"juxtaposed\":false,"
-        "\"flattened\":false,\"rows\":false},"
-        "\"2\":{\"type\":\"expression node\",\"kind\":\"apply\","
-        "\"operator\":1,\"operand_count\":2,\"class\":null,\"value\":null,"
-        "\"depth\":2,\"offset\":0,\"length\":4,\"grouped\":false,"
-        "\"chain\":false,\"juxtaposed\":true,\"flattened\":false,"
-        "\"rows\":false,\"operands\":{\"0\":0,\"1\":1}}"
-        "}}"));
+        "{\"type\":\"expression node\",\"kind\":\"hole\",\"operator\":null,"
+        "\"operand_count\":null,\"class\":null,\"value\":null,\"depth\":1,"
+        "\"offset\":4,\"length\":0,\"grouped\":false,\"chain\":false,"
+        "\"juxtaposed\":false,\"flattened\":false,\"rows\":false},"
+        "{\"type\":\"expression node\",\"kind\":\"apply\",\"operator\":1,"
+        "\"operand_count\":2,\"class\":null,\"value\":null,\"depth\":2,"
+        "\"offset\":0,\"length\":4,\"grouped\":false,\"chain\":false,"
+        "\"juxtaposed\":true,\"flattened\":false,\"rows\":false,"
+        "\"operands\":[0,1]}"
+        "]}"));
 
     return true;
 #else
@@ -922,18 +920,18 @@ d_tests_describe_wants(void)
                                     8u) == 0);
     D_TEST_REQUIRE(strcmp(dj_internal_json,
                           "{\"type\":\"expression term\",\"node_count\":3,"
-                          "\"depth\":2,\"holes\":1,\"nodes\":{"
-                          "\"0\":{\"type\":\"expression node\","
+                          "\"depth\":2,\"holes\":1,\"nodes\":["
+                          "{\"type\":\"expression node\","
                           "\"kind\":\"leaf\",\"operator\":null,"
                           "\"operand_count\":null,\"class\":9,\"value\":42},"
-                          "\"1\":{\"type\":\"expression node\","
+                          "{\"type\":\"expression node\","
                           "\"kind\":\"hole\",\"operator\":null,"
                           "\"operand_count\":null,\"class\":null,"
                           "\"value\":null},"
-                          "\"2\":{\"type\":\"expression node\","
+                          "{\"type\":\"expression node\","
                           "\"kind\":\"apply\",\"operator\":1,"
                           "\"operand_count\":2,\"class\":null,"
-                          "\"value\":null,\"operands\":{}}}}") == 0);
+                          "\"value\":null,\"operands\":[]}]}") == 0);
 
     D_TEST_REQUIRE(d_internal_write(type,
                                     &term,
@@ -941,7 +939,7 @@ d_tests_describe_wants(void)
                                     3u,
                                     2u) == 0);
     D_TEST_REQUIRE( (strstr(dj_internal_json,
-                            "\"2\":{\"type\"") != NULL) &&
+                            "\"kind\":\"apply\"") != NULL) &&
                     (strstr(dj_internal_json,
                             "operands") == NULL) );
 
@@ -991,7 +989,7 @@ d_tests_describe_wrong(void)
                                     3u,
                                     8u) == 0);
     D_TEST_REQUIRE( (strstr(dj_internal_json,
-                            "\"operands\":{\"0\":1}") != NULL) &&
+                            "\"operands\":[1]") != NULL) &&
                     (strstr(dj_internal_json,
                             "\"root\":null,") != NULL) );
 
@@ -1003,7 +1001,7 @@ d_tests_describe_wrong(void)
                                     3u,
                                     8u) == 0);
     D_TEST_REQUIRE( (strstr(dj_internal_json,
-                            "\"operands\":{}") != NULL) &&
+                            "\"operands\":[]") != NULL) &&
                     (strstr(dj_internal_json,
                             "\"kind\":null,") != NULL) );
 
@@ -1092,7 +1090,7 @@ d_tests_describe_parsed(void)
                     (strstr(dj_internal_json,
                             "\"class\":9,\"value\":7,") != NULL)  &&
                     (strstr(dj_internal_json,
-                            "\"operands\":{\"0\":0,\"1\":1}") != NULL) );
+                            "\"operands\":[0,1]") != NULL) );
 
     d_parse_expr_term_release(&term);
     d_parse_expr_signature_release(&signature);

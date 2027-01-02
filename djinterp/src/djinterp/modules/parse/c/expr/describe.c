@@ -12,7 +12,7 @@
 * path:      /src/djinterp/modules/parse/c/expr/describe.c
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.29
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/parse/c/expr/describe.h"  // corresponding header
 
@@ -166,10 +166,10 @@ d_internal_describe_place(
 
 /**
  * @brief Gives each object of an array, a level each keyed by its place, in a
- *        level of their own.
+ *        list of their own.
  *
  * @param[in,out] _sink   the sink.
- * @param[in]     _key    the level's key.
+ * @param[in]     _key    the list's key.
  * @param[in]     _type   the objects' type.
  * @param[in]     _items  the first; may be NULL with 0.
  * @param[in]     _size   an object's size, in bytes.
@@ -187,9 +187,9 @@ d_internal_describe_each(
 )
 {
     // a sink that takes no contents, or no more
-    if (d_desc_enter(_sink,
-                     _key,
-                     NULL) == 0)
+    if (d_desc_enter_list(_sink,
+                          _key,
+                          NULL) == 0)
     {
         return (_sink->stopped != 0u) ? 1 : 0;
     }
@@ -629,7 +629,7 @@ d_internal_describe_separator(
 }
 
 /**
- * @brief An operator's contents: a mixfix one's keywords, a level each under
+ * @brief An operator's contents: a mixfix one's keywords, a list under
  *        "keywords", and its separators; nothing for any other.
  *
  * @param[in]     _object  the operator.
@@ -648,9 +648,9 @@ d_internal_describe_op_contents(
 
     // a mixfix operator's, where the sink takes contents
     if ( (op->form != D_PARSE_EXPR_FORM_MIXFIX) ||
-         (d_desc_enter(_sink,
-                       "keywords",
-                       NULL) == 0) )
+         (d_desc_enter_list(_sink,
+                            "keywords",
+                            NULL) == 0) )
     {
         return (_sink->stopped != 0u) ? 1 : 0;
     }
@@ -1393,8 +1393,8 @@ d_internal_describe_signature_read(
 }
 
 /**
- * @brief A signature's contents: its operators, then its roles, a level each
- *        under a level of theirs.
+ * @brief A signature's contents: its operators, then its roles, a list of
+ *        each.
  *
  * @param[in]     _object  the signature.
  * @param[in,out] _sink    the sink.
@@ -2087,7 +2087,7 @@ d_internal_describe_term_read(
 
 /**
  * @brief Gives where an application's children are among its term's nodes, a
- *        fact each keyed by its place, in a level of their own.
+ *        fact each keyed by its place, in a list of their own.
  *
  * @param[in,out] _sink  the sink.
  * @param[in]     _term  the term.
@@ -2101,11 +2101,11 @@ d_internal_describe_operands(
     const struct dj_parse_expr_node* _node
 )
 {
-    // an application's, where the sink takes their level
+    // an application's, where the sink takes their list
     if ( (_node->kind != D_PARSE_EXPR_NODE_APPLY) ||
-         (d_desc_enter(_sink,
-                       "operands",
-                       NULL) == 0) )
+         (d_desc_enter_list(_sink,
+                            "operands",
+                            NULL) == 0) )
     {
         return;
     }
@@ -2143,7 +2143,7 @@ d_internal_describe_operands(
 }
 
 /**
- * @brief A term's contents: its nodes, a level each under "nodes", an
+ * @brief A term's contents: its nodes, a list under "nodes", an
  *        application's with its children's places.
  *
  * @param[in]     _object  the term.
@@ -2160,9 +2160,9 @@ d_internal_describe_term_contents(
         (const struct dj_parse_expr_term*)_object;
 
     // a sink that takes no contents, or no more
-    if (d_desc_enter(_sink,
-                     "nodes",
-                     NULL) == 0)
+    if (d_desc_enter_list(_sink,
+                          "nodes",
+                          NULL) == 0)
     {
         return (_sink->stopped != 0u) ? 1 : 0;
     }
