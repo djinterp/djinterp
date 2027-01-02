@@ -19,9 +19,11 @@
 # fails a call of it, so the mock class can still be made.
 #   libclang is the clang package's Python bindings (clang.cindex) and the
 # library they load: --libclang names the library, else $DTEST_LIBCLANG,
-# else where the bindings find one, else the usual places. Where either is
-# missing the script says so, writes nothing and ends with 3, which the
-# helper reads to leave the mocks out.
+# else where the bindings find one, else the usual places. A library that
+# comes without a compiler's own headers, as PyPI's libclang does, is given
+# those of a Clang or a GCC that is installed. Where the bindings, a library
+# or such headers are missing the script says so, writes nothing and ends
+# with 3, which the helper reads to leave the mocks out.
 #
 #   usage:   python3 scripts/dtest/dtest_mocks.py [options] HEADER
 #   options: --out-dir=DIR    where the file goes (default: the current
@@ -52,13 +54,14 @@
 # path:      /scripts/dtest/dtest_mocks.py
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.27
-#                                                            revised: 2026.12.28
+#                                                            revised: 2027.01.01
 # =============================================================================
 
 import glob
 import os
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
 
@@ -78,6 +81,28 @@ LIBRARY_GLOBS = (
     '/Library/Developer/CommandLineTools/usr/lib/libclang.dylib',
     'C:/Program Files/LLVM/bin/libclang.dll',
 )
+
+# where a Clang keeps the headers a compiler brings itself, <stddef.h> among
+# them, the newest first: for a libclang that comes without, as the library
+# PyPI's libclang package has does
+RESOURCE_GLOBS = (
+    '/usr/lib/llvm-*/lib/clang/*',
+    '/usr/lib/clang/*',
+    '/usr/lib64/clang/*',
+    '/opt/homebrew/opt/llvm/lib/clang/*',
+    '/usr/local/opt/llvm/lib/clang/*',
+    '/Library/Developer/CommandLineTools/usr/lib/clang/*',
+    '/Applications/Xcode.app/Contents/Developer/Toolchains/'
+    'XcodeDefault.xctoolchain/usr/lib/clang/*',
+    'C:/Program Files/LLVM/lib/clang/*',
+)
+
+# what such headers are tried with: the two that any header may need, and the
+# processor's, which only a Clang of the library's own version reads
+PROBE = '#include <stddef.h>\n#include <stdarg.h>\n'
+PROBE_PROCESSOR = ('#if defined(__x86_64__) || defined(__i386__)\n'
+                   '#include <immintrin.h>\n'
+                   '#endif\n')
 
 
 class Refused(Exception):
@@ -128,6 +153,60 @@ def loaded(library):
 
     raise NoLibclang('no libclang library could be loaded: ' +
                      '; '.join(tried[:4]))
+
+
+def reads(cindex, text, flags):
+    """Whether libclang reads a source of this text without an error."""
+    probe = 'dtest_mocks_probe.cpp'
+
+    try:
+        unit = cindex.Index.create().parse(
+            probe,
+            args=['-x', 'c++'] + flags,
+            unsaved_files=[(probe, text)])
+    except cindex.TranslationUnitLoadError:
+        return False
+
+    return not any(d.severity >= cindex.Diagnostic.Error
+                   for d in unit.diagnostics)
+
+
+def own_headers(cindex, flags):
+    """The flags that give libclang the headers a compiler brings itself:
+    none where it has them, else an installed Clang's, else GCC's."""
+    if reads(cindex, PROBE, flags):
+        return []
+
+    for pattern in RESOURCE_GLOBS:
+        for folder in sorted(glob.glob(pattern), reverse=True):
+            found = ['-resource-dir', folder]
+
+            if reads(cindex, PROBE + PROBE_PROCESSOR, flags + found):
+                return found
+
+    for name in ('gcc', 'cc'):
+        compiler = shutil.which(name)
+
+        if not compiler:
+            continue
+
+        try:
+            folder = subprocess.run([compiler, '-print-file-name=include'],
+                                    stdout=subprocess.PIPE,
+                                    stderr=subprocess.DEVNULL,
+                                    universal_newlines=True,
+                                    timeout=60).stdout.strip()
+        except (OSError, subprocess.SubprocessError):
+            continue
+
+        found = ['-idirafter', folder]
+
+        if os.path.isdir(folder) and reads(cindex, PROBE, flags + found):
+            return found
+
+    raise NoLibclang('libclang is here without the headers a compiler '
+                     'brings, <stddef.h> among them, and no compiler here '
+                     'has them for it')
 
 
 def same_file(a, b):
@@ -541,6 +620,7 @@ def main(argv):
 
     try:
         cindex = loaded(library)
+        flags += own_headers(cindex, flags)
     except NoLibclang as problem:
         sys.stderr.write('dtest_mocks: %s\n' % problem)
 
