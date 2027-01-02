@@ -1029,71 +1029,76 @@ step fills its part:</p>
 <td><code>function_table.hpp</code></td>
 <td>4, the function and constant tables</td>
 <td>2c; 2d (piecewise, <code>true</code>, <code>false</code>); 3c; 4a
-(rules)</td>
+(the partials' slot, chunk 95)</td>
 </tr>
 <tr class="even">
+<td><code>partial.hpp</code></td>
+<td>4, the functions' partial derivatives</td>
+<td>4a (chunk 95)</td>
+</tr>
+<tr class="odd">
 <td><code>arithmetic.hpp</code></td>
 <td>4, the functions' evaluators, <code>^</code> and
 <code>mod</code></td>
 <td>2c; 3b (<code>^</code> of matrices)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>logic.hpp</code></td>
 <td>4, the relations, logic and piecewise</td>
 <td>2d; 3b (relations of matrices)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>render.hpp</code></td>
 <td>4, to text</td>
 <td>2b; 2c; 2d; 3a; 3b (indexing)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>substitute.hpp</code></td>
 <td>5</td>
 <td>2f</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>simplify.hpp</code></td>
 <td>5</td>
 <td>2f; 3b (matrix factors in order); 3c (blocks never square by
 structure); 4a (declared domains, chunk 94)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>domain.hpp</code></td>
 <td>5, the declared domains</td>
 <td>4a (chunk 94)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>expr.hpp</code></td>
 <td>6, the handle, and every header</td>
 <td>2e</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>matrix_kind.hpp</code></td>
 <td>Phase 3, the matrix kind</td>
 <td>3a, 3b, 3c (blocks, the empty matrix, negative powers)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>matrix_function.hpp</code></td>
 <td>Phase 3, linear algebra's functions</td>
 <td>3c</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>derivative.hpp</code></td>
 <td>Phase 4</td>
-<td>4a</td>
+<td>4a (chunk 95)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>numeric.hpp</code></td>
 <td>Phase 4</td>
 <td>4b</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>summation.hpp</code></td>
 <td>Phase 4</td>
 <td>4c</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>antiderivative.hpp</code></td>
 <td>Phase 4</td>
 <td>4d</td>
@@ -1666,7 +1671,11 @@ The first part is done in chunk 92 (S654 to S658): every text parses to
 the term or the error it gave. The second is done in chunk 94 (S661 to
 S667): a variable of simplification is a complex number unless it is
 declared real, positive, an integer, a quaternion or a matrix
-(<code>domain.hpp</code>), and each declaration's identities apply.</p>
+(<code>domain.hpp</code>), and each declaration's identities apply. The
+third is done in chunk 95 (S668 to S677): the symbolic derivative. The
+owner's rulings of 2026.12.20 took S661 as B: a domain declared by a
+mark in the text, as <code>x: real</code>, which chunk 96 makes, before
+4b (S677).</p>
 <ul class="task-list">
 <li><label><input type="checkbox" /><strong>4a</strong> (step 25) The
 symbolic derivative: rules for each operator (sum, product, quotient,
@@ -1674,7 +1683,15 @@ chain) and each registered function, followed by simplification. Partial
 derivatives and the gradient. Simplification's variables of declared
 domains, a variable not declared a complex number, a quaternion or a
 matrix declared kept in order (S274, S251), done in chunk 94 (S661 to
-S667).</label></li>
+S667). The derivative is chunk 95's (S668 to S676):
+<code>derivative.hpp</code>'s rules, the function table's partials from
+<code>partial.hpp</code>, the functions of the reals where their
+arguments are known real (S274), linear algebra's,
+<code>expr_derivative</code> of any order, <code>expr_gradient</code>
+and <code>diff</code>, checked against SymPy's values and against
+difference quotients on 4,000 random terms. The owner's ruling of
+2026.12.20 on S661, a domain declared by a mark in the text, is chunk
+96's (S677).</label></li>
 <li><label><input type="checkbox" /><strong>4b</strong> (step 26)
 Numeric calculus: definite integrals (the quadrature rules of
 <code>calculus/integration.hpp</code>, on typed evaluation) and the
@@ -1743,9 +1760,10 @@ derivative simplifies; what the language has no term for refused at
 compile time (S456 to S459). In double its arithmetic is the
 expression's bit for bit, its functions the language's plain ones until
 ruling 12 (S460), exp's the kernel's since chunk 63 (S480). The run-time
-derivative is 4a's (step 25), which takes the term when it comes; until
-then a compile-time derivative is reified. <code>t_reify_face.cpp</code>
-checks it at every rung (S461).</label></li>
+derivative is 4a's (step 25), which takes the term since chunk 95
+(S668); before it a compile-time derivative was reified.
+<code>t_reify_face.cpp</code> checks it at every rung
+(S461).</label></li>
 <li><label><input type="checkbox" checked="" /><strong>5e</strong> (step
 33) (chunk 58) The <code>math.hpp</code> umbrella. With this and 1c, the
 ladder's known-failures list has no math entries left: it compiles at
@@ -2218,11 +2236,13 @@ asked when it could start (S652, S653), which his word of 2026.12.19 at
 parser, step 25's first part (S654 to S658), and chunk 93 laid it over
 the owner's main of 2026.12.19, which holds chunks 88 to 91 (S659,
 S660), which stand by his word of 2026.12.19 at 20:13; and chunk 94 gave
-simplification declared domains, step 25's second part (S661 to S667).
-The work rulings 12 to 15 make is Phase 9, below, in ruling 15's order.
-The outstanding decisions of <code>decisions.html</code>, its section 1,
-by group and urgency, and the suggestions of
-<code>comparison.html</code>'s section 9 are the owner's to take or leave
-before then.</p>
+simplification declared domains, step 25's second part (S661 to S667),
+which stand by his rulings of 2026.12.20 at 07:06, S661 as B, a domain
+declared by a mark in the text; and chunk 95 gave the language its
+symbolic derivative, step 25's third part (S668 to S677). The work
+rulings 12 to 15 make is Phase 9, below, in ruling 15's order. The
+outstanding decisions of <code>decisions.html</code>, its section 1, by
+group and urgency, and the suggestions of <code>comparison.html</code>'s
+section 9 are the owner's to take or leave before then.</p>
 </body>
 </html>

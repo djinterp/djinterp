@@ -93,8 +93,11 @@
 * algebra's functions of complex numbers in each type (S350, S351); step 24
 * (3f), its second part, in chunk 45, jm's and km's values, quat, parts and
 * rotate (S275), and its third, in chunk 46, linear algebra's functions of
-* quaternions, rotmat, rotquat and slerp (S386 to S391); step 25 (4a) brings
-* the rules of the derivatives. A function that binds a variable of its own,
+* quaternions, rotmat, rotquat and slerp (S386 to S391); step 25 (4a), its
+* third part, gave each scalar function its rule of partial derivatives
+* (partial.hpp), factorial, min and max apart; linear algebra's and the
+* quaternions' have none, the derivative's own rules giving theirs
+* (derivative.hpp). A function that binds a variable of its own,
 * as sum(f, k, a, b) does, is step 27's (4c) to shape.
 *
 * HOW TO USE
@@ -119,7 +122,7 @@
 * path:      /inc/djinterp/modules/math/cpp/expr/function_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -189,6 +192,7 @@ TABLE OF CONTENTS
 #include "./logic.hpp"               // expr_all_of_in, expr_piecewise_in, ...
 #include "./matrix_function.hpp"     // expr_matrix_det, _inv, _eig, ...
 #include "./matrix_kind.hpp"         // expr_transpose_value
+#include "./partial.hpp"             // expr_partial_rule
 #include "./quaternion_kind.hpp"     // expr_quaternion, _inverse
 #include "./rotation.hpp"            // parts, rotate, rotmat, rotquat, slerp
 #include "./term.hpp"                // expr_term
@@ -242,8 +246,8 @@ typedef expr_result<expr_term> (*expr_partial)(
 // is one the function has not; a complex type's that is null takes the
 // real type's evaluator where every argument is real, and is a NaN
 // otherwise, as a function of the real line is there (S339). Each standard
-// function has its seven evaluators, which the folds call, and its rule
-// from step 25 (4a).
+// function has its seven evaluators, which the folds call, and, where its
+// derivative is a sum of partials, its rule (partial.hpp).
 struct expr_function
 {
     std::string                                 name;
@@ -1009,8 +1013,8 @@ NS_INTERNAL
 
     // expr_entry
     //   function: the standard function of Fn: its name, the number of
-    // arguments it takes, and its seven evaluators; no rule of its partial
-    // derivatives before step 25 (4a).
+    // arguments it takes, its seven evaluators, and the rule of its partial
+    // derivatives where it has one (partial.hpp).
     template<expr_fn Fn>
     expr_function
     expr_entry(
@@ -1028,14 +1032,17 @@ NS_INTERNAL
         entry.evaluate_complex_long_double =
             &expr_entry_complex<Fn, long double>;
         entry.evaluate_value               = &expr_entry_value<Fn>;
+        entry.partial                      = ( (expr_has_partial(Fn))
+                                                   ? &expr_partial_rule<Fn>
+                                                   : D_NULLPTR );
 
         return entry;
     }
 
     // expr_entry_any
     //   function: a standard function of any number of arguments from 1, of
-    // its seven evaluators; no rule of its partial derivatives before step 25
-    // (4a).
+    // its seven evaluators; no rule of partial derivatives, as the
+    // derivative gives min, max and piecewise their own (derivative.hpp).
     inline expr_function
     expr_entry_any(
         const char*                                 _name,
@@ -1064,8 +1071,8 @@ NS_INTERNAL
     // expr_entry_algebra
     //   function: a function of linear algebra (S256), or of the
     // quaternions' own (S275), of its name, its number of arguments and its
-    // seven evaluators; no rule of its partial derivatives before step 25
-    // (4a).
+    // seven evaluators; no rule of partial derivatives, as the derivative
+    // gives those it can differentiate their own (derivative.hpp).
     inline expr_function
     expr_entry_algebra(
         const char*                                 _name,

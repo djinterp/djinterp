@@ -1,22 +1,56 @@
 /*******************************************************************************
 * djinterp [math]                                                 derivative.hpp
 *
-* The symbolic derivative: a term differentiated by a variable, and the
-* gradient; roadmap Phase 4's first item, 4a.
-*   THE DERIVATIVE is one fold over the term, by the rules of each operator
-* (the sum, product, quotient and power rules) and of each function, its
-* partial derivatives from the function table (function_table.hpp) by the chain
-* rule; then the result simplified (simplify.hpp). A function with no rule is
-* the error not_differentiable. The n-th derivative is the first, n times;
-* the gradient, the derivative by each variable named.
-*   STEPS. Step 25 (4a) fills every entry. Until then each answers
-* expr_status::not_yet.
+* The symbolic derivative: a term differentiated by a variable, n times, and
+* the gradient; roadmap Phase 4's first item, 4a.
+*   THE DERIVATIVE is one fold over the term, then the result simplified
+* (simplify.hpp) with the same declarations (domain.hpp). A part that does not
+* hold the variable has derivative 0, and no rule is asked of it. A sum's is
+* the sum of its terms', and -t's -dt; a product's is the sum, for each
+* factor, of the product with that factor's derivative in its place, the
+* factors in their order, so that matrices and quaternions keep it; a
+* quotient a / b's is (da * b - a * db) / b ^ 2, or, where b holds a matrix
+* or a quaternion, da / b - a / b * db / b; a power a ^ b's is
+* b * a ^ (b - 1) * da where b does not hold the variable, a ^ b * log(a) * db
+* where a does not (a ^ b * db of e ^ b), and a ^ b * (db * log(a) +
+* b * da / a) where both do. A literal's is the literal of its elements', a
+* literal's zeros in its shape, and a matrix's 0 times it; an
+* index's A[i]'s dA[i], the index not holding the variable; A''s (dA)'.
+*   A CALL's derivative is, by the chain rule, the sum of each argument's
+* derivative times its partial derivative, the partials the function
+* table's (partial.hpp). piecewise's is piecewise of its branches'
+* derivatives, the conditions as they are; max's and min's of two or more
+* arguments, piecewise of the argument each condition makes the greatest or
+* the least. Linear algebra's: transpose(dA) and trace(dA); det(A) *
+* trace(inv(A) * dA); -(inv(A) * dA * inv(A)); dot(da, b) + dot(a, db);
+* cross(da, b) + cross(a, db); and solve(A, db) - solve(A, dA * solve(A, b));
+* quat's quat(dw, dx, dy, dz).
+*   NOT DIFFERENTIABLE (expr_status::not_differentiable). A function with no
+* complex derivative - abs, sign, real, imag, conj, arg, the roundings, min,
+* max, atan2, hypot, fmod, remainder, the operator mod, A' that conjugates
+* and dot's first argument - of an argument that holds the variable and is
+* not known real (domain.hpp, S274): of a variable not declared, a complex
+* number, abs(x) has none, and of x declared real, sign(x). And factorial,
+* norm, eig, parts, rotate, rotmat, rotquat and slerp of an argument that
+* holds the variable; a scalar function of a matrix or a quaternion that
+* does, and a power of one; a relation, a truth value or a condition; and
+* the derivative by a variable declared a matrix or a quaternion. A call of
+* a function the table has not, or to a number of arguments it does not
+* take, is the fold's error, unknown_name or wrong_arity; a term made by
+* default is missing_operand.
+*   THE VALUE. At every binding of its variables in their domains at which
+* each part of the term and of its derivative has a finite value, off a
+* branch cut, a jump or a condition's boundary, the derivative's value is
+* the term's derivative's: the limit of its difference quotient.
+*   STEPS. Step 25 (4a), its third part, filled every entry; until then each
+* answered expr_status::not_yet.
 *
 * HOW TO USE
 * ----------
 *   Reached through expr.hpp: expr::diff calls it. expr_derivative(term, name)
-* and expr_gradient(term, names) differentiate symbolically, the result
-* simplified.
+* differentiates once, expr_derivative(term, name, n) n times, and
+* expr_gradient(term, names) by each name, each result simplified; each takes
+* declarations last, declare("x", expr_domain::real), for the real rules.
 *
 * OPTIONS
 * -------
@@ -32,13 +66,35 @@
 * path:      /inc/djinterp/modules/math/cpp/expr/derivative.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  DERIVATIVES
+1.  WHAT THE DERIVATIVE ASKS OF A TERM
+    ----------------------------------
+    1.  Its parts
+         1.  expr_real_entries
+         2.  expr_calls_checked
+    2.  Its errors
+         1.  expr_not_differentiable
+2.  THE RULES
+    ---------
+    1.  A derivative or none
+         1.  expr_differential
+             expr_zero_like
+         2.  expr_derivative_sum
+             expr_derivative_product
+    2.  The operators
+         1.  expr_differentiate
+         2.  expr_differentiate_quotient
+         3.  expr_differentiate_power
+    3.  The calls
+         1.  expr_differentiate_extreme
+         2.  expr_differentiate_algebra
+         3.  expr_differentiate_call
+3.  DERIVATIVES
     -----------
     1.  The entries
          1.  expr_derivative
@@ -54,12 +110,21 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <string>  // std::string
-#include <vector>  // std::vector
+#include <cstddef>  // std::size_t
+#include <string>   // std::string
+#include <vector>   // std::vector
 // djinterp
-#include "../math_common.hpp"  // NS_MATH
-#include "./expr_common.hpp"   // expr_result
-#include "./term.hpp"          // expr_term
+#include "../math_common.hpp"     // NS_MATH
+#include "../value.hpp"           // value
+#include "./domain.hpp"           // expr_declarations, expr_known_real
+#include "./evaluate.hpp"         // expr_function_of
+#include "./expr_common.hpp"      // expr_result
+#include "./function_table.hpp"   // expr_function, expr_partial
+#include "./operator.hpp"         // expr_op_kind
+#include "./partial.hpp"          // expr_partial_rule
+#include "./simplify.hpp"         // expr_simplify, expr_holds_matrix
+#include "./substitute.hpp"       // expr_holds_variable
+#include "./term.hpp"             // expr_term
 
 
 NS_DJINTERP
@@ -67,22 +132,1084 @@ NS_MATH
 
 
 //==============================================================================
-// 1.  DERIVATIVES
+// 1.  WHAT THE DERIVATIVE ASKS OF A TERM
 //==============================================================================
 
-// 1.1    The entries
+// 1.1    Its parts
 //------------------------------------------------------------------------------
-// 1.1.1
+NS_INTERNAL
+
+    // 1.1.1
+    // expr_real_entries
+    //   function: whether _term is known real (domain.hpp), or is a literal
+    // vector or matrix each element of which is, or such a literal's
+    // transpose: what a function of the reals asks of its argument.
+    inline bool
+    expr_real_entries(
+        const expr_term&         _term,
+        const expr_declarations& _declared
+    )
+    {
+        // known real by its form
+        if (expr_known_real(_term,
+                            _declared))
+        {
+            return true;
+        }
+
+        if (!expr_is_application(_term))
+        {
+            return false;
+        }
+
+        const expr_op_kind            kind     = expr_op_of(_term).kind;
+        const std::vector<expr_term>& operands = expr_operands_of(_term);
+        bool                          real     = true;
+
+        // a literal, or a transpose, of real entries
+        if ( (kind != expr_op_kind::vector)  &&
+             (kind != expr_op_kind::matrix)  &&
+             (kind != expr_op_kind::row)     &&
+             (kind != expr_op_kind::transpose) )
+        {
+            return false;
+        }
+
+        for (std::size_t i = 0; i < operands.size(); ++i)
+        {
+            real = ( (real) &&
+                     (expr_real_entries(operands[i],
+                                        _declared)) );
+        }
+
+        return real;
+    }
+
+    // 1.1.2
+    // expr_calls_checked
+    //   function: the first error a fold would give _term for its calls: a
+    // function the standard table has not (unknown_name), or a number of
+    // arguments it does not take (wrong_arity), in the fold's order, its
+    // operands first; none, an ok result, where each call is well made.
+    inline expr_result<bool>
+    expr_calls_checked(
+        const expr_term& _term
+    )
+    {
+        if (!expr_is_application(_term))
+        {
+            return ok<bool, expr_error>(true);
+        }
+
+        const std::vector<expr_term>& operands = expr_operands_of(_term);
+
+        // its operands first
+        for (std::size_t i = 0; i < operands.size(); ++i)
+        {
+            const expr_result<bool> checked = expr_calls_checked(operands[i]);
+
+            if (checked.is_err())
+            {
+                return checked;
+            }
+        }
+
+        // then its own call
+        if (expr_op_of(_term).kind == expr_op_kind::call)
+        {
+            const expr_result<const expr_function*> function =
+                expr_function_of(expr_op_of(_term),
+                                 operands.size());
+
+            if (function.is_err())
+            {
+                return err<bool, expr_error>(function.error());
+            }
+        }
+
+        return ok<bool, expr_error>(true);
+    }
+
+NS_END  // internal
+
+// 1.2    Its errors
+//------------------------------------------------------------------------------
+NS_INTERNAL
+
+    // 1.2.1
+    // expr_not_differentiable
+    //   function: the error not_differentiable, with no place, its message
+    // "expr_derivative: " and _what.
+    template<typename Type>
+    expr_result<Type>
+    expr_not_differentiable(
+        const std::string& _what
+    )
+    {
+        return err<Type, expr_error>(
+            expr_error(expr_status::not_differentiable,
+                       expr_no_offset,
+                       "expr_derivative: " + _what));
+    }
+
+NS_END  // internal
+
+
+//==============================================================================
+// 2.  THE RULES
+//==============================================================================
+
+// 2.1    A derivative or none
+//------------------------------------------------------------------------------
+NS_INTERNAL
+
+    // 2.1.1
+    // expr_differential, expr_zero_like
+    //   struct: the derivative of a part: none, where the part does not hold
+    // the variable, its derivative 0; or the term.
+    struct expr_differential
+    {
+        bool      zero;
+        expr_term term;
+
+        // the derivative 0.
+        expr_differential()
+            : zero(true),
+              term()
+        {}
+
+        // the derivative _term.
+        explicit expr_differential(
+            const expr_term& _term
+        )
+            : zero(false),
+              term(_term)
+        {}
+
+        // its term, or the number 0 where it is 0.
+        expr_term
+        or_zero() const
+        {
+            return ( (zero) ? expr_number(value(0))
+                            : term );
+        }
+    };
+
+    typedef expr_result<expr_differential> expr_differential_result;
+
+    //   function, expr_zero_like: the derivative 0 in _term's shape: of a
+    // literal, the literal of its elements' zeros; of a term that holds a
+    // matrix, 0 times it, the matrix of zeros; of any other, the number 0.
+    inline expr_term
+    expr_zero_like(
+        const expr_term&         _term,
+        const expr_declarations& _declared
+    )
+    {
+        const bool literal =
+            ( (expr_is_application(_term))                         &&
+              ( (expr_op_of(_term).kind == expr_op_kind::vector)  ||
+                (expr_op_of(_term).kind == expr_op_kind::matrix)  ||
+                (expr_op_of(_term).kind == expr_op_kind::row) ) );
+
+        // a literal: its elements' zeros
+        if (literal)
+        {
+            std::vector<expr_term> zeros;
+
+            for (std::size_t i = 0; i < expr_operands_of(_term).size(); ++i)
+            {
+                zeros.push_back(expr_zero_like(expr_operands_of(_term)[i],
+                                               _declared));
+            }
+
+            return expr_application(expr_op_of(_term),
+                                    zeros);
+        }
+
+        return ( (expr_holds_matrix(_term, _declared))
+                     ? expr_application(expr_op(expr_op_kind::mul),
+                                        expr_number(value(0)),
+                                        _term)
+                     : expr_number(value(0)) );
+    }
+
+    inline expr_differential_result
+    expr_differential_ok(
+        const expr_differential& _differential
+    )
+    {
+        return ok<expr_differential, expr_error>(_differential);
+    }
+
+    // 2.1.2
+    // expr_derivative_sum, expr_derivative_product
+    //   functions: _sum plus _part, where _sum may be none, and _negative
+    // made -_part where it starts the sum, _sum - _part after; and the
+    // product of _factors in their order.
+    inline expr_differential
+    expr_derivative_sum(
+        const expr_differential& _sum,
+        const expr_term&         _part,
+        bool                     _negative
+    )
+    {
+        // the first part
+        if (_sum.zero)
+        {
+            return expr_differential( (_negative)
+                                          ? expr_application(
+                                                expr_op(expr_op_kind::neg),
+                                                _part)
+                                          : _part );
+        }
+
+        return expr_differential(
+            expr_application(expr_op( (_negative) ? expr_op_kind::sub
+                                                  : expr_op_kind::add ),
+                             _sum.term,
+                             _part));
+    }
+
+    inline expr_term
+    expr_derivative_product(
+        const std::vector<expr_term>& _factors
+    )
+    {
+        expr_term product = _factors[0];
+
+        for (std::size_t i = 1; i < _factors.size(); ++i)
+        {
+            product = expr_application(expr_op(expr_op_kind::mul),
+                                       product,
+                                       _factors[i]);
+        }
+
+        return product;
+    }
+
+NS_END  // internal
+
+// 2.2    The operators
+//------------------------------------------------------------------------------
+NS_INTERNAL
+
+    // 2.2.1
+    // expr_differentiate
+    //   function: the derivative of _term by _name, its variables of the
+    // domains _declared: section 2's rules, simplified by no one; or the
+    // first error a part gives (the banner's).
+    inline expr_differential_result
+    expr_differentiate(
+        const expr_term&         _term,
+        const std::string&       _name,
+        const expr_declarations& _declared
+    );
+
+    // 2.2.2
+    // expr_differentiate_quotient
+    //   function: the derivative of _a / _b, of derivatives _da and _db
+    // (the banner's rule), b's matrix or quaternion keeping its side.
+    inline expr_differential_result
+    expr_differentiate_quotient(
+        const expr_term&         _a,
+        const expr_term&         _b,
+        const expr_differential& _da,
+        const expr_differential& _db,
+        const expr_declarations& _declared
+    )
+    {
+        const expr_op_kind div = expr_op_kind::div;
+        const expr_op_kind mul = expr_op_kind::mul;
+
+        // b constant: da / b
+        if (_db.zero)
+        {
+            return expr_differential_ok(
+                ( (_da.zero) ? expr_differential()
+                             : expr_differential(
+                                   expr_application(expr_op(div),
+                                                    _da.term,
+                                                    _b)) ));
+        }
+
+        // b of matrices or quaternions: da / b - a / b * db / b
+        if ( (expr_holds_matrix(_b, _declared)) ||
+             (expr_holds_quaternion(_b, _declared)) )
+        {
+            const expr_term second =
+                expr_application(
+                    expr_op(div),
+                    expr_application(expr_op(mul),
+                                     expr_application(expr_op(div), _a, _b),
+                                     _db.term),
+                    _b);
+            const expr_differential first =
+                ( (_da.zero) ? expr_differential()
+                             : expr_differential(
+                                   expr_application(expr_op(div),
+                                                    _da.term,
+                                                    _b)) );
+
+            return expr_differential_ok(
+                expr_derivative_sum(first, second, true));
+        }
+
+        // (da * b - a * db) / b ^ 2
+        const expr_differential top = expr_derivative_sum(
+            ( (_da.zero) ? expr_differential()
+                         : expr_differential(
+                               expr_application(expr_op(mul),
+                                                _da.term,
+                                                _b)) ),
+            expr_application(expr_op(mul), _a, _db.term),
+            true);
+
+        return expr_differential_ok(expr_differential(
+            expr_application(expr_op(div),
+                             top.term,
+                             expr_application(expr_op(expr_op_kind::pow),
+                                              _b,
+                                              expr_number(value(2))))));
+    }
+
+    // 2.2.3
+    // expr_differentiate_power
+    //   function: the derivative of _a ^ _b, of derivatives _da and _db
+    // (the banner's rule); not_differentiable where a or b holds a matrix
+    // or a quaternion.
+    inline expr_differential_result
+    expr_differentiate_power(
+        const expr_term&         _a,
+        const expr_term&         _b,
+        const expr_differential& _da,
+        const expr_differential& _db,
+        const expr_declarations& _declared
+    )
+    {
+        const expr_op_kind mul = expr_op_kind::mul;
+        const expr_op_kind pow = expr_op_kind::pow;
+        const expr_term    power = expr_application(expr_op(pow), _a, _b);
+        const expr_term    log_a =
+            expr_call("log", std::vector<expr_term>(1, _a));
+
+        // a power of a matrix or a quaternion
+        if ( (expr_holds_matrix(_a, _declared))      ||
+             (expr_holds_matrix(_b, _declared))      ||
+             (expr_holds_quaternion(_a, _declared))  ||
+             (expr_holds_quaternion(_b, _declared)) )
+        {
+            return expr_not_differentiable<expr_differential>(
+                "a power of a matrix or a quaternion has no rule");
+        }
+
+        // b constant: b * a ^ (b - 1) * da
+        if (_db.zero)
+        {
+            return expr_differential_ok(expr_differential(
+                expr_application(
+                    expr_op(mul),
+                    expr_application(
+                        expr_op(mul),
+                        _b,
+                        expr_application(
+                            expr_op(pow),
+                            _a,
+                            expr_application(expr_op(expr_op_kind::sub),
+                                             _b,
+                                             expr_number(value(1))))),
+                    _da.term)));
+        }
+
+        // a constant: a ^ b * log(a) * db, and e ^ b * db
+        if (_da.zero)
+        {
+            const bool e = ( (expr_is_constant(_a)) &&
+                             (expr_atom_of(_a).text == "e") );
+
+            return expr_differential_ok(expr_differential(
+                expr_application(
+                    expr_op(mul),
+                    ( (e) ? power
+                          : expr_application(expr_op(mul), power, log_a) ),
+                    _db.term)));
+        }
+
+        // both: a ^ b * (db * log(a) + b * da / a)
+        return expr_differential_ok(expr_differential(
+            expr_application(
+                expr_op(mul),
+                power,
+                expr_application(
+                    expr_op(expr_op_kind::add),
+                    expr_application(expr_op(mul), _db.term, log_a),
+                    expr_application(
+                        expr_op(expr_op_kind::div),
+                        expr_application(expr_op(mul), _b, _da.term),
+                        _a)))));
+    }
+
+NS_END  // internal
+
+// 2.3    The calls
+//------------------------------------------------------------------------------
+NS_INTERNAL
+
+    // 2.3.1
+    // expr_differentiate_extreme
+    //   function: the derivative of max (_greatest) or min of _arguments, of
+    // derivatives _derivatives: the one argument's, or piecewise of each
+    // argument's derivative where it is at least (at most) each after it,
+    // the last's otherwise, as the first such argument is the extreme.
+    inline expr_differential
+    expr_differentiate_extreme(
+        const std::vector<expr_term>&         _arguments,
+        const std::vector<expr_differential>& _derivatives,
+        bool                                  _greatest
+    )
+    {
+        std::vector<expr_term> branches;
+
+        // one argument: its own
+        if (_arguments.size() == 1)
+        {
+            return _derivatives[0];
+        }
+
+        for (std::size_t i = 0; i + 1 < _arguments.size(); ++i)
+        {
+            expr_term condition;
+
+            for (std::size_t j = i + 1; j < _arguments.size(); ++j)
+            {
+                const expr_term step = expr_application(
+                    expr_op( (_greatest) ? expr_op_kind::ge
+                                         : expr_op_kind::le ),
+                    _arguments[i],
+                    _arguments[j]);
+
+                condition = ( (j == i + 1)
+                                  ? step
+                                  : expr_application(
+                                        expr_op(expr_op_kind::logical_and),
+                                        condition,
+                                        step) );
+            }
+
+            branches.push_back(condition);
+            branches.push_back(_derivatives[i].or_zero());
+        }
+
+        branches.push_back(_derivatives.back().or_zero());
+
+        return expr_differential(expr_call("piecewise",
+                                           branches));
+    }
+
+    // 2.3.2
+    // expr_differentiate_algebra
+    //   function: the derivative of a call of linear algebra's _function,
+    // or of quat, on _arguments of derivatives _derivatives (the banner's
+    // rules); not_differentiable of a function with none.
+    inline expr_differential_result
+    expr_differentiate_algebra(
+        const std::string&                    _function,
+        const std::vector<expr_term>&         _arguments,
+        const std::vector<expr_differential>& _derivatives,
+        const expr_declarations&              _declared
+    )
+    {
+        const expr_op_kind     mul = expr_op_kind::mul;
+        std::vector<expr_term> pair(2);
+
+        // linear: transpose, trace, quat
+        if ( (_function == "transpose")  ||
+             (_function == "trace")      ||
+             (_function == "quat") )
+        {
+            std::vector<expr_term> each;
+
+            for (std::size_t i = 0; i < _derivatives.size(); ++i)
+            {
+                each.push_back(_derivatives[i].or_zero());
+            }
+
+            return expr_differential_ok(
+                expr_differential(expr_call(_function, each)));
+        }
+
+        // det(A) * trace(inv(A) * dA)
+        if (_function == "det")
+        {
+            const expr_term inverse =
+                expr_call("inv", std::vector<expr_term>(1, _arguments[0]));
+
+            return expr_differential_ok(expr_differential(
+                expr_application(
+                    expr_op(mul),
+                    expr_call("det",
+                              std::vector<expr_term>(1, _arguments[0])),
+                    expr_call("trace",
+                              std::vector<expr_term>(
+                                  1,
+                                  expr_application(expr_op(mul),
+                                                   inverse,
+                                                   _derivatives[0].term))))));
+        }
+
+        // -(inv(A) * dA * inv(A))
+        if (_function == "inv")
+        {
+            const expr_term inverse =
+                expr_call("inv", std::vector<expr_term>(1, _arguments[0]));
+
+            return expr_differential_ok(expr_differential(
+                expr_application(
+                    expr_op(expr_op_kind::neg),
+                    expr_application(
+                        expr_op(mul),
+                        expr_application(expr_op(mul),
+                                         inverse,
+                                         _derivatives[0].term),
+                        inverse))));
+        }
+
+        // dot and cross: bilinear, dot's first argument of the reals
+        if ( (_function == "dot") ||
+             (_function == "cross") )
+        {
+            expr_differential sum;
+
+            if ( (_function == "dot")     &&
+                 (!_derivatives[0].zero)  &&
+                 (!expr_real_entries(_arguments[0], _declared)) )
+            {
+                return expr_not_differentiable<expr_differential>(
+                    "dot conjugates its first argument, which is not "
+                    "known real");
+            }
+
+            for (std::size_t i = 0; i < 2; ++i)
+            {
+                if (!_derivatives[i].zero)
+                {
+                    pair[0] = ( (i == 0) ? _derivatives[0].term
+                                         : _arguments[0] );
+                    pair[1] = ( (i == 1) ? _derivatives[1].term
+                                         : _arguments[1] );
+                    sum     = expr_derivative_sum(sum,
+                                                  expr_call(_function, pair),
+                                                  false);
+                }
+            }
+
+            return expr_differential_ok(sum);
+        }
+
+        // solve(A, db) - solve(A, dA * solve(A, b))
+        if (_function == "solve")
+        {
+            expr_differential sum;
+
+            if (!_derivatives[1].zero)
+            {
+                pair[0] = _arguments[0];
+                pair[1] = _derivatives[1].term;
+                sum     = expr_derivative_sum(sum,
+                                              expr_call("solve", pair),
+                                              false);
+            }
+
+            if (!_derivatives[0].zero)
+            {
+                pair[0] = _arguments[0];
+                pair[1] = _arguments[1];
+
+                const expr_term solved = expr_call("solve", pair);
+
+                pair[1] = expr_application(expr_op(mul),
+                                           _derivatives[0].term,
+                                           solved);
+                sum     = expr_derivative_sum(sum,
+                                              expr_call("solve", pair),
+                                              true);
+            }
+
+            return expr_differential_ok(sum);
+        }
+
+        // norm, eig, parts, rotate, rotmat, rotquat, slerp, factorial
+        return expr_not_differentiable<expr_differential>(
+            _function + " has no rule for its derivative");
+    }
+
+    // 2.3.3
+    // expr_differentiate_call
+    //   function: the derivative of _term, a call, by _name: piecewise's,
+    // max's and min's, linear algebra's, or the chain rule's of the
+    // table's partials (the banner's).
+    inline expr_differential_result
+    expr_differentiate_call(
+        const expr_term&         _term,
+        const std::string&       _name,
+        const expr_declarations& _declared
+    )
+    {
+        const std::string&             function = expr_op_of(_term).function;
+        const std::vector<expr_term>&  arguments = expr_operands_of(_term);
+        std::vector<expr_differential> derivatives;
+        bool                           none      = true;
+
+        // each argument's derivative
+        for (std::size_t i = 0; i < arguments.size(); ++i)
+        {
+            // piecewise's conditions: as they are
+            if ( (function == "piecewise")  &&
+                 (i % 2 == 0)               &&
+                 (i + 1 < arguments.size()) )
+            {
+                derivatives.push_back(expr_differential());
+
+                continue;
+            }
+
+            const expr_differential_result derivative =
+                expr_differentiate(arguments[i], _name, _declared);
+
+            if (derivative.is_err())
+            {
+                return derivative;
+            }
+
+            none = ( (none) && (derivative.value().zero) );
+            derivatives.push_back(derivative.value());
+        }
+
+        // no argument holds the variable
+        if (none)
+        {
+            return expr_differential_ok(expr_differential());
+        }
+
+        // piecewise: of its branches' derivatives
+        if (function == "piecewise")
+        {
+            std::vector<expr_term> branches;
+
+            for (std::size_t i = 0; i < arguments.size(); ++i)
+            {
+                const bool condition = ( (i % 2 == 0) &&
+                                         (i + 1 < arguments.size()) );
+
+                branches.push_back( (condition) ? arguments[i]
+                                                : derivatives[i].or_zero() );
+            }
+
+            return expr_differential_ok(
+                expr_differential(expr_call("piecewise", branches)));
+        }
+
+        // truth values
+        if ( (function == "all_of") ||
+             (function == "any_of") )
+        {
+            return expr_not_differentiable<expr_differential>(
+                function + " is a truth value, which has no derivative");
+        }
+
+        const expr_function* entry =
+            expr_standard_functions().find(function);
+        const bool           of_reals =
+            ( (function == "abs")    || (function == "sign")   ||
+              (function == "real")   || (function == "imag")   ||
+              (function == "conj")   || (function == "arg")    ||
+              (function == "floor")  || (function == "ceil")   ||
+              (function == "round")  || (function == "trunc")  ||
+              (function == "min")    || (function == "max")    ||
+              (function == "atan2")  || (function == "hypot")  ||
+              (function == "fmod")   || (function == "remainder") );
+
+        // a function of the reals: each argument that holds the variable
+        // known real (S274)
+        for (std::size_t i = 0; ( (of_reals) && (i < arguments.size()) );
+             ++i)
+        {
+            if ( (!derivatives[i].zero)                       &&
+                 (!expr_known_real(arguments[i], _declared)) )
+            {
+                return expr_not_differentiable<expr_differential>(
+                    function + " has no complex derivative, and its "
+                    "argument is not known real: declare its variables "
+                    "real");
+            }
+        }
+
+        if ( (function == "max") ||
+             (function == "min") )
+        {
+            return expr_differential_ok(
+                expr_differentiate_extreme(arguments,
+                                           derivatives,
+                                           (function == "max")));
+        }
+
+        // no partials: linear algebra's own, or none
+        if ( (entry == D_NULLPTR) ||
+             (entry->partial == D_NULLPTR) )
+        {
+            return expr_differentiate_algebra(function,
+                                              arguments,
+                                              derivatives,
+                                              _declared);
+        }
+
+        expr_differential sum;
+
+        // the chain rule: each partial times its argument's derivative
+        for (std::size_t i = 0; i < arguments.size(); ++i)
+        {
+            if (derivatives[i].zero)
+            {
+                continue;
+            }
+
+            // a scalar function of a matrix or a quaternion
+            if ( (expr_holds_matrix(arguments[i], _declared)) ||
+                 (expr_holds_quaternion(arguments[i], _declared)) )
+            {
+                return expr_not_differentiable<expr_differential>(
+                    function + " of a matrix or a quaternion has no rule");
+            }
+
+            const expr_result<expr_term> partial =
+                entry->partial(arguments, i);
+
+            if (partial.is_err())
+            {
+                return err<expr_differential, expr_error>(partial.error());
+            }
+
+            sum = expr_derivative_sum(
+                sum,
+                expr_application(expr_op(expr_op_kind::mul),
+                                 derivatives[i].term,
+                                 partial.value()),
+                false);
+        }
+
+        return expr_differential_ok(sum);
+    }
+
+    inline expr_differential_result
+    expr_differentiate(
+        const expr_term&         _term,
+        const std::string&       _name,
+        const expr_declarations& _declared
+    )
+    {
+        // a part that does not hold the variable: 0
+        if (!expr_holds_variable(_term, _name))
+        {
+            return expr_differential_ok(expr_differential());
+        }
+
+        // the variable itself: 1
+        if (!expr_is_application(_term))
+        {
+            return expr_differential_ok(
+                expr_differential(expr_number(value(1))));
+        }
+
+        const expr_op_kind             kind     = expr_op_of(_term).kind;
+        const std::vector<expr_term>&  operands = expr_operands_of(_term);
+        std::vector<expr_differential> derivatives;
+        bool                           none     = true;
+
+        // a call: its own rules
+        if (kind == expr_op_kind::call)
+        {
+            return expr_differentiate_call(_term, _name, _declared);
+        }
+
+        // relations and truth values
+        if ( (kind == expr_op_kind::eq)           ||
+             (kind == expr_op_kind::ne)           ||
+             (kind == expr_op_kind::lt)           ||
+             (kind == expr_op_kind::le)           ||
+             (kind == expr_op_kind::gt)           ||
+             (kind == expr_op_kind::ge)           ||
+             (kind == expr_op_kind::logical_and)  ||
+             (kind == expr_op_kind::logical_or)   ||
+             (kind == expr_op_kind::logical_not) )
+        {
+            return expr_not_differentiable<expr_differential>(
+                "a relation or a truth value has no derivative");
+        }
+
+        if (kind == expr_op_kind::factorial)
+        {
+            return expr_not_differentiable<expr_differential>(
+                "factorial has no rule for its derivative");
+        }
+
+        // an index: the indices hold no variable; dA[i]
+        if (kind == expr_op_kind::index)
+        {
+            for (std::size_t i = 1; i < operands.size(); ++i)
+            {
+                if (expr_holds_variable(operands[i], _name))
+                {
+                    return expr_not_differentiable<expr_differential>(
+                        "an index that holds the variable has no "
+                        "derivative");
+                }
+            }
+        }
+
+        // each operand's derivative
+        for (std::size_t i = 0; i < operands.size(); ++i)
+        {
+            const expr_differential_result derivative =
+                expr_differentiate(operands[i], _name, _declared);
+
+            if (derivative.is_err())
+            {
+                return derivative;
+            }
+
+            none = ( (none) && (derivative.value().zero) );
+            derivatives.push_back(derivative.value());
+        }
+
+        // no operand's derivative but 0, a condition's alone holding it
+        if (none)
+        {
+            return expr_differential_ok(expr_differential());
+        }
+
+        switch (kind)
+        {
+            case expr_op_kind::add:
+            case expr_op_kind::sub:
+            {
+                expr_differential sum;
+
+                for (std::size_t i = 0; i < operands.size(); ++i)
+                {
+                    if (!derivatives[i].zero)
+                    {
+                        sum = expr_derivative_sum(
+                            sum,
+                            derivatives[i].term,
+                            ( (kind == expr_op_kind::sub) && (i > 0) ));
+                    }
+                }
+
+                return expr_differential_ok(sum);
+            }
+            case expr_op_kind::neg:
+            case expr_op_kind::pos:
+                return expr_differential_ok(
+                    expr_differential(expr_application(expr_op(kind),
+                                                       derivatives[0].term)));
+            case expr_op_kind::mul:
+            {
+                expr_differential sum;
+
+                for (std::size_t i = 0; i < operands.size(); ++i)
+                {
+                    if (!derivatives[i].zero)
+                    {
+                        std::vector<expr_term> factors = operands;
+
+                        factors[i] = derivatives[i].term;
+                        sum        = expr_derivative_sum(
+                                         sum,
+                                         expr_derivative_product(factors),
+                                         false);
+                    }
+                }
+
+                return expr_differential_ok(sum);
+            }
+            case expr_op_kind::div:
+                return expr_differentiate_quotient(operands[0],
+                                                   operands[1],
+                                                   derivatives[0],
+                                                   derivatives[1],
+                                                   _declared);
+            case expr_op_kind::pow:
+                return expr_differentiate_power(operands[0],
+                                                operands[1],
+                                                derivatives[0],
+                                                derivatives[1],
+                                                _declared);
+            case expr_op_kind::mod:
+            {
+                expr_differential sum;
+
+                for (std::size_t i = 0; i < 2; ++i)
+                {
+                    if (derivatives[i].zero)
+                    {
+                        continue;
+                    }
+
+                    if (!expr_known_real(operands[i], _declared))
+                    {
+                        return expr_not_differentiable<expr_differential>(
+                            "mod has no complex derivative, and its "
+                            "operand is not known real: declare its "
+                            "variables real");
+                    }
+
+                    sum = expr_derivative_sum(
+                        sum,
+                        expr_application(
+                            expr_op(expr_op_kind::mul),
+                            derivatives[i].term,
+                            expr_partial_rule<expr_fn::mod>(operands,
+                                                            i).value()),
+                        false);
+                }
+
+                return expr_differential_ok(sum);
+            }
+            case expr_op_kind::transpose:
+                // A' conjugates: of real entries alone
+                if (!expr_real_entries(operands[0], _declared))
+                {
+                    return expr_not_differentiable<expr_differential>(
+                        "' conjugates, and its operand is not known "
+                        "real: declare its variables real");
+                }
+
+                return expr_differential_ok(
+                    expr_differential(expr_application(expr_op(kind),
+                                                       derivatives[0].term)));
+            case expr_op_kind::index:
+            {
+                std::vector<expr_term> indexed = operands;
+
+                indexed[0] = derivatives[0].term;
+
+                return expr_differential_ok(
+                    expr_differential(expr_application(expr_op(kind),
+                                                       indexed)));
+            }
+            case expr_op_kind::vector:
+            case expr_op_kind::matrix:
+            case expr_op_kind::row:
+            {
+                std::vector<expr_term> elements;
+
+                for (std::size_t i = 0; i < operands.size(); ++i)
+                {
+                    elements.push_back(
+                        (derivatives[i].zero)
+                            ? expr_zero_like(operands[i], _declared)
+                            : derivatives[i].term);
+                }
+
+                return expr_differential_ok(
+                    expr_differential(expr_application(expr_op_of(_term),
+                                                       elements)));
+            }
+            default:
+                return expr_not_differentiable<expr_differential>(
+                    "an operator of no kind the derivative knows");
+        }
+    }
+
+NS_END  // internal
+
+
+//==============================================================================
+// 3.  DERIVATIVES
+//==============================================================================
+
+// 3.1    The entries
+//------------------------------------------------------------------------------
+// 3.1.1
 // expr_derivative
 /**
- * @brief The derivative of a term by a variable.
- *
- * @note Until step 25 (4a) a stub: it answers expr_status::not_yet.
+ * @brief The derivative of a term by a variable, its variables of the
+ *        domains declared.
  *
  * @param[in] _term      the term.
  * @param[in] _variable  the variable's name.
- * @return the derivative, simplified; or the error not_differentiable,
- *         where a function of _term has no rule for it, or unknown_name.
+ * @param[in] _declared  its variables' domains (domain.hpp); a variable not
+ *                       declared is a complex number (S274).
+ * @return the derivative, simplified with _declared: 0 where _term does not
+ *         hold the variable, 0 * _term where it holds a matrix; or the
+ *         error unknown_name or wrong_arity of a call a fold refuses,
+ *         missing_operand of a term made by default, or
+ *         not_differentiable (the banner's).
+ */
+D_NODISCARD inline expr_result<expr_term>
+expr_derivative(
+    const expr_term&         _term,
+    const std::string&       _variable,
+    const expr_declarations& _declared
+)
+{
+    const expr_declaration of = expr_domain_of(_declared, _variable);
+
+    // a term made by default
+    if (_term.empty())
+    {
+        return err<expr_term, expr_error>(
+            expr_error(expr_status::missing_operand,
+                       expr_no_offset,
+                       "expr_derivative: a term made by default, with "
+                       "none"));
+    }
+
+    // the calls a fold refuses
+    const expr_result<bool> checked = internal::expr_calls_checked(_term);
+
+    if (checked.is_err())
+    {
+        return err<expr_term, expr_error>(checked.error());
+    }
+
+    // by a matrix or a quaternion
+    if ( (of.domain == expr_domain::matrix) ||
+         (of.domain == expr_domain::quaternion) )
+    {
+        return internal::expr_not_differentiable<expr_term>(
+            "a derivative by " + _variable + ", declared a matrix or a "
+            "quaternion, has no rule");
+    }
+
+    const internal::expr_differential_result derivative =
+        internal::expr_differentiate(_term, _variable, _declared);
+
+    if (derivative.is_err())
+    {
+        return err<expr_term, expr_error>(derivative.error());
+    }
+
+    // 0, in the term's shape
+    if (derivative.value().zero)
+    {
+        return ok<expr_term, expr_error>(
+            expr_simplify(internal::expr_zero_like(_term, _declared),
+                          _declared));
+    }
+
+    return ok<expr_term, expr_error>(
+        expr_simplify(derivative.value().term,
+                      _declared));
+}
+
+/**
+ * @brief The derivative of a term by a variable, each variable a complex
+ *        number.
+ *
+ * @param[in] _term      the term.
+ * @param[in] _variable  the variable's name.
+ * @return expr_derivative(_term, _variable, expr_declarations()).
  */
 D_NODISCARD inline expr_result<expr_term>
 expr_derivative(
@@ -90,23 +1217,51 @@ expr_derivative(
     const std::string& _variable
 )
 {
-    static_cast<void>(_term);
-    static_cast<void>(_variable);
-
-    return internal::expr_not_yet<expr_term>(
-        "expr_derivative: not yet (step 25, 4a)");
+    return expr_derivative(_term,
+                           _variable,
+                           expr_declarations());
 }
 
 /**
- * @brief The derivative of a term by a variable, _order times.
- *
- * @note Until step 25 (4a) a stub: it answers expr_status::not_yet.
+ * @brief The derivative of a term by a variable, _order times, its
+ *        variables of the domains declared.
  *
  * @param[in] _term      the term.
  * @param[in] _variable  the variable's name.
  * @param[in] _order     how many times; 0 gives the term itself.
- * @return the derivative of that order, simplified; or the error
- *         not_differentiable or unknown_name.
+ * @param[in] _declared  its variables' domains (domain.hpp).
+ * @return the first derivative of the one before, each simplified, _order
+ *         times; or the first error one gives.
+ */
+D_NODISCARD inline expr_result<expr_term>
+expr_derivative(
+    const expr_term&         _term,
+    const std::string&       _variable,
+    unsigned                 _order,
+    const expr_declarations& _declared
+)
+{
+    expr_result<expr_term> current = ok<expr_term, expr_error>(_term);
+
+    // _order times, each of the one before
+    for (unsigned i = 0; ( (i < _order) && (current.is_ok()) ); ++i)
+    {
+        current = expr_derivative(current.value(),
+                                  _variable,
+                                  _declared);
+    }
+
+    return current;
+}
+
+/**
+ * @brief The derivative of a term by a variable, _order times, each
+ *        variable a complex number.
+ *
+ * @param[in] _term      the term.
+ * @param[in] _variable  the variable's name.
+ * @param[in] _order     how many times; 0 gives the term itself.
+ * @return expr_derivative(_term, _variable, _order, expr_declarations()).
  */
 D_NODISCARD inline expr_result<expr_term>
 expr_derivative(
@@ -115,25 +1270,57 @@ expr_derivative(
     unsigned           _order
 )
 {
-    static_cast<void>(_term);
-    static_cast<void>(_variable);
-    static_cast<void>(_order);
-
-    return internal::expr_not_yet<expr_term>(
-        "expr_derivative: not yet (step 25, 4a)");
+    return expr_derivative(_term,
+                           _variable,
+                           _order,
+                           expr_declarations());
 }
 
-// 1.1.2
+// 3.1.2
 // expr_gradient
 /**
- * @brief The gradient of a term: its derivative by each variable named.
- *
- * @note Until step 25 (4a) a stub: it answers expr_status::not_yet.
+ * @brief The gradient of a term: its derivative by each variable named, its
+ *        variables of the domains declared.
  *
  * @param[in] _term       the term.
  * @param[in] _variables  the variables' names, in the gradient's order.
+ * @param[in] _declared   its variables' domains (domain.hpp).
  * @return the derivatives, one for each name, in its order; or the first
  *         error a derivative gives.
+ */
+D_NODISCARD inline expr_result<std::vector<expr_term> >
+expr_gradient(
+    const expr_term&                _term,
+    const std::vector<std::string>& _variables,
+    const expr_declarations&        _declared
+)
+{
+    std::vector<expr_term> gradient;
+
+    // by each name, in order
+    for (std::size_t i = 0; i < _variables.size(); ++i)
+    {
+        const expr_result<expr_term> derivative =
+            expr_derivative(_term, _variables[i], _declared);
+
+        if (derivative.is_err())
+        {
+            return err<std::vector<expr_term>, expr_error>(
+                derivative.error());
+        }
+
+        gradient.push_back(derivative.value());
+    }
+
+    return ok<std::vector<expr_term>, expr_error>(gradient);
+}
+
+/**
+ * @brief The gradient of a term, each variable a complex number.
+ *
+ * @param[in] _term       the term.
+ * @param[in] _variables  the variables' names, in the gradient's order.
+ * @return expr_gradient(_term, _variables, expr_declarations()).
  */
 D_NODISCARD inline expr_result<std::vector<expr_term> >
 expr_gradient(
@@ -141,11 +1328,9 @@ expr_gradient(
     const std::vector<std::string>& _variables
 )
 {
-    static_cast<void>(_term);
-    static_cast<void>(_variables);
-
-    return internal::expr_not_yet<std::vector<expr_term> >(
-        "expr_gradient: not yet (step 25, 4a)");
+    return expr_gradient(_term,
+                         _variables,
+                         expr_declarations());
 }
 
 NS_END  // math

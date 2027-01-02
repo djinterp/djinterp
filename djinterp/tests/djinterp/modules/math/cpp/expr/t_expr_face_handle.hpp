@@ -460,18 +460,15 @@ namespace
                         "simplify: the error held");
 
         // diff
-        D_TESTS_EXPECT( (d_tests_holds(held.diff("x"),
-                                       m::expr_derivative(sum, "x")
-                                           .error())) &&
-                        (d_tests_holds_not_yet(held.diff("x"),
-                                               "expr_derivative: not yet "
-                                               "(step 25, 4a)")),
-                        "diff: a handle of expr_derivative's error, not_yet "
-                        "until step 25");
-        D_TESTS_EXPECT( d_tests_holds_not_yet(held.diff("x", 3),
-                                              "expr_derivative: not yet "
-                                              "(step 25, 4a)"),
-                        "diff of order 3: the same");
+        D_TESTS_EXPECT( (held.diff("x").ok())         &&
+                        (d_tests_same(held.diff("x").term(),
+                                      m::expr_derivative(sum, "x")
+                                          .value()))  &&
+                        (held.diff("x").str() == "1"),
+                        "diff: a handle of expr_derivative's term, 1");
+        D_TESTS_EXPECT( (held.diff("x", 3).ok()) &&
+                        (held.diff("x", 3).str() == "0"),
+                        "diff of order 3: 0");
         D_TESTS_EXPECT( (d_tests_holds(failed.diff("x"), bracket)) &&
                         (d_tests_holds(failed.diff("x", 3), bracket)),
                         "diff: the error held, not the derivative's");
@@ -544,8 +541,8 @@ namespace
     }
 
     // d_tests_handle_chains
-    //   members chained, roadmap Phase 2's examples among them, each as it
-    // answers until steps 18 and 22; and an error passed through every
+    //   members chained, roadmap Phase 2's examples among them, the
+    // derivative's since step 25 (4a); and an error passed through every
     // member to the chain's end.
     void
     d_tests_handle_chains()
@@ -554,18 +551,19 @@ namespace
         const m::expr          broken  = m::parse("1 + (2");
         const m::expr_error    bracket = broken.error();
         const m::expr_bindings at      = m::at("x", 2.0);
-        const char* const      later   = "expr_derivative: not yet (step 25, "
-                                         "4a)";
+        const char* const      derived = "2 * x * sin(x) + x ^ 2 * cos(x)";
 
         // roadmap Phase 2's examples
-        D_TESTS_EXPECT( (f.diff("x").simplify().str() == later),
-                        "f.diff(x).simplify().str(): the derivative's "
-                        "message, until step 25");
-        D_TESTS_EXPECT( d_tests_not_yet(f.diff("x").simplify()
-                                            .eval<double>(at),
-                                        later),
-                        "f.diff(x).simplify().eval<double>(at x = 2): the "
-                        "derivative's error, until step 25");
+        D_TESTS_EXPECT( (f.diff("x").simplify().str() == derived),
+                        "f.diff(x).simplify().str(): 2 * x * sin(x) + "
+                        "x ^ 2 * cos(x)");
+        D_TESTS_EXPECT( (f.diff("x").simplify().eval<double>(at).is_ok()) &&
+                        (std::fabs(f.diff("x").simplify().eval<double>(at)
+                                       .value() -
+                                   (4.0 * std::sin(2.0) +
+                                    4.0 * std::cos(2.0))) <= 1e-12),
+                        "f.diff(x).simplify().eval<double>(at x = 2): "
+                        "4 sin 2 + 4 cos 2");
         D_TESTS_EXPECT( d_tests_is_value(m::parse("1/3 + 1/6").eval(),
                                          m::value::ratio(1, 2)),
                         "parse(1/3 + 1/6).eval(): exactly 1/2");
@@ -579,10 +577,11 @@ namespace
         const m::expr_result<m::expr> mapped =
             m::try_parse("x^2 * sin(x)").map(diff_x);
 
-        D_TESTS_EXPECT( (mapped.is_ok()) &&
-                        (d_tests_holds_not_yet(mapped.value(), later)),
+        D_TESTS_EXPECT( (mapped.is_ok())       &&
+                        (mapped.value().ok())  &&
+                        (mapped.value().str() == derived),
                         "try_parse(text).map(diff): the handle of the "
-                        "derivative's error, until step 25");
+                        "derivative");
         D_TESTS_EXPECT( d_tests_fails_with(m::try_parse("1 + (2")
                                                .map(diff_x),
                                            bracket),
@@ -747,11 +746,27 @@ namespace
                          "the declared domains' entries");
         D_STATIC_ASSERT( (std::is_same<decltype(m::expr_derivative(t, "x")),
                                        m::expr_result<m::expr_term> >::value) &&
-                         (std::is_same<decltype(m::expr_gradient(
+                         (std::is_same<decltype(m::expr_derivative(t, "x", 2)),
+                                       m::expr_result<m::expr_term> >::value),
+                         "expr_derivative");
+        D_STATIC_ASSERT( (std::is_same<decltype(m::expr_derivative(
+                                           t, "x", m::expr_declarations())),
+                          m::expr_result<m::expr_term> >::value) &&
+                         (std::is_same<decltype(m::expr_derivative(
+                                           t, "x", 2,
+                                           m::expr_declarations())),
+                          m::expr_result<m::expr_term> >::value),
+                         "expr_derivative with declarations");
+        D_STATIC_ASSERT( (std::is_same<decltype(m::expr_gradient(
                                            t, std::vector<std::string>())),
                           m::expr_result<std::vector<
+                                           m::expr_term> > >::value) &&
+                         (std::is_same<decltype(m::expr_gradient(
+                                           t, std::vector<std::string>(),
+                                           m::expr_declarations())),
+                          m::expr_result<std::vector<
                                            m::expr_term> > >::value),
-                         "expr_derivative, expr_gradient");
+                         "expr_gradient, with declarations or none");
         D_STATIC_ASSERT( (std::is_same<decltype(m::expr_integrate<float>(
                                            t, "x", 0.0f, 1.0f)),
                           m::expr_result<float> >::value)        &&
@@ -788,6 +803,12 @@ namespace
                          (std::is_same<decltype(h.diff("x")),
                                        m::expr>::value)                    &&
                          (std::is_same<decltype(h.diff("x", 2)),
+                                       m::expr>::value)                    &&
+                         (std::is_same<decltype(h.diff(
+                                           "x", m::expr_declarations())),
+                                       m::expr>::value)                    &&
+                         (std::is_same<decltype(h.diff(
+                                           "x", 2, m::expr_declarations())),
                                        m::expr>::value)                    &&
                          (std::is_same<decltype(m::parse("")),
                                        m::expr>::value)                    &&

@@ -1241,27 +1241,31 @@ namespace
     }
 
     // d_tests_rewrites
-    //   the derivative's stubs.
+    //   the derivative's entries, stubs until step 25 (4a), of x + 1: by x
+    // 1, twice 0, and its gradient by x and y [1, 0] (section 15 has the
+    // rest).
     void
     d_tests_rewrites()
     {
         const m::expr_term sum = d_tests_x_plus_1();
+        const m::expr_result<std::vector<m::expr_term> > gradient =
+            m::expr_gradient(sum,
+                             std::vector<std::string>{ "x",
+                                                       "y" });
 
-        D_TESTS_EXPECT( d_tests_not_yet(m::expr_derivative(sum, "x"),
-                                        "expr_derivative: not yet (step 25, "
-                                        "4a)"),
-                        "expr_derivative: not yet");
-        D_TESTS_EXPECT( d_tests_not_yet(m::expr_derivative(sum, "x", 2),
-                                        "expr_derivative: not yet (step 25, "
-                                        "4a)"),
-                        "expr_derivative of order 2: not yet");
-        D_TESTS_EXPECT( d_tests_not_yet(m::expr_gradient(
-                                            sum,
-                                            std::vector<std::string>{ "x",
-                                                                      "y" }),
-                                        "expr_gradient: not yet (step 25, "
-                                        "4a)"),
-                        "expr_gradient: not yet");
+        D_TESTS_EXPECT( (m::expr_derivative(sum, "x").is_ok()) &&
+                        (m::expr_render(m::expr_derivative(sum, "x")
+                                            .value()) == "1"),
+                        "expr_derivative of x + 1: 1");
+        D_TESTS_EXPECT( (m::expr_derivative(sum, "x", 2).is_ok()) &&
+                        (m::expr_render(m::expr_derivative(sum, "x", 2)
+                                            .value()) == "0"),
+                        "expr_derivative of order 2: 0");
+        D_TESTS_EXPECT( (gradient.is_ok())                            &&
+                        (gradient.value().size() == 2)                &&
+                        (m::expr_render(gradient.value()[0]) == "1")  &&
+                        (m::expr_render(gradient.value()[1]) == "0"),
+                        "expr_gradient by x and y: 1 and 0");
 
         return;
     }

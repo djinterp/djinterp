@@ -572,7 +572,7 @@ level, constant expressions from C++14 (chunk 46, S336); made from a
 </tr>
 <tr class="even">
 <td><code>expr/</code></td>
-<td>29</td>
+<td>30</td>
 <td>C++11, empty below</td>
 <td>the run-time expression language (chunks 28 to 36 and 39 to 48):
 every header of Phases 2 to 4 in place, its types whole; numbers,
@@ -634,7 +634,12 @@ derivative simplifies (chunk 59, step 32, S456 to S461); declared
 domains, <code>domain.hpp</code>, a variable of simplification a complex
 number unless declared real, positive, an integer, a quaternion or a
 matrix of a shape, and the identities true of each (chunk 94, step 25's
-second part, S661 to S667); the rest stubs</td>
+second part, S661 to S667); the symbolic derivative,
+<code>derivative.hpp</code>, each operator's rule and the function
+table's partials of <code>partial.hpp</code>, the functions of the reals
+where their arguments are known real, linear algebra's, the n-th
+derivative, the gradient and <code>diff</code> (chunk 95, step 25's
+third part, S668 to S676); the rest stubs</td>
 </tr>
 </tbody>
 </table>
@@ -952,8 +957,8 @@ arithmetic of <code>arithmetic.hpp</code> and the relations and logic of
 (<code>program.hpp</code>), and to text (<code>render.hpp</code>);</li>
 <li>the rewrites (<code>substitute.hpp</code>,
 <code>simplify.hpp</code>, with the declared domains of
-<code>domain.hpp</code>, and Phase 4's
-<code>derivative.hpp</code>);</li>
+<code>domain.hpp</code>, and Phase 4's <code>derivative.hpp</code>, with
+the partial derivatives of <code>partial.hpp</code>);</li>
 <li>the handle, <code>math::expr</code> (<code>expr.hpp</code>, which
 includes every header but <code>reify.hpp</code>).</li>
 </ol>
@@ -1048,8 +1053,9 @@ handles of the rewrites' terms. An error passes through every member
 after it and comes out at the chain's end, as <code>str()</code>'s
 message or <code>eval</code>'s error; <code>math::try_parse(text)</code>
 gives the parse as an <code>expr_result&lt;expr&gt;</code>, for a caller
-who branches on it. Until step 25 fills the derivative,
-<code>diff</code> gives the error <code>not_yet</code>.</p>
+who branches on it. Step 25 filled the derivative in chunk 95:
+<code>diff</code> gives it, simplified, and takes declarations as
+<code>simplify</code> does.</p>
 <p>Step 18 (chunk 33) filled the rewrites. <code>expr_substitute</code>,
 the handle's <code>subs</code>, puts a term in place of a variable:
 <code>x ^ 2 * sin(x)</code> with <code>x</code> by <code>t + 1</code> is
@@ -2580,6 +2586,32 @@ place as jm does, and a matrix as a literal does, never well formed, A ^
 face test checks each, and 2,000 random terms of declared variables keep
 their values at bindings in their domains, complex ones among them
 (S666). Its zip goes after chunk 93's (S667).</p>
+<p><strong>The symbolic derivative.</strong> Chunk 95 (S668 to S677),
+step 25's third part (4a), at the owner's word of 2026.12.20 at 05:38,
+"next". His rulings of 07:06 took chunk 94's decisions, S662 to S667 as
+recommended and S661 as B: a domain declared by a mark in the text, as
+<code>x: real</code>, which chunk 96 makes, before 4b (S677).
+<code>expr/derivative.hpp</code> differentiates a term by a variable in
+one fold, then simplifies the result with the same declarations: the
+rules of sums, products in their factors' order, quotients and the three
+of powers, and of literals, indexing and A' (S668). Each standard
+function's partial derivatives fill the function table's slot from a new
+header, <code>expr/partial.hpp</code>, and a call's derivative is the
+chain rule's sum of them (S669): x ^ 2 * sin(x) gives 2 * x * sin(x) + x
+^ 2 * cos(x). abs, sign, real, imag, conj, arg, the roundings, max, min
+and the other functions with no complex derivative have their real one
+where their arguments are known real, and are not_differentiable
+otherwise, as S274 ruled (S670). Linear algebra has its rules, Jacobi's
+formula for det among them, and a power of a matrix or a quaternion, or
+a scalar function of one, is refused (S671). The fold's errors come
+first (S672), a zero derivative keeps the term's shape (S673), and
+<code>expr_derivative</code> of any order, <code>expr_gradient</code>
+and the handle's <code>diff</code> take declarations last (S674). The
+face test checks the rules, 216 values of SymPy's, and 4,000 random
+terms against their difference quotients, complex bindings among them
+(S675). Its zip goes after chunk 94's, over the owner's main of
+2026.12.20, <code>f1c872dbf</code>, which changes the description
+language alone (S676).</p>
 <p><strong>Decimal text.</strong> <code>decimal.h</code> reads a decimal
 number of any length as the nearest <code>float</code>,
 <code>double</code> or <code>long double</code>, ties to even, whatever
@@ -3353,6 +3385,17 @@ it</td>
 recommended, 233 to 239; chunk 94, declared domains, step 25's second
 part</td>
 </tr>
+<tr class="even">
+<td>2026.12.20</td>
+<td>his main <code>f1c872dbf</code> and "next" (05:38): chunk 95, the
+symbolic derivative, step 25's third part</td>
+</tr>
+<tr class="odd">
+<td>2026.12.20</td>
+<td>rulings (07:06): chunk 94's decisions, 240 B, a domain declared by a
+mark in the text, against the recommendation, and 241 to 246 as
+recommended</td>
+</tr>
 </tbody>
 </table>
 <hr />
@@ -3441,8 +3484,11 @@ chunk 91's after chunk 90's (S653), and chunk 92's after chunk 91's
 (S658). Chunks 88 to 91 are in his main of 2026.12.19,
 <code>ec8e420ee</code>; chunk 92's zip lies over it as delivered, and
 chunk 93's after chunk 92's (S660), and chunk 94's after chunk 93's
-(S667). From 2026.11.18 the lane's notes and deliveries go out once a
-day. From 2026.11.26 the module's documents are HTML pages in
+(S667). His main of 2026.12.20, <code>f1c872dbf</code>, changes the
+description language alone, and the three lie over it as delivered;
+chunk 95's goes after chunk 94's (S676). From 2026.11.18 the lane's
+notes and deliveries go out once a day. From 2026.11.26 the module's
+documents are HTML pages in
 <code>docs/djinterp/modules/math/cpp/</code>, as the owner's rule on
 file kinds has them; the lane keeps their Markdown with its records and
 writes each page from it by pandoc and the tree's hyphen pass, as his

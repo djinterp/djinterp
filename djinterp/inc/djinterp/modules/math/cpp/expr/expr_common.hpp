@@ -16,7 +16,8 @@
 *                       relations and logic; program.hpp, a term compiled
 *                       once for a type; render.hpp, to text
 *     5. the rewrites   substitute.hpp, simplify.hpp, with domain.hpp's
-*                       declared domains; Phase 4's derivative.hpp
+*                       declared domains; Phase 4's derivative.hpp,
+*                       with partial.hpp's partial derivatives
 *     6. the handle     expr.hpp: math::expr, which includes every header
 *                       but reify.hpp.
 * Beside them stand Phase 3's kinds, complex_kind.hpp, quaternion_kind.hpp
@@ -150,8 +151,9 @@ enum class expr_status
                               // (2d)
     bad_shape          = 9,   // a matrix whose rows differ in length, or a
                               // shape an operation does not take (3a)
-    not_differentiable = 10,  // a function with no rule for its derivative
-                              // (4a)
+    not_differentiable = 10,  // a function with no rule for its derivative,
+                              // or of the reals of a variable not known
+                              // real (4a)
     no_convergence     = 11,  // a numeric method stopped at its limit
                               // without converging (4b, 4c)
     no_closed_form     = 12   // an antiderivative the table of elementary

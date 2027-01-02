@@ -86,14 +86,21 @@
 *     variable not declared a complex number, and 2,000 random terms of
 *     them, their values kept at bindings in their domains, complex ones
 *     among them;
+*   - 4a's third part: the symbolic derivative, each operator's rule and
+*     each function's partials, the functions of the reals where their
+*     arguments are known real, the errors, the n-th derivative, the
+*     gradient and diff; 216 references of SymPy's, 60 terms at real and
+*     complex points; and 4,000 random terms, each derivative's value the
+*     difference quotient's;
 *   - every stub of a later step: the answer its contract names until its
 *     step, the error not_yet with its message;
 *   - each entry's type, by static assertion.
 * Each later step of Phases 2 to 4 turns its stubs' checks into checks of
 * what it fills.
-*   Its text is in eight parts, t_expr_face_*.hpp beside it, included below in
+*   Its text is in nine parts, t_expr_face_*.hpp beside it, included below in
 * order (S438): the helpers, the types, parsing, the rewrites, three of
-* matrices and the handle; this file holds the module's driver and main.
+* matrices, the handle and the derivative; this file holds the module's
+* driver and main.
 *   Build (from the repo root), at any level from C++98, with expression core
 * v2's C units, which the language's parser calls, compiled first as C99, as
 * scripts/ci/check_math_tests.sh builds them:
@@ -151,6 +158,8 @@
 #include "../../../../../../inc/djinterp/modules/math/cpp/expr/operator.hpp"
 // expr_parse
 #include "../../../../../../inc/djinterp/modules/math/cpp/expr/parse.hpp"
+// expr_partial_rule
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/partial.hpp"
 // expr_compile, expr_program
 #include "../../../../../../inc/djinterp/modules/math/cpp/expr/program.hpp"
 // the quaternion kind
@@ -178,16 +187,18 @@
 #include "./t_expr_face_arithmetic.hpp"       // section 11's second third
 #include "./t_expr_face_algebra.hpp"          // section 11's last third
 #include "./t_expr_face_handle.hpp"           // sections 12 to 14
+#include "./t_expr_face_derivative.hpp"       // section 15
 
 
 // D_TESTS_MODULE_READ
-//   1 where each of math/expr/'s twenty-seven headers was read: at every
+//   1 where each of math/expr/'s twenty-eight headers was read: at every
 // level, as each defines its guard before its floor.
 #if ( defined(DJINTERP_MATH_EXPR_ANTIDERIVATIVE_HPP)          &&               \
       defined(DJINTERP_MATH_EXPR_ARITHMETIC_HPP)              &&               \
       defined(DJINTERP_MATH_EXPR_COMPLEX_KIND_HPP)            &&               \
       defined(DJINTERP_MATH_EXPR_DERIVATIVE_HPP)              &&               \
       defined(DJINTERP_MATH_EXPR_DOMAIN_HPP)                  &&               \
+      defined(DJINTERP_MATH_EXPR_PARTIAL_HPP)                 &&               \
       defined(DJINTERP_MATH_EXPR_EVALUATE_HPP)                &&               \
       defined(DJINTERP_MATH_EXPR_EXPR_HPP)                    &&               \
       defined(DJINTERP_MATH_EXPR_EXPR_COMMON_HPP)             &&               \
@@ -229,7 +240,7 @@ namespace
     d_tests_module()
     {
         D_TESTS_EXPECT( (D_TESTS_MODULE_READ == 1),
-                        "the module's twenty-seven headers read");
+                        "the module's twenty-eight headers read");
 
         d_tests_errors();
         d_tests_tokens();
@@ -277,6 +288,11 @@ namespace
         d_tests_simplify_declared();
         d_tests_simplify_declared_random();
         d_tests_rewrites();
+        d_tests_derivative_rules();
+        d_tests_derivative_errors();
+        d_tests_derivative_entries();
+        d_tests_derivative_sympy();
+        d_tests_derivative_random();
         d_tests_matrices();
         d_tests_parse_literals();
         d_tests_render_literals();
@@ -324,7 +340,7 @@ namespace
     d_tests_module()
     {
         D_TESTS_EXPECT( (D_TESTS_MODULE_READ == 1),
-                        "the module's twenty-seven headers read");
+                        "the module's twenty-eight headers read");
 
         return;
     }

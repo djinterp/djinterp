@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/math/cpp/expr/t_expr_face_helpers.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_CPP_MATH_EXPR_T_EXPR_FACE_HELPERS_HPP
@@ -102,21 +102,6 @@ namespace
     {
         return ( (_result.is_err()) &&
                  (_result.error() ==
-                      m::expr_error(m::expr_status::not_yet,
-                                    m::expr_no_offset,
-                                    _message)) );
-    }
-
-    // d_tests_holds_not_yet
-    //   whether a handle holds the error a stub gives.
-    bool
-    d_tests_holds_not_yet(
-        const m::expr& _handle,
-        const char*    _message
-    )
-    {
-        return ( (!_handle.ok()) &&
-                 (_handle.error() ==
                       m::expr_error(m::expr_status::not_yet,
                                     m::expr_no_offset,
                                     _message)) );

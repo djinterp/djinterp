@@ -165,15 +165,15 @@
   </style>
 </head>
 <body>
-<h1 id="djinterp-math-the-lanes-decisions-s1-to-s667">djinterp math: the
-lane's decisions, S1 to S667</h1>
+<h1 id="djinterp-math-the-lanes-decisions-s1-to-s677">djinterp math: the
+lane's decisions, S1 to S677</h1>
 <p>Every decision the math lane has taken, in the words of the record
 that took it, with the alternative it set aside. The numbers run across
 the lane's records from S1 (slice 3, 2026.10.08); each record's section
 of decisions is here as its README has it, its own first lines among it.
 A decision was the lane's to take within the owner's rulings, and stands
 once his next word on its delivery, his "continue", has accepted it: S1
-to S660 stand, his own rulings of 2026.10.27 on complex numbers and
+to S667 stand, his own rulings of 2026.10.27 on complex numbers and
 quaternions, S265 to S278, the design of steps 22 to 24, and his choice
 of 2026.11.07, S383, among them. His rulings of 2026.11.03 and
 2026.11.04 on the flagged decisions are in the reviews they rule, each
@@ -315,11 +315,14 @@ and S660 chunk 93's, chunk 92 laid over the owner's main of 2026.12.19,
 which holds chunks 88 to 91, which stand by his word of 2026.12.19 at
 20:13, "onto the next chunk!", each as recommended. S661 to S667 are
 chunk 94's, step 25's second part, declared domains: a variable a
-complex number unless declared otherwise, open. His word of 2026.11.14
-on the language's names, which kept them flat in
-<code>djinterp::math</code>, is S397's. Where a later decision changes
-an earlier one, the later one says so; the earlier one stays here as it
-was taken.</p>
+complex number unless declared otherwise, which stand by his rulings of
+2026.12.20 at 07:06, S662 to S667 as recommended and S661 as B, a domain
+declared by a mark in the text, flagged until chunk 96 makes it. S668 to
+S677 are chunk 95's, step 25's third part, the symbolic derivative, and
+the plan for the mark, open. His word of 2026.11.14 on the language's
+names, which kept them flat in <code>djinterp::math</code>, is S397's.
+Where a later decision changes an earlier one, the later one says so;
+the earlier one stays here as it was taken.</p>
 <p>A decision names files and functions as they were when it was taken.
 Chunk 79 put the C core's headers in nine submodules' folders and gave
 the family files <code>_dbl</code> and <code>_ldbl</code> (S591, S594):
@@ -364,7 +367,7 @@ review recommends, judged on accuracy and functionality, the best
 solution rather than the cheapest. A review ends "Taken" where the path
 taken is the one it recommends, or "Ruled" where the owner ruled it; it
 ends in a flag where the path taken is not the one it recommends, or has
-a significant drawback. The 26 flagged decisions, the outstanding ones,
+a significant drawback. The 28 flagged decisions, the outstanding ones,
 come first, in nine groups by what they concern, the most urgent first
 in each (section 1); then every decision, by record (section 2).</p>
 <p>The questions put to the owner before the S numbers began, M0 to M3,
@@ -374,22 +377,30 @@ the notes that followed it; his rulings on them are the roadmap's
 principles and items (<code>roadmap.html</code>). From chunk 34 on, each
 chunk's delivery brings this file, its own decisions added at the end.
 This file is made by
-<code>_handoffs/math98_chunk94_2026.12.19/tools/decisions_c94.py</code>.</p>
+<code>_handoffs/math98_chunk95_2026.12.20/tools/decisions_c95.py</code>.</p>
 <h2 id="1-outstanding-decisions">1. Outstanding decisions</h2>
-<p>The 26 flagged decisions: those whose review recommends what is not
+<p>The 28 flagged decisions: those whose review recommends what is not
 yet done, or names a significant drawback of what was. Each gives when
 it is due, by the roadmap's steps, its flag and its review's
 recommendation; the decision itself and its whole review are in its
 record's part of section 2. The groups and the steps are
-<code>decisions_outstanding_c94.md</code>'s, in chunk 94's record.</p>
+<code>decisions_outstanding_c95.md</code>'s, in chunk 95's record.</p>
 <h3 id="11-the-expression-language">1.1 The expression language</h3>
 <ul>
-<li>S652. When: a plan under way: 4a's first part done in chunk 92, its
-second, declared domains, in chunk 94; the symbolic derivative next,
-then 4b and 4c. A plan under way: 4a's first part done in chunk 92 (S654
-to S658), its second, declared domains, in chunk 94 (S661 to S667); the
-derivative next, then 4b and 4c. Recommended: the plan, Phase 4 next.
-Ruled 2026.12.19 (08:43): A, as recommended.</li>
+<li>S652. When: a plan under way: 4a's three parts done in chunks 92, 94
+and 95; the owner's ruling on S661 in chunk 96; then 4b and 4c. A plan
+under way: 4a's first part done in chunk 92 (S654 to S658), its second,
+declared domains, in chunk 94 (S661 to S667), and its third, the
+symbolic derivative, in chunk 95 (S668 to S676); the owner's ruling on
+S661, a mark in the text, in chunk 96 (S677), then 4b and 4c.
+Recommended: the plan, Phase 4 next. Ruled 2026.12.19 (08:43): A, as
+recommended.</li>
+<li>S661. When: chunk 96, before 4b: the owner's ruling, a domain
+declared by a mark in the text, as <code>x: real</code>. The ruling to
+do, in chunk 96, before 4b. Recommended: as taken. Taken. Ruled
+2026.12.20 (the owner's rulings of 07:06): B, against the
+recommendation: a domain declared by a mark in the text, as
+<code>x: real</code>; planned in S677.</li>
 <li>S203. When: step 36 (6a): <code>gamma</code>, <code>lgamma</code>,
 <code>erf</code> and <code>erfc</code> with their kernels and the
 correctly rounded forms (S379). Functionality gap, now
@@ -420,6 +431,10 @@ step 23's second part, chunk 41 (S324), which gave it,
 <code>expr_context</code>'s <code>real_results</code> (S340). Ruled
 2026.11.04: S272 follows S340's ruling, the option on each function's
 evaluator, made in chunk 46 (S385).</li>
+<li>S674. When: at the next step that touches <code>simplify.hpp</code>;
+minor. Minor; a high derivative of a quotient or a root grows until
+simplification collects like factors, x * x as x ^ 2 and (t ^ a) ^ n as
+t ^ (a * n). Recommended: as taken. Taken.</li>
 </ul>
 <h3 id="12-precision-and-one-answer">1.2 Precision and one answer</h3>
 <ul>
@@ -6106,7 +6121,10 @@ against, the derivative of <code>abs</code> of a real variable needs its
 declaration. Recommended: as ruled. Ruled; step 25. Chunk 94 gave the
 declarations (S661 to S665); the derivative's part, <code>abs</code> of
 a variable not declared not_differentiable, comes with the symbolic
-derivative.</p>
+derivative. Chunk 95 gave the derivative's part (S670): abs, sign, real,
+imag, conj, arg and the roundings of an argument not known real are
+not_differentiable, and of one known real have their real
+derivatives.</p>
 </blockquote>
 <p><strong>S275. Quaternions are a boxed kind of the value, in step 24:
 Hamilton's, w + x im + y jm + z km with im jm = km, of rank 950, past
@@ -12745,7 +12763,8 @@ of the core. Against: the run-time derivative the step names waits for
 step 25 (4a); until then a compile-time derivative is reified. The
 alternatives: a member on every node, each node's header pulling in the
 language; or the core rebuilt on the parse module's static terms.
-Recommended: as taken. Taken.</p>
+Recommended: as taken. Taken. Chunk 95 gave the run-time derivative the
+step names (S668 to S674).</p>
 </blockquote>
 <p><strong>S457. Variables are named by index: x, y, z and t by
 <code>reify(e)</code>, as <code>math::variables</code> names indices 0
@@ -19744,7 +19763,9 @@ speed plan by turns, each at half the pace. Recommended: the plan, Phase
 4 next. Ruled 2026.12.19 (08:43): A, as recommended.
 <strong>Flag:</strong> a plan under way: 4a's first part done in chunk
 92 (S654 to S658), its second, declared domains, in chunk 94 (S661 to
-S667); the derivative next, then 4b and 4c.</p>
+S667), and its third, the symbolic derivative, in chunk 95 (S668 to
+S676); the owner's ruling on S661, a mark in the text, in chunk 96
+(S677), then 4b and 4c.</p>
 </blockquote>
 <p><strong>S653. Chunk 91's zip holds the module's pages alone, with
 S652 and S653, over chunk 90's tip, for the first window after the
@@ -19985,7 +20006,10 @@ the folds changed. Against: a declaration is the caller's promise, which
 no fold checks: x declared real and bound to im gets the value a real
 x's simplification gives. The alternatives: a mark in the text, a
 grammar of its own; domains from the bindings, a simplification for one
-binding. Recommended: as taken. Taken.</p>
+binding. Recommended: as taken. Taken. Ruled 2026.12.20 (the owner's
+rulings of 07:06): B, against the recommendation: a domain declared by a
+mark in the text, as <code>x: real</code>; planned in S677.
+<strong>Flag:</strong> the ruling to do, in chunk 96, before 4b.</p>
 </blockquote>
 <p><strong>S662. A variable not declared is a complex number (S274). Of
 chunk 93's rules, one took a variable for a real number: beside a
@@ -20006,7 +20030,8 @@ jm + jm * x among them. Against: a variable bound to real numbers, the
 common case, no longer collected beside a quaternion until it is
 declared real. The alternative: a variable taken for a real number
 beside a quaternion, as S376's review had it, and declared complex to
-keep its place. Recommended: as taken. Taken.</p>
+keep its place. Recommended: as taken. Taken. Ruled 2026.12.20 (07:06):
+A, as recommended.</p>
 </blockquote>
 <p><strong>S663. Beside a quaternion, a factor commutes only where it is
 known real, by its form and the declarations (<code>domain.hpp</code>'s
@@ -20038,7 +20063,7 @@ factor not known real by its form, as abs(z) of a complex z or acos(x /
 2) of an x in [-2, 2], keeps its place, and two terms that differ in its
 order are not collected. The alternative: chunk 45's test with
 variables, sqrt(-2) beside jm still collected. Recommended: as taken.
-Taken.</p>
+Taken. Ruled 2026.12.20 (07:06): A, as recommended.</p>
 </blockquote>
 <p><strong>S664. The identities of the declared domains, each at a call
 of one argument t, each making the term smaller and true at every
@@ -20066,7 +20091,7 @@ arg and the roundings, each true in its domain and each smaller, and of
 constants known so with no declaration. Against: a few rules only,
 log(exp(x)) of a real x staying; 3.5% more instructions to simplify
 random terms. The alternative: more now, none asked for. Recommended: as
-taken. Taken.</p>
+taken. Taken. Ruled 2026.12.20 (07:06): A, as recommended.</p>
 </blockquote>
 <p><strong>S665. A variable declared a quaternion holds one: it keeps
 its place, as jm does, and beside it every factor not known real keeps
@@ -20087,7 +20112,7 @@ literals are, and a quaternion variable as jm is, so that a term of them
 keeps its value. Against: A ^ 0 of a square matrix stays, as no rule
 makes it the identity of its shape. The alternative: a matrix of no
 shape taken for square, an error made a value. Recommended: as taken.
-Taken.</p>
+Taken. Ruled 2026.12.20 (07:06): A, as recommended.</p>
 </blockquote>
 <p><strong>S666. The tests. <code>t_expr_face</code>'s section 10 gains
 four: the declarations; what terms are known to be; simplification with
@@ -20114,7 +20139,8 @@ checked, and the value kept on 2,000 random terms at bindings in the
 domains, complex ones among them. Against: the comparison of inexact
 values by magnitude, a fold of its own, where chunk 33's compares long
 doubles. The alternative: real bindings alone, a rule wrong only at a
-complex one never seen. Recommended: as taken. Taken.</p>
+complex one never seen. Recommended: as taken. Taken. Ruled 2026.12.20
+(07:06): A, as recommended.</p>
 </blockquote>
 <p><strong>S667. Chunk 94's zip,
 <code>math98_chunk94_2026.12.19.zip</code>, lies over main
@@ -20128,7 +20154,293 @@ went apart: one more zip to lay, with nothing between them.</li>
 <blockquote>
 <p><strong>Review.</strong> Taken: for, one zip for one change, after
 chunks 92's and 93's in the window they wait for. Against: none. The
-alternative: the pages apart. Recommended: as taken. Taken.</p>
+alternative: the pages apart. Recommended: as taken. Taken. Ruled
+2026.12.20 (07:06): A, as recommended.</p>
+</blockquote>
+<h3 id="s668-to-s677-chunk-95-20261220">S668 to S677: chunk 95,
+2026.12.20</h3>
+<p>The record:
+<code>_handoffs/math98_chunk95_2026.12.20/README.md</code>.</p>
+<p>Chunk 95's decisions, S668 to S677: step 25's third part, the
+symbolic derivative, roadmap Phase 4's first item (4a), as the owner's
+word of 2026.12.20 at 05:38, "next", asked. His rulings of 07:06 took
+chunk 94's decisions, S662 to S667 as recommended and S661 as B, against
+the recommendation: a domain declared by a mark in the text, as
+<code>x: real</code> (S677). A term is differentiated by a variable
+once, n times, or by each of several, the result simplified with the
+declarations of chunk 94; the functions of the reals have their
+derivatives where their arguments are known real (S274). The mark in the
+text, chunk 96, follows, then step 26 (4b), the numeric calculus.</p>
+<p><strong>S668. The derivative is one fold over the term, then the
+result simplified with the same declarations
+(<code>expr/derivative.hpp</code>). A part that does not hold the
+variable has derivative 0, and no rule is asked of it. A sum's
+derivative is the sum of its terms', and -t's -dt. A product's is the
+sum, for each factor, of the product with that factor's derivative in
+its place, the factors in their order, so that matrices and quaternions
+keep it. A quotient a / b's is (da * b - a * db) / b ^ 2, or da / b - a
+/ b * db / b where b holds a matrix or a quaternion. A power a ^ b's is
+b * a ^ (b - 1) * da where b does not hold the variable, a ^ b * log(a)
+* db where a does not, a ^ b * db of e ^ b, and a ^ b * (db * log(a) + b
+* da / a) where both do. A literal's is the literal of its elements', an
+index A[i]'s dA[i], and A''s (dA)' of an A of real entries. x ^ 2 *
+sin(x) gives 2 * x * sin(x) + x ^ 2 * cos(x).</strong></p>
+<ul>
+<li>Alternative: the derivative unsimplified, as SymPy's diff gives it,
+for the caller to simplify: x ^ 2's derivative 2 * x ^ (2 - 1) * 1, a
+text no one would write.</li>
+<li>Alternative: each derivative factor moved to the front, as a
+commutative algebra writes it: d(A * x * B) wrong where A and B are
+matrices.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, the rules of the textbooks and
+of SymPy, the factors' order kept for the matrices and quaternions the
+language has, and the result in the form simplification gives, roadmap
+Phase 2's example as its text reads. Against: the result's form is
+simplification's, so a derivative's text changes whenever a rule of
+simplification does; x ^ x's derivative keeps x / x, which
+simplification leaves for its value at 0. The alternatives: the
+derivative unsimplified; derivative factors moved to the front, wrong
+for matrices. Recommended: as taken. Taken.</p>
+</blockquote>
+<p><strong>S669. Each standard function's partial derivatives fill the
+slot the function table has held empty since step 13,
+<code>expr_function::partial</code>, from a new header,
+<code>expr/partial.hpp</code>: sqrt's 1 / (2 * sqrt(t)), sin's cos(t),
+atan's 1 / (1 + t ^ 2), log10's 1 / (t * log(10)), pow's b * pow(a, b -
+1) and pow(a, b) * log(a), atan2(y, x)'s x / (x ^ 2 + y ^ 2) and -(y /
+(x ^ 2 + y ^ 2)), and so for each of the 37 functions of one or two
+arguments its banner lists, SymPy's forms in the language's terms. A
+call's derivative is, by the chain rule, the sum of each argument's
+derivative times its partial, the derivative first: exp(2 * x) gives 2 *
+exp(2 * x). factorial has none; piecewise, max and min have their own
+rules in <code>derivative.hpp</code>, piecewise of the branches'
+derivatives, the conditions kept; linear algebra's functions and the
+quaternions' have none in the slot (S671). A function a caller defines
+may give its own rule in its slot, and the derivative calls it as it
+calls the standard ones'.</strong></p>
+<ul>
+<li>Alternative: the rules in <code>derivative.hpp</code> alone, by
+name: no rule for a caller's function, and the slot step 13 made left
+unused.</li>
+<li>Alternative: partials computed numerically where no rule is given: a
+derivative that is no longer a term.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, the slot step 13 made filled,
+one rule beside each function's evaluators, so that a caller's function
+can have its derivative too; the forms SymPy's, checked against its
+values. Against: one header more; a caller's rule must give its partials
+as terms of the argument terms, a form no evaluator has needed. The
+alternatives: rules by name in the derivative; partials computed
+numerically, no term. Recommended: as taken. Taken.</p>
+</blockquote>
+<p><strong>S670. The functions with no complex derivative have their
+real one where each argument that holds the variable is known real
+(<code>domain.hpp</code>, S274): abs's sign(t); sign's, imag's, arg's
+and the roundings' 0; real's and conj's 1; max's and min's piecewise of
+the argument each condition makes the greatest or the least; atan2's,
+hypot's, fmod's and remainder's partials; the operator mod's 1 and (a
+mod b - a) / b; and A' and dot's first argument as S668 and S671 give
+them. Of an argument not known real, each is not_differentiable, its
+message naming the function and asking for the declaration:
+"expr_derivative: abs has no complex derivative, and its argument is not
+known real: declare its variables real". abs(x) has no derivative of a
+variable not declared, and sign(x) of x declared real.</strong></p>
+<ul>
+<li>Alternative: the Wirtinger derivative of a complex variable,
+abs(z)'s conj(z) / (2 * abs(z)): a value no difference quotient in z
+gives, and not the derivative the rest of the fold takes.</li>
+<li>Alternative: these functions not_differentiable always: abs(x) of a
+real x refused, against S274's ruling.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, S274's ruling as it reads: no
+derivative wrong at a complex binding, the real ones where the
+declarations say the arguments are real, the error saying how to get
+them. Against: a caller who never declares gets not_differentiable of
+abs(x), and the roundings' derivative 0 is wrong at their jumps, where
+the value is no derivative at all. The alternatives: the Wirtinger
+derivative; these functions refused always. Recommended: as taken.
+Taken.</p>
+</blockquote>
+<p><strong>S671. Linear algebra's derivatives: transpose(dA), trace(dA)
+and quat(dw, dx, dy, dz), each linear; det(A) * trace(inv(A) * dA),
+Jacobi's formula; -(inv(A) * dA * inv(A)); dot(da, b) + dot(a, db),
+where a's entries are known real, as dot conjugates its first argument;
+cross(da, b) + cross(a, db); and solve(A, db) - solve(A, dA * solve(A,
+b)). norm, eig, parts, rotate, rotmat, rotquat and slerp of an argument
+that holds the variable are not_differentiable, as are a scalar function
+of a matrix or a quaternion that holds it, sin(q * x) among them, and a
+power of one, (A * x) ^ 2: where da and a do not commute, no product of
+them in one order is the derivative.</strong></p>
+<ul>
+<li>Alternative: an integer power of a matrix written out as a product,
+and the product's rule taken: (A * x) ^ 2 differentiable, a rule no test
+asks for yet.</li>
+<li>Alternative: norm's derivative of a real vector, dot(v, dv) /
+norm(v): one function more, of the 2-norm only, none asked for.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, the derivatives of linear
+algebra that hold in any order of noncommuting factors, each checked at
+bindings, and a refusal where no such rule is written. Against: (A * x)
+^ 2, a product in disguise, is refused; norm and eig have none. The
+alternatives: integer powers written out; norm's rule of the 2-norm.
+Recommended: as taken. Taken.</p>
+</blockquote>
+<p><strong>S672. The errors, in the order the folds give theirs: a term
+made by default is missing_operand; a call of a function the table has
+not, or to a number of arguments it does not take, is the fold's error,
+unknown_name or wrong_arity, wherever it stands, whether or not it holds
+the variable; then not_differentiable, at the first part whose
+derivative has no rule: a relation, a truth value or a condition that
+holds the variable, factorial, an index that holds it, the functions
+S670 and S671 name, and the derivative by a variable declared a matrix
+or a quaternion. f(x) has no derivative by y: f is no function of the
+language, as expr_evaluate says.</strong></p>
+<ul>
+<li>Alternative: the parts that hold the variable checked alone: f(x)'s
+derivative by y 0, and the error found at the first fold, far from where
+it was made.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, the fold's errors where the fold
+gives them, so that a term that cannot be evaluated cannot be
+differentiated either, and the error names the call. Against: a call
+wrong in a part that does not hold the variable stops a derivative that
+needs no rule of it. The alternative: the parts that hold the variable
+checked alone. Recommended: as taken. Taken.</p>
+</blockquote>
+<p><strong>S673. A derivative that is 0 altogether has the term's shape:
+a literal's is its zeros in its shape, [1, 2]'s [0, 0]; a term that
+holds a matrix gives 0 times the term, as simplification's A - A is 0 *
+A (S665); any other term 0. Within a derivative, a part that does not
+hold the variable is 0 and simplification takes it out.</strong></p>
+<ul>
+<li>Alternative: 0 always: the derivative of A, a scalar where a matrix
+was, and A + x's derivative 0 + 1 where it is 1.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, a derivative of the term's
+shape, so that A's is 0</p>
+<ul>
+<li>A as A - A is, and a literal's zeros its shape. Against: 0 * A is a
+term where a zero matrix of A's shape is the value, as simplification
+keeps it since S665. The alternative: 0 always, a scalar for a matrix.
+Recommended: as taken. Taken.</li>
+</ul>
+</blockquote>
+<p><strong>S674. The entries: <code>expr_derivative(term, name)</code>,
+the derivative once; <code>expr_derivative(term, name, n)</code>, n
+times, each derivative simplified before the next, 0 times the term
+itself; <code>expr_gradient(term, names)</code>, the derivative by each
+name, a vector of terms, or the first error; each with declarations
+last, <code>declare("x", expr_domain::real)</code>, and without them
+each variable a complex number. The handle's <code>diff(name)</code>,
+<code>diff(name, n)</code>, <code>diff(name, declarations)</code> and
+<code>diff(name, n, declarations)</code> call them. A derivative of high
+order of a quotient or a root grows: 1 / (1 + x ^ 2)'s sixth is 33,704
+characters, as simplification collects like terms but not like factors
+(x * x and (t ^ 2) ^ 2 stay as they are).</strong></p>
+<ul>
+<li>Alternative: the gradient as one term, a literal of the derivatives:
+folded at once to a vector, but a literal's elements must be numbers,
+and the gradient of a matrix's term is none.</li>
+<li>Alternative: like factors collected now, x * x as x ^ 2 and (t ^ a)
+^ n as t ^ (a * n) of an integer n: rules of simplification's own, which
+change the form of many terms that are not derivatives, for a later step
+that touches <code>simplify.hpp</code>.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, the entries step 13 declared,
+each with the declarations as simplification takes them, and the
+handle's diff beside simplify. Against: high derivatives of quotients
+and roots grow fast, 33,704 characters for 1 / (1 + x ^ 2)'s sixth,
+until simplification collects like factors. The alternatives: the
+gradient as one literal term; like factors collected now. Recommended:
+as taken. Taken. <strong>Flag:</strong> minor; a high derivative of a
+quotient or a root grows until simplification collects like factors, x *
+x as x ^ 2 and (t ^ a) ^ n as t ^ (a * n).</p>
+</blockquote>
+<p><strong>S675. The tests. <code>t_expr_face</code> gains section 15,
+<code>t_expr_face_derivative.hpp</code>: each operator's rule and each
+function's, the functions of the reals declared and not, linear
+algebra's, the errors, the entries and the handle; 216 references of
+SymPy 1.14.0's, 60 terms each differentiated at two to four real and
+complex points by <code>tools/sympy_refs_c95.py</code> of chunk 95's
+record, the table written into the test, each derivative's value SymPy's
+within 1e-12 relatively; and 4,000 random terms, 2,000 of complex
+variables with the holomorphic functions at complex bindings and 2,000
+of x and y declared real with the functions of the reals at real ones,
+each derivative a fixed point of simplification, each error the fold's
+or not_differentiable, and at three random bindings, where each part is
+finite and the difference quotients of steps 1e-5 and 1e-6 agree within
+1e-6, its value the quotient's within 1e-6: 4,721 and 4,474 bindings
+compared, every one agreeing. The stubs' checks become checks of the
+values: x + 1's derivative 1, the handle's diff, roadmap Phase 2's
+example <code>f.diff("x").simplify().str()</code> of x ^ 2 * sin(x);
+each standard function's partial slot as it should be; the new entries'
+types asserted. <code>t_expr_face</code> has 552 checks, 538
+before.</strong></p>
+<ul>
+<li>Alternative: SymPy run by the test: a Python and SymPy at every
+build of a C++ test.</li>
+<li>Alternative: the derivative's text compared with SymPy's: two
+simplifications that differ, and a check of their forms, not of the
+derivative.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, every rule checked by its text,
+the values checked against SymPy's at real and complex points, and 4,000
+random terms against their difference quotients, complex bindings among
+them. Against: the SymPy table is fixed in the test, made again by hand
+with the record's tool; the quotients' tolerance, 1e-6, finds no error
+smaller. The alternatives: SymPy at every build; the texts compared with
+SymPy's. Recommended: as taken. Taken.</p>
+</blockquote>
+<p><strong>S676. Chunk 95's zip,
+<code>math98_chunk95_2026.12.20.zip</code>, lies over main
+<code>f1c872dbf</code> after chunks 92's, 93's and 94's, for the first
+window after 0.9.0. Main moved from <code>ec8e420ee</code> to
+<code>f1c872dbf</code> in ten files of the description language alone,
+none of math's or parse's, so the three zips lie over it as delivered,
+each with its message and its base.</strong></p>
+<ul>
+<li>Alternative: chunks 92 to 94 issued again over
+<code>f1c872dbf</code>: three zips of the same files, their messages'
+base the only change.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, one zip for one change, after
+chunks 92 to 94 in the window they wait for, over main as it now is,
+which none of their files changed. Against: none. The alternative: the
+three zips issued again. Recommended: as taken. Taken.</p>
+</blockquote>
+<p><strong>S677. The owner's ruling of 2026.12.20 at 07:06 on S661, B, a
+domain declared by a mark in the text, as <code>x: real</code>, is done
+next, in chunk 96, before 4b. Chunk 95 goes as built: its entries take
+the declarations, which the mark will give from the text, so that
+<code>diff</code> and <code>simplify</code> read a variable's domain
+however it was declared. How the mark is written and parsed, where it
+may stand, and whether <code>declare</code> stays beside it for a caller
+with no text, chunk 96 proposes on the decisions page.</strong></p>
+<ul>
+<li>Alternative: chunk 95 held until the mark is made, one delivery of
+both: the derivative later, for a change in how its domains are written,
+not in what they are.</li>
+<li>Alternative: the mark after 4b, whose integrals and derivative at a
+point read no domain: the ruling waits two chunks more.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, the owner's ruling done in the
+chunk after the one under way, nothing of chunk 95 changed by it: a mark
+in the text gives the declarations its entries read. Against: the
+declarations by name stand alone in chunk 95's entries and pages until
+chunk 96; how the mark is written is chunk 96's to propose. The
+alternatives: chunk 95 held for the mark; the mark after 4b.
+Recommended: as taken. Taken.</p>
 </blockquote>
 </body>
 </html>

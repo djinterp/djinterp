@@ -23,10 +23,12 @@
 *   STEPS. Step 17 (2e) filled the handle and the entries, and step 18
 * (2f) the entries subs and simplify are: subs("x", t) puts t in place of x,
 * and simplify() folds constants, applies identities and collects like
-* terms (simplify.hpp). Until step 25 (4a), diff gives a handle of
+* terms (simplify.hpp). Until step 25 (4a), diff gave a handle of
 * expr_derivative's error not_yet; its second part added simplify with
 * declarations, simplify(declare("x", expr_domain::real)), and domain.hpp
-* among the headers this one includes. Step 24 (3f), its second part, named
+* among the headers this one includes; its third part filled diff, the
+* derivative simplified, of any order, with declarations as simplify takes
+* them. Step 24 (3f), its second part, named
 * complex.hpp and quaternion.hpp among the headers this one includes, which
 * it had read only through the others. Chunk 47 added compile, a term
 * compiled once for a type, and program.hpp among the headers (S395). Chunk
@@ -365,48 +367,19 @@ public:
     }
 
     /**
-     * @brief The expression's derivative by a variable.
-     *
-     * @note Until step 25 (4a) expr_derivative answers expr_status::not_yet,
-     *       and this gives a handle holding that error.
+     * @brief The expression's derivative by a variable, its variables of
+     *        the domains declared.
      *
      * @param[in] _variable  the variable's name.
+     * @param[in] _declared  the variables' domains (domain.hpp); a variable
+     *                       not declared is a complex number.
      * @return a handle of expr_derivative's term, or of its error, or of
      *         the error held.
      */
     D_NODISCARD expr
     diff(
-        const std::string& _variable
-    ) const
-    {
-        // an error: passed on
-        if (!m_ok)
-        {
-            return *this;
-        }
-
-        const expr_result<expr_term> derivative = expr_derivative(m_term,
-                                                                  _variable);
-
-        return ( (derivative.is_ok()) ? expr(derivative.value())
-                                      : expr(derivative.error()) );
-    }
-
-    /**
-     * @brief The expression's derivative by a variable, _order times.
-     *
-     * @note Until step 25 (4a) expr_derivative answers expr_status::not_yet,
-     *       and this gives a handle holding that error.
-     *
-     * @param[in] _variable  the variable's name.
-     * @param[in] _order     how many times; 0 gives the term itself.
-     * @return a handle of expr_derivative's term, or of its error, or of
-     *         the error held.
-     */
-    D_NODISCARD expr
-    diff(
-        const std::string& _variable,
-        unsigned           _order
+        const std::string&       _variable,
+        const expr_declarations& _declared
     ) const
     {
         // an error: passed on
@@ -417,10 +390,77 @@ public:
 
         const expr_result<expr_term> derivative = expr_derivative(m_term,
                                                                   _variable,
-                                                                  _order);
+                                                                  _declared);
 
         return ( (derivative.is_ok()) ? expr(derivative.value())
                                       : expr(derivative.error()) );
+    }
+
+    /**
+     * @brief The expression's derivative by a variable, each variable a
+     *        complex number.
+     *
+     * @param[in] _variable  the variable's name.
+     * @return diff(_variable, expr_declarations()).
+     */
+    D_NODISCARD expr
+    diff(
+        const std::string& _variable
+    ) const
+    {
+        return diff(_variable,
+                    expr_declarations());
+    }
+
+    /**
+     * @brief The expression's derivative by a variable, _order times, its
+     *        variables of the domains declared.
+     *
+     * @param[in] _variable  the variable's name.
+     * @param[in] _order     how many times; 0 gives the term itself.
+     * @param[in] _declared  the variables' domains (domain.hpp).
+     * @return a handle of expr_derivative's term, or of its error, or of
+     *         the error held.
+     */
+    D_NODISCARD expr
+    diff(
+        const std::string&       _variable,
+        unsigned                 _order,
+        const expr_declarations& _declared
+    ) const
+    {
+        // an error: passed on
+        if (!m_ok)
+        {
+            return *this;
+        }
+
+        const expr_result<expr_term> derivative = expr_derivative(m_term,
+                                                                  _variable,
+                                                                  _order,
+                                                                  _declared);
+
+        return ( (derivative.is_ok()) ? expr(derivative.value())
+                                      : expr(derivative.error()) );
+    }
+
+    /**
+     * @brief The expression's derivative by a variable, _order times, each
+     *        variable a complex number.
+     *
+     * @param[in] _variable  the variable's name.
+     * @param[in] _order     how many times; 0 gives the term itself.
+     * @return diff(_variable, _order, expr_declarations()).
+     */
+    D_NODISCARD expr
+    diff(
+        const std::string& _variable,
+        unsigned           _order
+    ) const
+    {
+        return diff(_variable,
+                    _order,
+                    expr_declarations());
     }
 
 private:
