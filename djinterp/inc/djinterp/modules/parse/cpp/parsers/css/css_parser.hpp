@@ -660,7 +660,7 @@ NS_INTERNAL
     )
     {
         std::string out;
-        char        quote;
+        char        quote = '\0';
 
         if (_s.at_end())
         {
@@ -764,10 +764,10 @@ NS_INTERNAL
         DTextParseState& _s
     )
     {
-        std::size_t start;
-        bool        saw_digit;
-        char        c;
+        const std::size_t start     = _s.m_offset;
+        bool              saw_digit = false;
 
+        // a number has a character at least
         if (_s.at_end())
         {
             return DParseResult<ast::DCssValue>::make_error(
@@ -777,11 +777,8 @@ NS_INTERNAL
             );
         }
 
-        start     = _s.m_offset;
-        saw_digit = false;
-
         // optional sign
-        c = _s.peek();
+        char c = _s.peek();
 
         if ( (c == '+') ||
              (c == '-') )
@@ -2001,6 +1998,7 @@ NS_INTERNAL
                                                         _b,
                                                         _c);
                     }
+
                     break;
             }
         }
@@ -2202,6 +2200,8 @@ NS_INTERNAL
 
             _s.advance_tracking(1);
         }
+
+        return;
     }
 
     // read_declaration
@@ -2493,13 +2493,9 @@ NS_INTERNAL
         // (e.g. @media); otherwise it is a declarations block
         // (e.g. @font-face).  We do this with bounded scanning
         // so the cost stays linear.
-        bool        nested_rules;
-        std::size_t scan;
-        int         depth;
-
-        nested_rules = false;
-        scan         = _s.m_offset + 1u; // skip the '{'
-        depth        = 0;
+        bool        nested_rules = false;
+        std::size_t scan         = _s.m_offset + 1u;  // skip the '{'
+        int         depth        = 0;
 
         while (scan < _s.m_length)
         {

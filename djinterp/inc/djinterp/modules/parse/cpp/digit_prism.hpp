@@ -73,7 +73,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/digit_prism.hpp
 * link(s):   ch-parsing.tex, ch-recursion.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.30
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -122,7 +122,8 @@ TABLE OF CONTENTS
 NS_DJINTERP
 NS_PARSE
 
-namespace example {
+namespace example
+{
 
 // DDigitList
 //   alias: the carrier D - a sequence of ASCII decimal digits.
@@ -281,7 +282,8 @@ struct compose_traits<example::DDigitList, char>
     }
 };
 
-namespace example {
+namespace example
+{
 
 // make_digit_parser
 //   factory: the parse leg - many(digit()) collecting a digit_list.
@@ -375,7 +377,10 @@ NS_INTERNAL
               m_scale(1)
         {}
 
-        DEvalAcc(long _v, long _s)
+        DEvalAcc(
+            long _v,
+            long _s
+        )
             : m_value(_v),
               m_scale(_s)
         {}

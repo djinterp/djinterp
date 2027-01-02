@@ -141,6 +141,7 @@ public:
         DEither e;
         e.m_is_left = true;
         e.m_left    = _l;
+
         return e;
     }
 
@@ -152,6 +153,7 @@ public:
         DEither e;
         e.m_is_left = false;
         e.m_right   = _r;
+
         return e;
     }
 
@@ -389,9 +391,9 @@ auto selective_select(
 ) -> decltype(selective_traits<DiscEffect>::select(_disc,
                                                     _handler))
 {
-    static_assert(is_selective<DiscEffect>::value,
-                  "selective_select: DiscEffect must be a "
-                  "registered selective");
+    D_STATIC_ASSERT(is_selective<DiscEffect>::value,
+                    "selective_select: DiscEffect must be a "
+                    "registered selective");
 
     return selective_traits<DiscEffect>::select(_disc,
                                                 _handler);
@@ -478,8 +480,8 @@ auto selective_if_s(
     const ElseEffect& _else
 ) -> ThenEffect
 {
-    static_assert(is_selective<CondEffect>::value,
-                  "selective_if_s: CondEffect must be selective");
+    D_STATIC_ASSERT(is_selective<CondEffect>::value,
+                    "selective_if_s: CondEffect must be selective");
 
     return ::djinterp::monad_bind(
         _cond,

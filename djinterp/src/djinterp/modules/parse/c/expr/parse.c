@@ -27,7 +27,7 @@
 * path:      /src/djinterp/modules/parse/c/expr/parse.c
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/parse/c/expr/parse.h"  // corresponding header
 // std
@@ -233,7 +233,6 @@ D_STATIC_ASSERT( ( (0 D_PARSE_EXPR_CODES(D_INTERNAL_EXPR_CODE_COUNT,
 
 // 2.2    Messages
 //------------------------------------------------------------------------------
-
 /**
  * @brief The spelling a signature gives a token class: a mixfix part's or
  *        separator's, or the operator's that the class has a role for.

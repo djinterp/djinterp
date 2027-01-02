@@ -46,7 +46,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/parsers/css/css_match.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.25
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSE_PARSERS_CSS_MATCH_HPP
@@ -94,8 +94,10 @@ struct DStyleTargetAttribute
         , m_value (nullptr)
     {}
 
-    DStyleTargetAttribute(const char* _name,
-                           const char* _value)
+    DStyleTargetAttribute(
+        const char* _name,
+        const char* _value
+    )
         : m_name  (_name)
         , m_value (_value)
     {}
@@ -202,11 +204,8 @@ NS_INTERNAL
         const char* _b
     )
     {
-        const char* a;
-        const char* b;
-
-        a = safe_cstr(_a);
-        b = safe_cstr(_b);
+        const char* a = safe_cstr(_a);
+        const char* b = safe_cstr(_b);
 
         while ( (*a != '\0') &&
                 (*b != '\0') )
@@ -272,11 +271,8 @@ NS_INTERNAL
         bool                 _case_insensitive
     )
     {
-        const char* av;
-        const char* sv;
-
-        av = safe_cstr(_attr_value);
-        sv = safe_cstr(_sel_value);
+        const char* av = safe_cstr(_attr_value);
+        const char* sv = safe_cstr(_sel_value);
 
         switch (_op)
         {
@@ -377,10 +373,8 @@ NS_INTERNAL
 
                     for (i = 0u; i + sl <= al; ++i)
                     {
-                        std::size_t j;
-                        bool        ok;
-
-                        ok = true;
+                        std::size_t j  = 0u;
+                        bool        ok = true;
 
                         for (j = 0u; j < sl; ++j)
                         {
@@ -603,7 +597,7 @@ NS_INTERNAL
         const DStyleMatchOptions&      _opt
     )
     {
-        unsigned bit;
+        unsigned bit = 0u;
 
         if (_s.m_name == std::string("first-child"))
         {
@@ -714,9 +708,9 @@ bool match_simple(
 
         case ast::DCssSimpleKindAttribute:
         {
-            const DStyleTargetAttribute* a;
-
-            a = internal::find_attribute(_t, _s.m_name.c_str());
+            const DStyleTargetAttribute* a =
+                internal::find_attribute(_t,
+                                         _s.m_name.c_str());
 
             if (!a)
             {

@@ -30,7 +30,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/charset.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSE_CHARSET_HPP
@@ -260,15 +260,15 @@ struct DCharset : dj_parse_charset
 
 //   The claim this header makes is that its type costs nothing over the C one.
 // These assertions are that claim, checked.
-static_assert(sizeof(DCharset) == sizeof(dj_parse_charset),
-              "parse::charset must add no data member");
-static_assert(alignof(DCharset) == alignof(dj_parse_charset),
-              "parse::charset must add no data member");
-static_assert(std::is_standard_layout<DCharset>::value,
-              "parse::charset must remain standard-layout");
-static_assert(std::is_trivially_copyable<DCharset>::value,
-              "parse::charset must remain trivially copyable, since a pool "
-              "stores it as its own bytes");
+D_STATIC_ASSERT(sizeof(DCharset) == sizeof(dj_parse_charset),
+                "parse::charset must add no data member");
+D_STATIC_ASSERT(alignof(DCharset) == alignof(dj_parse_charset),
+                "parse::charset must add no data member");
+D_STATIC_ASSERT(std::is_standard_layout<DCharset>::value,
+                "parse::charset must remain standard-layout");
+D_STATIC_ASSERT(std::is_trivially_copyable<DCharset>::value,
+                "parse::charset must remain trivially copyable, since a pool "
+                "stores it as its own bytes");
 
 NS_END  // parse
 NS_END  // djinterp

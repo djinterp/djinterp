@@ -1010,6 +1010,11 @@ d_internal_cm_finalize_list(
     return;
 }
 
+/*
+d_internal_cm_finalize
+  Closes the block, each kind in its own way, and gives its parent, which is
+where the next line's text goes.
+*/
 static
 struct dj_internal_cm_block*
 d_internal_cm_finalize(

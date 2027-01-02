@@ -38,7 +38,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/program.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -195,10 +195,10 @@ public:
     }
 
     DProgram(
-        const DProgram&
+        const DProgram& _other
     ) = delete;
     DProgram& operator=(
-        const DProgram&
+        const DProgram& _other
     ) = delete;
 
     // DProgram
@@ -472,27 +472,27 @@ private:
 // pipeline above expects of a program - that it copies, hashes, serialises,
 // crosses the language boundary, and can live in static storage - follows
 // from the instruction being a trivial, standard-layout, twelve-byte POD.
-static_assert(sizeof(DInstr) == 12u,
-              "an instruction is twelve bytes: opcode, flags, and two "
-              "operands, with no padding");
-static_assert(std::is_trivial<DInstr>::value,
-              "an instruction must remain trivial, or a program stops being "
-              "memcpy-able");
-static_assert(std::is_standard_layout<DInstr>::value,
-              "an instruction must remain standard-layout, or its written "
-              "form stops matching its stored form");
-static_assert(make_instr(0, 1, 2).a == 1,
-              "an instruction must remain constructible in a constant "
-              "expression, or a program cannot be built at compile time");
-static_assert(std::is_trivially_destructible<DInstr>::value,
-              "an instruction must remain trivially destructible, so a "
-              "program may live in static storage");
-static_assert(sizeof(DProgram) == sizeof(dj_parse_program),
-              "parse::program must add no data member");
-static_assert(alignof(DProgram) == alignof(dj_parse_program),
-              "parse::program must add no data member");
-static_assert(std::is_standard_layout<DProgram>::value,
-              "parse::program must remain standard-layout");
+D_STATIC_ASSERT(sizeof(DInstr) == 12u,
+                "an instruction is twelve bytes: opcode, flags, and two "
+                "operands, with no padding");
+D_STATIC_ASSERT(std::is_trivial<DInstr>::value,
+                "an instruction must remain trivial, or a program stops being "
+                "memcpy-able");
+D_STATIC_ASSERT(std::is_standard_layout<DInstr>::value,
+                "an instruction must remain standard-layout, or its written "
+                "form stops matching its stored form");
+D_STATIC_ASSERT(make_instr(0, 1, 2).a == 1,
+                "an instruction must remain constructible in a constant "
+                "expression, or a program cannot be built at compile time");
+D_STATIC_ASSERT(std::is_trivially_destructible<DInstr>::value,
+                "an instruction must remain trivially destructible, so a "
+                "program may live in static storage");
+D_STATIC_ASSERT(sizeof(DProgram) == sizeof(dj_parse_program),
+                "parse::program must add no data member");
+D_STATIC_ASSERT(alignof(DProgram) == alignof(dj_parse_program),
+                "parse::program must add no data member");
+D_STATIC_ASSERT(std::is_standard_layout<DProgram>::value,
+                "parse::program must remain standard-layout");
 
 NS_END  // parse
 NS_END  // djinterp

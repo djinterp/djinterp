@@ -17,42 +17,11 @@
 * nested combinator tree end to end.
 *
 *   The same operations live on the type-erased parser<R, E> handle
-* via the functional protocols (monad_traits, alternative_traits,
-* applicative_traits in parser.hpp).  Use those when erasure is
-* needed (storage, recursion, return values, pipeline operators);
+* via the functional protocols (monad_traits and alternative_traits
+* in parser.hpp, and the functor, applicative and selective the core
+* has for every monad).  Use those when erasure is needed (storage,
+* recursion, return values, pipeline operators);
 * use the factories below when zero overhead matters.
-*
-* CONTENTS
-*   I.    Functor / post-processing
-*           map_parser            / map(p, f)
-*   II.   Monad
-*           bind_parser           / bind(p, f)
-*   III.  Sequencing
-*           seq_parser            / seq(p, q)        -> pair
-*           seq_l_parser          / seq_l(p, q)      -> left
-*           seq_r_parser          / seq_r(p, q)      -> right
-*           ap_parser             / ap(pf, pa)       -> applicative
-*   IV.   Choice
-*           alt_parser            / or_(p, q)        -> PEG ordered
-*           one_of_parser         / one_of_parser({...})  n-ary
-*   V.    Repetition
-*           many_parser           / many(p)          -> vector
-*           many1_parser          / many1(p)
-*           skip_many_parser      / skip_many(p)
-*           skip_many1_parser     / skip_many1(p)
-*           count_parser          / count(n, p)
-*   VI.   Grouping
-*           optional_parser       / optional(p)      -> maybe
-*           sep_by_parser         / sep_by(p, sep)
-*           sep_by1_parser        / sep_by1(p, sep)
-*           end_by_parser         / end_by(p, sep)
-*           between_parser        / between(o, p, c)
-*   VII.  Look-ahead and commit
-*           look_ahead_parser     / look_ahead(p)
-*           not_followed_by_parser/ not_followed_by(p)
-*           try_parser            / try_(p)
-*   VIII. Diagnostic
-*           label_parser          / label(p, msg)
 *
 * HOW TO USE
 * ----------
@@ -74,6 +43,69 @@
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
 *                                                            revised: 2026.12.30
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  Functor / post-processing
+    -------------------------
+    1.  DMapParser
+    2.  map
+2.  Monad
+    -----
+    1.  DBindParser
+    2.  bind
+3.  Sequencing
+    ----------
+    1.  DSeqParser
+    2.  seq
+    3.  DSeqLParser
+    4.  seq_l
+    5.  DSeqRParser
+    6.  seq_r
+    7.  DApParser
+    8.  ap
+4.  Choice
+    ------
+    1.  DAltParser
+    2.  or_
+5.  Repetition
+    ----------
+    1.  DManyParser
+    2.  many
+    3.  DMany1Parser
+    4.  many1
+    5.  DSkipManyParser
+    6.  skip_many
+    7.  DSkipMany1Parser
+    8.  skip_many1
+    9.  DCountParser
+    10.  count
+6.  Grouping
+    --------
+    1.  DOptionalParser
+    2.  optional
+    3.  DSepBy1Parser
+    4.  sep_by1
+    5.  DSepByParser
+    6.  sep_by
+    7.  DEndByParser
+    8.  end_by
+    9.  DBetweenParser
+    10.  between
+7.  Look-ahead and commit
+    ---------------------
+    1.  DLookAheadParser
+    2.  look_ahead
+    3.  DNotFollowedByParser
+    4.  not_followed_by
+    5.  DTryParser
+    6.  try_
+8.  Diagnostic
+    ----------
+    1.  DLabelParser
+    2.  label
+*/
 
 #ifndef DJINTERP_PARSE_PARSER_COMBINATORS_HPP
 #define DJINTERP_PARSE_PARSER_COMBINATORS_HPP 1
@@ -193,8 +225,8 @@ DMapParser<P, F> map(
     F _f
 )
 {
-    static_assert(is_parser<P>::value,
-                  "map: P must be a parser expression");
+    D_STATIC_ASSERT(is_parser<P>::value,
+                    "map: P must be a parser expression");
 
     return DMapParser<P, F>(
         static_cast<P&&>(_p),
@@ -266,8 +298,8 @@ DBindParser<P, F> bind(
     F _f
 )
 {
-    static_assert(is_parser<P>::value,
-                  "bind: P must be a parser expression");
+    D_STATIC_ASSERT(is_parser<P>::value,
+                    "bind: P must be a parser expression");
 
     return DBindParser<P, F>(
         static_cast<P&&>(_p),
@@ -298,10 +330,9 @@ public:
     using state_type   = DParseState<input_type>;
     using output_type  = DParseResult<result_type>;
 
-    static_assert(
-        std::is_same<internal::child_input<P>,
-                     internal::child_input<Q>>::value,
-        "seq_parser: branches must share input_type");
+    D_STATIC_ASSERT((std::is_same<internal::child_input<P>,
+                        internal::child_input<Q>>::value),
+                    "seq_parser: branches must share input_type");
 
     DSeqParser(
         P _p,
@@ -348,8 +379,8 @@ DSeqParser<P, Q> seq(
     Q _q
 )
 {
-    static_assert(is_parser<P>::value && is_parser<Q>::value,
-                  "seq: both arguments must be parser expressions");
+    D_STATIC_ASSERT(is_parser<P>::value && is_parser<Q>::value,
+                    "seq: both arguments must be parser expressions");
 
     return DSeqParser<P, Q>(
         static_cast<P&&>(_p),
@@ -372,10 +403,9 @@ public:
     using state_type   = DParseState<input_type>;
     using output_type  = DParseResult<result_type>;
 
-    static_assert(
-        std::is_same<internal::child_input<P>,
-                     internal::child_input<Q>>::value,
-        "seq_l_parser: branches must share input_type");
+    D_STATIC_ASSERT((std::is_same<internal::child_input<P>,
+                        internal::child_input<Q>>::value),
+                    "seq_l_parser: branches must share input_type");
 
     DSeqLParser(
         P _p,
@@ -421,8 +451,8 @@ DSeqLParser<P, Q> seq_l(
     Q _q
 )
 {
-    static_assert(is_parser<P>::value && is_parser<Q>::value,
-                  "seq_l: both arguments must be parser expressions");
+    D_STATIC_ASSERT(is_parser<P>::value && is_parser<Q>::value,
+                    "seq_l: both arguments must be parser expressions");
 
     return DSeqLParser<P, Q>(
         static_cast<P&&>(_p),
@@ -445,10 +475,9 @@ public:
     using state_type   = DParseState<input_type>;
     using output_type  = DParseResult<result_type>;
 
-    static_assert(
-        std::is_same<internal::child_input<P>,
-                     internal::child_input<Q>>::value,
-        "seq_r_parser: branches must share input_type");
+    D_STATIC_ASSERT((std::is_same<internal::child_input<P>,
+                        internal::child_input<Q>>::value),
+                    "seq_r_parser: branches must share input_type");
 
     DSeqRParser(
         P _p,
@@ -487,8 +516,8 @@ DSeqRParser<P, Q> seq_r(
     Q _q
 )
 {
-    static_assert(is_parser<P>::value && is_parser<Q>::value,
-                  "seq_r: both arguments must be parser expressions");
+    D_STATIC_ASSERT(is_parser<P>::value && is_parser<Q>::value,
+                    "seq_r: both arguments must be parser expressions");
 
     return DSeqRParser<P, Q>(
         static_cast<P&&>(_p),
@@ -515,10 +544,9 @@ public:
     using state_type   = DParseState<input_type>;
     using output_type  = DParseResult<result_type>;
 
-    static_assert(
-        std::is_same<internal::child_input<Pf>,
-                     internal::child_input<Pa>>::value,
-        "ap_parser: branches must share input_type");
+    D_STATIC_ASSERT((std::is_same<internal::child_input<Pf>,
+                        internal::child_input<Pa>>::value),
+                    "ap_parser: branches must share input_type");
 
     DApParser(
         Pf _pf,
@@ -564,8 +592,8 @@ DApParser<Pf, Pa> ap(
     Pa _pa
 )
 {
-    static_assert(is_parser<Pf>::value && is_parser<Pa>::value,
-                  "ap: both arguments must be parser expressions");
+    D_STATIC_ASSERT(is_parser<Pf>::value && is_parser<Pa>::value,
+                    "ap: both arguments must be parser expressions");
 
     return DApParser<Pf, Pa>(
         static_cast<Pf&&>(_pf),
@@ -594,14 +622,12 @@ public:
     using state_type   = DParseState<input_type>;
     using output_type  = DParseResult<result_type>;
 
-    static_assert(
-        std::is_same<internal::child_input<P>,
-                     internal::child_input<Q>>::value,
-        "alt_parser: branches must share input_type");
-    static_assert(
-        std::is_same<internal::child_result<P>,
-                     internal::child_result<Q>>::value,
-        "alt_parser: branches must share result_type");
+    D_STATIC_ASSERT((std::is_same<internal::child_input<P>,
+                        internal::child_input<Q>>::value),
+                    "alt_parser: branches must share input_type");
+    D_STATIC_ASSERT((std::is_same<internal::child_result<P>,
+                        internal::child_result<Q>>::value),
+                    "alt_parser: branches must share result_type");
 
     DAltParser(
         P _p,
@@ -645,8 +671,8 @@ DAltParser<P, Q> or_(
     Q _q
 )
 {
-    static_assert(is_parser<P>::value && is_parser<Q>::value,
-                  "or_: both arguments must be parser expressions");
+    D_STATIC_ASSERT(is_parser<P>::value && is_parser<Q>::value,
+                    "or_: both arguments must be parser expressions");
 
     return DAltParser<P, Q>(
         static_cast<P&&>(_p),
@@ -727,8 +753,8 @@ DManyParser<P> many(
     P _p
 )
 {
-    static_assert(is_parser<P>::value,
-                  "many: argument must be a parser expression");
+    D_STATIC_ASSERT(is_parser<P>::value,
+                    "many: argument must be a parser expression");
 
     return DManyParser<P>(static_cast<P&&>(_p));
 }
@@ -807,8 +833,8 @@ DMany1Parser<P> many1(
     P _p
 )
 {
-    static_assert(is_parser<P>::value,
-                  "many1: argument must be a parser expression");
+    D_STATIC_ASSERT(is_parser<P>::value,
+                    "many1: argument must be a parser expression");
 
     return DMany1Parser<P>(static_cast<P&&>(_p));
 }
@@ -873,8 +899,8 @@ DSkipManyParser<P> skip_many(
     P _p
 )
 {
-    static_assert(is_parser<P>::value,
-                  "skip_many: argument must be a parser expression");
+    D_STATIC_ASSERT(is_parser<P>::value,
+                    "skip_many: argument must be a parser expression");
 
     return DSkipManyParser<P>(static_cast<P&&>(_p));
 }
@@ -946,8 +972,8 @@ DSkipMany1Parser<P> skip_many1(
     P _p
 )
 {
-    static_assert(is_parser<P>::value,
-                  "skip_many1: argument must be a parser expression");
+    D_STATIC_ASSERT(is_parser<P>::value,
+                    "skip_many1: argument must be a parser expression");
 
     return DSkipMany1Parser<P>(static_cast<P&&>(_p));
 }
@@ -1014,8 +1040,8 @@ DCountParser<P> count(
     P           _p
 )
 {
-    static_assert(is_parser<P>::value,
-                  "count: argument must be a parser expression");
+    D_STATIC_ASSERT(is_parser<P>::value,
+                    "count: argument must be a parser expression");
 
     return DCountParser<P>(_n, static_cast<P&&>(_p));
 }
@@ -1077,8 +1103,8 @@ DOptionalParser<P> optional(
     P _p
 )
 {
-    static_assert(is_parser<P>::value,
-                  "optional: argument must be a parser expression");
+    D_STATIC_ASSERT(is_parser<P>::value,
+                    "optional: argument must be a parser expression");
 
     return DOptionalParser<P>(static_cast<P&&>(_p));
 }
@@ -1101,10 +1127,9 @@ public:
     using state_type   = DParseState<input_type>;
     using output_type  = DParseResult<result_type>;
 
-    static_assert(
-        std::is_same<internal::child_input<P>,
-                     internal::child_input<Sep>>::value,
-        "sep_by1_parser: branches must share input_type");
+    D_STATIC_ASSERT((std::is_same<internal::child_input<P>,
+                        internal::child_input<Sep>>::value),
+                    "sep_by1_parser: branches must share input_type");
 
     DSepBy1Parser(
         P    _p,
@@ -1179,8 +1204,8 @@ DSepBy1Parser<P, Sep> sep_by1(
     Sep _sep
 )
 {
-    static_assert(is_parser<P>::value && is_parser<Sep>::value,
-                  "sep_by1: both arguments must be parser expressions");
+    D_STATIC_ASSERT(is_parser<P>::value && is_parser<Sep>::value,
+                    "sep_by1: both arguments must be parser expressions");
 
     return DSepBy1Parser<P, Sep>(
         static_cast<P&&>(_p),
@@ -1205,10 +1230,9 @@ public:
     using state_type   = DParseState<input_type>;
     using output_type  = DParseResult<result_type>;
 
-    static_assert(
-        std::is_same<internal::child_input<P>,
-                     internal::child_input<Sep>>::value,
-        "sep_by_parser: branches must share input_type");
+    D_STATIC_ASSERT((std::is_same<internal::child_input<P>,
+                        internal::child_input<Sep>>::value),
+                    "sep_by_parser: branches must share input_type");
 
     DSepByParser(
         P    _p,
@@ -1250,8 +1274,8 @@ DSepByParser<P, Sep> sep_by(
     Sep _sep
 )
 {
-    static_assert(is_parser<P>::value && is_parser<Sep>::value,
-                  "sep_by: both arguments must be parser expressions");
+    D_STATIC_ASSERT(is_parser<P>::value && is_parser<Sep>::value,
+                    "sep_by: both arguments must be parser expressions");
 
     return DSepByParser<P, Sep>(
         static_cast<P&&>(_p),
@@ -1275,10 +1299,9 @@ public:
     using state_type   = DParseState<input_type>;
     using output_type  = DParseResult<result_type>;
 
-    static_assert(
-        std::is_same<internal::child_input<P>,
-                     internal::child_input<Sep>>::value,
-        "end_by_parser: branches must share input_type");
+    D_STATIC_ASSERT((std::is_same<internal::child_input<P>,
+                        internal::child_input<Sep>>::value),
+                    "end_by_parser: branches must share input_type");
 
     DEndByParser(
         P    _p,
@@ -1310,8 +1333,8 @@ DEndByParser<P, Sep> end_by(
     Sep _sep
 )
 {
-    static_assert(is_parser<P>::value && is_parser<Sep>::value,
-                  "end_by: both arguments must be parser expressions");
+    D_STATIC_ASSERT(is_parser<P>::value && is_parser<Sep>::value,
+                    "end_by: both arguments must be parser expressions");
 
     return DEndByParser<P, Sep>(
         static_cast<P&&>(_p),
@@ -1335,12 +1358,11 @@ public:
     using state_type   = DParseState<input_type>;
     using output_type  = DParseResult<result_type>;
 
-    static_assert(
-        std::is_same<internal::child_input<Open>,
-                     internal::child_input<P>>::value &&
-        std::is_same<internal::child_input<P>,
-                     internal::child_input<Close>>::value,
-        "between_parser: branches must share input_type");
+    D_STATIC_ASSERT((std::is_same<internal::child_input<Open>,
+                        internal::child_input<P>>::value &&
+                     std::is_same<internal::child_input<P>,
+                                  internal::child_input<Close>>::value),
+                    "between_parser: branches must share input_type");
 
     DBetweenParser(
         Open   _open,
@@ -1400,11 +1422,10 @@ DBetweenParser<Open, P, Close> between(
     Close _close
 )
 {
-    static_assert(
-        ( is_parser<Open>::value  &&
-          is_parser<P>::value     &&
-          is_parser<Close>::value ),
-        "between: all three arguments must be parser expressions");
+    D_STATIC_ASSERT(( is_parser<Open>::value  &&
+                      is_parser<P>::value     &&
+                      is_parser<Close>::value ),
+                    "between: all three arguments must be parser expressions");
 
     return DBetweenParser<Open, P, Close>(
         static_cast<Open&&>(_open),
@@ -1463,8 +1484,8 @@ DLookAheadParser<P> look_ahead(
     P _p
 )
 {
-    static_assert(is_parser<P>::value,
-                  "look_ahead: argument must be a parser expression");
+    D_STATIC_ASSERT(is_parser<P>::value,
+                    "look_ahead: argument must be a parser expression");
 
     return DLookAheadParser<P>(static_cast<P&&>(_p));
 }
@@ -1524,8 +1545,8 @@ DNotFollowedByParser<P> not_followed_by(
     P _p
 )
 {
-    static_assert(is_parser<P>::value,
-                  "not_followed_by: argument must be a parser expression");
+    D_STATIC_ASSERT(is_parser<P>::value,
+                    "not_followed_by: argument must be a parser expression");
 
     return DNotFollowedByParser<P>(static_cast<P&&>(_p));
 }
@@ -1581,8 +1602,8 @@ DTryParser<P> try_(
     P _p
 )
 {
-    static_assert(is_parser<P>::value,
-                  "try_: argument must be a parser expression");
+    D_STATIC_ASSERT(is_parser<P>::value,
+                    "try_: argument must be a parser expression");
 
     return DTryParser<P>(static_cast<P&&>(_p));
 }
@@ -1649,8 +1670,8 @@ DLabelParser<P> label(
     const std::string& _message
 )
 {
-    static_assert(is_parser<P>::value,
-                  "label: argument must be a parser expression");
+    D_STATIC_ASSERT(is_parser<P>::value,
+                    "label: argument must be a parser expression");
 
     return DLabelParser<P>(static_cast<P&&>(_p), _message);
 }

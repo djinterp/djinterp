@@ -38,7 +38,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/cli/arg_parser/arg_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -464,6 +464,7 @@ bool operator==(
     const DStatus& _first,
     const DStatus& _second
 ) D_NOEXCEPT;
+
 bool operator!=(
     const DStatus& _first,
     const DStatus& _second
@@ -554,26 +555,32 @@ bool operator==(
     const DText& _first,
     const DText& _second
 ) D_NOEXCEPT;
+
 bool operator!=(
     const DText& _first,
     const DText& _second
 ) D_NOEXCEPT;
+
 bool operator<(
     const DText& _first,
     const DText& _second
 ) D_NOEXCEPT;
+
 bool operator<=(
     const DText& _first,
     const DText& _second
 ) D_NOEXCEPT;
+
 bool operator>(
     const DText& _first,
     const DText& _second
 ) D_NOEXCEPT;
+
 bool operator>=(
     const DText& _first,
     const DText& _second
 ) D_NOEXCEPT;
+
 std::ostream& operator<<(
     std::ostream& _stream,
     const DText&   _text
@@ -676,11 +683,11 @@ public:
         ) const D_NOEXCEPT;
         const_iterator& operator++() D_NOEXCEPT;
         const_iterator operator++(
-            int
+            int _unused
         ) D_NOEXCEPT;
         const_iterator& operator--() D_NOEXCEPT;
         const_iterator operator--(
-            int
+            int _unused
         ) D_NOEXCEPT;
         const_iterator& operator+=(
             difference_type _offset
@@ -795,11 +802,11 @@ public:
         ) const D_NOEXCEPT;
         const_iterator& operator++() D_NOEXCEPT;
         const_iterator operator++(
-            int
+            int _unused
         ) D_NOEXCEPT;
         const_iterator& operator--() D_NOEXCEPT;
         const_iterator operator--(
-            int
+            int _unused
         ) D_NOEXCEPT;
         const_iterator& operator+=(
             difference_type _offset
@@ -926,6 +933,7 @@ private:
 ::dj_pack_sink string_sink(
     std::string& _text
 ) D_NOEXCEPT;
+
 ::dj_pack_sink stream_sink(
     std::ostream& _stream
 ) D_NOEXCEPT;
@@ -1059,6 +1067,7 @@ NS_INTERNAL
         const void* _data,
         std::size_t _size
     );
+
     std::size_t stream_sink_write(
         void*       _context,
         const void* _data,
@@ -1309,6 +1318,7 @@ NS_INTERNAL
     DText list_text(
         const ::dj_pack_text& _item
     ) D_NOEXCEPT;
+
     DText list_text(
         const char* _item
     ) D_NOEXCEPT;

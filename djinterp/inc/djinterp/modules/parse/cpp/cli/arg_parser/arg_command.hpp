@@ -319,6 +319,7 @@ NS_INTERNAL
     ::dj_arg_command* record_of(
         const ::dj_arg_parser& _parser
     ) D_NOEXCEPT;
+
     ::dj_arg_command* record_of(
         const DCommandHandle& _handle
     ) D_NOEXCEPT;
@@ -1209,6 +1210,7 @@ bool operator==(
     const DCommand& _first,
     const DCommand& _second
 ) D_NOEXCEPT;
+
 bool operator!=(
     const DCommand& _first,
     const DCommand& _second
@@ -1242,14 +1244,17 @@ cli::DStatus trigger_on(
     const DCommand& _trigger,
     const DCommand& _target
 );
+
 cli::DStatus trigger_on(
     const DCommand&              _trigger,
     const std::vector<DCommand>& _targets
 );
+
 cli::DStatus trigger_off(
     const DCommand& _trigger,
     const DCommand& _target
 );
+
 cli::DStatus trigger_off(
     const DCommand&              _trigger,
     const std::vector<DCommand>& _targets
@@ -1266,6 +1271,7 @@ cli::DStatus deprecate_option(
     const DOption& _option,
     DCString      _replacement = DCString()
 );
+
 cli::DStatus deprecate_option(
     const DCommand& _command,
     DCString       _name,
@@ -1282,6 +1288,7 @@ DOption retire_option(
     const DCommand& _command,
     const DOption&  _option
 );
+
 DOption retire_option(
     const DCommand& _command,
     DCString       _name

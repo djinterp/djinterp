@@ -329,10 +329,12 @@ DValidator operator&(
     const DValidator& _first,
     const DValidator& _second
 );
+
 DValidator operator|(
     const DValidator& _first,
     const DValidator& _second
 );
+
 DValidator operator!(
     const DValidator& _operand
 );
@@ -341,26 +343,32 @@ DValidator operator&(
     DValidator&& _first,
     DValidator&& _second
 );
+
 DValidator operator&(
     DValidator&&      _first,
     const DValidator& _second
 );
+
 DValidator operator&(
     const DValidator& _first,
     DValidator&&      _second
 );
+
 DValidator operator|(
     DValidator&& _first,
     DValidator&& _second
 );
+
 DValidator operator|(
     DValidator&&      _first,
     const DValidator& _second
 );
+
 DValidator operator|(
     const DValidator& _first,
     DValidator&&      _second
 );
+
 DValidator operator!(
     DValidator&& _operand
 );
@@ -507,7 +515,9 @@ public:
 // declared noexcept, so that each is a `filter (*)()` - which filter's
 // constructor takes - at every language level, C++17's included.
 DFilter ignore_case();
+
 DFilter ignore_underscore();
+
 DFilter ignore_space();
 
 // 2.2.2
@@ -551,6 +561,7 @@ DValidator range(
     Number   _maximum,
     DCString _description = DCString()
 );
+
 template<typename Number>
 DValidator range(
     Number   _maximum,
@@ -561,6 +572,7 @@ DValidator range(
 // positive_number / non_negative_number
 //   functions: CLI11's PositiveNumber and NonNegativeNumber.
 DValidator positive_number();
+
 DValidator non_negative_number();
 
 // 3.1.3
@@ -580,6 +592,7 @@ DValidator escaped_string();
 // other converts into an object of its own, through type_traits.
 template<typename Type>
 DValidator type_validator();
+
 DValidator number();
 
 // 3.2.2
@@ -592,6 +605,7 @@ DValidator bound(
     Number _minimum,
     Number _maximum
 );
+
 template<typename Number>
 DValidator bound(
     Number _maximum
@@ -618,6 +632,7 @@ DValidator is_member(
     const DFilter&    _second = DFilter(),
     const DFilter&    _third = DFilter()
 );
+
 template<typename Element,
          std::size_t Count>
 DValidator is_member(
@@ -650,6 +665,7 @@ DValidator transformer(
     const DFilter&  _second = DFilter(),
     const DFilter&  _third = DFilter()
 );
+
 template<typename Mapping>
 DValidator checked_transformer(
     const Mapping& _pairs,
@@ -668,6 +684,7 @@ DValidator transformer(
     const DFilter&
         _third  = DFilter()
 );
+
 DValidator checked_transformer(
     std::initializer_list<std::pair<std::string, std::string> >
         _pairs,
@@ -707,6 +724,7 @@ DValidator as_number_with_unit(
     re_std::uint32_t                     _options = DUnitOptions::defaults,
     DCString                             _name = DCString()
 );
+
 DValidator as_size_value(
     bool _kb_is_1000
 );
@@ -722,8 +740,11 @@ DValidator as_size_value(
 //   functions: CLI11's ExistingFile, ExistingDirectory, ExistingPath and
 // NonexistentPath.
 DValidator existing_file();
+
 DValidator existing_directory();
+
 DValidator existing_path();
+
 DValidator nonexistent_path();
 
 // 3.3.2
@@ -739,7 +760,9 @@ DValidator file_on_default_path(
 //   functions: CLI11's ReadPermissions, WritePermissions and
 // ExecPermissions.
 DValidator read_permissions();
+
 DValidator write_permissions();
+
 DValidator exec_permissions();
 
 // 3.3.4
@@ -776,6 +799,7 @@ NS_INTERNAL
     void* copy_context(
         const void* _context
     );
+
     template<typename Context>
     void release_context(
         void* _context
@@ -1095,6 +1119,7 @@ NS_INTERNAL
     std::string describe_validator(
         const ::dj_arg_validator* _validator
     );
+
     std::string run_validator(
         const ::dj_arg_validator* _validator,
         std::string&              _value

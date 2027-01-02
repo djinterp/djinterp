@@ -57,8 +57,19 @@
 * path:      /inc/djinterp/modules/parse/cpp/parsers/cpp/cpp_dom.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.16
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.30
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  dom_tree_base
+    -------------
+    1.  DDomTreeBase
+2.  cpp_dom
+    -------
+    1.  DCppDom
+*/
 
 #ifndef DJINTERP_PARSE_PARSERS_CPP_DOM_HPP
 #define DJINTERP_PARSE_PARSERS_CPP_DOM_HPP 1
@@ -88,9 +99,10 @@
 
 NS_DJINTERP
 
-// =============================================================================
-// I.   dom_tree_base
-// =============================================================================
+
+//==============================================================================
+// 1.  dom_tree_base
+//==============================================================================
 
 // DDomTreeBase
 //   class: generic DOM tree template over any dom_node-derived
@@ -133,7 +145,9 @@ public:
     }
 
     explicit
-    DDomTreeBase(size_type _reserve)
+    DDomTreeBase(
+        size_type _reserve
+    )
         : base_type(_reserve)
         , m_strings()
     {
@@ -160,7 +174,9 @@ public:
     // intern
     //   method: convenience wrapper for string interning.
     DDomStringId
-    intern(const std::string& _str)
+    intern(
+        const std::string& _str
+    )
     {
         return m_strings.intern(_str);
     }
@@ -168,7 +184,9 @@ public:
     // resolve
     //   method: convenience wrapper for string lookup.
     const std::string&
-    resolve(DDomStringId _id) const
+    resolve(
+        DDomStringId _id
+    ) const
     {
         return m_strings.resolve(_id);
     }
@@ -180,13 +198,17 @@ public:
     // payload
     //   method: returns a mutable reference to the payload at _id.
     DomNode&
-    payload(DNodeId _id)
+    payload(
+        DNodeId _id
+    )
     {
         return base_type::data(_id);
     }
 
     const DomNode&
-    payload(DNodeId _id) const
+    payload(
+        DNodeId _id
+    ) const
     {
         return base_type::data(_id);
     }
@@ -198,7 +220,9 @@ public:
     // name_of
     //   method: returns the unqualified name string for _id.
     const std::string&
-    name_of(DNodeId _id) const
+    name_of(
+        DNodeId _id
+    ) const
     {
         return m_strings.resolve(payload(_id).m_name);
     }
@@ -206,7 +230,9 @@ public:
     // type_of
     //   method: returns the type spelling string for _id.
     const std::string&
-    type_of(DNodeId _id) const
+    type_of(
+        DNodeId _id
+    ) const
     {
         return m_strings.resolve(payload(_id).m_type_spelling);
     }
@@ -214,7 +240,9 @@ public:
     // comment_of
     //   method: returns the documentation comment for _id.
     const std::string&
-    comment_of(DNodeId _id) const
+    comment_of(
+        DNodeId _id
+    ) const
     {
         return m_strings.resolve(payload(_id).m_comment);
     }
@@ -226,10 +254,12 @@ public:
     // set_location
     //   method: sets the source location on an existing node.
     void
-    set_location(DNodeId            _id,
-                 const std::string& _file,
-                 re_std::uint32_t      _line,
-                 re_std::uint32_t      _column)
+    set_location(
+        DNodeId            _id,
+        const std::string& _file,
+        re_std::uint32_t   _line,
+        re_std::uint32_t   _column
+    )
     {
         DomNode& nd = payload(_id);
         nd.m_file   = m_strings.intern(_file);
@@ -242,8 +272,10 @@ public:
     // set_comment
     //   method: sets the documentation comment on a node.
     void
-    set_comment(DNodeId            _id,
-                const std::string& _text)
+    set_comment(
+        DNodeId            _id,
+        const std::string& _text
+    )
     {
         payload(_id).m_comment = m_strings.intern(_text);
 
@@ -253,8 +285,10 @@ public:
     // set_qualifiers
     //   method: replaces the qualifier bitfield on a node.
     void
-    set_qualifiers(DNodeId       _id,
-                   re_std::uint64_t _quals)
+    set_qualifiers(
+        DNodeId          _id,
+        re_std::uint64_t _quals
+    )
     {
         payload(_id).m_qualifiers = _quals;
 
@@ -264,8 +298,10 @@ public:
     // add_qualifier
     //   method: ORs a qualifier flag into the existing field.
     void
-    add_qualifier(DNodeId       _id,
-                  re_std::uint64_t _flag)
+    add_qualifier(
+        DNodeId          _id,
+        re_std::uint64_t _flag
+    )
     {
         payload(_id).m_qualifiers |= _flag;
 
@@ -275,8 +311,10 @@ public:
     // set_stable_id
     //   method: sets the persistent identity hash.
     void
-    set_stable_id(DNodeId       _id,
-                  re_std::uint64_t _stable)
+    set_stable_id(
+        DNodeId          _id,
+        re_std::uint64_t _stable
+    )
     {
         payload(_id).m_stable_id = _stable;
 
@@ -286,7 +324,9 @@ public:
     // mark_definition
     //   method: marks a node as a definition (not just a decl).
     void
-    mark_definition(DNodeId _id)
+    mark_definition(
+        DNodeId _id
+    )
     {
         payload(_id).m_is_definition = true;
 
@@ -300,7 +340,9 @@ public:
     // find_by_name
     //   method: returns all node_ids whose name matches _name.
     std::vector<DNodeId>
-    find_by_name(const std::string& _name) const
+    find_by_name(
+        const std::string& _name
+    ) const
     {
         std::vector<DNodeId> result;
         DDomStringId         target = D_DOM_NULL_STRING;
@@ -344,7 +386,9 @@ public:
     // find_by_kind
     //   method: returns all node_ids with the given symbol_kind.
     std::vector<DNodeId>
-    find_by_kind(re_std::uint16_t _kind) const
+    find_by_kind(
+        re_std::uint16_t _kind
+    ) const
     {
         std::vector<DNodeId> result;
 
@@ -369,7 +413,9 @@ public:
     //   method: returns the first node with the given stable_id,
     // or null_node if not found.
     DNodeId
-    find_by_stable_id(re_std::uint64_t _stable) const
+    find_by_stable_id(
+        re_std::uint64_t _stable
+    ) const
     {
         DNodeId found = null_node;
 
@@ -396,8 +442,10 @@ public:
     //   method: returns the immediate children of _parent
     // whose kind matches _kind.
     std::vector<DNodeId>
-    children_of_kind(DNodeId       _parent,
-                     re_std::uint16_t _kind) const
+    children_of_kind(
+        DNodeId          _parent,
+        re_std::uint16_t _kind
+    ) const
     {
         std::vector<DNodeId> all_children;
         std::vector<DNodeId> result;
@@ -434,9 +482,10 @@ private:
     DDomStringTable m_strings;
 };
 
-// =============================================================================
-// II.  cpp_dom
-// =============================================================================
+
+//==============================================================================
+// 2.  cpp_dom
+//==============================================================================
 
 // DCppDom
 //   class: concrete DOM tree for parsed C++ source code.

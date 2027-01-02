@@ -50,7 +50,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/expression/expression_parse.hpp
 * link(s):   ch-parsing.tex, ch-synthesis.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -187,16 +187,21 @@ NS_INTERNAL
     D_NODISCARD
     parse::DParseResult<DExpression<typename Grammar::op_id_type,
                                    typename Grammar::atom_type> >
-    parse_nud(parse::DParseState<Token>& _state, const Grammar& _grammar);
+    parse_nud(
+        parse::DParseState<Token>& _state,
+        const Grammar&             _grammar
+    );
 
     template<typename Token,
              typename Grammar>
     D_NODISCARD
     parse::DParseResult<DExpression<typename Grammar::op_id_type,
                                    typename Grammar::atom_type> >
-    parse_climb(parse::DParseState<Token>& _state,
-                const Grammar&             _grammar,
-                int                         _min_precedence);
+    parse_climb(
+        parse::DParseState<Token>& _state,
+        const Grammar&             _grammar,
+        int                        _min_precedence
+    );
 
     // - parse_nud (start of an expression) ---------------------------------
 

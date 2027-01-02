@@ -49,7 +49,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/expression/expression_render.hpp
 * link(s):   ch-synthesis.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -121,7 +121,9 @@ NS_INTERNAL
     //   helper: whether a character is word-like ([A-Za-z0-9_]) - used to
     // decide whether a spelling needs a space against its operand.
     inline bool
-    is_word_char(char _c)
+    is_word_char(
+        char _c
+    )
     {
         return ( (_c >= 'a' && _c <= 'z')  ||
                  (_c >= 'A' && _c <= 'Z')  ||
@@ -132,13 +134,17 @@ NS_INTERNAL
     // ends_word / starts_word
     //   helpers: whether a spelling ends / starts with a word-like char.
     inline bool
-    ends_word(const std::string& _s)
+    ends_word(
+        const std::string& _s
+    )
     {
         return (!_s.empty()) && is_word_char(_s[_s.size() - 1]);
     }
 
     inline bool
-    starts_word(const std::string& _s)
+    starts_word(
+        const std::string& _s
+    )
     {
         return (!_s.empty()) && is_word_char(_s[0]);
     }

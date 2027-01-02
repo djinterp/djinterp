@@ -43,8 +43,23 @@
 * path:      /inc/djinterp/modules/parse/cpp/parsers/cpp/dom_node.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.16
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  dom_string_id / null_string
+    ---------------------------
+    1.  DDomStringId
+    2.  D_DOM_NULL_STRING
+2.  dom_string_table
+    ----------------
+    1.  DDomStringTable
+3.  dom_node
+    --------
+    1.  DDomNode
+*/
 
 #ifndef DJINTERP_PARSE_PARSERS_CPP_DOM_NODE_HPP
 #define DJINTERP_PARSE_PARSERS_CPP_DOM_NODE_HPP 1
@@ -73,9 +88,10 @@
 
 NS_DJINTERP
 
-// =============================================================================
-// I.   dom_string_id / null_string
-// =============================================================================
+
+//==============================================================================
+// 1.  dom_string_id / null_string
+//==============================================================================
 
 // DDomStringId
 //   type: index into a dom_string_table.  Zero is the null
@@ -86,9 +102,10 @@ using DDomStringId = re_std::uint32_t;
 //   constant: sentinel string ID meaning "no string".
 constexpr DDomStringId D_DOM_NULL_STRING = 0;
 
-// =============================================================================
-// II.  dom_string_table
-// =============================================================================
+
+//==============================================================================
+// 2.  dom_string_table
+//==============================================================================
 
 // DDomStringTable
 //   class: simple string interning table.  Maps strings to
@@ -173,9 +190,10 @@ private:
     std::unordered_map<std::string, DDomStringId>   m_index;
 };
 
-// =============================================================================
-// III. dom_node
-// =============================================================================
+
+//==============================================================================
+// 3.  dom_node
+//==============================================================================
 
 // DDomNode
 //   struct: base DOM node payload for parsed C/C++ source code.
@@ -269,8 +287,10 @@ struct DDomNode
     {
     }
 
-    DDomNode(re_std::uint16_t  _kind,
-             DDomStringId  _name)
+    DDomNode(
+        re_std::uint16_t _kind,
+        DDomStringId     _name
+    )
         : m_kind(_kind)
         , m_access(access_specifier::unspecified)
         , m_storage(0)

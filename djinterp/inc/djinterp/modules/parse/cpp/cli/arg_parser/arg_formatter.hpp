@@ -39,7 +39,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/cli/arg_parser/arg_formatter.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -444,6 +444,7 @@ NS_INTERNAL
         int                       _mode,
         ::dj_arg_buffer*          _out
     );
+
     int step_group(
         const ::dj_arg_formatter*   _formatter,
         ::dj_pack_text              _group,
@@ -451,66 +452,78 @@ NS_INTERNAL
         const ::dj_arg_option_list* _options,
         ::dj_arg_buffer*            _out
     );
+
     int step_positionals(
         const ::dj_arg_formatter* _formatter,
         const ::dj_arg_command*   _command,
         ::dj_arg_buffer*          _out
     );
+
     int step_subcommands(
         const ::dj_arg_formatter* _formatter,
         const ::dj_arg_command*   _command,
         int                       _mode,
         ::dj_arg_buffer*          _out
     );
+
     int step_subcommand(
         const ::dj_arg_formatter* _formatter,
         const ::dj_arg_command*   _command,
         ::dj_arg_buffer*          _out
     );
+
     int step_expanded(
         const ::dj_arg_formatter* _formatter,
         const ::dj_arg_command*   _command,
         int                       _mode,
         ::dj_arg_buffer*          _out
     );
+
     int step_footer(
         const ::dj_arg_formatter* _formatter,
         const ::dj_arg_command*   _command,
         ::dj_arg_buffer*          _out
     );
+
     int step_description(
         const ::dj_arg_formatter* _formatter,
         const ::dj_arg_command*   _command,
         ::dj_arg_buffer*          _out
     );
+
     int step_usage(
         const ::dj_arg_formatter* _formatter,
         const ::dj_arg_command*   _command,
         ::dj_pack_text            _name,
         ::dj_arg_buffer*          _out
     );
+
     int step_option(
         const ::dj_arg_formatter* _formatter,
         const ::dj_arg_option*    _option,
         bool                      _positional,
         ::dj_arg_buffer*          _out
     );
+
     int step_option_name(
         const ::dj_arg_formatter* _formatter,
         const ::dj_arg_option*    _option,
         bool                      _positional,
         ::dj_arg_buffer*          _out
     );
+
     int step_option_opts(
         const ::dj_arg_formatter* _formatter,
         const ::dj_arg_option*    _option,
         ::dj_arg_buffer*          _out
     );
+
     int step_option_desc(
         const ::dj_arg_formatter* _formatter,
         const ::dj_arg_option*    _option,
         ::dj_arg_buffer*          _out
     );
+
     int step_option_usage(
         const ::dj_arg_formatter* _formatter,
         const ::dj_arg_option*    _option,

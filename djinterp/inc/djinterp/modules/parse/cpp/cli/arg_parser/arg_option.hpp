@@ -594,6 +594,7 @@ bool operator==(
     const DOption& _first,
     const DOption& _second
 ) D_NOEXCEPT;
+
 bool operator!=(
     const DOption& _first,
     const DOption& _second

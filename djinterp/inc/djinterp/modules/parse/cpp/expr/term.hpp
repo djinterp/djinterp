@@ -33,7 +33,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/expr/term.hpp
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -390,12 +390,16 @@ public:
     )
     {
         m_term.root = _root;
+
+        return;
     }
 
     void
     clear()
     {
         d_parse_expr_term_clear(&m_term);
+
+        return;
     }
 
     // observing ------------------------------------------------------------
@@ -507,6 +511,8 @@ private:
 #else
         d_parse_expr_term_init(&m_term, NULL, 0u, NULL, 0u);
 #endif  // D_INTERNAL_PARSE_EXPR_HEAP
+
+        return;
     }
 
     ::dj_parse_expr_term m_term;

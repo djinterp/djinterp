@@ -297,6 +297,7 @@ DStatus convert(
     const DText& _value,
     Type&       _target
 );
+
 /**
  * @brief Converts a value under an integer rule, as convert(value, target).
  *
@@ -312,6 +313,7 @@ DStatus convert(
     DIntegerRule::value _rule,
     Type&               _target
 );
+
 /**
  * @brief Appends a value's text, as the type writes it for help and
  *        configuration files.
@@ -364,85 +366,127 @@ NS_INTERNAL
     template<typename Type>
     struct builtin_fallback
     {
-        enum { value = -1 };
+        enum
+        {
+            value = -1
+        };
     };
 
     template<>
     struct builtin_fallback<std::size_t>
     {
-        enum { value = D_ARG_BUILTIN_SIZE };
+        enum
+        {
+            value = D_ARG_BUILTIN_SIZE
+        };
     };
 
     template<>
     struct builtin_fallback<std::ptrdiff_t>
     {
-        enum { value = D_ARG_BUILTIN_PTRDIFF };
+        enum
+        {
+            value = D_ARG_BUILTIN_PTRDIFF
+        };
     };
 
     template<typename Type>
     struct builtin_of
     {
-        enum { value = builtin_fallback<Type>::value };
+        enum
+        {
+            value = builtin_fallback<Type>::value
+        };
     };
 
     template<>
     struct builtin_of<bool>
     {
-        enum { value = D_ARG_BUILTIN_BOOL };
+        enum
+        {
+            value = D_ARG_BUILTIN_BOOL
+        };
     };
 
     template<>
     struct builtin_of<char>
     {
-        enum { value = D_ARG_BUILTIN_CHAR };
+        enum
+        {
+            value = D_ARG_BUILTIN_CHAR
+        };
     };
 
     template<>
     struct builtin_of<signed char>
     {
-        enum { value = D_ARG_BUILTIN_SIGNED_CHAR };
+        enum
+        {
+            value = D_ARG_BUILTIN_SIGNED_CHAR
+        };
     };
 
     template<>
     struct builtin_of<unsigned char>
     {
-        enum { value = D_ARG_BUILTIN_UNSIGNED_CHAR };
+        enum
+        {
+            value = D_ARG_BUILTIN_UNSIGNED_CHAR
+        };
     };
 
     template<>
     struct builtin_of<short>
     {
-        enum { value = D_ARG_BUILTIN_SHORT };
+        enum
+        {
+            value = D_ARG_BUILTIN_SHORT
+        };
     };
 
     template<>
     struct builtin_of<unsigned short>
     {
-        enum { value = D_ARG_BUILTIN_UNSIGNED_SHORT };
+        enum
+        {
+            value = D_ARG_BUILTIN_UNSIGNED_SHORT
+        };
     };
 
     template<>
     struct builtin_of<int>
     {
-        enum { value = D_ARG_BUILTIN_INT };
+        enum
+        {
+            value = D_ARG_BUILTIN_INT
+        };
     };
 
     template<>
     struct builtin_of<unsigned int>
     {
-        enum { value = D_ARG_BUILTIN_UNSIGNED_INT };
+        enum
+        {
+            value = D_ARG_BUILTIN_UNSIGNED_INT
+        };
     };
 
     template<>
     struct builtin_of<long>
     {
-        enum { value = D_ARG_BUILTIN_LONG };
+        enum
+        {
+            value = D_ARG_BUILTIN_LONG
+        };
     };
 
     template<>
     struct builtin_of<unsigned long>
     {
-        enum { value = D_ARG_BUILTIN_UNSIGNED_LONG };
+        enum
+        {
+            value = D_ARG_BUILTIN_UNSIGNED_LONG
+        };
     };
 
 #if D_ENV_HAS_LONG_LONG
@@ -451,13 +495,19 @@ D_LONG_LONG_DIAG_PUSH
     template<>
     struct builtin_of<long long>
     {
-        enum { value = D_ARG_BUILTIN_LONG_LONG };
+        enum
+        {
+            value = D_ARG_BUILTIN_LONG_LONG
+        };
     };
 
     template<>
     struct builtin_of<unsigned long long>
     {
-        enum { value = D_ARG_BUILTIN_UNSIGNED_LONG_LONG };
+        enum
+        {
+            value = D_ARG_BUILTIN_UNSIGNED_LONG_LONG
+        };
     };
 
 D_LONG_LONG_DIAG_POP
@@ -466,31 +516,46 @@ D_LONG_LONG_DIAG_POP
     template<>
     struct builtin_of<float>
     {
-        enum { value = D_ARG_BUILTIN_FLOAT };
+        enum
+        {
+            value = D_ARG_BUILTIN_FLOAT
+        };
     };
 
     template<>
     struct builtin_of<double>
     {
-        enum { value = D_ARG_BUILTIN_DOUBLE };
+        enum
+        {
+            value = D_ARG_BUILTIN_DOUBLE
+        };
     };
 
     template<>
     struct builtin_of<long double>
     {
-        enum { value = D_ARG_BUILTIN_LONG_DOUBLE };
+        enum
+        {
+            value = D_ARG_BUILTIN_LONG_DOUBLE
+        };
     };
 
     template<>
     struct builtin_of<const char*>
     {
-        enum { value = D_ARG_BUILTIN_STRING };
+        enum
+        {
+            value = D_ARG_BUILTIN_STRING
+        };
     };
 
     template<>
     struct builtin_of< ::dj_pack_text>
     {
-        enum { value = D_ARG_BUILTIN_TEXT };
+        enum
+        {
+            value = D_ARG_BUILTIN_TEXT
+        };
     };
 
     // 3.1.3
@@ -501,28 +566,40 @@ D_LONG_LONG_DIAG_POP
     template<typename Type>
     struct is_container
     {
-        enum { value = 0 };
+        enum
+        {
+            value = 0
+        };
     };
 
     template<typename Element,
              typename Allocator>
     struct is_container<std::vector<Element, Allocator> >
     {
-        enum { value = 1 };
+        enum
+        {
+            value = 1
+        };
     };
 
     template<typename Element,
              typename Allocator>
     struct is_container<std::deque<Element, Allocator> >
     {
-        enum { value = 1 };
+        enum
+        {
+            value = 1
+        };
     };
 
     template<typename Element,
              typename Allocator>
     struct is_container<std::list<Element, Allocator> >
     {
-        enum { value = 1 };
+        enum
+        {
+            value = 1
+        };
     };
 
     template<typename Element,
@@ -530,7 +607,10 @@ D_LONG_LONG_DIAG_POP
              typename Allocator>
     struct is_container<std::set<Element, Compare, Allocator> >
     {
-        enum { value = 1 };
+        enum
+        {
+            value = 1
+        };
     };
 
     template<typename Element,
@@ -538,7 +618,10 @@ D_LONG_LONG_DIAG_POP
              typename Allocator>
     struct is_container<std::multiset<Element, Compare, Allocator> >
     {
-        enum { value = 1 };
+        enum
+        {
+            value = 1
+        };
     };
 
     template<typename Key,
@@ -547,7 +630,10 @@ D_LONG_LONG_DIAG_POP
              typename Allocator>
     struct is_container<std::map<Key, Value, Compare, Allocator> >
     {
-        enum { value = 1 };
+        enum
+        {
+            value = 1
+        };
     };
 
     template<typename Key,
@@ -556,7 +642,10 @@ D_LONG_LONG_DIAG_POP
              typename Allocator>
     struct is_container<std::multimap<Key, Value, Compare, Allocator> >
     {
-        enum { value = 1 };
+        enum
+        {
+            value = 1
+        };
     };
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
@@ -567,7 +656,10 @@ D_LONG_LONG_DIAG_POP
              typename Allocator>
     struct is_container<std::unordered_set<Element, Hash, Equal, Allocator> >
     {
-        enum { value = 1 };
+        enum
+        {
+            value = 1
+        };
     };
 
     template<typename Element,
@@ -577,7 +669,10 @@ D_LONG_LONG_DIAG_POP
     struct is_container<
                std::unordered_multiset<Element, Hash, Equal, Allocator> >
     {
-        enum { value = 1 };
+        enum
+        {
+            value = 1
+        };
     };
 
     template<typename Key,
@@ -588,7 +683,10 @@ D_LONG_LONG_DIAG_POP
     struct is_container<
                std::unordered_map<Key, Value, Hash, Equal, Allocator> >
     {
-        enum { value = 1 };
+        enum
+        {
+            value = 1
+        };
     };
 
     template<typename Key,
@@ -599,7 +697,10 @@ D_LONG_LONG_DIAG_POP
     struct is_container<
                std::unordered_multimap<Key, Value, Hash, Equal, Allocator> >
     {
-        enum { value = 1 };
+        enum
+        {
+            value = 1
+        };
     };
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
@@ -629,20 +730,29 @@ D_LONG_LONG_DIAG_POP
     template<typename Type>
     struct is_const
     {
-        enum { value = 0 };
+        enum
+        {
+            value = 0
+        };
     };
 
     template<typename Type>
     struct is_const<const Type>
     {
-        enum { value = 1 };
+        enum
+        {
+            value = 1
+        };
     };
 
     template<typename Type,
              std::size_t Size>
     struct is_const<const Type[Size]>
     {
-        enum { value = 1 };
+        enum
+        {
+            value = 1
+        };
     };
 
     // 3.1.6
@@ -654,7 +764,11 @@ D_LONG_LONG_DIAG_POP
     template<typename Type>
     struct DTupleAccess
     {
-        enum { size = 0, writable = 0 };
+        enum
+        {
+            size = 0,
+            writable = 0
+        };
     };
 
     template<typename Type,
@@ -713,7 +827,10 @@ D_LONG_LONG_DIAG_POP
     template<>
     struct all_writable<>
     {
-        enum { value = 1 };
+        enum
+        {
+            value = 1
+        };
     };
 
     template<typename Part,
@@ -808,13 +925,19 @@ D_LONG_LONG_DIAG_POP
     template<typename Type>
     struct is_complex
     {
-        enum { value = 0 };
+        enum
+        {
+            value = 0
+        };
     };
 
     template<typename Part>
     struct is_complex<std::complex<Part> >
     {
-        enum { value = 1 };
+        enum
+        {
+            value = 1
+        };
     };
 
     // 3.1.9
@@ -824,7 +947,10 @@ D_LONG_LONG_DIAG_POP
     template<typename Type>
     struct is_optional
     {
-        enum { value = 0 };
+        enum
+        {
+            value = 0
+        };
     };
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
@@ -832,7 +958,10 @@ D_LONG_LONG_DIAG_POP
     template<typename Inner>
     struct is_optional<std::optional<Inner> >
     {
-        enum { value = 1 };
+        enum
+        {
+            value = 1
+        };
     };
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
@@ -942,9 +1071,15 @@ D_LONG_LONG_DIAG_POP
     struct aggregate_of
     {
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
-        enum { value = std::is_aggregate<Type>::value };
+        enum
+        {
+            value = std::is_aggregate<Type>::value
+        };
 #else
-        enum { value = 0 };
+        enum
+        {
+            value = 0
+        };
 #endif
     };
 
@@ -977,7 +1112,10 @@ D_LONG_LONG_DIAG_POP
              typename Enable = void>
     struct stream_readable
     {
-        enum { value = 0 };
+        enum
+        {
+            value = 0
+        };
     };
 
     template<typename Type>
@@ -987,14 +1125,20 @@ D_LONG_LONG_DIAG_POP
                    (sizeof(std::declval<std::istream&>() >>
                            std::declval<Type&>()) != 0u)>::type>
     {
-        enum { value = 1 };
+        enum
+        {
+            value = 1
+        };
     };
 
     template<typename Type,
              typename Enable = void>
     struct stream_writable
     {
-        enum { value = 0 };
+        enum
+        {
+            value = 0
+        };
     };
 
     template<typename Type>
@@ -1004,7 +1148,10 @@ D_LONG_LONG_DIAG_POP
                    (sizeof(std::declval<std::ostream&>() <<
                            std::declval<const Type&>()) != 0u)>::type>
     {
-        enum { value = 1 };
+        enum
+        {
+            value = 1
+        };
     };
 
     template<typename Type>
@@ -1041,7 +1188,10 @@ D_LONG_LONG_DIAG_POP
     template<typename Type>
     struct duration_of
     {
-        enum { value = 0 };
+        enum
+        {
+            value = 0
+        };
     };
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
@@ -1050,7 +1200,10 @@ D_LONG_LONG_DIAG_POP
              typename Period>
     struct duration_of<std::chrono::duration<Count, Period> >
     {
-        enum { value = 1 };
+        enum
+        {
+            value = 1
+        };
 
         typedef Count count_type;
     };
@@ -1090,9 +1243,15 @@ D_LONG_LONG_DIAG_POP
     struct enum_of
     {
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
-        enum { value = std::is_enum<Type>::value };
+        enum
+        {
+            value = std::is_enum<Type>::value
+        };
 #else
-        enum { value = 0 };
+        enum
+        {
+            value = 0
+        };
 #endif
     };
 
@@ -1106,7 +1265,10 @@ D_LONG_LONG_DIAG_POP
                      static_cast<int>(DNumberKind::none))
         };
 #else
-        enum { value = 0 };
+        enum
+        {
+            value = 0
+        };
 #endif
     };
 
@@ -1154,7 +1316,10 @@ D_LONG_LONG_DIAG_POP
              int Kind>
     struct is_kind
     {
-        enum { value = (static_cast<int>(kind_of<Type>::value) == Kind) };
+        enum
+        {
+            value = (static_cast<int>(kind_of<Type>::value) == Kind)
+        };
     };
 
 NS_END  // internal
@@ -1208,9 +1373,11 @@ NS_INTERNAL
         const ::dj_pack_text* _values,
         std::size_t           _count
     ) D_NOEXCEPT;
+
     bool is_separator(
         const DText& _value
     ) D_NOEXCEPT;
+
     ::dj_arg_convert_context quiet_context(
         const ::dj_arg_convert_context* _context
     ) D_NOEXCEPT;
@@ -1245,6 +1412,7 @@ NS_INTERNAL
         void*                           _target,
         const ::dj_arg_convert_context* _context
     );
+
     int string_format(
         const ::dj_arg_type* _type,
         const void*          _value,
@@ -1308,6 +1476,7 @@ NS_INTERNAL
         const void*          _value,
         ::dj_pack_sink       _sink
     );
+
     template<typename Type>
     int stream_parse(
         const DText& _value,
@@ -1373,6 +1542,7 @@ NS_INTERNAL
         void*                           _target,
         const ::dj_arg_convert_context* _context
     );
+
     template<typename Container>
     int container_format(
         const ::dj_arg_type* _type,
@@ -1480,12 +1650,14 @@ NS_INTERNAL
         void*                           _target,
         const ::dj_arg_convert_context* _context
     );
+
     template<typename Tuple>
     int tuple_format(
         const ::dj_arg_type* _type,
         const void*          _value,
         ::dj_pack_sink       _sink
     );
+
     template<typename Tuple>
     void tuple_shape(
         std::string& _name,
@@ -1913,6 +2085,7 @@ NS_INTERNAL
         void*                           _target,
         const ::dj_arg_convert_context* _context
     );
+
     template<typename Optional>
     int optional_format(
         const ::dj_arg_type* _type,
@@ -1933,6 +2106,7 @@ NS_INTERNAL
         void*                           _target,
         const ::dj_arg_convert_context* _context
     ) D_NOEXCEPT;
+
     int view_format(
         const ::dj_arg_type* _type,
         const void*          _value,
@@ -1958,6 +2132,7 @@ NS_INTERNAL
         const DText&   _text,
         std::wstring& _out
     );
+
     int narrow_text(
         const std::wstring& _text,
         ::dj_pack_sink      _sink
@@ -2217,6 +2392,7 @@ NS_INTERNAL
         void*                           _target,
         const ::dj_arg_convert_context* _context
     );
+
     template<typename Type>
     int enum_format(
         const ::dj_arg_type* _type,

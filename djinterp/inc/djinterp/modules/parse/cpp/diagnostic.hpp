@@ -35,7 +35,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/diagnostic.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -432,10 +432,10 @@ public:
     }
 
     DDiagnostics(
-        const DDiagnostics&
+        const DDiagnostics& _other
     ) = delete;
     DDiagnostics& operator=(
-        const DDiagnostics&
+        const DDiagnostics& _other
     ) = delete;
 
     // DDiagnostics
@@ -597,6 +597,8 @@ public:
     ) noexcept
     {
         d_parse_diag_sink_filter(this, static_cast<int>(_minimum));
+
+        return;
     }
 
     // on_emit
@@ -607,6 +609,8 @@ public:
     ) noexcept
     {
         d_parse_diag_sink_hook(this, _hook, _ctx);
+
+        return;
     }
 
     // clear
@@ -614,6 +618,8 @@ public:
     void clear() noexcept
     {
         d_parse_diag_sink_reset(this);
+
+        return;
     }
 
     // failed
@@ -699,6 +705,8 @@ public:
     void print() const noexcept
     {
         d_parse_diag_print(this);
+
+        return;
     }
 };
 
@@ -732,20 +740,20 @@ private:
 //------------------------------------------------------------------------------
 //   The claim this header makes is that its types cost nothing over the C
 // ones.  These assertions are that claim, checked.
-static_assert(sizeof(DSpan) == sizeof(dj_parse_span),
-              "parse::span must be layout-identical to dj_parse_span");
-static_assert(alignof(DSpan) == alignof(dj_parse_span),
-              "parse::span must be layout-identical to dj_parse_span");
-static_assert(std::is_standard_layout<DSpan>::value,
-              "parse::span must remain standard-layout");
-static_assert(std::is_trivially_copyable<DSpan>::value,
-              "parse::span must remain trivially copyable");
-static_assert(sizeof(DDiagnostics) == sizeof(dj_parse_diag_sink),
-              "parse::diagnostics must add no data member");
-static_assert(alignof(DDiagnostics) == alignof(dj_parse_diag_sink),
-              "parse::diagnostics must add no data member");
-static_assert(std::is_standard_layout<DDiagnostics>::value,
-              "parse::diagnostics must remain standard-layout");
+D_STATIC_ASSERT(sizeof(DSpan) == sizeof(dj_parse_span),
+                "parse::span must be layout-identical to dj_parse_span");
+D_STATIC_ASSERT(alignof(DSpan) == alignof(dj_parse_span),
+                "parse::span must be layout-identical to dj_parse_span");
+D_STATIC_ASSERT(std::is_standard_layout<DSpan>::value,
+                "parse::span must remain standard-layout");
+D_STATIC_ASSERT(std::is_trivially_copyable<DSpan>::value,
+                "parse::span must remain trivially copyable");
+D_STATIC_ASSERT(sizeof(DDiagnostics) == sizeof(dj_parse_diag_sink),
+                "parse::diagnostics must add no data member");
+D_STATIC_ASSERT(alignof(DDiagnostics) == alignof(dj_parse_diag_sink),
+                "parse::diagnostics must add no data member");
+D_STATIC_ASSERT(std::is_standard_layout<DDiagnostics>::value,
+                "parse::diagnostics must remain standard-layout");
 
 NS_END  // parse
 NS_END  // djinterp

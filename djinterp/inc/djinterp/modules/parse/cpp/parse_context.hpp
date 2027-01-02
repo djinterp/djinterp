@@ -73,7 +73,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/parse_context.hpp
 * link(s):   ch-parsing.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -431,8 +431,12 @@ public:
 
 private:
     // No copy — a parse_context owns mutable state.
-    DParseContext(const DParseContext&);
-    DParseContext& operator=(const DParseContext&);
+    DParseContext(
+        const DParseContext& _other
+    );
+    DParseContext& operator=(
+        const DParseContext& _other
+    );
 
     symbol_tree_type  m_symbols;
     string_table_type m_strings;

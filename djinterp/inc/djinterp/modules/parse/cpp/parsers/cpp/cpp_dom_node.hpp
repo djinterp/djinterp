@@ -34,8 +34,16 @@
 * path:      /inc/djinterp/modules/parse/cpp/parsers/cpp/cpp_dom_node.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.16
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  cpp_dom_node
+    ------------
+    1.  DCppDomNode
+*/
 
 #ifndef DJINTERP_PARSE_PARSERS_CPP_CPP_DOM_NODE_HPP
 #define DJINTERP_PARSE_PARSERS_CPP_CPP_DOM_NODE_HPP 1
@@ -56,9 +64,10 @@
 
 NS_DJINTERP
 
-// =============================================================================
-// I.   cpp_dom_node
-// =============================================================================
+
+//==============================================================================
+// 1.  cpp_dom_node
+//==============================================================================
 
 // DCppDomNode
 //   struct: C++ DOM node payload.  Inherits all common fields
@@ -138,8 +147,10 @@ struct DCppDomNode : public DDomNode
     {
     }
 
-    DCppDomNode(re_std::uint16_t  _kind,
-                 DDomStringId  _name)
+    DCppDomNode(
+        re_std::uint16_t _kind,
+        DDomStringId     _name
+    )
         : DDomNode(_kind, _name)
         , m_qualified_name(D_DOM_NULL_STRING)
         , m_return_type(D_DOM_NULL_STRING)
@@ -153,9 +164,11 @@ struct DCppDomNode : public DDomNode
     {
     }
 
-    DCppDomNode(re_std::uint16_t  _kind,
-                 DDomStringId  _name,
-                 DDomStringId  _qualified_name)
+    DCppDomNode(
+        re_std::uint16_t _kind,
+        DDomStringId     _name,
+        DDomStringId     _qualified_name
+    )
         : DDomNode(_kind, _name)
         , m_qualified_name(_qualified_name)
         , m_return_type(D_DOM_NULL_STRING)

@@ -45,30 +45,28 @@
 * path:      /inc/djinterp/modules/parse/cpp/expression/expression_ops.hpp
 * link(s):   ch-recursion.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    FOLD                                  (evaluate)
-      ------------------------------------------------
-
-II.   STRUCTURAL QUERIES
-      ------------------
-      1.    size / depth
-      2.    atoms / operators                 (free-variable / operator collect)
-      3.    structural_equal
-      4.    contains_operator
-            contains_atom
-
-III.  TRANSFORMS
-      ----------
-      1.    map_atoms
-            map_operators
-      2.    transform_bottom_up
-      3.    rewrite_to_fixpoint
-      4.    substitute
+1.  FOLD  (evaluate)
+    ----------------
+2.  STRUCTURAL QUERIES
+    ------------------
+    1.  size / depth
+    2.  atoms / operators  (free-variable / operator collect)
+    3.  structural_equal
+    4.  contains_operator
+        contains_atom
+3.  TRANSFORMS
+    ----------
+    1.  map_atoms
+        map_operators
+    2.  transform_bottom_up
+    3.  rewrite_to_fixpoint
+    4.  substitute
 */
 
 #ifndef DJINTERP_PARSE_EXPRESSION_OPS_HPP
@@ -95,9 +93,10 @@ III.  TRANSFORMS
 
 NS_DJINTERP
 
-///////////////////////////////////////////////////////////////////////////////
-///             I.    FOLD                                                  ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 1.  FOLD
+//==============================================================================
 
 // evaluate
 //   function: folds an expression to a Result - the catamorphism in its
@@ -133,9 +132,10 @@ evaluate
         _expression);
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///             II.   STRUCTURAL QUERIES                                    ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 2.  STRUCTURAL QUERIES
+//==============================================================================
 
 // =================================================================
 //  1. size / depth
@@ -388,9 +388,10 @@ contains_atom
         });
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///             III.  TRANSFORMS                                            ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 3.  TRANSFORMS
+//==============================================================================
 
 // =================================================================
 //  1. map_atoms / map_operators

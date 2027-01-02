@@ -21,8 +21,59 @@
 * path:      /src/djinterp/modules/parse/c/commonmark/commonmark_internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.14
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.30
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  CONSTANTS
+    ---------
+    1.  D_INTERNAL_CM_TAB_STOP
+    2.  D_INTERNAL_CM_CODE_INDENT
+    3.  D_INTERNAL_CM_LABEL_MAX
+    4.  D_INTERNAL_CM_TICKS_MAX
+    5.  D_INTERNAL_CM_PARENS_MAX
+    6.  dj_internal_cm_state
+2.  TYPES
+    -----
+    1.  dj_internal_cm_chunk
+    2.  dj_internal_cm_line
+    3.  dj_internal_cm_seg
+    4.  dj_internal_cm_block
+    5.  dj_internal_cm_inline
+    6.  dj_internal_cm_ref
+    7.  dj_internal_cm_refs
+    8.  dj_internal_cm_text
+3.  OPERATIONS
+    ----------
+    1.  d_internal_cm_take
+    2.  d_internal_cm_copy
+    3.  d_internal_cm_report
+    4.  d_internal_cm_span
+    5.  d_internal_cm_utf8
+    6.  d_internal_cm_put_utf8
+    7.  d_internal_cm_is_space
+    8.  d_internal_cm_is_punct
+    9.  d_internal_cm_is_ascii_punct
+    10.  d_internal_cm_entity
+    11.  d_internal_cm_reference
+    12.  d_internal_cm_unescape
+    13.  d_internal_cm_normalize
+    14.  d_internal_cm_scan_label
+    15.  d_internal_cm_scan_url
+    16.  d_internal_cm_scan_title
+    17.  d_internal_cm_scan_spacechars
+    18.  d_internal_cm_scan_uri
+    19.  d_internal_cm_scan_email
+    20.  d_internal_cm_scan_html
+    21.  d_internal_cm_scan_html_start
+    22.  d_internal_cm_scan_html_end
+    23.  d_internal_cm_read_blocks
+    24.  d_internal_cm_read_reference
+    25.  d_internal_cm_index_references
+    26.  d_internal_cm_read_inlines
+*/
 
 #ifndef DJINTERP_C_PARSE_COMMONMARK_COMMONMARK_INTERNAL_H
 #define DJINTERP_C_PARSE_COMMONMARK_COMMONMARK_INTERNAL_H 1

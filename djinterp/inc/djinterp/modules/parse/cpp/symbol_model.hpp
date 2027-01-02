@@ -42,7 +42,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/symbol_model.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.30
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSE_SYMBOL_MODEL_HPP
@@ -202,25 +202,46 @@ struct DSymbolData
     }
 
     // is_const
-    bool is_const()     const { return has_qualifier(qualifier::const_); }
+    bool is_const()     const
+    {
+        return has_qualifier(qualifier::const_);
+    }
 
     // is_static
-    bool is_static()    const { return has_qualifier(qualifier::static_); }
+    bool is_static()    const
+    {
+        return has_qualifier(qualifier::static_);
+    }
 
     // is_virtual
-    bool is_virtual()   const { return has_qualifier(qualifier::virtual_); }
+    bool is_virtual()   const
+    {
+        return has_qualifier(qualifier::virtual_);
+    }
 
     // is_constexpr
-    bool is_constexpr() const { return has_qualifier(qualifier::constexpr_); }
+    bool is_constexpr() const
+    {
+        return has_qualifier(qualifier::constexpr_);
+    }
 
     // is_inline
-    bool is_inline()    const { return has_qualifier(qualifier::inline_); }
+    bool is_inline()    const
+    {
+        return has_qualifier(qualifier::inline_);
+    }
 
     // is_noexcept
-    bool is_noexcept()  const { return has_qualifier(qualifier::noexcept_); }
+    bool is_noexcept()  const
+    {
+        return has_qualifier(qualifier::noexcept_);
+    }
 
     // is_template
-    bool is_template()  const { return has_qualifier(qualifier::template_); }
+    bool is_template()  const
+    {
+        return has_qualifier(qualifier::template_);
+    }
 
     // is_definition
     //   returns true if the symbol is its entity's definition, by its

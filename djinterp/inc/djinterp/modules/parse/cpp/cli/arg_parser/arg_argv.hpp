@@ -38,7 +38,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/cli/arg_parser/arg_argv.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -235,9 +235,11 @@ std::string narrow(
     const wchar_t* _text,
     std::size_t    _length
 );
+
 std::string narrow(
     const wchar_t* _text
 );
+
 std::string narrow(
     const std::wstring& _text
 );

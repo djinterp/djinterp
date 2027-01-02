@@ -448,19 +448,19 @@ d_internal_md_escape_argued(
             _out->length += 2u;
             break;
         case 'n':
-            {
-                const uint32_t sign = ( (_at + 2u < _size) &&
-                                        ( (_buf[_at + 2u] == '+') ||
-                                          (_buf[_at + 2u] == '-') ) )
-                                      ? 1u : 0u;
+        {
+            const uint32_t sign = ( (_at + 2u < _size) &&
+                                    ( (_buf[_at + 2u] == '+') ||
+                                      (_buf[_at + 2u] == '-') ) )
+                                  ? 1u : 0u;
 
-                read = d_internal_md_name_form(_buf,
-                                               _at + 2u + sign,
-                                               _size,
-                                               _out);
-                _out->kind    = (uint8_t)D_INTERNAL_MD_ESC_UNSUPPORTED;
-                _out->length += 2u + sign;
-            }
+            read = d_internal_md_name_form(_buf,
+                                           _at + 2u + sign,
+                                           _size,
+                                           _out);
+            _out->kind    = (uint8_t)D_INTERNAL_MD_ESC_UNSUPPORTED;
+            _out->length += 2u + sign;
+        }
             break;
         case 's':
             read = d_internal_md_size_form(_buf,
@@ -574,29 +574,29 @@ d_internal_md_escape_bare(
             _out->name_size = 1u;
             break;
         default:
+        {
+            uint32_t code   = (uint32_t)(unsigned char)c;
+            uint32_t length = 1u;
+
+            // a character past ASCII prints itself, whole
+            if (code >= 0x80u)
             {
-                uint32_t code   = (uint32_t)(unsigned char)c;
-                uint32_t length = 1u;
+                length = d_internal_md_utf8(_buf + _at + 1u,
+                                            _size - (_at + 1u),
+                                            &code);
 
-                // a character past ASCII prints itself, whole
-                if (code >= 0x80u)
+                // bytes that are not UTF-8 print as U+FFFD
+                if (length == 0u)
                 {
-                    length = d_internal_md_utf8(_buf + _at + 1u,
-                                                _size - (_at + 1u),
-                                                &code);
-
-                    // bytes that are not UTF-8 print as U+FFFD
-                    if (length == 0u)
-                    {
-                        length = 1u;
-                        code   = 0xFFFDu;
-                    }
+                    length = 1u;
+                    code   = 0xFFFDu;
                 }
-
-                _out->kind   = (uint8_t)D_INTERNAL_MD_ESC_CODE;
-                _out->code   = code;
-                _out->length = 1u + length;
             }
+
+            _out->kind   = (uint8_t)D_INTERNAL_MD_ESC_CODE;
+            _out->code   = code;
+            _out->length = 1u + length;
+        }
             break;
     }
 

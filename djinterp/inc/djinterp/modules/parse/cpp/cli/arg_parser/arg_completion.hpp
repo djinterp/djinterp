@@ -110,6 +110,7 @@ bool shell_from_name(
     const DText&   _name,
     DShell::value& _shell
 ) D_NOEXCEPT;
+
 const char* shell_name(
     DShell::value _shell
 ) D_NOEXCEPT;

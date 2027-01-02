@@ -48,7 +48,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/primitives.hpp
 * link(s):   ch-parsing.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -489,6 +489,7 @@ public:
             if (m_set[i] == e)
             {
                 _state.advance(1);
+
                 return output_type(e);
             }
         }

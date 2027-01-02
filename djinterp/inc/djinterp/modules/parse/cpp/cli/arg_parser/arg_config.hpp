@@ -43,7 +43,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/cli/arg_parser/arg_config.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -493,6 +493,7 @@ NS_INTERNAL
         ::dj_arg_config_item_list*    _out,
         ::dj_arg_buffer*              _error
     );
+
     int operation_to_config(
         const ::dj_arg_config_format* _format,
         const ::dj_arg_command*       _command,
@@ -501,6 +502,7 @@ NS_INTERNAL
         ::dj_pack_text                _prefix,
         ::dj_arg_buffer*              _out
     );
+
     int operation_to_flag(
         const ::dj_arg_config_format* _format,
         const ::dj_arg_config_item*   _item,

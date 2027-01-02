@@ -16,18 +16,18 @@
 * path:      /src/djinterp/modules/parse/c/source/source_reader.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/parse/c/source/source_reader.h"  // corresponding header
 // std
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t
 #include <string.h>   // memcmp, strlen
+// djinterp
+#include "../../../../../../inc/djinterp/c/text/unicode/utf.h"  // d_utf8_decode
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t,
                                                              // uint8_t
-// djinterp
-#include "../../../../../../inc/djinterp/c/text/unicode/utf.h"  // d_utf8_decode
 
 
 //==============================================================================
