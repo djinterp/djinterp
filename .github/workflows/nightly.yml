@@ -139,6 +139,7 @@ jobs:
 
       #   A suite that asks an allocator for more than there is wants a null
       # pointer, which malloc gives and the sanitizer by default does not.
+      # An hour a suite: desc's session in C takes minutes without the checks.
       - name: test
         if: ${{ !cancelled() && steps.configure.outcome == 'success' }}
         env:
@@ -147,7 +148,7 @@ jobs:
           UBSAN_OPTIONS: print_stacktrace=1
         run: >
           ctest --test-dir "$RUNNER_TEMP/build" ${{ matrix.tests }}
-          --output-on-failure --parallel 4 --timeout 1800
+          --output-on-failure --parallel 4 --timeout 3600
 
   #   The suites as a release builds them, with GCC's Release type (-O3
   # -DNDEBUG), where every other job builds without optimization: what only

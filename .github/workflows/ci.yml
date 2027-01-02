@@ -254,12 +254,14 @@ jobs:
           cmake --build "$RUNNER_TEMP/build" --config Debug --parallel 4
           ${KEEP:+-- $KEEP}
 
+      #   the longest suite, desc's session in C, takes five to seven minutes
+      # of one core in a debug build, and it has three others beside it here
       - name: test
         if: ${{ !cancelled() && steps.configure.outcome == 'success' }}
         run: >
           ctest --test-dir "$RUNNER_TEMP/build" -C Debug
           --label-exclude needs-server --output-on-failure --parallel 4
-          --timeout 600 ${{ matrix.tests }}
+          --timeout 1200 ${{ matrix.tests }}
 
   #   djinterp's four programs, each a CMake leaf of its own that the build
   # above leaves out, and their tests: the djinterp language's command line,
