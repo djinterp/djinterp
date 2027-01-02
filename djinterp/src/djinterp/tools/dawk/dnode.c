@@ -3,8 +3,8 @@
 *
 * Node tree:
 *   Growable arrays of nodes and attributes plus an intern table, all indexed
-* by uint32_t.  Children are appended in document order and linked through
-* next_sibling, so a build is append-only and never rewrites an earlier node.
+* by uint32_t.  Children are appended in document order and linked both ways,
+* so a build is append-only and never moves an earlier node.
 *   The intern table is a linear probe over FNV-1a.  Trees here hold a few
 * dozen nodes per file, so the table is rebuilt per file rather than shared;
 * sharing it across files is the obvious optimisation and is deliberately not
@@ -16,7 +16,7 @@
 * path:      /src/djinterp/tools/dawk/dnode.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.12.31
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dnode.h"  // corresponding header
 // std
@@ -392,17 +392,18 @@ d_node_add(
            0,
            sizeof(*node));
 
-    node->type            = d_text_intern_add(_tree->symbols,
-                                              _type,
-                                              strlen(_type));
-    node->text            = D_DSS_NO_INDEX;
-    node->parent          = _parent;
-    node->first_child     = D_DSS_NO_INDEX;
-    node->last_child      = D_DSS_NO_INDEX;
-    node->next_sibling    = D_DSS_NO_INDEX;
-    node->first_attribute = D_DSS_NO_INDEX;
-    node->origin          = _tree->next_origin;
-    node->present         = true;
+    node->type             = d_text_intern_add(_tree->symbols,
+                                               _type,
+                                               strlen(_type));
+    node->text             = D_DSS_NO_INDEX;
+    node->parent           = _parent;
+    node->first_child      = D_DSS_NO_INDEX;
+    node->last_child       = D_DSS_NO_INDEX;
+    node->next_sibling     = D_DSS_NO_INDEX;
+    node->previous_sibling = D_DSS_NO_INDEX;
+    node->first_attribute  = D_DSS_NO_INDEX;
+    node->origin           = _tree->next_origin;
+    node->present          = true;
 
     ++_tree->next_origin;
     ++_tree->node_count;
@@ -426,6 +427,7 @@ d_node_add(
             const uint32_t last = parent->last_child;
 
             _tree->nodes[last].next_sibling = at;
+            node->previous_sibling          = last;
             node->index_in_parent           =
                 _tree->nodes[last].index_in_parent + 1u;
         }

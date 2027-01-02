@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/tools/dawk/test_dselect.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.22
-*                                                            revised: 2026.12.31
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 // djinterp
 #include "../../../../inc/djinterp/tools/dawk/dmatch.h"  // d_match_rule,
@@ -531,6 +531,104 @@ d_tests_select_has(void)
 }
 
 /*
+d_tests_select_together
+  :has and a combinator in one selector: the one may look at every node after
+its own, and waits until the other holds.
+  Tests the following:
+  - :has, or :not of it, on the node a combinator leads to
+  - the same on the node it leads from
+  - :has beside an attribute, inside :is
+*/
+static
+void
+d_tests_select_together(void)
+{
+    const struct dj_tests_select_tree* const f = &dj_internal_fixture;
+
+    d_tests_select_expect("fn + fn:has(... decl) { x: 1; }",
+                          f->fn_b,
+                          f->fn_c,
+                          D_TESTS_NONE);
+    d_tests_select_expect("fn[name=b] + :not(:has(ret)) { x: 1; }",
+                          f->fn_c,
+                          D_TESTS_NONE,
+                          D_TESTS_NONE);
+    d_tests_select_expect("fn[name=a] + fn:not(:has(> param)) { x: 1; }",
+                          D_TESTS_NONE,
+                          D_TESTS_NONE,
+                          D_TESTS_NONE);
+    d_tests_select_expect("fn:has(ret) ... fn { x: 1; }",
+                          f->fn_b,
+                          f->fn_c,
+                          D_TESTS_NONE);
+    d_tests_select_expect("fn:has(> param) + fn:not(:has(> param)) { x: 1; }",
+                          f->fn_c,
+                          D_TESTS_NONE,
+                          D_TESTS_NONE);
+    d_tests_select_expect("file > :is(:has(ret), fn[name=c]) { x: 1; }",
+                          f->fn_a,
+                          f->fn_c,
+                          D_TESTS_NONE);
+
+    return;
+}
+
+/*
+d_tests_select_siblings
+  The links a look back and a count are read from.
+  Tests the following:
+  - each child's previous sibling is the one whose next it is, and a first
+    child has none
+  - a root has none
+  - a child that is not there is counted on neither side
+*/
+static
+void
+d_tests_select_siblings(void)
+{
+    const struct dj_tests_select_tree* const f = &dj_internal_fixture;
+
+    const uint32_t children[4] = { f->params_a[0], f->params_a[1],
+                                   f->params_a[2], f->body_a };
+    uint32_t       before      = D_DSS_NO_INDEX;
+    bool           linked      =
+        (d_node_at(f->tree,
+                   f->file)->previous_sibling == D_DSS_NO_INDEX);
+
+    // fn a's children, each against the one before it
+    for (size_t k = 0u; k < 4u; ++k)
+    {
+        linked = ( (linked) &&
+                   (d_node_at(f->tree,
+                              children[k])->previous_sibling == before) );
+        before = children[k];
+    }
+
+    d_tests_check(linked,
+                  "each child links to the one before it");
+
+    // the first param, as a placeholder for one the file does not carry
+    d_node_at(f->tree,
+              f->params_a[0])->present = false;
+    d_tests_select_expect("param[n=2]:first-child { x: 1; }",
+                          f->params_a[1],
+                          D_TESTS_NONE,
+                          D_TESTS_NONE);
+    d_tests_select_expect("param[n=3]:nth-child(2) { x: 1; }",
+                          f->params_a[2],
+                          D_TESTS_NONE,
+                          D_TESTS_NONE);
+    d_tests_select_expect("body:nth-child(3) { x: 1; }",
+                          f->body_a,
+                          D_TESTS_NONE,
+                          D_TESTS_NONE);
+    d_node_at(f->tree,
+              f->params_a[0])->present = true;
+
+    return;
+}
+
+/*
 d_tests_select_lists
   Nested lists stay contiguous.
   Tests the following:
@@ -745,6 +843,8 @@ main(void)
     d_tests_select_structural();
     d_tests_select_logical();
     d_tests_select_has();
+    d_tests_select_together();
+    d_tests_select_siblings();
     d_tests_select_lists();
     d_tests_select_refusals();
     d_tests_select_impossible();

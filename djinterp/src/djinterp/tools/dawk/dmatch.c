@@ -17,10 +17,11 @@
 * path:      /src/djinterp/tools/dawk/dmatch.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.12.31
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dmatch.h"  // corresponding header
 // std
+#include <limits.h>  // LONG_MAX
 #include <stdlib.h>  // malloc, calloc, free
 #include <string.h>  // strcmp, strncmp, strlen, strstr, strspn, strcspn,
                      // memcmp, memcpy
@@ -278,71 +279,50 @@ d_internal_nth_holds(
 }
 
 /**
- * @brief Counts the present siblings before and after a node, of its type only
- *        when asked.
+ * @brief Counts a node's present siblings on one side of it.
  *
- * @param[in]  _tree        the node tree.
- * @param[in]  _node_index  the node's index.
- * @param[in]  _same_type   whether only siblings of its type count.
- * @param[out] _out_before  receives how many come before it.
- * @param[out] _out_after   receives how many come after it.
+ * @param[in] _tree       the node tree.
+ * @param[in] _node       the node.
+ * @param[in] _same_type  whether only siblings of its type count.
+ * @param[in] _after      whether to count those after it, not those before.
+ * @param[in] _most       the count to stop at: 1 where one is enough.
+ * @return how many there are, `_most` at most.
  *
  * Position is document position, so an absent node - a placeholder for
  * something the file does not carry - is not a sibling for this purpose.
  */
 static
-void
-d_internal_position(
-    struct dj_node_tree* _tree,
-    uint32_t             _node_index,
-    bool                 _same_type,
-    long*                _out_before,
-    long*                _out_after
+long
+d_internal_siblings(
+    struct dj_node_tree*  _tree,
+    const struct dj_node* _node,
+    bool                  _same_type,
+    bool                  _after,
+    long                  _most
 )
 {
-    const struct dj_node* const node = d_node_at(_tree,
-                                                 _node_index);
-    bool                        seen = false;
+    long     count = 0;
+    uint32_t at    = (_after) ? _node->next_sibling : _node->previous_sibling;
 
-    *_out_before = 0;
-    *_out_after  = 0;
-
-    // the node's siblings, in order
-    for (uint32_t at = d_node_at(_tree,
-                                 node->parent)->first_child;
-         at != D_DSS_NO_INDEX;
-         at = d_node_at(_tree,
-                        at)->next_sibling)
+    // away from the node, until there are enough
+    while ( (count < _most) &&
+            (at != D_DSS_NO_INDEX) )
     {
         const struct dj_node* const other = d_node_at(_tree,
                                                       at);
 
-        // the node itself divides before from after
-        if (at == _node_index)
-        {
-            seen = true;
-            continue;
-        }
-
         // only present siblings, of its type when asked
-        if ( (!other->present) ||
-             ( (_same_type) &&
-               (other->type != node->type) ) )
+        if ( (other->present) &&
+             ( (!_same_type) ||
+               (other->type == _node->type) ) )
         {
-            continue;
+            ++count;
         }
 
-        if (seen)
-        {
-            ++*_out_after;
-        }
-        else
-        {
-            ++*_out_before;
-        }
+        at = (_after) ? other->next_sibling : other->previous_sibling;
     }
 
-    return;
+    return count;
 }
 
 // forward declarations
@@ -436,10 +416,11 @@ d_internal_pseudo_matches(
     const struct dj_dss_simple* _simple
 )
 {
-    struct dj_node* const node   = d_node_at(_tree,
-                                             _node_index);
-    long                  before = 0;
-    long                  after  = 0;
+    const struct dj_node* const node = d_node_at(_tree,
+                                                 _node_index);
+    const bool                  same =
+        ( (_simple->pseudo == D_DSS_PSEUDO_FIRST_OF_TYPE) ||
+          (_simple->pseudo == D_DSS_PSEUDO_LAST_OF_TYPE) );
 
     // no node matches nothing
     if (!node)
@@ -462,59 +443,90 @@ d_internal_pseudo_matches(
         return false;
     }
 
-    d_internal_position(_tree,
-                        _node_index,
-                        ( (_simple->pseudo == D_DSS_PSEUDO_FIRST_OF_TYPE) ||
-                          (_simple->pseudo == D_DSS_PSEUDO_LAST_OF_TYPE) ),
-                        &before,
-                        &after);
-
-    // each structural pseudo-class
+    // each structural pseudo-class; only the two that count need them all
     switch (_simple->pseudo)
     {
         case D_DSS_PSEUDO_FIRST_CHILD:
         case D_DSS_PSEUDO_FIRST_OF_TYPE:
-            return (before == 0);
+            return (d_internal_siblings(_tree,
+                                        node,
+                                        same,
+                                        false,
+                                        1) == 0);
 
         case D_DSS_PSEUDO_LAST_CHILD:
         case D_DSS_PSEUDO_LAST_OF_TYPE:
-            return (after == 0);
+            return (d_internal_siblings(_tree,
+                                        node,
+                                        same,
+                                        true,
+                                        1) == 0);
 
         case D_DSS_PSEUDO_ONLY_CHILD:
-            return ( (before == 0) &&
-                     (after == 0) );
+            return ( (d_internal_siblings(_tree,
+                                          node,
+                                          same,
+                                          false,
+                                          1) == 0) &&
+                     (d_internal_siblings(_tree,
+                                          node,
+                                          same,
+                                          true,
+                                          1) == 0) );
 
         case D_DSS_PSEUDO_NTH_CHILD:
             return d_internal_nth_holds(_simple->nth_a,
                                         _simple->nth_b,
-                                        before + 1);
+                                        d_internal_siblings(_tree,
+                                                            node,
+                                                            same,
+                                                            false,
+                                                            LONG_MAX) + 1);
 
         case D_DSS_PSEUDO_NTH_LAST_CHILD:
             return d_internal_nth_holds(_simple->nth_a,
                                         _simple->nth_b,
-                                        after + 1);
+                                        d_internal_siblings(_tree,
+                                                            node,
+                                                            same,
+                                                            true,
+                                                            LONG_MAX) + 1);
 
         default:
             return false;
     }
 }
 
+// D_INTERNAL_MATCH_PLAIN
+//   constant (internal): a compound's simple selectors that the node answers,
+// with its ancestors at most.
+#define D_INTERNAL_MATCH_PLAIN 1u
+
+// D_INTERNAL_MATCH_LOOKS
+//   constant (internal): a compound's simple selectors that hold a :has, which
+// may walk every node after this one.
+#define D_INTERNAL_MATCH_LOOKS 2u
+
 /**
- * @brief Whether every simple selector of a compound holds on a node.
+ * @brief Whether the simple selectors of a compound hold on a node: those of
+ *        one kind, or all of them.
  *
  * @param[in] _sheet       the sheet.
  * @param[in] _tree        the node tree.
  * @param[in] _node_index  the node's index.
  * @param[in] _compound    the compound's index.
+ * @param[in] _kinds       `D_INTERNAL_MATCH_PLAIN`, `D_INTERNAL_MATCH_LOOKS`
+ *                         or both, by `|`.
  * @return true when they all do; false otherwise.
  */
 static
 bool
-d_internal_compound_matches(
+d_internal_compound_holds(
     const struct dj_dss_sheet* _sheet,
     struct dj_node_tree*       _tree,
     uint32_t                   _node_index,
-    uint32_t                   _compound
+    uint32_t                   _compound,
+    unsigned                   _kinds
 )
 {
     const struct dj_dss_compound* const compound = d_dss_compound_at(_sheet,
@@ -545,6 +557,13 @@ d_internal_compound_matches(
         if (!simple)
         {
             return false;
+        }
+
+        // the kind not asked for waits for its own call
+        if ((_kinds & ((simple->looks) ? D_INTERNAL_MATCH_LOOKS
+                                       : D_INTERNAL_MATCH_PLAIN)) == 0u)
+        {
+            continue;
         }
 
         // each by its kind
@@ -598,60 +617,29 @@ d_internal_compound_matches(
 }
 
 /**
- * @brief Walks the parent's children to find the node immediately before this
- *        one.
+ * @brief Whether every simple selector of a compound holds on a node.
  *
+ * @param[in] _sheet       the sheet.
  * @param[in] _tree        the node tree.
  * @param[in] _node_index  the node's index.
- * @return the sibling's index; D_DSS_NO_INDEX for a first child or a root.
- *
- * Nodes link forwards only, so this is a scan rather than a field.
+ * @param[in] _compound    the compound's index.
+ * @return true when they all do; false otherwise.
  */
 static
-uint32_t
-d_internal_previous_sibling(
-    struct dj_node_tree* _tree,
-    uint32_t             _node_index
+bool
+d_internal_compound_matches(
+    const struct dj_dss_sheet* _sheet,
+    struct dj_node_tree*       _tree,
+    uint32_t                   _node_index,
+    uint32_t                   _compound
 )
 {
-    struct dj_node* const node = d_node_at(_tree,
-                                           _node_index);
-
-    // the root has no siblings
-    if ( (!node) ||
-         (node->parent == D_DSS_NO_INDEX) )
-    {
-        return D_DSS_NO_INDEX;
-    }
-
-    struct dj_node* const parent = d_node_at(_tree,
-                                             node->parent);
-
-    // the first child has none before it
-    if ( (!parent) ||
-         (parent->first_child == _node_index) )
-    {
-        return D_DSS_NO_INDEX;
-    }
-
-    uint32_t at = parent->first_child;
-
-    // along the siblings to the one before
-    while (at != D_DSS_NO_INDEX)
-    {
-        struct dj_node* const child = d_node_at(_tree,
-                                                at);
-
-        if ( (!child) ||
-             (child->next_sibling == _node_index) )
-        {
-            return at;
-        }
-
-        at = child->next_sibling;
-    }
-
-    return D_DSS_NO_INDEX;
+    return d_internal_compound_holds(_sheet,
+                                     _tree,
+                                     _node_index,
+                                     _compound,
+                                     D_INTERNAL_MATCH_PLAIN |
+                                     D_INTERNAL_MATCH_LOOKS);
 }
 
 /**
@@ -770,8 +758,7 @@ d_internal_chain(
 
         case D_DSS_COMBINATOR_ADJACENT:
         {
-            const uint32_t previous = d_internal_previous_sibling(_tree,
-                                                                  _node_index);
+            const uint32_t previous = node->previous_sibling;
 
             // the first child has no sibling before it
             if (previous == D_DSS_NO_INDEX)
@@ -796,8 +783,7 @@ d_internal_chain(
 
         case D_DSS_COMBINATOR_SIBLING:
         {
-            uint32_t previous = d_internal_previous_sibling(_tree,
-                                                            _node_index);
+            uint32_t previous = node->previous_sibling;
 
             // any earlier sibling may begin the rest
             while (previous != D_DSS_NO_INDEX)
@@ -815,8 +801,8 @@ d_internal_chain(
                     return true;
                 }
 
-                previous = d_internal_previous_sibling(_tree,
-                                                       previous);
+                previous = d_node_at(_tree,
+                                     previous)->previous_sibling;
             }
 
             return false;
@@ -1029,20 +1015,24 @@ d_match_selector(
         return false;
     }
 
-    // rightmost first: a failure here costs nothing further
-    if (!d_internal_compound_matches(_sheet,
-                                     _tree,
-                                     _node,
-                                     step->compound))
-    {
-        return false;
-    }
-
-    return d_internal_chain(_sheet,
-                            _tree,
-                            _node,
-                            selector,
-                            last);
+    // rightmost first: a failure here costs nothing further.  What may walk
+    // every node after this one waits until all to the left of it holds, or
+    // a long list of siblings would be walked once for each of them
+    return ( (d_internal_compound_holds(_sheet,
+                                        _tree,
+                                        _node,
+                                        step->compound,
+                                        D_INTERNAL_MATCH_PLAIN))  &&
+             (d_internal_chain(_sheet,
+                               _tree,
+                               _node,
+                               selector,
+                               last))                             &&
+             (d_internal_compound_holds(_sheet,
+                                        _tree,
+                                        _node,
+                                        step->compound,
+                                        D_INTERNAL_MATCH_LOOKS)) );
 }
 
 /*
