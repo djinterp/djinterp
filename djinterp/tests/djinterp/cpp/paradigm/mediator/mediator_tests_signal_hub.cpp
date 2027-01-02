@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/paradigm/mediator/mediator_tests_signal_hub.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.10
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 // djinterp [test] : mediator_tests_signal_hub.cpp
 //   The named-channel multicast signal hub (section 6): connect (and the
@@ -15,9 +15,11 @@
 // Only the string_view overload test body is dialect-gated.
 
 // std
+#include <memory>       // std::make_unique
 #include <string>       // std::string
 #include <string_view>  // std::string_view
 #include <type_traits>  // std::is_same
+#include <vector>       // std::vector
 // djinterp
 #include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "mediator_tests.hpp"  // the suite's declarations
@@ -462,6 +464,55 @@ tests_signal_hub_clear()
              re_std::any(0));
     ok = ( (ok) &&
            (seen == 0) );
+
+    return ok;
+}
+
+/*
+tests_signal_hub_own_state
+  Verifies a slot keeps its own state from one emit to the next.
+  Tests the following:
+  - a mutable handler's count goes on, connected plain or typed
+  - a typed handler that moves but does not copy may be connected
+*/
+bool
+tests_signal_hub_own_state()
+{
+    DSignalHub       hub;
+    std::vector<int> plain;
+    std::vector<int> typed;
+    int              owned = 0;
+
+    hub.connect("x",
+                [count = 0, &plain](const re_std::any&) mutable
+                {
+                    plain.push_back(++count);
+                });
+    hub.connect_typed<int>("x",
+                           [count = 0, &typed](const int&) mutable
+                           {
+                               typed.push_back(++count);
+                           });
+    hub.connect_typed<int>("x",
+                           [held = std::make_unique<int>(3),
+                            &owned](const int& _value)
+                           {
+                               owned += (*held * _value);
+                           });
+
+    hub.emit("x",
+             re_std::any(1));
+    hub.emit("x",
+             re_std::any(2));
+
+    bool ok = true;
+
+    ok = ( (ok) &&
+           (plain == std::vector<int>{1, 2}) );
+    ok = ( (ok) &&
+           (typed == std::vector<int>{1, 2}) );
+    ok = ( (ok) &&
+           (owned == 9) );
 
     return ok;
 }

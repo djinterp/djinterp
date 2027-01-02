@@ -23,9 +23,10 @@
 * mediator or another. Each broadcast, publish and emit walks a copy of the
 * list in force when it began, so one added meanwhile waits for the next
 * dispatch, and one removed before its turn is skipped: a colleague is held
-* by a raw pointer, and its removal may mean it is being destroyed. A
-* handler or slot runs from the copy, so it lives until it returns though
-* it unsubscribes itself.
+* by a raw pointer, and its removal may mean it is being destroyed. The copy
+* shares the handlers and slots: one lives until it returns though it
+* unsubscribes itself, and what it changes in its own state lasts to the next
+* dispatch.
 *   Portability:
 *   - C++11  : classic mediator/colleague, DEventBus (via re_std::any),
 *              DSignalHub, DColleagueBase, SFINAE traits
@@ -1067,12 +1068,15 @@ public:
 
         DSubscriptionId tok = m_next_token++;
 
+        // shared, so a publish's copy of the list runs the handler itself
+        auto held = std::make_shared<Fn>(std::move(_fn));
+
         m_handlers.push_back({ tok,
-                               [fn = std::move(_fn)](const event_variant& _v)
+                               [held](const event_variant& _v)
                                {
                                    if (auto* p = std::get_if<Event>(&_v))
                                    {
-                                       fn(*p);
+                                       (*held)(*p);
                                    }
                                } });
 
@@ -1087,7 +1091,7 @@ public:
      * @param[in] _fn  the handler.
      * @return a token that can be used to unsubscribe.
      *
-     * Fn must be callable with each Events&.
+     * Fn must be callable with a const reference to each of Events.
      */
     template<typename Fn>
     DSubscriptionId subscribe_all(
@@ -1096,10 +1100,13 @@ public:
     {
         DSubscriptionId tok = m_next_token++;
 
+        // shared, so a publish's copy of the list runs the handler itself
+        auto held = std::make_shared<Fn>(std::move(_fn));
+
         m_handlers.push_back({ tok,
-                               [fn = std::move(_fn)](const event_variant& _v)
+                               [held](const event_variant& _v)
                                {
-                                   std::visit(fn,
+                                   std::visit(*held,
                                               _v);
                                } });
 
@@ -1274,7 +1281,10 @@ public:
     )
     {
         DSubscriptionId tok = m_next_token++;
-        m_slots.push_back({ tok, _channel, std::move(_fn) });
+
+        m_slots.push_back({ tok,
+                            _channel,
+                            std::make_shared<handler_fn>(std::move(_fn)) });
 
         return tok;
     }
@@ -1321,14 +1331,13 @@ public:
 
     // typed_handler
     //   functor: forwards an event-bus payload to a handler for one event
-    // type and ignores payloads of any other type. The handler is moved
-    // in, as the C++14 init-capture this replaces did, so a move-only
-    // handler still works, at C++11 too.
+    // type and ignores payloads of any other type. The handler is shared,
+    // since a handler_fn must copy, so one that only moves works too.
     template<typename Event,
              typename Fn>
     struct typed_handler
     {
-        Fn m_fn;
+        std::shared_ptr<Fn> m_fn;
 
         // operator()
         /**
@@ -1343,7 +1352,7 @@ public:
             // only a payload of the handler's own event type reaches it
             if (_e.template holds<Event>())
             {
-                m_fn(_e.template get<Event>());
+                (*m_fn)(_e.template get<Event>());
             }
 
             return;
@@ -1369,7 +1378,8 @@ public:
         using event_kept = typename internal::event_type_of<Event>::type;
 
         return connect(_channel,
-                       typed_handler<event_kept, Fn>{std::move(_fn)});
+                       typed_handler<event_kept, Fn>{
+                           std::make_shared<Fn>(std::move(_fn))});
     }
 
     // disconnect
@@ -1431,7 +1441,8 @@ public:
         const re_std::any& _event
     )
     {
-        std::vector<std::pair<DSubscriptionId, handler_fn>> word;
+        std::vector<std::pair<DSubscriptionId,
+                              std::shared_ptr<handler_fn>>> word;
 
         // the channel's slots in force, copied: edits reach the next emit
         for (const auto& slot : m_slots)
@@ -1448,7 +1459,7 @@ public:
             // disconnected before its turn: skipped
             if (m_connected(slot.first))
             {
-                slot.second(_event);
+                (*slot.second)(_event);
             }
         }
 
@@ -1543,11 +1554,14 @@ public:
     }
 
 private:
+    // slot_entry
+    //   struct: a connected slot; the handler is shared, so an emit's copy
+    // keeps it alive while it runs.
     struct slot_entry
     {
-        DSubscriptionId m_token;
-        DSignalId       m_channel;
-        handler_fn      m_handler;
+        DSubscriptionId             m_token;
+        DSignalId                   m_channel;
+        std::shared_ptr<handler_fn> m_handler;
     };
 
     // m_connected
@@ -1755,7 +1769,8 @@ private:
      */
     template<std::size_t I,
              typename    Event>
-    typename std::enable_if<(I >= sizeof...(Colleagues))>::type m_broadcast_impl(
+    typename std::enable_if<(I >= sizeof...(Colleagues))>::type
+    m_broadcast_impl(
         void*        /* _sender_addr */,
         const Event& /* _event */
     )
@@ -1773,7 +1788,8 @@ private:
      */
     template<std::size_t I,
              typename    Event>
-    typename std::enable_if<(I < sizeof...(Colleagues))>::type m_broadcast_impl(
+    typename std::enable_if<(I < sizeof...(Colleagues))>::type
+    m_broadcast_impl(
         void*        _sender_addr,
         const Event& _event
     )

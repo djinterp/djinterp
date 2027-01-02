@@ -28,10 +28,13 @@
 * own observable or another, while it runs. Each notify walks the slots in
 * force when it began, so a slot connected meanwhile waits for the next
 * notify, and a slot disconnected before its turn is skipped, so a scoped
-* connection still guards an object destroyed during a notify. What runs
-* is a copy of the callable, which lives until it returns though its own
-* slot is cleared. (The event registry, as the C core, still runs a handler
-* unbound during an occurrence; its handlers own their state.)
+* connection still guards an object destroyed during a notify. What runs in a
+* delegate or an event is a copy of the callable, which lives until it returns
+* though its own slot is cleared; so what a callable changes in itself, such as
+* a count that a mutable lambda captured by value, is lost when it returns, and
+* belongs in what it refers to. An observer shares its callables, whose own
+* state lasts. (The event registry, as the C core, still runs a handler unbound
+* during an occurrence; its handlers own their state.)
 *   The Callable template parameter on each class controls what gets stored.
 * Default for delegate/event is a raw function pointer (zero overhead,
 * stateless lambdas decay to it). Default for observer is std::function
@@ -542,8 +545,9 @@ public:
      *         is not void.
      *
      * A copy of the callable runs, so it may replace or clear the delegate
-     * while it runs; the change reaches the next notify. A Callable that
-     * moves but does not copy runs in place, and must do neither.
+     * while it runs; the change reaches the next notify, and one it makes in
+     * itself does not. A Callable that moves but does not copy runs in place,
+     * and must do neither.
      */
     Ret notify(
         Args... _args
@@ -887,8 +891,9 @@ public:
      *
      * It walks the slots filled when it began: a callable connected while it
      * runs waits for the next notify, one disconnected before its turn is
-     * skipped, and each runs as a copy, so it may clear its own slot; a
-     * Callable that moves but does not copy runs in place.
+     * skipped, and each runs as a copy, so it may clear its own slot, and what
+     * it changes in itself is lost; a Callable that moves but does not copy
+     * runs in place.
      */
     void notify(
         Args... _args

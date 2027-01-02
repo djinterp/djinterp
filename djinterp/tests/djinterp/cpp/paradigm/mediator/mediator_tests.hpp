@@ -20,7 +20,7 @@
 * path:      /tests/djinterp/cpp/paradigm/mediator/mediator_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.09
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 #ifndef DJINTERP_TEST_MEDIATOR_TESTS_
@@ -176,6 +176,9 @@ tests_variant_bus_handler_count();
 bool
 tests_variant_bus_clear();
 
+bool
+tests_variant_bus_own_state();
+
 // - section: signal hub (mediator_tests_signal_hub.cpp)
 bool
 tests_signal_id_type();
@@ -212,6 +215,9 @@ tests_signal_hub_has_channel();
 
 bool
 tests_signal_hub_clear();
+
+bool
+tests_signal_hub_own_state();
 
 // - section: static mediator - CRTP (mediator_tests_static.cpp)
 bool
@@ -440,7 +446,10 @@ mediator_spec()
                   &tests_variant_bus_handler_count },
                 { "clear",
                   "clear removes every handler.",
-                  &tests_variant_bus_clear } } },
+                  &tests_variant_bus_clear },
+                { "own state",
+                  "a handler's own state lasts between publishes.",
+                  &tests_variant_bus_own_state } } },
         dt::DBlockSpec{ "signal hub",
                         "named-channel multicast over re_std::any.",
                         std::vector<dt::DTestSpec>{
@@ -479,7 +488,10 @@ mediator_spec()
                               &tests_signal_hub_has_channel },
                             { "clear",
                               "clear removes every slot.",
-                              &tests_signal_hub_clear } } },
+                              &tests_signal_hub_clear },
+                            { "own state",
+                              "a slot's own state lasts between emits.",
+                              &tests_signal_hub_own_state } } },
         dt::DBlockSpec{ "static mediator (CRTP)",
                         "compile-time colleague set; zero virtual dispatch.",
                         std::vector<dt::DTestSpec>{

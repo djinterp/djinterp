@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/paradigm/mediator/mediator_tests_variant_bus.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.10
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 // djinterp [test] : mediator_tests_variant_bus.cpp
 //   The closed-set DVariantEventBus (section 5, C++17+).  DVariantEventBus
@@ -14,6 +14,9 @@
 // guarded by D_MEDIATOR_HAS_VARIANT and reduces to a vacuous pass on older
 // dialects; the declarations remain unconditional so the spec always links.
 
+// std
+#include <memory>  // std::make_unique
+#include <vector>  // std::vector
 // djinterp
 #include "mediator_tests.hpp"  // the suite's declarations
 
@@ -263,6 +266,55 @@ tests_variant_bus_clear()
     bus.publish(ping{ 0 });
     ok = ( (ok) &&
            (seen == 0) );
+
+    return ok;
+#else
+    return true;
+#endif
+}
+
+/*
+tests_variant_bus_own_state
+  Verifies a handler keeps its own state from one publish to the next.
+  Tests the following:
+  - a mutable handler's count goes on, for one event type and for all
+  - a handler that moves but does not copy may be subscribed
+*/
+bool
+tests_variant_bus_own_state()
+{
+#if D_MEDIATOR_HAS_VARIANT
+    DVariantEventBus<ping, pong> bus;
+    std::vector<int>             one;
+    std::vector<int>             all;
+    int                          owned = 0;
+
+    bus.subscribe<ping>([count = 0, &one](const ping&) mutable
+                        {
+                            one.push_back(++count);
+                        });
+    bus.subscribe_all([count = 0, &all](const auto&) mutable
+                      {
+                          all.push_back(++count);
+                      });
+    bus.subscribe<ping>([held = std::make_unique<int>(3),
+                         &owned](const ping&)
+                        {
+                            owned += *held;
+                        });
+
+    bus.publish(ping{ 1 });
+    bus.publish(pong{});
+    bus.publish(ping{ 2 });
+
+    bool ok = true;
+
+    ok = ( (ok) &&
+           (one == std::vector<int>{1, 2}) );
+    ok = ( (ok) &&
+           (all == std::vector<int>{1, 2, 3}) );
+    ok = ( (ok) &&
+           (owned == 6) );
 
     return ok;
 #else
