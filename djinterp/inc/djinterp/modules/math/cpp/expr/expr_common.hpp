@@ -68,8 +68,8 @@
 * and what a name declared twice does, cfg_expr.h's knobs' by default.
 * expr_context: real_results, off by default, where a real function outside
 * its real domain gives its principal complex value; on, a domain error
-* (S272, S340); and sums, series, limits and most_terms, for the calls that
-* bind a variable.
+* (S272, S340); and sums, series, limits, most_terms and failures, for the
+* calls that bind a variable.
 *
 * CONFIGURATION
 * -------------
@@ -170,9 +170,16 @@ enum class expr_status
     bad_binding        = 13,  // a call that binds a variable, whose second
                               // argument is none, or a limit whose side is
                               // none (4c)
-    not_expanded       = 14   // a Taylor polynomial's call, which a fold
+    not_expanded       = 14,  // a Taylor polynomial's call, which a fold
                               // meets only once expr_expand has written it
                               // out (4c)
+    bad_bound          = 15,  // a bound of a sum, a product or a series that
+                              // is no whole number, or a point of a limit
+                              // that is not real, where a call's failure is
+                              // asked for as an error (4c)
+    too_many_terms     = 16   // a sum or a product of more terms than the
+                              // context allows, where it is asked for so
+                              // (4c)
 };
 
 // 1.1.2

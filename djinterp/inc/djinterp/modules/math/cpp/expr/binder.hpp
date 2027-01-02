@@ -70,6 +70,7 @@ TABLE OF CONTENTS
     --------------------------
     1.  Outside what its calls bind
          1.  expr_read_variables
+             expr_holds_binding
          2.  expr_holds_variable
          3.  expr_fresh_name
 */
@@ -531,6 +532,37 @@ NS_INTERNAL
         }
 
         return;
+    }
+
+    // expr_holds_binding
+    //   function: whether _term holds a call that binds a variable; or where
+    // _finite, a sum or a product, whose terms its bounds may make many.
+    inline bool
+    expr_holds_binding(
+        const expr_term& _term,
+        bool             _finite
+    )
+    {
+        // a leaf
+        if (!expr_is_application(_term))
+        {
+            return false;
+        }
+
+        const std::vector<expr_term>& operands = expr_operands_of(_term);
+        const expr_binding            binding  =
+            expr_binding_of(expr_op_of(_term));
+        bool                          holds    =
+            ( (binding == expr_binding::sum)      ||
+              (binding == expr_binding::product)  ||
+              ( (!_finite) && (binding != expr_binding::none) ) );
+
+        for (std::size_t i = 0; ( (!holds) && (i < operands.size()) ); ++i)
+        {
+            holds = expr_holds_binding(operands[i], _finite);
+        }
+
+        return holds;
     }
 
     // 3.1.2

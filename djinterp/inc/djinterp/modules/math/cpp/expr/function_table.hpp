@@ -8,9 +8,11 @@
 * arguments it takes; an evaluator for each type a fold computes in, float,
 * double and long double from the C core's kernels, and math::value exactly
 * where it can be, each given the arguments and the fold's context
-* (expr_context, S340); and a slot for the rule of its partial derivatives,
-* which the derivative (Phase 4, derivative.hpp) asks of it. A call names
-* its function, and its function is the table's entry of that name.
+* (expr_context, S340), and one in pairs of doubles, which a series computes
+* its terms in (pair_function.hpp); and a slot for the rule of its partial
+* derivatives, which the derivative (Phase 4, derivative.hpp) asks of it. A
+* call names its function, and its function is the table's entry of that
+* name.
 *   THE CONTEXT's real_results is an option of each evaluator (S340): where
 * it is set, every standard function's evaluator as a value gives a domain
 * error where its real arguments' value is complex alone or a quaternion -
@@ -100,7 +102,8 @@
 * (partial.hpp), factorial, min and max apart; linear algebra's and the
 * quaternions' have none, the derivative's own rules giving theirs
 * (derivative.hpp); step 27 (4c), its second part, the calls that bind a
-* variable of their own, sum(f, k, a, b) and the rest, and inf.
+* variable of their own, sum(f, k, a, b) and the rest, and inf, and its
+* third each function's evaluator and each constant in pairs of doubles.
 *
 * HOW TO USE
 * ----------
@@ -195,6 +198,8 @@ TABLE OF CONTENTS
 #include "./logic.hpp"               // expr_all_of_in, expr_piecewise_in, ...
 #include "./matrix_function.hpp"     // expr_matrix_det, _inv, _eig, ...
 #include "./matrix_kind.hpp"         // expr_transpose_value
+#include "./pair.hpp"                // expr_pair
+#include "./pair_function.hpp"       // expr_pair_fn, expr_pair_extreme
 #include "./partial.hpp"             // expr_partial_rule
 #include "./quaternion_kind.hpp"     // expr_quaternion, _inverse
 #include "./rotation.hpp"            // parts, rotate, rotmat, rotquat, slerp
@@ -242,16 +247,18 @@ typedef expr_result<expr_term> (*expr_partial)(
 // 1.1.4
 // expr_function
 //   struct: a function of the table: its name; the least and the greatest
-// number of arguments it takes (expr_variadic for no greatest); its
-// evaluators in float, double, long double, the math::complex of each, and
-// math::value, each given the fold's context (S340); and the rule of its
-// partial derivatives. A slot that is null
-// is one the function has not; a complex type's that is null takes the
-// real type's evaluator where every argument is real, and is a NaN
-// otherwise, as a function of the real line is there (S339). Each standard
-// function has its seven evaluators, which the folds call, and, where its
-// derivative is a sum of partials, its rule (partial.hpp); but the calls that
-// bind a variable, which have an arity alone (binder.hpp).
+// number of arguments it takes (expr_variadic for no greatest); its evaluators
+// in float, double, long double, the math::complex of each, math::value and
+// expr_pair, each given the fold's context (S340); and the rule of its partial
+// derivatives. A slot that is null is one the function has not; a complex
+// type's that is null takes the real type's evaluator where every argument is
+// real, and is a NaN otherwise, as a function of the real line is there
+// (S339); and a series whose terms call a function with none in pairs computes
+// them in a floating-point type (program.hpp). Each standard function has its
+// seven evaluators, which the folds call, one in pairs where a number has a
+// value of it, and, where its derivative is a sum of partials, its rule
+// (partial.hpp); but the calls that bind a variable, which have an arity alone
+// (binder.hpp).
 struct expr_function
 {
     std::string                                 name;
@@ -264,6 +271,7 @@ struct expr_function
     expr_evaluator<math::complex<double> >      evaluate_complex_double;
     expr_evaluator<math::complex<long double> > evaluate_complex_long_double;
     expr_evaluator<value>                       evaluate_value;
+    expr_evaluator<expr_pair>                   evaluate_pair;
     expr_partial                                partial;
 
     // no name, no argument, every slot null.
@@ -278,6 +286,7 @@ struct expr_function
           evaluate_complex_double(D_NULLPTR),
           evaluate_complex_long_double(D_NULLPTR),
           evaluate_value(D_NULLPTR),
+          evaluate_pair(D_NULLPTR),
           partial(D_NULLPTR)
     {}
 
@@ -297,6 +306,7 @@ struct expr_function
           evaluate_complex_double(D_NULLPTR),
           evaluate_complex_long_double(D_NULLPTR),
           evaluate_value(D_NULLPTR),
+          evaluate_pair(D_NULLPTR),
           partial(D_NULLPTR)
     {}
 
@@ -316,11 +326,12 @@ struct expr_function
 //------------------------------------------------------------------------------
 // 1.2.1
 // expr_named_constant
-//   struct: a constant of the table: its name, and its value in float,
-// double, long double, the math::complex of each, and math::value; or, where
-// not_yet is not empty, the message of the expr_status::not_yet a fold
-// answers it with, its step not come, its values then unread. A real
-// constant's complex values are its real ones and +0 (S339).
+//   struct: a constant of the table: its name, and its value in float, double,
+// long double, the math::complex of each, math::value and expr_pair, by
+// default the long double's, a NaN for one that is no real number; or, where
+// not_yet is not empty, the message of the expr_status::not_yet a fold answers
+// it with, its step not come, its values then unread. A real constant's
+// complex values are its real ones and +0 (S339).
 struct expr_named_constant
 {
     std::string                name;
@@ -331,6 +342,7 @@ struct expr_named_constant
     math::complex<double>      as_complex_double;
     math::complex<long double> as_complex_long_double;
     value                      as_value;
+    expr_pair                  as_pair;
     std::string                not_yet;
 
     // no name; 0 in each type, and none as a value.
@@ -343,6 +355,7 @@ struct expr_named_constant
           as_complex_double(),
           as_complex_long_double(),
           as_value(),
+          as_pair(),
           not_yet()
     {}
 
@@ -363,6 +376,7 @@ struct expr_named_constant
           as_complex_double(_as_double),
           as_complex_long_double(_as_long_double),
           as_value(_as_value),
+          as_pair(internal::expr_pair_of_long(_as_long_double)),
           not_yet()
     {}
 
@@ -380,6 +394,7 @@ struct expr_named_constant
           as_complex_double(),
           as_complex_long_double(),
           as_value(),
+          as_pair(),
           not_yet(_not_yet)
     {}
 };
@@ -1015,10 +1030,42 @@ NS_INTERNAL
                               answer);
     }
 
+#if D_INTERNAL_MATH_EXPR_PAIRS
+    // expr_entry_pair, expr_entry_pair_extreme
+    //   functions: the evaluators in pairs of the operation Fn, and of the
+    // least or the greatest of any number of arguments.
+    template<expr_fn Fn>
+    expr_pair
+    expr_entry_pair(
+        const expr_pair*    _arguments,
+        std::size_t         _count,
+        const expr_context& _context
+    )
+    {
+        static_cast<void>(_count);
+        static_cast<void>(_context);
+
+        return expr_pair_fn(Fn, _arguments);
+    }
+
+    template<bool Greatest>
+    expr_pair
+    expr_entry_pair_extreme(
+        const expr_pair*    _arguments,
+        std::size_t         _count,
+        const expr_context& _context
+    )
+    {
+        static_cast<void>(_context);
+
+        return expr_pair_extreme(_arguments, _count, Greatest);
+    }
+#endif  // D_INTERNAL_MATH_EXPR_PAIRS
+
     // expr_entry
     //   function: the standard function of Fn: its name, the number of
-    // arguments it takes, its seven evaluators, and the rule of its partial
-    // derivatives where it has one (partial.hpp).
+    // arguments it takes, its seven evaluators and the one in pairs, and the
+    // rule of its partial derivatives where it has one (partial.hpp).
     template<expr_fn Fn>
     expr_function
     expr_entry(
@@ -1036,6 +1083,9 @@ NS_INTERNAL
         entry.evaluate_complex_long_double =
             &expr_entry_complex<Fn, long double>;
         entry.evaluate_value               = &expr_entry_value<Fn>;
+#if D_INTERNAL_MATH_EXPR_PAIRS
+        entry.evaluate_pair                = &expr_entry_pair<Fn>;
+#endif  // D_INTERNAL_MATH_EXPR_PAIRS
         entry.partial                      = ( (expr_has_partial(Fn))
                                                    ? &expr_partial_rule<Fn>
                                                    : D_NULLPTR );
@@ -1351,6 +1401,52 @@ NS_INTERNAL
         return;
     }
 
+#if D_INTERNAL_MATH_EXPR_PAIRS
+    // expr_define_pairs
+    //   function: into _table's entries, the evaluators in pairs of the
+    // functions of any number of arguments, and of linear algebra's and the
+    // quaternions' that have a value of numbers alone.
+    inline void
+    expr_define_pairs(
+        expr_function_table& _table
+    )
+    {
+        static const struct
+        {
+            const char*               name;
+            expr_evaluator<expr_pair> evaluate;
+        } calls[] = { { "min",       &expr_entry_pair_extreme<false>  },
+                      { "max",       &expr_entry_pair_extreme<true>   },
+                      { "piecewise", &expr_piecewise_in<expr_pair>    },
+                      { "all_of",    &expr_all_of_in<expr_pair>       },
+                      { "any_of",    &expr_any_of_in<expr_pair>       },
+                      { "transpose", &expr_itself_in<expr_pair>       },
+                      { "det",       &expr_itself_in<expr_pair>       },
+                      { "trace",     &expr_itself_in<expr_pair>       },
+                      { "eig",       &expr_itself_in<expr_pair>       },
+                      { "inv",       &expr_reciprocal_in<expr_pair>   },
+                      { "norm",      &expr_entry_pair<expr_fn::abs>   },
+                      { "dot",       &expr_product_in<expr_pair>      },
+                      { "solve",     &expr_quotient_in<expr_pair>     },
+                      { "quat",      &expr_quat_in<expr_pair>         } };
+
+        for (std::size_t i = 0; i < 14; ++i)
+        {
+            const expr_function* found = _table.find(calls[i].name);
+
+            if (found != D_NULLPTR)
+            {
+                expr_function entry = *found;
+
+                entry.evaluate_pair = calls[i].evaluate;
+                _table.define(entry);
+            }
+        }
+
+        return;
+    }
+#endif  // D_INTERNAL_MATH_EXPR_PAIRS
+
     // expr_build_functions
     //   function: the standard function table, in the banner's order: the
     // C core's and the language's first, the complex numbers' and the
@@ -1420,6 +1516,9 @@ NS_INTERNAL
         expr_define_algebra(table);
         expr_define_rotations(table);
         expr_define_bindings(table);
+#if D_INTERNAL_MATH_EXPR_PAIRS
+        expr_define_pairs(table);
+#endif  // D_INTERNAL_MATH_EXPR_PAIRS
 
         return table;
     }
@@ -1444,18 +1543,24 @@ NS_INTERNAL
     // expr_constant_entry
     //   function: a constant of the table from its long double: each type's
     // value that long double rounded to it, as constants::of<T> rounds its
-    // literal, and as a value the long double itself.
+    // literal, and as a value the long double itself; and from its pair of
+    // doubles.
     inline expr_named_constant
     expr_constant_entry(
-        const char* _name,
-        long double _nearest
+        const char*      _name,
+        long double      _nearest,
+        const expr_pair& _pair
     )
     {
-        return expr_named_constant(_name,
-                                   static_cast<float>(_nearest),
-                                   static_cast<double>(_nearest),
-                                   _nearest,
-                                   value(_nearest));
+        expr_named_constant entry(_name,
+                                  static_cast<float>(_nearest),
+                                  static_cast<double>(_nearest),
+                                  _nearest,
+                                  value(_nearest));
+
+        entry.as_pair = _pair;
+
+        return entry;
     }
 
     // expr_infinity_entry
@@ -1557,10 +1662,14 @@ expr_standard_constants()
         expr_constant_table()
             .define(internal::expr_constant_entry(
                         "pi",
-                        3.141592653589793238462643383279502884197L))
+                        3.141592653589793238462643383279502884197L,
+                        internal::expr_pair_of(3.141592653589793,
+                                               1.2246467991473532e-16)))
             .define(internal::expr_constant_entry(
                         "e",
-                        2.718281828459045235360287471352662497757L))
+                        2.718281828459045235360287471352662497757L,
+                        internal::expr_pair_of(2.718281828459045,
+                                               1.4456468917292502e-16)))
             .define(internal::expr_infinity_entry())
             .define(internal::expr_boolean_entry("true", true))
             .define(internal::expr_boolean_entry("false", false))

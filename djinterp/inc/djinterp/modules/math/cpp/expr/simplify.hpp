@@ -61,9 +61,11 @@
 * limit is taken in it, whatever the term declares of that name; then the
 * bounds. A sum or a product that then reads no variable, from one integer to
 * another, of no more terms than D_CFG_MATH_EXPR_SUM_FOLD_TERMS, is its
-* value where that is exact: sum(k ^ 2, k, 1, 10) is 385. A series and a
-* limit stay, as their values are not exact; a call of taylor is written out
-* first (summation.hpp, expr_expand).
+* value where that is exact: sum(k ^ 2, k, 1, 10) is 385. A series, or a sum
+* to inf, of a rational sum is it, where series_exact.hpp knows it:
+* series(1 / 2 ^ k, k, 0) is 2. Any other stays, as its value is not exact,
+* and so does a limit; a call of taylor is written out first (summation.hpp,
+* expr_expand).
 *   A sum or a product is collected once, at the root of its chain, and in the
 * first order of its terms and factors. Each rule makes the term it rewrites
 * smaller, or as small with fewer terms, as x + x and 2 * x are; so a pass of
@@ -115,8 +117,9 @@
 * -------------
 *   D_CFG_MATH_EXPR_SUM_FOLD_TERMS (modules/math/config/cpp/expr/cfg_expr.h):
 * the most terms of a sum or a product it folds, 1024 by default, 0 for any
-* number. It compiles from C++11, as the run-time language does, and is empty
-* below it.
+* number; and D_CFG_MATH_EXPR_SERIES_EXACT, whether a series' rational sum is
+* written, 1 by default. It compiles from C++11, as the run-time language does,
+* and is empty below it.
 *
 *
 * requires:  C++11 <--> C++26
@@ -1337,15 +1340,39 @@ NS_INTERNAL
     //   function: the value of _bound, a sum or a product that reads no
     // variable, from one exact integer to another, of no more terms than
     // D_CFG_MATH_EXPR_SUM_FOLD_TERMS, where that value is exact, written to
-    // _out; false otherwise.
+    // _out; or of a series of none from an exact integer, or a sum to inf,
+    // whose sum is a rational number series_exact.hpp knows, where
+    // D_CFG_MATH_EXPR_SERIES_EXACT is 1; false otherwise.
     inline bool
     expr_fold_bound(
         const expr_bound& _bound,
         value&            _out
     )
     {
-        const expr_term call = expr_bound_term(_bound);
+        const expr_term call  = expr_bound_term(_bound);
         expr_context    context;
+        dj_math_imax    first = 0;
+        const expr_term last  = _bound.bounds.back();
+        const bool      ends  =
+            ( (_bound.binding != expr_binding::series)  &&
+              ( (!expr_is_constant(last)) ||
+                (expr_atom_of(last).text != "inf") ) );
+
+        // a series, or a sum to infinity, closed, its sum known
+        if ( ( (_bound.binding == expr_binding::series) ||
+               (_bound.binding == expr_binding::sum) )  &&
+             (!ends)                                    &&
+             (context.series.exact)                     &&
+             (expr_exact_whole(_bound.bounds[0]))       &&
+             (expr_variables(call).empty()) )
+        {
+            return ( (expr_atom_of(_bound.bounds[0]).number.to(first)) &&
+                     (expr_series_exact(_bound.body,
+                                        _bound.variable,
+                                        first,
+                                        expr_bindings(),
+                                        _out)) );
+        }
 
         // a sum or a product, closed
         if ( ( (_bound.binding != expr_binding::sum) &&

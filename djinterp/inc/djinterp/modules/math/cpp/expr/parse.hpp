@@ -1035,14 +1035,15 @@ NS_INTERNAL
         }
 
         // whether a token is a call's function named _name: a name, then
-        // its call's open bracket
+        // its call's open bracket; none for the place before the first
         bool
         is_call(
             std::size_t        _i,
             const std::string& _name
         ) const
         {
-            return ( (_i + 1 < core.size())                            &&
+            return ( (_i < core.size())                                &&
+                     (_i + 1 < core.size())                            &&
                      (core[_i].cls == expr_class_name)                 &&
                      (structure.role[_i + 1] == expr_open_role::call)  &&
                      (text(_i) == _name) );

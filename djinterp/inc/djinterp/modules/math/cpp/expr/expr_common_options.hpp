@@ -42,16 +42,18 @@
 * real function outside its real domain gives its principal complex value;
 * on, a domain error (S272, S340); sums, series and limits, the
 * expr_sum_options, expr_series_options and expr_limit_options of a text's
-* own; and most_terms, the most terms of a text's finite sum or product, 0
-* for any number.
+* own; most_terms, the most terms of a text's finite sum or product, 0 for
+* any number; and failures, what one of its calls that has no value gives, an
+* expr_failure.
 *
 * CONFIGURATION
 * -------------
 *   cfg_expr.h's D_CFG_MATH_EXPR_DECLARE_* and D_CFG_MATH_EXPR_REDECLARE give
 * an expr_syntax's declarations, declaration_word and redeclaration made by
 * default: after the term alone, "where", and refused; and
-* D_CFG_MATH_EXPR_SUM_TERMS an expr_context's most_terms, 2^24. It compiles
-* from C++11, as the run-time language does, and is empty below it.
+* D_CFG_MATH_EXPR_SUM_TERMS and D_CFG_MATH_EXPR_FAILURE an expr_context's
+* most_terms, 2^24, and failures, a value. It compiles from C++11, as the
+* run-time language does, and is empty below it.
 *
 *
 * requires:  C++11 <--> C++26
@@ -74,7 +76,8 @@ TABLE OF CONTENTS
 2.  THE CONTEXT
     -----------
     1.  What a fold computes under
-         1.  expr_context
+         1.  expr_failure
+         2.  expr_context
 */
 
 #ifndef DJINTERP_MATH_EXPR_COMMON_OPTIONS_HPP
@@ -186,6 +189,20 @@ struct expr_syntax
 // 2.1    What a fold computes under
 //------------------------------------------------------------------------------
 // 2.1.1
+// expr_failure
+//   enum: what a text's call of sum, product, series or limit gives where it
+// has no value, a bound that is no whole number, too many terms, or no
+// convergence: a value, a NaN in a type and a domain error as a value, which
+// the rest of the term takes on, as it does log(-1)'s in a real type; or an
+// error of the fold, which names the call, the first that failed, in a branch
+// of piecewise not taken too. cfg_expr.h's values are these.
+enum class expr_failure
+{
+    value = D_CFG_MATH_EXPR_FAILURE_VALUE,  // 1
+    error = D_CFG_MATH_EXPR_FAILURE_ERROR   // 2
+};
+
+// 2.1.2
 // expr_context
 //   struct: what a fold computes under, which it gives each function's
 // evaluator with the arguments (S340): whether the results stay real (S272).
@@ -203,9 +220,10 @@ struct expr_syntax
 // first kind that reads them.
 //   The rest are the options of the calls that bind a variable (binder.hpp):
 // how sum adds, how series is summed and limit found, as the entries of
-// summation.hpp take them; and the most terms a call of sum or product
-// takes, 0 for no limit, so that a text from outside cannot ask for a sum
-// without end. Made by default, each is cfg_expr.h's knob's.
+// summation.hpp take them; and the most terms a call of sum or product takes,
+// 0 for no limit, so that a text from outside cannot ask for a sum without
+// end; and what one that has no value gives. Made by default, each is
+// cfg_expr.h's knob's.
 struct expr_context
 {
     bool                real_results;
@@ -213,6 +231,7 @@ struct expr_context
     expr_series_options series;
     expr_limit_options  limits;
     std::size_t         most_terms;
+    expr_failure        failures;
 
     // complex results where no real one is; the calls' options the knobs'.
     expr_context() D_NOEXCEPT
@@ -220,7 +239,8 @@ struct expr_context
           sums(),
           series(),
           limits(),
-          most_terms(D_CFG_MATH_EXPR_SUM_TERMS)
+          most_terms(D_CFG_MATH_EXPR_SUM_TERMS),
+          failures(static_cast<expr_failure>(D_CFG_MATH_EXPR_FAILURE))
     {}
 
     // real results only where _real_results is true, the rest as made by
@@ -232,7 +252,8 @@ struct expr_context
           sums(),
           series(),
           limits(),
-          most_terms(D_CFG_MATH_EXPR_SUM_TERMS)
+          most_terms(D_CFG_MATH_EXPR_SUM_TERMS),
+          failures(static_cast<expr_failure>(D_CFG_MATH_EXPR_FAILURE))
     {}
 };
 

@@ -7,14 +7,13 @@
 * order, one program; each part includes the one before it.
 *   The options' defaults, cfg_expr.h's knobs; finite sums and products in
 * float, double and long double, exact where their terms and sums are, the
-* compensated summation against the plain one; infinite series by Levin's
-* method and the direct one against their values, within the type's
-* tolerance, and the series that do not converge; limits from both sides,
-* from one, at an infinity, and an infinite limit, against their values,
-* and the limits there are none of; Taylor polynomials, their exact
-* coefficients and their values, about a number and about a variable, with
-* declarations, and their errors; and the handle's members and the
-* entries' types.
+* compensated summation against the plain one; infinite series by the method
+* made by default and the direct one against their values, within the type's
+* tolerance, and the series that do not converge; limits from both sides, from
+* one, at an infinity, and an infinite limit, against their values, and the
+* limits there are none of; Taylor polynomials, their exact coefficients and
+* their values, about a number and about a variable, with declarations, and
+* their errors; and the handle's members and the entries' types.
 *
 *
 * requires:  C++11 <--> C++26
@@ -79,29 +78,29 @@ namespace
         const m::expr_limit_options  right(m::expr_limit_side::right);
 
         D_TESTS_EXPECT( (static_cast<int>(sum.summation) ==
-                             D_CFG_MATH_EXPR_SUMMATION)                    &&
-                        (sum.summation == m::expr_summation::compensated)  &&
+                             D_CFG_MATH_EXPR_SUMMATION)                      &&
+                        (sum.summation == m::expr_summation::compensated)    &&
                         (static_cast<int>(series.method) ==
-                             D_CFG_MATH_EXPR_SERIES)                       &&
-                        (series.method == m::expr_series_method::levin)    &&
-                        (series.terms == D_CFG_MATH_EXPR_SERIES_TERMS)     &&
-                        (series.terms == 1048576)                          &&
-                        (series.tolerance == 0.0L)                         &&
+                             D_CFG_MATH_EXPR_SERIES)                         &&
+                        (series.method == m::expr_series_method::automatic)  &&
+                        (series.terms == D_CFG_MATH_EXPR_SERIES_TERMS)       &&
+                        (series.terms == 1048576)                            &&
+                        (series.tolerance == 0.0L)                           &&
                         (static_cast<int>(limit.side) ==
-                             D_CFG_MATH_EXPR_LIMIT_SIDE)                   &&
-                        (limit.side == m::expr_limit_side::both)           &&
-                        (limit.step == 0.0L)                               &&
-                        (limit.tolerance == 0.0L)                          &&
-                        (plain.summation == m::expr_summation::plain)      &&
-                        (direct.method == m::expr_series_method::direct)   &&
-                        (direct.terms == series.terms)                     &&
-                        (right.side == m::expr_limit_side::right)          &&
+                             D_CFG_MATH_EXPR_LIMIT_SIDE)                     &&
+                        (limit.side == m::expr_limit_side::both)             &&
+                        (limit.step == 0.0L)                                 &&
+                        (limit.tolerance == 0.0L)                            &&
+                        (plain.summation == m::expr_summation::plain)        &&
+                        (direct.method == m::expr_series_method::direct)     &&
+                        (direct.terms == series.terms)                       &&
+                        (right.side == m::expr_limit_side::right)            &&
                         (static_cast<int>(m::expr_summation::plain) ==
-                             D_CFG_MATH_EXPR_SUMMATION_PLAIN)              &&
+                             D_CFG_MATH_EXPR_SUMMATION_PLAIN)                &&
                         (static_cast<int>(m::expr_series_method::direct) ==
-                             D_CFG_MATH_EXPR_SERIES_DIRECT)                &&
+                             D_CFG_MATH_EXPR_SERIES_DIRECT)                  &&
                         (static_cast<int>(m::expr_limit_side::left) ==
-                             D_CFG_MATH_EXPR_LIMIT_LEFT)                   &&
+                             D_CFG_MATH_EXPR_LIMIT_LEFT)                     &&
                         (static_cast<int>(m::expr_limit_side::right) ==
                              D_CFG_MATH_EXPR_LIMIT_RIGHT),
                         "the knobs' defaults; the values cfg_expr.h's; a "
@@ -194,7 +193,7 @@ namespace
     }
 
     // d_tests_series_in
-    //   in Type, by Levin's method made by default: the sum of 1 / k^2 from
+    //   in Type, by the method made by default: the sum of 1 / k^2 from
     // 1, pi^2 / 6; of (-1)^(k + 1) / k, log 2; of x^k / k! at x = 1 from 0,
     // e; and of 1 / 2^k from 0, 2, each within Type's tolerance; and, by
     // the direct method, 1 / 2^k's and e's.
@@ -263,8 +262,8 @@ namespace
                                                   few),
                                           m::expr_status::no_convergence,
                                           m::expr_no_offset,
-                                          "expr_series<Type>: the series did "
-                                          "not converge in 4096 terms"))     &&
+                                          "expr_series<Type>: the series has "
+                                          "no sum within the tolerance"))     &&
                         (d_tests_is_error(m::parse("1 / k ^ 2")
                                               .series<double>(
                                                   "k",
@@ -273,8 +272,8 @@ namespace
                                                   few_direct),
                                           m::expr_status::no_convergence,
                                           m::expr_no_offset,
-                                          "expr_series<Type>: the series did "
-                                          "not converge in 4096 terms")),
+                                          "expr_series<Type>: the series has "
+                                          "no sum within the tolerance")),
                         "the harmonic series, and 1 / k^2 directly, "
                         "no_convergence");
         D_TESTS_EXPECT( (std::isinf(m::parse("2 ^ k").series<float>("k", 0)

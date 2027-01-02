@@ -38,27 +38,29 @@
 * simplifies or differentiates writes taylor's out first, and str() writes
 * each as the text did. Each answers as its entry does, so that a step that
 * fills an entry fills its member too.
-*   STEPS. Step 17 (2e) filled the handle and the entries, and step 18 (2f) the
-* entries subs and simplify are: subs("x", t) puts t in place of x, and
+*   STEPS. Step 17 (2e) filled the handle and the entries, and step 18 (2f)
+* the entries subs and simplify are: subs("x", t) puts t in place of x, and
 * simplify() folds constants, applies identities and collects like terms
 * (simplify.hpp). Until step 25 (4a), diff gave a handle of expr_derivative's
 * error not_yet; its second part added simplify with declarations,
 * simplify(declare("x", expr_domain::real)), and domain.hpp among the headers
 * this one includes; its third part filled diff, the derivative simplified, of
-* any order, with declarations as simplify takes them; its fourth part gave the
-* handle the declarations its text gives (parse.hpp). Step 26 (4b) added
-* integrate and derivative_at, the numeric calculus (numeric.hpp); step 27 (4c),
-* its first part, sum, product, series, limit and taylor (summation.hpp), and
-* its second the same as calls in a text (binder.hpp), and expand. Step
-* 24 (3f), its second part, named complex.hpp and quaternion.hpp among the
-* headers this one includes, which it had read only through the others. Chunk 47
-* added compile, a term compiled once for a type, and program.hpp among the
-* headers (S395). Chunk 48 renamed four headers whose names math had twice,
-* complex.hpp, quaternion.hpp, matrix.hpp and series.hpp, complex_kind.hpp,
-* quaternion_kind.hpp, matrix_kind.hpp and summation.hpp, and split function.hpp
-* and matrix.hpp: the tables function_table.hpp, the arithmetic arithmetic.hpp,
-* the relations and logic logic.hpp, and the matrices' functions
-* matrix_function.hpp (S400, S401).
+* any order, with declarations as simplify takes them; its fourth part gave
+* the handle the declarations its text gives (parse.hpp). Step 26 (4b) added
+* integrate and derivative_at, the numeric calculus (numeric.hpp); step 27
+* (4c), its first part, sum, product, series, limit and taylor
+* (summation.hpp), and its second the same as calls in a text (binder.hpp),
+* and expand, and its third a series computed in pairs of doubles
+* (series_method.hpp, pair.hpp), its report, and the sums known exactly
+* (series_exact.hpp). Step 24 (3f), its second part, named complex.hpp and
+* quaternion.hpp among the headers this one includes, which it had read only
+* through the others. Chunk 47 added compile, a term compiled once for a type,
+* and program.hpp among the headers (S395). Chunk 48 renamed four headers
+* whose names math had twice, complex.hpp, quaternion.hpp, matrix.hpp and
+* series.hpp, complex_kind.hpp, quaternion_kind.hpp, matrix_kind.hpp and
+* summation.hpp, and split function.hpp and matrix.hpp: the tables
+* function_table.hpp, the arithmetic arithmetic.hpp, the relations and logic
+* logic.hpp, and the matrices' functions matrix_function.hpp (S400, S401).
 *
 * HOW TO USE
 * ----------
@@ -77,9 +79,9 @@
 * -------
 *   parse takes an expr_syntax, implied multiplication and absolute bars each
 * off by default; eval takes an expr_context, its real_results off by default,
-* and the options of a text's sums, series and limits
-* (expr_common_options.hpp); integrate and derivative_at take their options
-* (numeric_options.hpp), and sum, series and limit theirs
+* and the options of a text's sums, series and limits, and of one that has no
+* value (expr_common_options.hpp); integrate and derivative_at take their
+* options (numeric_options.hpp), and sum, series and limit theirs
 * (summation_options.hpp).
 *
 * CONFIGURATION
@@ -139,12 +141,16 @@ TABLE OF CONTENTS
 #include "./numeric.hpp"          // expr_integrate, expr_derivative_at
 #include "./operator.hpp"         // expr_op, expr_signature
 #include "./parse.hpp"            // expr_parse, expr_parse_declared
+#include "./pair.hpp"             // expr_pair, a pair of doubles
+#include "./pair_function.hpp"    // the functions of pairs
 #include "./program.hpp"          // expr_compile
 #include "./quaternion_kind.hpp"  // quaternions
 #include "./render.hpp"           // expr_render
 #include "./rotation.hpp"         // rotations, slerp
 #include "./simplify.hpp"         // expr_simplify
 #include "./substitute.hpp"       // expr_substitute
+#include "./series_exact.hpp"     // the series known exactly
+#include "./series_method.hpp"    // the series' methods
 #include "./summation.hpp"        // expr_sum, expr_limit, expr_taylor
 #include "./summation_method.hpp" // the sums' and limits' methods
 #include "./term.hpp"             // expr_term
@@ -513,8 +519,11 @@ public:
      * @param[in] _index     the index variable.
      * @param[in] _from      its first value.
      * @param[in] _bindings  the values of its other variables.
-     * @param[in] _options   the method, most terms and tolerance
-     *                       (summation_options.hpp).
+     * @param[in] _options   the method, most terms, tolerance and working
+     *                       precision (summation_options.hpp).
+     * @param[out] _report   where not null, the sum's error's estimate, the
+     *                       terms read, and the method and precision that
+     *                       gave it.
      * @return expr_series<Type>'s sum, or its error, or the error the handle
      *         holds.
      */
@@ -524,7 +533,8 @@ public:
         const std::string&         _index,
         dj_math_imax               _from,
         const expr_bindings&       _bindings = expr_bindings(),
-        const expr_series_options& _options  = expr_series_options()
+        const expr_series_options& _options  = expr_series_options(),
+        expr_series_report*        _report   = D_NULLPTR
     ) const
     {
         const expr_result<expr_term> source = written(m_declared);
@@ -539,7 +549,8 @@ public:
                                  _index,
                                  _from,
                                  _bindings,
-                                 _options);
+                                 _options,
+                                 _report);
     }
 
     /**

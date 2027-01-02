@@ -5,8 +5,10 @@
 * own, as the guides' rule of 2026.12.20 has options another header reads:
 * summation.hpp and the handle's members, expr.hpp's, read them, and an
 * expr_context carries them to a text's own calls (binder.hpp). A finite
-* sum's: its summation. An infinite series': its method, its most terms and
-* its tolerance. A limit's: its side, its first step and its tolerance. Each
+* sum's: its summation. An infinite series': its method, its most terms, its
+* tolerance and what that is relative to, and the precision it works in; and
+* the report it may be asked for. A limit's: its side, its first step and
+* its tolerance. Each
 * default is cfg_expr.h's knob's, or chosen for the type where it is a
 * number of the type's own (chunk 100).
 *   LEVELS. C++11 and up, by the owner's ruling N1: below C++11 every header
@@ -23,17 +25,22 @@
 * OPTIONS
 * -------
 *   expr_sum_options: summation, an expr_summation. expr_series_options:
-* method, an expr_series_method; terms, the most it reads, from 1; and
-* tolerance, relative, 0 to choose it for the type. expr_limit_options:
+* method, an expr_series_method; terms, the most it adds, from 1;
+* tolerance, relative, 0 to choose it for the type; relative_to, an
+* expr_series_scale; precision, an expr_working_precision; and exact, whether
+* one of a rational sum is it, as a value.
+* expr_limit_options:
 * side, an expr_limit_side; step, the first, 0 to choose it for the point;
 * and tolerance, relative, 0 to choose it for the type.
 *
 * CONFIGURATION
 * -------------
-*   cfg_expr.h's D_CFG_MATH_EXPR_SUMMATION, _SERIES, _SERIES_TERMS and
-* _LIMIT_SIDE give the options made by default: compensated summation,
-* Levin's method, 2^20 terms, and both sides. It compiles from C++11, as the
-* run-time language does, and is empty below it.
+*   cfg_expr.h's D_CFG_MATH_EXPR_SUMMATION, _SERIES, _SERIES_TERMS,
+* _SERIES_PRECISION, _SERIES_SCALE, _SERIES_EXACT and _LIMIT_SIDE give the
+* options made by default: compensated summation; every method, 2^20 terms,
+* pairs of doubles, a tolerance relative to the answer, and exact sums where
+* they are known; and both sides. It compiles from C++11, as the run-time
+* language does, and is empty below it.
 *
 *
 * requires:  C++11 <--> C++26
@@ -53,7 +60,10 @@ TABLE OF CONTENTS
 2.  THE INFINITE SERIES
     -------------------
     1.  expr_series_method
-    2.  expr_series_options
+    2.  expr_working_precision
+    3.  expr_series_scale
+    4.  expr_series_options
+    5.  expr_series_report
 3.  THE LIMIT
     ---------
     1.  expr_limit_side
@@ -122,33 +132,76 @@ struct expr_sum_options
 
 // 2.1
 // expr_series_method
-//   enum: how an infinite series is summed: its terms added until the tail
-// their ratio bounds is within the tolerance; or Levin's u-transformation
-// of its partial sums, that test beside it; cfg_expr.h's values are these.
+//   enum: how an infinite series is summed (series_method.hpp), each once
+// adding its first terms is not enough: by adding on; by Levin's
+// u-transformation or Wynn's epsilon algorithm of its partial sums; by Cohen,
+// Villegas and Zagier's rule for alternating terms; by van Wijngaarden's
+// condensation of terms of one sign; or by each its terms allow, the best
+// taken. cfg_expr.h's values are these.
 enum class expr_series_method
 {
-    direct = D_CFG_MATH_EXPR_SERIES_DIRECT,  // 1
-    levin  = D_CFG_MATH_EXPR_SERIES_LEVIN    // 2
+    direct      = D_CFG_MATH_EXPR_SERIES_DIRECT,       // 1
+    levin       = D_CFG_MATH_EXPR_SERIES_LEVIN,        // 2
+    epsilon     = D_CFG_MATH_EXPR_SERIES_EPSILON,      // 3
+    alternating = D_CFG_MATH_EXPR_SERIES_ALTERNATING,  // 4
+    condensed   = D_CFG_MATH_EXPR_SERIES_CONDENSED,    // 5
+    automatic   = D_CFG_MATH_EXPR_SERIES_AUTOMATIC     // 6
 };
 
 // 2.2
+// expr_working_precision
+//   enum: what an infinite series' terms and methods are computed in: the
+// answer's own type; long double; or pairs of doubles (pair.hpp), 106 bits. A
+// term that has no value in one, a function of the caller's own in pairs or a
+// power past double's range, is computed in the next one down; pairs are long
+// double where double is not evaluated in double. cfg_expr.h's values are
+// these.
+enum class expr_working_precision
+{
+    own   = D_CFG_MATH_EXPR_PRECISION_OWN,   // 1
+    wide  = D_CFG_MATH_EXPR_PRECISION_WIDE,  // 2
+    pairs = D_CFG_MATH_EXPR_PRECISION_PAIRS  // 3
+};
+
+// 2.3
+// expr_series_scale
+//   enum: what an infinite series' tolerance is relative to: its sum, so that
+// one of 0 is refused, no digit of it known; or the sum of its terms'
+// magnitudes, of those read. cfg_expr.h's values are these.
+enum class expr_series_scale
+{
+    answer = D_CFG_MATH_EXPR_SCALE_ANSWER,  // 1
+    terms  = D_CFG_MATH_EXPR_SCALE_TERMS    // 2
+};
+
+// 2.4
 // expr_series_options
-//   struct: an infinite series' options: its method; the most terms it
-// reads, from 1, Levin's transformation taking 31 at most of those not 0;
-// and its relative tolerance, 0 to choose 2^(-digits / 2) of the type. Made
-// by default, the method and the terms are cfg_expr.h's knobs', the
-// tolerance 0.
+//   struct: an infinite series' options: its method; the most terms it adds,
+// from 1; its relative tolerance, the greatest estimate of its error it is
+// given with, 0 to choose 2^(-digits / 2) of the type: a sum is computed to
+// the type's last place where it can be, whatever this says; what that is
+// relative to; the precision it works in; and whether as a value one whose
+// sum is a rational number is that number (series_exact.hpp). Made by
+// default, each is cfg_expr.h's knob's, the tolerance 0.
 struct expr_series_options
 {
-    expr_series_method method;
-    std::size_t        terms;
-    long double        tolerance;
+    expr_series_method     method;
+    std::size_t            terms;
+    long double            tolerance;
+    expr_series_scale      relative_to;
+    expr_working_precision precision;
+    bool                   exact;
 
-    // the knobs' method and terms; the tolerance the type's.
+    // the knobs' method and the rest; the type's tolerance.
     expr_series_options() D_NOEXCEPT
         : method(static_cast<expr_series_method>(D_CFG_MATH_EXPR_SERIES)),
           terms(D_CFG_MATH_EXPR_SERIES_TERMS),
-          tolerance(0.0L)
+          tolerance(0.0L),
+          relative_to(static_cast<expr_series_scale>(
+              D_CFG_MATH_EXPR_SERIES_SCALE)),
+          precision(static_cast<expr_working_precision>(
+              D_CFG_MATH_EXPR_SERIES_PRECISION)),
+          exact(D_CFG_MATH_EXPR_SERIES_EXACT != 0)
     {}
 
     // _method, the rest as made by default.
@@ -157,7 +210,34 @@ struct expr_series_options
     ) D_NOEXCEPT
         : method(_method),
           terms(D_CFG_MATH_EXPR_SERIES_TERMS),
-          tolerance(0.0L)
+          tolerance(0.0L),
+          relative_to(static_cast<expr_series_scale>(
+              D_CFG_MATH_EXPR_SERIES_SCALE)),
+          precision(static_cast<expr_working_precision>(
+              D_CFG_MATH_EXPR_SERIES_PRECISION)),
+          exact(D_CFG_MATH_EXPR_SERIES_EXACT != 0)
+    {}
+};
+
+// 2.5
+// expr_series_report
+//   struct: what an infinite series tells of its sum, where it is asked: the
+// estimate of its error, an infinity where it has none; the terms read; the
+// method that gave it; and the precision it worked in. Its error is an
+// estimate, not a bound: no method knows a series it reads some terms of.
+struct expr_series_report
+{
+    long double            error;
+    std::size_t            terms;
+    expr_series_method     method;
+    expr_working_precision precision;
+
+    // no error, no term.
+    expr_series_report() D_NOEXCEPT
+        : error(0.0L),
+          terms(0),
+          method(expr_series_method::direct),
+          precision(expr_working_precision::own)
     {}
 };
 

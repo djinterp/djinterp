@@ -1,21 +1,23 @@
 /*******************************************************************************
 * djinterp [math]                                           summation_method.hpp
 *
-* How sums, infinite series and limits are computed in a floating-point type,
-* of any function of a point in it: the methods beneath summation.hpp's
-* entries and beneath the calls of a text (binder.hpp), which run them on a
-* compiled body (program.hpp), so that both give one answer.
-*   A SUM adds its terms plainly or with Neumaier's compensation. AN INFINITE
-* SERIES is summed by Levin's u-transformation of its partial sums, a direct
-* test of its tail beside it, or by that test alone. A LIMIT is found by
-* Richardson's extrapolation of the values at steps halving towards the
-* point, from either side or both. summation.hpp's banner says what each
-* gives, and summation_options.hpp what each may be asked.
+* How sums and limits are computed in a floating-point type, of any function
+* of a point in it: the methods beneath summation.hpp's entries and beneath
+* the calls of a text (binder.hpp), which run them on a compiled body
+* (program.hpp), so that both give one answer. An infinite series' methods
+* are series_method.hpp's.
+*   A SUM adds its terms plainly, or compensated, as the sum of two numbers of
+* the type. A LIMIT is found by Richardson's extrapolation of the values at
+* steps halving towards the point, from either side or both.
+* summation.hpp's banner says what each gives, and summation_options.hpp
+* what each may be asked.
 *   A METHOD takes its function by reference, as an object called at a point
 * of the type and answering in the type, and names nothing of the language's
 * terms.
 *   STEPS. Step 27 (4c), its first part, wrote the methods, in
-* summation.hpp; its second part moved them here, below the folds.
+* summation.hpp; its second part moved them here, below the folds; its
+* third the series' to a header of their own, and made a compensated sum
+* one of two numbers.
 *
 * HOW TO USE
 * ----------
@@ -45,12 +47,7 @@ TABLE OF CONTENTS
     ----
     1.  expr_compensated
     2.  expr_index_in
-2.  INFINITE SERIES
-    ---------------
-    1.  expr_levin_in
-    2.  expr_series_in
-    3.  expr_series_with
-3.  LIMITS
+2.  LIMITS
     ------
     1.  expr_limit_state
     2.  expr_limit_from
@@ -76,7 +73,9 @@ TABLE OF CONTENTS
 #include "../../c/core/math_common.h"     // dj_math_imax
 #include "../math_common.hpp"             // NS_MATH
 #include "./expr_common.hpp"              // expr_result, expr_error
-#include "./summation_options.hpp"        // expr_series_options, ...
+#include "./pair.hpp"                     // expr_pair, expr_work
+#include "./pair_function.hpp"            // expr_pair_whole
+#include "./summation_options.hpp"        // expr_limit_options
 
 
 NS_DJINTERP
@@ -90,9 +89,11 @@ NS_INTERNAL
 
     // 1.1
     // expr_compensated
-    //   struct: a running sum in Type, plain or Neumaier's compensated: each
-    // addition's rounding error kept apart, and added back in total(). A sum
-    // that is not finite is its own total, the error not added.
+    //   struct: a running sum in Type, plain or compensated: the sum and its
+    // error, two numbers of Type normalized at each term, so that the error
+    // is added to exactly while it is below the sum's last place, however
+    // many terms there are, where Neumaier's grows with them. A sum that is
+    // not finite is its own total, with no error.
     template<typename Type>
     struct expr_compensated
     {
@@ -115,15 +116,23 @@ NS_INTERNAL
         {
             const Type next = sum + _term;
 
-            // the error of the addition, as Neumaier keeps it
-            if (compensated)
+            // plainly, or past the type's range
+            if ( (!compensated) ||
+                 (!expr_work<Type>::finite(next)) )
             {
-                error += ( (std::fabs(sum) >= std::fabs(_term))
-                               ? (sum - next) + _term
-                               : (_term - next) + sum );
+                sum   = next;
+                error = Type(0.0);
+
+                return;
             }
 
-            sum = next;
+            // the addition's error, Knuth's, and the error so far
+            const Type part = next - sum;
+            const Type lost = ((sum - (next - part)) + (_term - part)) +
+                              error;
+
+            sum   = next + lost;
+            error = lost - (sum - next);
 
             return;
         }
@@ -131,9 +140,7 @@ NS_INTERNAL
         Type
         total() const
         {
-            return ( (std::fabs(sum) <= std::numeric_limits<Type>::max())
-                         ? sum + error
-                         : sum );
+            return (sum + error);
         }
     };
 
@@ -165,266 +172,39 @@ NS_INTERNAL
         return true;
     }
 
+#if D_INTERNAL_MATH_EXPR_PAIRS
+    inline bool
+    expr_index_in(
+        const expr_pair& _x,
+        dj_math_imax&    _index
+    )
+    {
+        const double past = std::ldexp(
+            1.0,
+            std::numeric_limits<dj_math_imax>::digits - 1);
+
+        // not near a whole number, past every index, or a NaN
+        if ( (!(std::fabs(_x.z.high) < past)) ||
+             (expr_pair_whole(_x, expr_rounding::floor) != _x) )
+        {
+            return false;
+        }
+
+        const expr_pair whole = expr_pair_whole(_x, expr_rounding::floor);
+
+        _index = static_cast<dj_math_imax>(whole.z.high) +
+                 static_cast<dj_math_imax>(whole.z.low);
+
+        return true;
+    }
+#endif  // D_INTERNAL_MATH_EXPR_PAIRS
+
 
 //==============================================================================
-// 2.  INFINITE SERIES
+// 2.  LIMITS
 //==============================================================================
 
     // 2.1
-    // expr_levin_in
-    //   function: Levin's u-transformation, beta 1, of the partial sums
-    // _sums, their weights _weights (each the term times its place from 1):
-    // with k the last place from 0, the sum over j of (-1)^j C(k, j)
-    // ((1 + j) / (1 + k))^(k - 1) S_j / w_j, over the same sum of 1 / w_j.
-    template<typename Type>
-    Type
-    expr_levin_in(
-        const std::vector<Type>& _sums,
-        const std::vector<Type>& _weights
-    )
-    {
-        const std::size_t k           = _sums.size() - 1;
-        Type              numerator   = Type(0.0);
-        Type              denominator = Type(0.0);
-        Type              binomial    = Type(1.0);
-
-        for (std::size_t j = 0; j <= k; ++j)
-        {
-            // C(k, j), from C(k, j - 1)
-            if (j > 0)
-            {
-                binomial = binomial * static_cast<Type>(k - j + 1) /
-                           static_cast<Type>(j);
-            }
-
-            const Type ratio = std::pow(static_cast<Type>(1 + j) /
-                                            static_cast<Type>(1 + k),
-                                        static_cast<Type>(k) - Type(1.0));
-            const Type c     = ( (j % 2 != 0) ? -binomial : binomial ) *
-                               ratio / _weights[j];
-
-            numerator   += c * _sums[j];
-            denominator += c;
-        }
-
-        return numerator / denominator;
-    }
-
-    // 2.2
-    // expr_series_in
-    //   function: the sum of _f from the index _from on, by _method, at
-    // most _terms terms, within _tolerance, into _answer; false where it
-    // does not settle. A term that is not finite ends it, the sum so far
-    // with it the answer. The direct test: the tail the ratio of two terms
-    // bounds, |a| r / (1 - r) where r is below 1, within the type's epsilon
-    // of the sum four terms in a row ends it; within _tolerance, four in a
-    // row at the last term, the sum is taken. Levin's, beside it: the
-    // estimate of the 2nd to the 31st terms not 0 whose change from the one
-    // before is least, until it changes by no more than twice the epsilon,
-    // or six estimates pass without a smaller change; taken where that
-    // change is within _tolerance and the terms shrink, the last smaller
-    // than the middle one. 64 terms that are 0 in a row end the sum too.
-    template<typename Type, typename Function>
-    bool
-    expr_series_in(
-        Function&          _f,
-        dj_math_imax       _from,
-        expr_series_method _method,
-        std::size_t        _terms,
-        Type               _tolerance,
-        Type&              _answer
-    )
-    {
-        const Type          epsilon  = std::numeric_limits<Type>::epsilon();
-        const Type          largest  = std::numeric_limits<Type>::max();
-        const std::size_t   order    = 30;
-        expr_compensated<Type> sum(true);
-        std::vector<Type>   sums;
-        std::vector<Type>   weights;
-        std::vector<Type>   terms;
-        Type                last     = Type(0.0);
-        Type                previous = Type(0.0);
-        Type                best     = Type(0.0);
-        Type                least    = largest;
-        std::size_t         best_k   = 0;
-        std::size_t         settled  = 0;
-        std::size_t         within   = 0;
-        std::size_t         zeros    = 0;
-        bool                levin    = (_method == expr_series_method::levin);
-        dj_math_imax        k        = _from;
-
-        for (std::size_t n = 0; n < _terms; ++n, ++k)
-        {
-            const Type term = _f(static_cast<Type>(k));
-
-            // a NaN or an infinity: the arithmetic's own answer
-            if (!(std::fabs(term) <= largest))
-            {
-                _answer = sum.total() + term;
-
-                return true;
-            }
-
-            sum.add(term);
-
-            const Type total = sum.total();
-
-            // a run of terms that are 0
-            if (term == Type(0.0))
-            {
-                if (++zeros >= 64)
-                {
-                    _answer = total;
-
-                    return true;
-                }
-
-                continue;
-            }
-
-            zeros = 0;
-
-            // the direct test: the tail the last two terms' ratio bounds
-            if (last != Type(0.0))
-            {
-                const Type ratio = std::fabs(term) / std::fabs(last);
-                const Type tail  = ( (ratio < Type(1.0))
-                                         ? std::fabs(term) * ratio /
-                                               (Type(1.0) - ratio)
-                                         : largest );
-
-                settled = ( (tail <= epsilon * std::fabs(total))
-                                ? settled + 1
-                                : 0 );
-                within  = ( (tail <= _tolerance * std::fabs(total))
-                                ? within + 1
-                                : 0 );
-
-                if (settled >= 4)
-                {
-                    _answer = total;
-
-                    return true;
-                }
-            }
-
-            last = term;
-
-            // Levin's, while its estimates still improve
-            if (levin)
-            {
-                sums.push_back(total);
-                weights.push_back(static_cast<Type>(sums.size()) * term);
-                terms.push_back(term);
-
-                const std::size_t place = sums.size() - 1;
-
-                // one partial sum: no estimate yet
-                if (place == 0)
-                {
-                    previous = total;
-
-                    continue;
-                }
-
-                const Type estimate = expr_levin_in(sums, weights);
-                bool       done     = !(std::fabs(estimate) <= largest);
-
-                if (!done)
-                {
-                    const Type change = std::fabs(estimate - previous);
-
-                    if (change <= least)
-                    {
-                        least  = change;
-                        best   = estimate;
-                        best_k = place;
-                    }
-
-                    previous = estimate;
-                    done     = ( (change <= Type(2.0) * epsilon *
-                                                std::fabs(estimate))  ||
-                                 (place >= best_k + 6)                ||
-                                 (place >= order) );
-                }
-
-                // the best estimate taken, where it settled and the terms
-                // shrink
-                if (done)
-                {
-                    const Type middle = std::fabs(terms[terms.size() / 2]);
-
-                    levin = false;
-
-                    if ( (terms.size() > 2)                  &&
-                         (std::fabs(terms.back()) < middle)  &&
-                         (least <= _tolerance * std::fabs(best)) )
-                    {
-                        _answer = best;
-
-                        return true;
-                    }
-                }
-            }
-        }
-
-        // the terms spent while Levin's still improved: its best, where
-        // it is taken as above
-        if ( (levin)                                   &&
-             (terms.size() > 2)                        &&
-             (std::fabs(terms.back()) <
-                  std::fabs(terms[terms.size() / 2]))  &&
-             (least <= _tolerance * std::fabs(best)) )
-        {
-            _answer = best;
-
-            return true;
-        }
-
-        _answer = sum.total();
-
-        return (within >= 4);
-    }
-
-    // 2.3
-    // expr_series_with
-    //   function: the sum of _f from the index _from on, as _options say, its
-    // tolerance 2^(-digits / 2) of the type where they give none, into
-    // _answer; false where it does not settle in its terms.
-    template<typename Type, typename Function>
-    bool
-    expr_series_with(
-        Function&                  _f,
-        dj_math_imax               _from,
-        const expr_series_options& _options,
-        Type&                      _answer
-    )
-    {
-        const std::size_t terms     = ( (_options.terms < 1)
-                                            ? 1
-                                            : _options.terms );
-        const Type        tolerance =
-            ( (_options.tolerance > 0.0L)
-                  ? static_cast<Type>(_options.tolerance)
-                  : std::pow(Type(2.0),
-                             -static_cast<Type>(
-                                 std::numeric_limits<Type>::digits) /
-                                 Type(2.0)) );
-
-        return expr_series_in(_f,
-                              _from,
-                              _options.method,
-                              terms,
-                              tolerance,
-                              _answer);
-    }
-
-
-//==============================================================================
-// 3.  LIMITS
-//==============================================================================
-
-    // 3.1
     // expr_limit_state
     //   enum: what one side of a limit came to: a finite value; an
     // infinity, the values growing without bound; values that settle on
@@ -437,7 +217,7 @@ NS_INTERNAL
         not_finite
     };
 
-    // 3.2
+    // 2.2
     // expr_limit_from
     //   function: the limit of _g(h) as h falls to 0 from _first, halving:
     // Neville's table of the values, extrapolated to 0 in h as Richardson's
@@ -575,7 +355,7 @@ NS_INTERNAL
         return expr_limit_state::unsettled;
     }
 
-    // 3.3
+    // 2.3
     // expr_limit_answer
     //   function: the limit the sides taken came to: a side whose value on
     // the way is not finite, or whose values settle on none, no_convergence;
@@ -658,7 +438,7 @@ NS_INTERNAL
                        who + "the limits from below and above differ"));
     }
 
-    // 3.4
+    // 2.4
     // expr_limit_with
     //   function: the limit of _f as _variable nears _point, as _options say,
     // an infinite point neared from the one side there is, in 1/x; or

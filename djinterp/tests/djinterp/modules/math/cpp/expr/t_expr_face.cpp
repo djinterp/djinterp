@@ -114,17 +114,22 @@
 *     type and compiled; their errors, at their places; Taylor polynomials
 *     written out; substitution, simplification and the derivative of them,
 *     and 2,000 random terms of nested ones;
+*   - step 27 (4c), its third part: pairs of doubles and their functions; a
+*     series to its type's last places in each type, by each method and in
+*     each working precision, and those with no sum refused; the sums known
+*     exactly; a call with no value as an error; compensated sums of many
+*     terms;
 *   - every stub of a later step: the answer its contract names until its
 *     step, the error not_yet with its message;
 *   - each entry's type, by static assertion.
 * Each later step of Phases 2 to 4 turns its stubs' checks into checks of
 * what it fills.
-*   Its text is in fourteen parts, t_expr_face_*.hpp beside it, included
+*   Its text is in fifteen parts, t_expr_face_*.hpp beside it, included
 * below in order (S438): the helpers, the types, parsing, the rewrites,
 * three of matrices, the handle, the derivative, the declarations, their
 * places, the numeric calculus, sums, series, limits and Taylor
-* polynomials, and the same as calls; this file holds the module's driver
-* and main.
+* polynomials, the same as calls, and a series' accuracy; this file holds
+* the module's driver and main.
 *   Build (from the repo root), at any level from C++98, with expression core
 * v2's C units, which the language's parser calls, compiled first as C99, as
 * scripts/ci/check_math_tests.sh builds them:
@@ -184,6 +189,10 @@
 #include "../../../../../../inc/djinterp/modules/math/cpp/expr/numeric_options.hpp"
 // expr_op, expr_signature
 #include "../../../../../../inc/djinterp/modules/math/cpp/expr/operator.hpp"
+// expr_pair, expr_work
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/pair.hpp"
+// expr_pair_fn
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/pair_function.hpp"
 // expr_parse
 #include "../../../../../../inc/djinterp/modules/math/cpp/expr/parse.hpp"
 // expr_partial_rule
@@ -196,6 +205,10 @@
 #include "../../../../../../inc/djinterp/modules/math/cpp/expr/render.hpp"
 // parts, rotate, rotmat, rotquat, slerp
 #include "../../../../../../inc/djinterp/modules/math/cpp/expr/rotation.hpp"
+// expr_series_exact
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/series_exact.hpp"
+// expr_series_solver
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/series_method.hpp"
 // expr_simplify
 #include "../../../../../../inc/djinterp/modules/math/cpp/expr/simplify.hpp"
 // expr_substitute
@@ -225,6 +238,7 @@
 #include "./t_expr_face_numeric.hpp"          // section 18
 #include "./t_expr_face_summation.hpp"        // section 19
 #include "./t_expr_face_calls.hpp"            // section 20
+#include "./t_expr_face_series.hpp"           // section 21
 
 
 // D_TESTS_MODULE_READ
@@ -373,6 +387,16 @@ namespace
         d_tests_calls_rewrites();
         d_tests_calls_random();
         d_tests_calls_types();
+#if D_INTERNAL_MATH_EXPR_PAIRS
+        d_tests_series_pairs();
+#endif  // D_INTERNAL_MATH_EXPR_PAIRS
+        d_tests_series_knobs();
+        d_tests_series_accuracy();
+        d_tests_series_methods();
+        d_tests_series_terms();
+        d_tests_series_exact();
+        d_tests_series_failures();
+        d_tests_series_compensated();
         d_tests_matrices();
         d_tests_parse_literals();
         d_tests_render_literals();

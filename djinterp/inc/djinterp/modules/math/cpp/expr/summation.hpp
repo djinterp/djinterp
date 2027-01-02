@@ -3,40 +3,44 @@
 *
 * Sums, products, infinite series, limits and Taylor polynomials of terms;
 * roadmap Phase 4's third item, 4c.
-*   A SUM OR PRODUCT binds an index variable to each integer from one bound
-* to the other, and adds or multiplies the term's values there, the term
-* compiled once for the type (program.hpp), as numeric.hpp's integrals are;
-* a sum's additions are compensated by default (summation_options.hpp). AN
-* INFINITE SERIES adds its terms from a bound on: by default Levin's
-* u-transformation of its partial sums, the estimate of least change taken,
-* beside a direct test that the tail the terms' ratio bounds is negligible;
-* where neither settles within the tolerance, or its terms do not shrink,
-* no_convergence. A LIMIT is found numerically: the term evaluated at steps
-* halving towards the point, from either side or both, and Richardson's
-* extrapolation of those values to the point; at an infinite point, in 1/x.
-* Values that grow without bound give an infinity; sides that differ, or
-* values that settle on none, no_convergence. A TAYLOR POLYNOMIAL is
-* symbolic: the term's derivatives (derivative.hpp) at the point, each over
-* its order's factorial, times the variable's distance from the point to
-* that power, simplified.
+*   A SUM OR PRODUCT binds an index variable to each integer from one bound to
+* the other, and adds or multiplies the term's values there, the term compiled
+* once for the type (program.hpp), as numeric.hpp's integrals are; a sum's
+* additions are compensated by default (summation_options.hpp). AN INFINITE
+* SERIES, from a bound on, is computed in pairs of doubles, whatever the type,
+* by the method its terms allow that is nearest (series_method.hpp), to the
+* type's last place where that can be; where its terms do not shrink, or none
+* is within the tolerance, no_convergence. A LIMIT is found numerically: the
+* term evaluated at steps halving towards the point, from either side or both,
+* and Richardson's extrapolation of those values to the point; at an infinite
+* point, in 1/x. Values that grow without bound give an infinity; sides that
+* differ, or values that settle on none, no_convergence. A TAYLOR POLYNOMIAL
+* is symbolic: the term's derivatives (derivative.hpp) at the point, each over
+* its order's factorial, times the variable's distance from the point to that
+* power, simplified.
 *   ITS NAME. Until chunk 48 this header was series.hpp, the name of the
 * compile-time language's calculus/series.hpp; it is named for what step 27
 * fills it with, sums and products and the series and limits made of them
 * (S400).
 *   AS CALLS of a text, sum(f, k, a, b) and the rest (binder.hpp), a fold
 * computes the first four itself (evaluate.hpp), by the same methods
-* (summation_method.hpp). A call of taylor is symbolic, and expr_expand
-* writes each one out as its polynomial, the innermost first, before a term
-* is folded, compiled, simplified or differentiated; its order is a whole
-* number the call gives, of D_CFG_MATH_EXPR_TAYLOR_ORDER at most.
+* (summation_method.hpp, series_method.hpp). A call of taylor is symbolic, and
+* expr_expand writes each one out as its polynomial, the innermost first,
+* before a term is folded, compiled, simplified or differentiated; its order
+* is a whole number the call gives, of D_CFG_MATH_EXPR_TAYLOR_ORDER at most.
 *   STEPS. Step 27 (4c), its first part, filled every entry, chunk 100; its
 * second part added expr_expand, and moved the methods to
-* summation_method.hpp, below the folds.
+* summation_method.hpp, below the folds; its third gave the series' its own
+* header and a working precision.
 *
 * HOW TO USE
 * ----------
 *   Reached through expr.hpp, whose handle has a member for each:
 *     m::parse("1 / k ^ 2").series<double>("k", 1)        // pi^2 / 6
+*     m::expr_series_report report;                       // its error
+*     m::parse("sin(k) / k").series<double>("k", 1, m::expr_bindings(),
+*                                           m::expr_series_options(),
+*                                           &report);     // (pi - 1) / 2
 *     m::parse("sin(x) / x").limit<double>("x", 0)        // 1
 *     m::parse("exp(x)").taylor("x", m::expr_number(m::value(0)), 4)
 *
@@ -44,8 +48,8 @@
 * -------
 *   The index's bounds, the limit's point and the Taylor order are
 * arguments; the rest are summation_options.hpp's: a sum's summation, a
-* series' method, most terms and tolerance, and a limit's side, first step
-* and tolerance.
+* series' method, most terms, tolerance and working precision, and a limit's
+* side, first step and tolerance.
 *
 * CONFIGURATION
 * -------------
@@ -115,6 +119,7 @@ TABLE OF CONTENTS
 #include "./expr_common.hpp"              // expr_result, expr_floating
 #include "./numeric.hpp"                  // expr_numeric_function_of
 #include "./operator.hpp"                 // expr_op, expr_op_kind
+#include "./program.hpp"                  // expr_bound_in
 #include "./simplify.hpp"                 // expr_simplify
 #include "./substitute.hpp"               // expr_substitute
 #include "./summation_method.hpp"         // expr_compensated, ...
@@ -270,12 +275,17 @@ expr_product(
  *                       passed over.
  * @param[in] _from      the first value of the index.
  * @param[in] _bindings  the values of the term's other variables.
- * @param[in] _options   the method, Levin's by default; the most terms;
- *                       and the relative tolerance, 0 for 2^(-digits / 2).
+ * @param[in] _options   the method, each the terms allow by default; the
+ *                       most terms added; the relative tolerance, 0 for
+ *                       2^(-digits / 2), and what it is relative to; and the
+ *                       precision it works in, pairs of doubles by default.
+ * @param[out] _report   where not null, the sum's error's estimate, the
+ *                       terms read, and the method and precision that gave
+ *                       it.
  * @return the series' sum, a NaN or an infinity where a term is one; or
- *         no_convergence where it does not settle within the tolerance in
- *         the terms, or the compiled term's error, or unbound_variable for
- *         another variable no binding gives.
+ *         no_convergence where no method gives one within the tolerance, or
+ *         the compiled term's error, or unbound_variable for another
+ *         variable no binding gives.
  */
 template<typename Type>
 D_NODISCARD expr_result<Type>
@@ -284,43 +294,56 @@ expr_series(
     const std::string&         _index,
     dj_math_imax               _from,
     const expr_bindings&       _bindings = expr_bindings(),
-    const expr_series_options& _options  = expr_series_options()
+    const expr_series_options& _options  = expr_series_options(),
+    expr_series_report*        _report   = D_NULLPTR
 )
 {
     D_STATIC_ASSERT(internal::expr_floating<Type>::value,
                     "expr_series<Type>: Type is float, double or long "
                     "double.");
 
-    expr_result<internal::expr_numeric_function<Type> > made =
-        internal::expr_numeric_function_of<Type>(_term,
-                                                 _index,
-                                                 _bindings);
-
-    // the term's error, or an unbound variable's
-    if (made.is_err())
+    // a term made by default
+    if (_term.empty())
     {
-        return err<Type, expr_error>(made.error());
+        return err<Type, expr_error>(internal::expr_no_term());
     }
 
-    internal::expr_numeric_function<Type> f      = made.value();
-    Type                                  answer = Type(0.0);
+    expr_bound                  bound;
+    expr_context                context;
+    internal::expr_program_note note;
+
+    bound.binding   = expr_binding::series;
+    bound.body      = _term;
+    bound.variable  = _index;
+    bound.bounds.push_back(expr_number(value(_from)));
+    context.series   = _options;
+    context.failures = expr_failure::value;
+
+    const expr_result<Type> found = internal::expr_bound_in<Type>(
+        ok<expr_bound, expr_error>(bound), _bindings, context, &note);
+
+    if (_report != D_NULLPTR)
+    {
+        *_report = note.report;
+    }
+
+    // the term's error, or an unbound variable's
+    if (found.is_err())
+    {
+        return found;
+    }
 
     // the sum did not settle in its terms
-    if (!internal::expr_series_with(f,
-                                    _from,
-                                    _options,
-                                    answer))
+    if (!note.settled)
     {
         return err<Type, expr_error>(
             expr_error(expr_status::no_convergence,
                        expr_no_offset,
-                       "expr_series<Type>: the series did not converge "
-                       "in " + std::to_string(
-                           (_options.terms < 1) ? 1 : _options.terms) +
-                           " terms"));
+                       "expr_series<Type>: the series has no sum within the "
+                       "tolerance"));
     }
 
-    return ok<Type, expr_error>(answer);
+    return found;
 }
 
 

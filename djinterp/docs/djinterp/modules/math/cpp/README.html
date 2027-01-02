@@ -572,7 +572,7 @@ level, constant expressions from C++14 (chunk 46, S336); made from a
 </tr>
 <tr class="even">
 <td><code>expr/</code></td>
-<td>34</td>
+<td>38</td>
 <td>C++11, empty below</td>
 <td>the run-time expression language (chunks 28 to 36 and 39 to 48):
 every header of Phases 2 to 4 in place, its types whole; numbers,
@@ -660,7 +660,12 @@ options <code>summation_options.hpp</code>'s and the handle's
 part, S711 to S720); the same as calls in a text,
 <code>sum(f, k, a, b)</code> and the rest, each binding a variable of
 its own, <code>binder.hpp</code>, with <code>inf</code> a constant
-(chunk 102, step 27's second part, S728 to S739); the rest stubs</td>
+(chunk 102, step 27's second part, S728 to S739); a series summed to its
+type's last place, by five methods, <code>series_method.hpp</code>, in
+pairs of doubles, <code>pair.hpp</code> and
+<code>pair_function.hpp</code>, and exactly where its sum is a rational
+number the language finds, <code>series_exact.hpp</code> (chunk 103,
+S741 to S751); the rest stubs</td>
 </tr>
 </tbody>
 </table>
@@ -988,18 +993,18 @@ includes every header but <code>reify.hpp</code>).</li>
 <code>quaternion_kind.hpp</code> and <code>matrix_kind.hpp</code>, with
 <code>matrix_function.hpp</code> and <code>rotation.hpp</code>, and
 Phase 4's <code>numeric.hpp</code>, <code>summation.hpp</code>, with
-<code>summation_method.hpp</code>, and <code>antiderivative.hpp</code>
-stand beside them, and <code>reify.hpp</code>, which makes a
-compile-time expression a term (step 32), <code>math.hpp</code>
-including it so that the language needs no compile-time core;
-<code>expr_common.hpp</code>'s banner maps them all. Chunk 48 renamed
-the four whose names another math header had (<code>complex.hpp</code>,
-<code>quaternion.hpp</code>, <code>matrix.hpp</code>,
-<code>series.hpp</code>) and split the two largest,
-<code>function.hpp</code> into the tables, the arithmetic and the logic
-and <code>matrix.hpp</code> into the kind and its functions (S400,
-S401); the steps below name each header as it is now. A step that can
-fail returns <code>expr_result&lt;T&gt;</code>, which is
+<code>summation_method.hpp</code>, <code>series_method.hpp</code> and
+<code>series_exact.hpp</code>, and <code>antiderivative.hpp</code> stand
+beside them, and <code>reify.hpp</code>, which makes a compile-time
+expression a term (step 32), <code>math.hpp</code> including it so that
+the language needs no compile-time core; <code>expr_common.hpp</code>'s
+banner maps them all. Chunk 48 renamed the four whose names another math
+header had (<code>complex.hpp</code>, <code>quaternion.hpp</code>,
+<code>matrix.hpp</code>, <code>series.hpp</code>) and split the two
+largest, <code>function.hpp</code> into the tables, the arithmetic and
+the logic and <code>matrix.hpp</code> into the kind and its functions
+(S400, S401); the steps below name each header as it is now. A step that
+can fail returns <code>expr_result&lt;T&gt;</code>, which is
 <code>result&lt;T, expr_error&gt;</code>; the handle holds a term or an
 error, and passes an error through every member chained after it. Step
 13 (chunk 28) made every header: its types are whole, and each entry is
@@ -2770,6 +2775,31 @@ every finite sum and product has a derivative (S737). The face test
 gains section 20 (S739). Next are a series' accuracy, chunk 103, then
 symbolic limits and either kind of Taylor coefficient, chunk 104, as the
 owner ruled on 2026.12.22 (S740).</p>
+<p><strong>A series' accuracy.</strong> Chunk 103 (S741 to S752), as the
+owner's note on S712 asked. An infinite series is computed in pairs of
+doubles, 106 bits, whatever its type, and rounded once (S741), by the
+methods its terms allow, until one is good to the type's last place
+(S742):</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>m<span class="op">::</span>expr_series_report report<span class="op">;</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>m<span class="op">::</span>parse<span class="op">(</span><span class="st">&quot;sin(k) / k&quot;</span><span class="op">).</span>series<span class="op">&lt;</span><span class="dt">double</span><span class="op">&gt;(</span><span class="st">&quot;k&quot;</span><span class="op">,</span> <span class="dv">1</span><span class="op">,</span> m<span class="op">::</span>expr_bindings<span class="op">(),</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>                                      m<span class="op">::</span>expr_series_options<span class="op">(),</span> <span class="op">&amp;</span>report<span class="op">);</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>                                    <span class="co">// (pi - 1) / 2; report.error 5e-23</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>m<span class="op">::</span>parse<span class="op">(</span><span class="st">&quot;series(1 / (k * log(k) ^ 2), k, 2)&quot;</span><span class="op">).</span>eval<span class="op">&lt;</span><span class="dt">double</span><span class="op">&gt;();</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>                                    <span class="co">// 2.109742801236892</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>m<span class="op">::</span>parse<span class="op">(</span><span class="st">&quot;series(1 / k, k, 1)&quot;</span><span class="op">).</span>eval<span class="op">&lt;</span><span class="dt">double</span><span class="op">&gt;();</span>          <span class="co">// a NaN: no sum</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>m<span class="op">::</span>parse<span class="op">(</span><span class="st">&quot;series(1 / (k * (k + 1)), k, 1)&quot;</span><span class="op">).</span>eval<span class="op">();</span>      <span class="co">// 1, exactly</span></span></code></pre></div>
+<p>23 series are within one epsilon in float and double, and eight in
+long double (S743), and 15 that have no sum are refused (S744). The
+options say the method, the working precision and what the tolerance is
+relative to (S745). A series whose sum is a rational number the language
+finds is that number, as a value and simplified (S746). A call with no
+value may be an error instead of a NaN (S748), and a compensated sum of
+many terms keeps its last place (S749). A 32-bit x87, whose double is
+not a double, computes a series in long double, to fewer places. The
+face test gains section 21 (S751). Next is chunk 104, symbolic limits
+and either kind of Taylor coefficient; then a node for such a call in
+the parser's shared core, as the owner ruled on S729 (S752).</p>
 <p><strong>Decimal text.</strong> <code>decimal.h</code> reads a decimal
 number of any length as the nearest <code>float</code>,
 <code>double</code> or <code>long double</code>, ties to even, whatever
@@ -2912,8 +2942,10 @@ inc/djinterp/modules/math/cpp/          the C++ faces
                        substitute, simplify, derivative, numeric (its
                        options in numeric_options), summation (its
                        options in summation_options, its methods in
-                       summation_method), binder, the calls that
-                       bind a variable,
+                       summation_method and series_method, and
+                       series_exact), binder, the calls that bind a
+                       variable, pair and pair_function, pairs of
+                       doubles,
                        antiderivative; function_table, the
                        function and constant tables; arithmetic, the
                        functions&#39; evaluators and ^ and mod; logic, the
@@ -3041,18 +3073,18 @@ hardest case the C core supports.</p>
 <h2 id="5-building-and-checking">5. Building and checking</h2>
 <p>Everything was verified on Ubuntu 24.04 with GCC 13.3 and Clang 18.1,
 plus the 32-bit libraries. From the repository root:</p>
-<div class="sourceCode" id="cb4"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> scripts/ci/check_math_tests.sh               <span class="co"># the tests, smoke tier</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> scripts/ci/check_math_tests.sh full          <span class="co"># the tests, full matrix</span></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> scripts/ci/check_math_tests.sh full t_decomp <span class="co"># one test, every build</span></span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> scripts/ci/check_math_tests.sh fused         <span class="co"># as compilers that fuse</span></span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> scripts/gen_c_math_float.py <span class="at">--check</span>       <span class="co"># generated headers in step</span></span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> scripts/ci/ladder.py <span class="at">--known</span> scripts/ci/ladder_known.txt <span class="dt">\</span></span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    inc/djinterp/modules/math/c inc/djinterp/modules/math/cpp</span>
-<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>                                                  <span class="co"># the ladders, the module</span></span>
-<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> scripts/ci/check_style.py <span class="at">--known</span> scripts/ci/style_known.txt <span class="dt">\</span></span>
-<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>    inc/djinterp/modules/math/c inc/djinterp/modules/math/cpp</span>
-<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>                                                  <span class="co"># the guides&#39; rules</span></span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> scripts/ci/check_math_tests.sh               <span class="co"># the tests, smoke tier</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> scripts/ci/check_math_tests.sh full          <span class="co"># the tests, full matrix</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> scripts/ci/check_math_tests.sh full t_decomp <span class="co"># one test, every build</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> scripts/ci/check_math_tests.sh fused         <span class="co"># as compilers that fuse</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> scripts/gen_c_math_float.py <span class="at">--check</span>       <span class="co"># generated headers in step</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> scripts/ci/ladder.py <span class="at">--known</span> scripts/ci/ladder_known.txt <span class="dt">\</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>    inc/djinterp/modules/math/c inc/djinterp/modules/math/cpp</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>                                                  <span class="co"># the ladders, the module</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> scripts/ci/check_style.py <span class="at">--known</span> scripts/ci/style_known.txt <span class="dt">\</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>    inc/djinterp/modules/math/c inc/djinterp/modules/math/cpp</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>                                                  <span class="co"># the guides&#39; rules</span></span></code></pre></div>
 <p><code>scripts/ci/check_math_tests.sh</code> finds every C harness
 (<code>tests/djinterp/modules/math/c/t_*.c</code>) and every face test
 (<code>tests/djinterp/modules/math/cpp/**/t_*_face.cpp</code>) on each
@@ -3146,10 +3178,10 @@ unit whose build may differ, and stops where it is not 0 (S419).</p>
 <li><p><strong>WSL 2 with Ubuntu 24.04</strong> runs all of the above
 unchanged. This is the recommended route because it is the environment
 everything was measured in:</p>
-<div class="sourceCode" id="cb5"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt-get update</span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt-get install <span class="at">-y</span> build-essential clang python3 git <span class="dt">\</span></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    gcc-multilib g++-multilib lib32stdc++-13-dev libc6-dev-i386 libssl-dev</span></code></pre></div>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt-get update</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt-get install <span class="at">-y</span> build-essential clang python3 git <span class="dt">\</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    gcc-multilib g++-multilib lib32stdc++-13-dev libc6-dev-i386 libssl-dev</span></code></pre></div>
 <p>Clone into the Linux file system (<code>~/</code>), not
 <code>/mnt/c</code>. File access across the boundary is many times
 slower. Then run <code>scripts/ci/check_math_tests.sh</code> from the

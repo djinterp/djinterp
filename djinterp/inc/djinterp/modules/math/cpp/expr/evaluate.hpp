@@ -155,13 +155,16 @@
 * the same body and bounds, the context's options its options; a complex
 * type's series and limit are those of its parts. As a value a finite sum or
 * product folds its body at each index, exact where each term is, of any kind
-* + or * takes, a product's factors in their order; and a series or a limit,
-* or a sum to inf, is a long double, or a complex number of them. The body's
+* + or * takes, a product's factors in their order; a series, or a sum to
+* inf, whose sum is a rational number series_exact.hpp knows is exact; and any
+* other, or a limit, is a long double, or a complex number of them. The body's
 * error comes first, even where no index reaches it, then the bounds'. One
 * that has no value - a series or a limit that does not converge, a bound of
 * a sum that is no whole number, more terms than the context's most_terms -
 * is a NaN in a type and a domain error as a value, as arithmetic's errors
-* are, so that a branch of piecewise not taken may hold one. A call of taylor
+* are, so that a branch of piecewise not taken may hold one; or, where the
+* context's failures asks for it, the fold's error. A series is computed in
+* pairs of doubles, whatever the type (series_method.hpp). A call of taylor
 * is not_expanded: expr_expand writes it out first (summation.hpp), as every
 * member of the handle does.
 *   STEPS. Step 14 (2b) filled both folds for numbers, variables and the
@@ -190,8 +193,9 @@
 * -------
 *   The bindings give the variables' values, and an expr_context whether
 * results stay real (real_results, off by default) and how the calls that
-* bind compute: sums, series and limits, summation_options.hpp's, and
-* most_terms, the most a finite sum or product reads, 0 for any number.
+* bind compute: sums, series and limits, summation_options.hpp's;
+* most_terms, the most a finite sum or product reads, 0 for any number; and
+* failures, whether one that has no value gives one or an error.
 *
 * CONFIGURATION
 * -------------
@@ -235,10 +239,12 @@ TABLE OF CONTENTS
          6.  expr_value_application
     5.  The calls that bind
          1.  expr_bound_in
+             expr_call_error
          2.  expr_index_value
          3.  expr_running_value
          4.  expr_no_value
-         5.  expr_bound_value
+         5.  expr_series_exact
+         6.  expr_bound_value
 3.  THE FOLDS
     ---------
     1.  In a floating-point type
@@ -665,6 +671,32 @@ NS_INTERNAL
         return _constant.as_long_double;
     }
 
+#if D_INTERNAL_MATH_EXPR_PAIRS
+    // in pairs: a literal by its digits, where it is a plain decimal number
+    template<>
+    inline expr_pair
+    expr_number_in<expr_pair>(
+        const expr_atom& _atom
+    )
+    {
+        expr_pair read;
+
+        return ( ( (!_atom.text.empty()) &&
+                   (expr_pair_of_text(read, _atom.text)) )
+                     ? read
+                     : expr_value_in<expr_pair>(_atom.number) );
+    }
+
+    template<>
+    inline expr_pair
+    expr_constant_in<expr_pair>(
+        const expr_named_constant& _constant
+    )
+    {
+        return _constant.as_pair;
+    }
+#endif  // D_INTERNAL_MATH_EXPR_PAIRS
+
     // 2.2.2
     // The operators and the calls
     //   an operator of steps 14 to 16 applied to its operands in Type; and a
@@ -757,6 +789,17 @@ NS_INTERNAL
     {
         return _function.evaluate_long_double;
     }
+
+#if D_INTERNAL_MATH_EXPR_PAIRS
+    template<>
+    inline expr_evaluator<expr_pair>
+    expr_evaluator_in<expr_pair>(
+        const expr_function& _function
+    )
+    {
+        return _function.evaluate_pair;
+    }
+#endif  // D_INTERNAL_MATH_EXPR_PAIRS
 
 NS_END  // internal
 
@@ -1513,18 +1556,39 @@ NS_END  // internal
 //------------------------------------------------------------------------------
 NS_INTERNAL
 
+    struct expr_program_note;
+
     // 2.5.1
-    // expr_bound_in
-    //   function: a binding call's value in Type (binder.hpp), its body
+    // expr_bound_in, expr_call_error
+    //   functions: a binding call's value in Type (binder.hpp), its body
     // compiled and run at each index or point: program.hpp's, which this
-    // header includes at its end, as each reads the other.
+    // header includes at its end, as each reads the other; and the error of a
+    // call that has no value, of _status, _what said of it.
     template<typename Type>
     typename expr_typed<Type>::carried
     expr_bound_in(
         const expr_result<expr_bound>& _bound,
         const expr_bindings&           _bindings,
-        const expr_context&            _context
+        const expr_context&            _context,
+        expr_program_note*             _note = D_NULLPTR
     );
+
+    inline expr_error
+    expr_call_error(
+        expr_binding       _binding,
+        const std::string& _variable,
+        expr_status        _status,
+        const std::string& _what
+    )
+    {
+        static const char* const names[] = { "", "sum", "product", "series",
+                                             "limit", "taylor" };
+
+        return expr_error(_status,
+                          expr_no_offset,
+                          std::string(names[static_cast<int>(_binding)]) +
+                              " over " + _variable + ": " + _what);
+    }
 
     // 2.5.2
     // expr_index_value
@@ -1545,10 +1609,11 @@ NS_INTERNAL
 
     // 2.5.3
     // expr_running_value
-    //   struct: a sum of values as it runs: exact while its terms are, and
-    // of any kind + takes, a matrix or a quaternion among them; and where
+    //   struct: a sum of values as it runs: exact while its terms are, and of
+    // any kind + takes, a matrix or a quaternion among them; and where
     // compensated is set, each addition of two real numbers not both exact
-    // keeps its rounding error apart, as expr_compensated does.
+    // keeps its rounding error, the sum and its error two numbers, as
+    // expr_compensated's are.
     struct expr_running_value
     {
         value sum;
@@ -1579,12 +1644,12 @@ NS_INTERNAL
                 return;
             }
 
-            const value next = sum + _term;
+            value       next = sum + _term;
             long double a    = 0.0L;
             long double b    = 0.0L;
             long double c    = 0.0L;
 
-            // the error of an inexact addition, as Neumaier keeps it
+            // the error of an inexact addition, and what it adds to the sum
             if ( (compensated)                      &&
                  (!next.is_exact())                 &&
                  (expr_complex_real_number(sum))    &&
@@ -1595,9 +1660,14 @@ NS_INTERNAL
                  (std::fabs(c) <=
                       std::numeric_limits<long double>::max()) )
             {
-                error = error + ( (std::fabs(a) >= std::fabs(b))
-                                      ? (sum - next) + _term
-                                      : (_term - next) + sum );
+                const value lost = error +
+                                   ( (std::fabs(a) >= std::fabs(b))
+                                         ? (sum - next) + _term
+                                         : (_term - next) + sum );
+                const value both = next + lost;
+
+                error = lost - (both - next);
+                next  = both;
             }
 
             sum = next;
@@ -1626,15 +1696,29 @@ NS_INTERNAL
     }
 
     // 2.5.5
+    // expr_series_exact
+    //   function: whether an infinite series' sum is a rational number, and
+    // if so it: series_exact.hpp's, which this header includes at its end.
+    inline bool
+    expr_series_exact(
+        const expr_term&     _body,
+        const std::string&   _index,
+        dj_math_imax         _from,
+        const expr_bindings& _bindings,
+        value&               _out
+    );
+
+    // 2.5.6
     // expr_bound_value
-    //   function: a binding call as a value, its other variables
-    // _bindings': a sum or a product of its body's values, folded at each
-    // index, exact where they are; a series or a limit, or a sum to
-    // infinity, in long double, as a function's value of exact arguments
-    // is, or its complex number. The body's error first, as an expr_error,
-    // found by one fold of it at 0; then the bounds'. A domain error where a
-    // bound is no whole number, a sum has more terms than _context allows,
-    // or a series or a limit does not converge.
+    //   function: a binding call as a value, its other variables _bindings': a
+    // sum or a product of its body's values, folded at each index, exact where
+    // they are; a series, or a sum to infinity, exact where series_exact.hpp
+    // knows its sum and _context asks for it; and any other, or a limit, in
+    // long double, as a function's value of exact arguments is, or its complex
+    // number. The body's error first, as an expr_error, found by one fold of
+    // it at 0; then the bounds'. A domain error, or where _context asks for it
+    // an expr_error, where a bound is no whole number, a sum has more terms
+    // than _context allows, or a series or a limit does not converge.
     inline expr_result<value>
     expr_bound_value(
         const expr_result<expr_bound>& _bound,
@@ -1959,97 +2043,139 @@ expr_evaluate(
 
 NS_INTERNAL
 
-    // expr_bound_value
-    //   function: 2.5.5's, defined once the fold it calls is.
+    // expr_failed_value
+    //   function: a binding call as a value that has none: a domain error, or
+    // where _context asks for it the call's error.
     inline expr_result<value>
-    expr_bound_value(
+    expr_failed_value(
+        const expr_bound&   _bound,
+        const expr_context& _context,
+        expr_status         _status,
+        const std::string&  _what
+    )
+    {
+        return ( (_context.failures == expr_failure::error)
+                     ? err<value, expr_error>(
+                           expr_call_error(_bound.binding,
+                                           _bound.variable,
+                                           _status,
+                                           _what))
+                     : ok<value, expr_error>(expr_no_value()) );
+    }
+
+    // expr_exact_series_value
+    //   function: whether _bound is a series, or a sum to infinity, whose
+    // first index is a whole number and whose sum series_exact.hpp knows,
+    // written to _out.
+    inline bool
+    expr_exact_series_value(
+        const expr_result<expr_bound>& _bound,
+        const expr_bindings&           _bindings,
+        const expr_context&            _context,
+        value&                         _out
+    )
+    {
+        dj_math_imax first = 0;
+
+        if ( (_bound.is_err())                                 ||
+             ( (_bound.value().binding != expr_binding::sum) &&
+               (_bound.value().binding != expr_binding::series) ) )
+        {
+            return false;
+        }
+
+        const expr_bound&        bound = _bound.value();
+        const expr_result<value> from  = expr_evaluate(bound.bounds[0],
+                                                       _bindings,
+                                                       _context);
+
+        return ( (from.is_ok())                           &&
+                 (expr_index_value(from.value(), first))  &&
+                 (expr_series_exact(bound.body,
+                                    bound.variable,
+                                    first,
+                                    _bindings,
+                                    _out)) );
+    }
+
+    // expr_infinite_value
+    //   function: a series or a limit, or a sum to infinity, as a value: a
+    // series' rational sum, where _context asks for it and it is known; and
+    // otherwise a long double, or a complex number of them, computed there.
+    inline expr_result<value>
+    expr_infinite_value(
         const expr_result<expr_bound>& _bound,
         const expr_bindings&           _bindings,
         const expr_context&            _context
     )
     {
-        const bool folded =
-            ( (_bound.is_ok()) &&
-              ( (_bound.value().binding == expr_binding::sum) ||
-                (_bound.value().binding == expr_binding::product) ) );
-        value      at[2];
+        typedef math::complex<long double> number;
 
-        // a sum's or a product's body and bounds: their errors
-        if (folded)
+        value exact;
+
+        if ( (_context.series.exact) &&
+             (expr_exact_series_value(_bound, _bindings, _context, exact)) )
         {
-            const expr_bound& bound  = _bound.value();
-            expr_bindings     inside = _bindings;
-
-            inside.at(bound.variable, value(0));
-
-            const expr_result<value> body = expr_evaluate(bound.body,
-                                                          inside,
-                                                          _context);
-
-            if (body.is_err())
-            {
-                return body;
-            }
-
-            for (std::size_t i = 0; i < 2; ++i)
-            {
-                const expr_result<value> found =
-                    expr_evaluate(bound.bounds[i], _bindings, _context);
-
-                if (found.is_err())
-                {
-                    return found;
-                }
-
-                at[i] = found.value();
-            }
+            return ok<value, expr_error>(exact);
         }
 
-        long double end = 0.0L;
+        const typename expr_typed<number>::carried found =
+            expr_bound_in<number>(_bound, _bindings, _context);
 
-        // a series or a limit, or a sum to infinity: in long double
-        if ( (!folded)                                          ||
-             ( (_bound.value().binding == expr_binding::sum)  &&
-               (at[1].to(end))                                &&
-               (std::isinf(end))                              &&
-               (end > 0.0L) ) )
+        if (found.is_err())
         {
-            typedef math::complex<long double> number;
-
-            const typename expr_typed<number>::carried found =
-                expr_bound_in<number>(_bound, _bindings, _context);
-
-            if (found.is_err())
-            {
-                return err<value, expr_error>(found.error());
-            }
-
-            const number z = found.value().z;
-
-            return ok<value, expr_error>(
-                (expr_is_nan_of(z))
-                    ? expr_no_value()
-                    : ( (found.value().real) ? value(z.real())
-                                             : expr_complex_of(z) ));
+            return err<value, expr_error>(found.error());
         }
 
-        const expr_bound& bound  = _bound.value();
-        const bool        sums   = (bound.binding == expr_binding::sum);
-        dj_math_imax      first  = 0;
-        dj_math_imax      last   = 0;
-        expr_bindings     inside = _bindings;
-        value             product(1);
+        const number z = found.value().z;
+
+        return ok<value, expr_error>(
+            (expr_is_nan_of(z))
+                ? expr_no_value()
+                : ( (found.value().real) ? value(z.real())
+                                         : expr_complex_of(z) ));
+    }
+
+    // expr_finite_value
+    //   function: a sum or a product, _bound, as a value, its bounds'
+    // values _at: its body folded at each index.
+    inline expr_result<value>
+    expr_finite_value(
+        const expr_bound&    _bound,
+        const value*         _at,
+        const expr_bindings& _bindings,
+        const expr_context&  _context
+    )
+    {
+        const bool    sums   = (_bound.binding == expr_binding::sum);
+        dj_math_imax  first  = 0;
+        dj_math_imax  last   = 0;
+        expr_bindings inside = _bindings;
+        value         product(1);
 
         // a bound that is no index, or too many terms
-        if ( (!expr_index_value(at[0], first))  ||
-             (!expr_index_value(at[1], last))   ||
-             ( (_context.most_terms != 0)  &&
-               (last >= first)             &&
-               (static_cast<dj_math_umax>(last) -
-                    static_cast<dj_math_umax>(first) >=
-                    _context.most_terms) ) )
+        if ( (!expr_index_value(_at[0], first)) ||
+             (!expr_index_value(_at[1], last)) )
         {
-            return ok<value, expr_error>(expr_no_value());
+            return expr_failed_value(_bound,
+                                     _context,
+                                     expr_status::bad_bound,
+                                     "a bound that is no whole number");
+        }
+
+        if ( (_context.most_terms != 0)  &&
+             (last >= first)             &&
+             (static_cast<dj_math_umax>(last) -
+                  static_cast<dj_math_umax>(first) >=
+                  _context.most_terms) )
+        {
+            return expr_failed_value(_bound,
+                                     _context,
+                                     expr_status::too_many_terms,
+                                     "more than " +
+                                         std::to_string(
+                                             _context.most_terms) +
+                                         " terms");
         }
 
         expr_running_value sum(_context.sums.summation ==
@@ -2058,9 +2184,9 @@ NS_INTERNAL
         // each index, the last checked before it is passed
         for (dj_math_imax k = first; first <= last; ++k)
         {
-            inside.at(bound.variable, value(k));
+            inside.at(_bound.variable, value(k));
 
-            const expr_result<value> found = expr_evaluate(bound.body,
+            const expr_result<value> found = expr_evaluate(_bound.body,
                                                            inside,
                                                            _context);
 
@@ -2089,13 +2215,78 @@ NS_INTERNAL
                                              : product );
     }
 
+    // expr_bound_value
+    //   function: 2.5.6's, defined once the fold it calls is.
+    inline expr_result<value>
+    expr_bound_value(
+        const expr_result<expr_bound>& _bound,
+        const expr_bindings&           _bindings,
+        const expr_context&            _context
+    )
+    {
+        // a call that binds badly, a series or a limit
+        if ( (_bound.is_err())  ||
+             ( (_bound.value().binding != expr_binding::sum) &&
+               (_bound.value().binding != expr_binding::product) ) )
+        {
+            return expr_infinite_value(_bound, _bindings, _context);
+        }
+
+        const expr_bound& bound  = _bound.value();
+        expr_bindings     inside = _bindings;
+        expr_context      quiet  = _context;
+        value             at[2];
+        long double       end    = 0.0L;
+
+        // the body's error, at 0, which may be no index of its: no call's
+        // failure is one
+        inside.at(bound.variable, value(0));
+        quiet.failures = expr_failure::value;
+
+        const expr_result<value> body = expr_evaluate(bound.body,
+                                                      inside,
+                                                      quiet);
+
+        if (body.is_err())
+        {
+            return body;
+        }
+
+        // the bounds'
+        for (std::size_t i = 0; i < 2; ++i)
+        {
+            const expr_result<value> found = expr_evaluate(bound.bounds[i],
+                                                           _bindings,
+                                                           _context);
+
+            if (found.is_err())
+            {
+                return found;
+            }
+
+            at[i] = found.value();
+        }
+
+        // a sum to infinity
+        if ( (bound.binding == expr_binding::sum)  &&
+             (at[1].to(end))                       &&
+             (std::isinf(end))                     &&
+             (end > 0.0L) )
+        {
+            return expr_infinite_value(_bound, _bindings, _context);
+        }
+
+        return expr_finite_value(bound, at, _bindings, _context);
+    }
+
 NS_END  // internal
 
 NS_END  // math
 NS_END  // djinterp
 
 // djinterp
-#include "./program.hpp"  // expr_bound_in, which reads this header whole
+#include "./program.hpp"       // expr_bound_in, and
+#include "./series_exact.hpp"  // expr_series_exact, which read this whole
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 
