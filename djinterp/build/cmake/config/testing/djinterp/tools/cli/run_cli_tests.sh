@@ -59,7 +59,7 @@
 # path:      /build/cmake/config/testing/djinterp/tools/cli/run_cli_tests.sh
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-#                                                            revised: 2026.12.27
+#                                                            revised: 2027.01.01
 #*******************************************************************************
 set -uo pipefail
 export LC_ALL=C
@@ -510,9 +510,22 @@ run_sweep()
     run_binary "${binary}" "${out}"
 }
 
+# strict_has_int64
+#   Whether strict ISO C++98 has a 64-bit integer for the target, which
+# DTest's C face counts in: only where the platform's int64_t is `long`.
+# Where it is `long long` - on Windows, on macOS and on a 32-bit target -
+# strict C++98 has no such type, and re_std leaves int64_t out.
+strict_has_int64()
+{
+    printf '%s\n' '#include <stdint.h>' \
+        'long* same(int64_t* _value) { return _value; }' |
+        "${CXX}" -std=c++98 "${CXX_COMMON[@]}" -x c++ -fsyntax-only - \
+            >/dev/null 2>&1
+}
+
 # run_cxx_suites <level> <out directory> [-fno-exceptions]
-#   Builds the C++ suite at one C++ level - the C++98 floor in strict ISO
-# - and runs it, as run_suites does.
+#   Builds the C++ suite at one C++ level - the C++98 floor in strict ISO,
+# where that has a 64-bit integer - and runs it, as run_suites does.
 run_cxx_suites()
 {
     local level="$1" out="$2" flag="" binary="" tag=""
@@ -535,7 +548,7 @@ run_cxx_suites()
         return 2
     fi
 
-    if [[ "${level}" == "c++98" ]]; then
+    if [[ "${level}" == "c++98" && "${strict_98}" -eq 1 ]]; then
         strict=( "${STRICT_ISO[@]}" )
     fi
 
@@ -622,8 +635,14 @@ if [[ "${cxx_found}" -eq 0 ]]; then
 else
     echo "  $("${CXX}" --version | head -n 1)"
 
+    strict_98=1
     lowest=""
     highest=""
+
+    if [[ -n "$(std_flag "${CXX}" "c++98")" ]] && ! strict_has_int64; then
+        strict_98=0
+        echo "  c++98 is not in strict ISO, which has no 64-bit integer here"
+    fi
 
     for level in ${CXX_LEVELS}; do
         if [[ -n "$(std_flag "${CXX}" "${level}")" ]]; then
