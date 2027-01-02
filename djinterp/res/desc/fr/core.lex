@@ -69,10 +69,11 @@ pronoun ceci 3.sg sense=this
 pronoun cela 3.sg sense=that
 pronoun ça 3.sg sense=that
 pronoun "quelque chose" 3.sg sense=something
-pronoun rien 3.sg sense=nothing
+pronoun "quelque chose" 3.sg sense=anything say
 pronoun quelqu'un 3.sg person sense=someone
-pronoun personne 3.sg person sense="no one"
+pronoun quelqu'un 3.sg person sense=anyone say
 pronoun "tout le monde" 3.sg person sense=everyone
+pronoun tout 3.sg sense=everything say
 
 # ---- question words
 wh que el=qu' sense=what

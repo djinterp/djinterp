@@ -3875,6 +3875,101 @@ static const char* const dj_internal_tests_desc_fr_when_read[] =
     NULL
 };
 
+// dj_internal_tests_desc_fr_counts_written
+//   constant: quantities, none and all, what one has, and numbers (DS222 A).
+static const char* const dj_internal_tests_desc_fr_counts_written[] =
+{
+    "most of the numbers are 5",      "La plupart des nombres sont 5.",
+    "both files are open",            "Les deux fichiers sont ouverts.",
+    "either file is open",            "L'un ou l'autre fichier est ouvert.",
+    "neither file is open",           "Aucun des deux fichiers n'est ouvert.",
+    "none of the numbers is 5",       "Aucun des nombres n'est 5.",
+    "each of them is empty",          "Chacun d'entre eux est vide.",
+    "few numbers are on the stack",   "Peu de nombres sont sur la pile.",
+    "much memory is free",            "Beaucoup de mémoire est libre.",
+    "some user opens the file",       "Quelque utilisateur ouvre le fichier.",
+    "is any file open?",              "Est-ce qu'un fichier est ouvert ?",
+    "there are not any numbers on the stack",
+    "Il n'y a pas de nombres sur la pile.",
+    "not all files are open",
+    "Ce ne sont pas tous les fichiers qui sont ouverts.",
+    "everything is ready",            "Tout est prêt.",
+    "I saved everything",             "J'ai tout sauvegardé.",
+    "nothing is on the stack",        "Rien n'est sur la pile.",
+    "nobody pushed 5",                "Personne n'a empilé 5.",
+    "I pushed nothing",               "Je n'ai rien empilé.",
+    "I see nobody",                   "Je ne vois personne.",
+    "there isn't anything on the stack", "Il n'y a rien sur la pile.",
+    "do not push anything",           "N'empilez rien.",
+    "only a user may open the file",
+    "Seul un utilisateur peut ouvrir le fichier.",
+    "only users open the file", "Seuls des utilisateurs ouvrent le fichier.",
+    "push only 5",                    "Empilez seulement 5.",
+    "the stack's top is 5",           "Le sommet de la pile est 5.",
+    "no function's body is empty",    "Le corps d'aucune fonction n'est vide.",
+    "the top of it is 5",             "Son sommet est 5.",
+    "she pushed her number",          "Elle a empilé son nombre.",
+    "whose stack did you pop?", "La pile de qui est-ce que vous avez dépilée ?",
+    "whose stack is empty?",          "La pile de qui est vide ?",
+    "the biggest box is here",        "La boîte la plus grande est ici.",
+    "the box is the biggest of the files",
+    "La boîte est la plus grande des fichiers.",
+    "the box holds at least one number", "La boîte tient au moins un nombre.",
+    "the box holds between 3 and 5 numbers",
+    "La boîte tient entre 3 et 5 nombres.",
+    "the box holds more than 5",      "La boîte tient plus de 5.",
+    "2 copies of the file are open",  "Deux copies du fichier sont ouvertes.",
+    "names of files are short",       "Des noms de fichiers sont courts.",
+    "is there a 5 on the stack?",     "Est-ce qu'il y a un 5 sur la pile ?",
+    "is 5 one of the numbers?",       "Est-ce que 5 est l'un des nombres ?",
+    "push 5 three times",             "Empilez 5 trois fois.",
+    "pop one time",                   "Dépilez une fois.",
+    "push 1 to 5",                    "Empilez de 1 à 5.",
+    "push the top plus 1",            "Empilez le sommet plus 1.",
+    "pop the top element",            "Dépilez l'élément du sommet.",
+    NULL
+};
+
+// dj_internal_tests_desc_fr_counts_read
+//   constant: the same read.
+static const char* const dj_internal_tests_desc_fr_counts_read[] =
+{
+    "aucune des piles n'est vide",    "none of the stacks is empty",
+    "l'une des piles est vide",       "one of the stacks is empty",
+    "n'importe quel utilisateur ouvre le fichier", "any user opens the file",
+    "la boîte ne contient que des nombres", "the box contains only numbers",
+    "le plus grand nombre est 5",     "the biggest number is 5",
+    "la pile ne contient rien",       "the stack contains nothing",
+    "qui n'a rien empilé ?",          "who pushed nothing?",
+    "je n'ai empilé aucun nombre",    "I pushed no number",
+    "la ligne 5 est vide",            "the line 5 is empty",
+    "la pile de qui avez-vous dépilée ?", "whose stack did you pop?",
+    NULL
+};
+
+// dj_internal_tests_desc_fr_something_written
+//   constant: a pronoun after its verb as a noun is, something, everyone (DS222
+// A).
+static const char* const dj_internal_tests_desc_fr_something_written[] =
+{
+    "I pushed something",             "J'ai empilé quelque chose.",
+    "have you pushed anything?", "Est-ce que vous avez empilé quelque chose ?",
+    "I see someone",                  "Je vois quelqu'un.",
+    "I see everyone",                 "Je vois tout le monde.",
+    "I pushed this",                  "J'ai empilé ceci.",
+    "I did not see anyone",           "Je n'ai vu personne.",
+    NULL
+};
+
+// dj_internal_tests_desc_fr_something_read
+//   constant: the same read.
+static const char* const dj_internal_tests_desc_fr_something_read[] =
+{
+    "la pile contient-elle quelque chose ?",
+    "does the stack contain something?",
+    NULL
+};
+
 // dj_internal_tests_desc_french_cards
 //   constant: the cards, in the order they were built.
 static const struct dj_tests_desc_french_card
@@ -3954,6 +4049,14 @@ static const struct dj_tests_desc_french_card
     { "when and how often, in its place beside the verb (DS222 A)",
       dj_internal_tests_desc_fr_when_written,
       dj_internal_tests_desc_fr_when_read,
+      NULL },
+    { "quantities, none and all, what one has, and numbers (DS222 A)",
+      dj_internal_tests_desc_fr_counts_written,
+      dj_internal_tests_desc_fr_counts_read,
+      NULL },
+    { "a pronoun after its verb as a noun is, something, everyone (DS222 A)",
+      dj_internal_tests_desc_fr_something_written,
+      dj_internal_tests_desc_fr_something_read,
       NULL }
 };
 

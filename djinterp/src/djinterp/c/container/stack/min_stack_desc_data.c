@@ -496,7 +496,7 @@ static const char* const dj_internal_min_stack_fr_pack[] =
     "version 1",
     "language fr",
     "ir 0",
-    "checked f37e89b942ab931a",
+    "checked c332266138bf212c",
     "receiver container.stack",
     "extends S CL ITEM",
     "defines NAMED",

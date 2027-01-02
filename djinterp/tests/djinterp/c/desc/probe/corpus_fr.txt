@@ -832,3 +832,63 @@ vous empilez toujours 5
 la pile contient-elle encore 5 ? => est-ce que la pile contient encore 5 ?
 je n'ai pas de fichier
 la pile ne contient pas de nombres
+
+## quantities, none and all, what one has, and numbers (DS222 A)
+la plupart des nombres sont 5
+les deux fichiers sont ouverts
+l'un ou l'autre fichier est ouvert
+aucun des deux fichiers n'est ouvert
+aucun des nombres n'est 5
+chacun d'entre eux est vide
+peu de nombres sont sur la pile
+beaucoup de mémoire est libre
+quelque utilisateur ouvre le fichier
+est-ce qu'un fichier est ouvert ?
+ce ne sont pas tous les fichiers qui sont ouverts
+tout est prêt
+j'ai tout sauvegardé
+rien n'est sur la pile
+personne n'a empilé 5
+je n'ai rien empilé
+je ne vois personne
+il n'y a rien sur la pile
+n'empilez rien
+seul un utilisateur peut ouvrir le fichier
+seuls des utilisateurs ouvrent le fichier
+empilez seulement 5
+le sommet de la pile est 5
+le corps d'aucune fonction n'est vide
+son sommet est 5
+elle a empilé son nombre => il a empilé son nombre
+la pile de qui est-ce que vous avez dépilée ?
+la pile de qui est vide ?
+la boîte la plus grande est ici
+la boîte est la plus grande des fichiers
+la boîte tient au moins un nombre => la boîte contient au moins un nombre
+la boîte tient entre 3 et 5 nombres => la boîte contient entre 3 et 5 nombres
+deux copies du fichier sont ouvertes
+des noms de fichiers sont courts
+est-ce que 5 est l'un des nombres ?
+empilez 5 trois fois
+dépilez une fois
+empilez de 1 à 5
+empilez le sommet plus 1
+dépilez l'élément du sommet
+aucune des piles n'est vide
+l'une des piles est vide
+la boîte ne contient que des nombres => la boîte contient seulement des nombres
+le plus grand nombre est 5 => le nombre le plus grand est 5
+la pile ne contient rien
+qui n'a rien empilé ?
+je n'ai empilé aucun nombre
+la ligne 5 est vide
+la pile de qui avez-vous dépilée ? => la pile de qui est-ce que vous avez dépilée ?
+
+## a pronoun after its verb (DS222 A)
+j'ai empilé quelque chose
+est-ce que vous avez empilé quelque chose ?
+je vois quelqu'un
+je vois tout le monde
+j'ai empilé ceci
+je n'ai vu personne
+la pile contient-elle quelque chose ? => est-ce que la pile contient quelque chose ?

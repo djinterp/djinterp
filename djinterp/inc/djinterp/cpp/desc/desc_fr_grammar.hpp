@@ -51,6 +51,10 @@ namespace fr {
     static const DConstruction<lang::french> st_si = { "st.si", "S" };
     // S st.si.mais read : mais si , {CL} => (statement $1 (yes not))
     static const DConstruction<lang::french> st_si_mais = { "st.si.mais", "S" };
+    // S st.not-all : ce {ne|n'} sont pas {=tout@2} {=le@2} {many PRE@2} {noun...
+    static const DConstruction<lang::french> st_not_all = { "st.not-all", "S" };
+    // S st.not-every say : ce {ne|n'} sont pas {=tout@2} {=le@2} {many PRE@2}...
+    static const DConstruction<lang::french> st_not_every = { "st.not-every", "S" };
     // S st.join : {join CL ;} => (statement (and $1...))
     static const DConstruction<lang::french> st_join = { "st.join", "S" };
     // S st.and read : {CL} , et {CL} => (statement (and $1 $2))
@@ -155,6 +159,14 @@ namespace fr {
     static const DConstruction<lang::french> farewell_adieu = { "farewell.adieu", "S" };
     // S answer : {ITEM} => (answer $1)
     static const DConstruction<lang::french> answer = { "answer", "S" };
+    // S answer.nothing : rien => (answer (pronoun nothing))
+    static const DConstruction<lang::french> answer_nothing = { "answer.nothing", "S" };
+    // S answer.nobody : personne => (answer (pronoun nobody))
+    static const DConstruction<lang::french> answer_nobody = { "answer.nobody", "S" };
+    // S answer.none : aucun {OFP.m} => (answer (np one (det none) (of $1)))
+    static const DConstruction<lang::french> answer_none = { "answer.none", "S" };
+    // S answer.none.f : aucune {OFP.f} => (answer (np one (det none) (of $1)))
+    static const DConstruction<lang::french> answer_none_f = { "answer.none.f", "S" };
     // S answer.place read : {=le} {adj} => (answer (np one (det the) (adj $1)))
     static const DConstruction<lang::french> answer_place = { "answer.place", "S" };
     // S answer.nth read : {number.ordinal} => (answer $1)
@@ -169,8 +181,8 @@ namespace fr {
     static const DConstruction<lang::french> answer_all = { "answer.all", "S" };
     // S answer.neither : aucune => (answer (none))
     static const DConstruction<lang::french> answer_neither = { "answer.neither", "S" };
-    // S answer.none read : aucun => (answer (none))
-    static const DConstruction<lang::french> answer_none = { "answer.none", "S" };
+    // S answer.neither.m read : aucun => (answer (none))
+    static const DConstruction<lang::french> answer_neither_m = { "answer.neither.m", "S" };
     // S answer.neither.ni read : ni {l'|la|le} {une|un} ni {l'|la|le} autre =...
     static const DConstruction<lang::french> answer_neither_ni = { "answer.neither.ni", "S" };
     // S answer.never read : laissez tomber => (answer (none))
@@ -417,12 +429,20 @@ namespace fr {
     static const DConstruction<lang::french> q_what_obj_sg = { "q.what.obj.sg", "Q" };
     // Q q.what.obj.pl say : {=quel@1} {noun.new.pl} est - ce {que|qu'} {GCL@1...
     static const DConstruction<lang::french> q_what_obj_pl = { "q.what.obj.pl", "Q" };
+    // Q q.whose.obj.sg say : {=le@1} {noun.new.sg} de qui est - ce {que|qu'} ...
+    static const DConstruction<lang::french> q_whose_obj_sg = { "q.whose.obj.sg", "Q" };
+    // Q q.whose.obj.pl say : {=le@1} {noun.new.pl} de qui est - ce {que|qu'} ...
+    static const DConstruction<lang::french> q_whose_obj_pl = { "q.whose.obj.pl", "Q" };
     // Q q.which.obj : {WHNP} est - ce {que|qu'} {GCL} => (question (fill $2 $1))
     static const DConstruction<lang::french> q_which_obj = { "q.which.obj", "Q" };
     // Q q.which.obj.inv asking=inverted : ¿ {=quel@1} {noun.new.sg} {GCL.inve...
     static const DConstruction<lang::french> q_which_obj_inv = { "q.which.obj.inv", "Q" };
     // Q q.which.obj.inv.pl asking=inverted : ¿ {=quel@1} {noun.new.pl} {GCL.i...
     static const DConstruction<lang::french> q_which_obj_inv_pl = { "q.which.obj.inv.pl", "Q" };
+    // Q q.whose.obj.inv asking=inverted : ¿ {=le@1} {noun.new.sg} de qui {GCL...
+    static const DConstruction<lang::french> q_whose_obj_inv = { "q.whose.obj.inv", "Q" };
+    // Q q.whose.obj.inv.pl asking=inverted : ¿ {=le@1} {noun.new.pl} de qui {...
+    static const DConstruction<lang::french> q_whose_obj_inv_pl = { "q.whose.obj.inv.pl", "Q" };
     // Q q.what.noun.inv say asking=inverted : ¿ {=quel@1} {noun.new.sg} {GCL....
     static const DConstruction<lang::french> q_what_noun_inv = { "q.what.noun.inv", "Q" };
     // Q q.what.noun.inv.pl say asking=inverted : ¿ {=quel@1} {noun.new.pl} {G...
@@ -523,10 +543,6 @@ namespace fr {
     static const DConstruction<lang::french> cl_be_it_not = { "cl.be.it.not", "CL" };
     // CL cl.be.it.where say unbound : cela {=être.pres.ind.3.sg} {ARG} => (cl...
     static const DConstruction<lang::french> cl_be_it_where = { "cl.be.it.where", "CL" };
-    // CL cl.be.no : {NPNO} {ne|n'} {=être.pres.ind@1} {COMP@1} => (clause be ...
-    static const DConstruction<lang::french> cl_be_no = { "cl.be.no", "CL" };
-    // CL cl.be.where.no : {NPNO} {ne|n'} {=être.pres.ind@1} {ARG} => (clause ...
-    static const DConstruction<lang::french> cl_be_where_no = { "cl.be.where.no", "CL" };
     // CL cl.be : {SUBJ} {=être.pres.ind@1} {COMP@1} => (clause be (subj $1) (...
     static const DConstruction<lang::french> cl_be = { "cl.be", "CL" };
     // CL cl.be.not : {SUBJ} {ne|n'} {=être.pres.ind@1} pas {COMP@1} => (claus...
@@ -667,12 +683,92 @@ namespace fr {
     static const DConstruction<lang::french> cl_se_fut_intr = { "cl.se.fut.intr", "CL" };
     // CL cl.se.fut.not.intr rank=-1 : {SUBJ} {ne|n'} {pronoun.reflexive.self@...
     static const DConstruction<lang::french> cl_se_fut_not_intr = { "cl.se.fut.not.intr", "CL" };
-    // CL cl.verb.no : {NPNO} {ne|n'} {verb.pres.ind@1} {OBJ} {many ARG} => (c...
-    static const DConstruction<lang::french> cl_verb_no = { "cl.verb.no", "CL" };
-    // CL cl.verb.intr.no : {NPNO} {ne|n'} {verb.pres.ind@1} {many ARG} => (cl...
-    static const DConstruction<lang::french> cl_verb_intr_no = { "cl.verb.intr.no", "CL" };
+    // CL cl.verb.que read : {SUBJ} {ne|n'} {verb.pres.ind@1} {que|qu'} {OBJ} ...
+    static const DConstruction<lang::french> cl_verb_que = { "cl.verb.que", "CL" };
+    // CL cl.past.que read : {SUBJ} {ne|n'} {=avoir.pres.ind@1} {verb.part} {q...
+    static const DConstruction<lang::french> cl_past_que = { "cl.past.que", "CL" };
     // CL cl.verb.obj.no : {SUBJ} {ne|n'} {verb.pres.ind@1} {OBJNO} {many ARG}...
     static const DConstruction<lang::french> cl_verb_obj_no = { "cl.verb.obj.no", "CL" };
+    // CL cl.past.obj.no : {SUBJ} {ne|n'} {=avoir.pres.ind@1} {verb.part} {OBJ...
+    static const DConstruction<lang::french> cl_past_obj_no = { "cl.past.obj.no", "CL" };
+    // CL cl.past.nothing rank=-1 : {SUBJ} {ne|n'} {=avoir.pres.ind@1} rien {v...
+    static const DConstruction<lang::french> cl_past_nothing = { "cl.past.nothing", "CL" };
+    // CL cl.past.perf.obj.no say : {SUBJ} {ne|n'} {=avoir.pres.ind@1} {verb.p...
+    static const DConstruction<lang::french> cl_past_perf_obj_no = { "cl.past.perf.obj.no", "CL" };
+    // CL cl.past.perf.nothing say rank=-1 : {SUBJ} {ne|n'} {=avoir.pres.ind@1...
+    static const DConstruction<lang::french> cl_past_perf_nothing = { "cl.past.perf.nothing", "CL" };
+    // CL cl.state.past.obj.no say : {SUBJ} {ne|n'} {verb.state.past.ind@1} {O...
+    static const DConstruction<lang::french> cl_state_past_obj_no = { "cl.state.past.obj.no", "CL" };
+    // CL cl.imparfait.obj.no read : {SUBJ} {ne|n'} {verb.past.ind@1} {OBJNO} ...
+    static const DConstruction<lang::french> cl_imparfait_obj_no = { "cl.imparfait.obj.no", "CL" };
+    // CL cl.fut.obj.no : {SUBJ} {ne|n'} {verb.fut.ind@1} {OBJNO} {many ARG} =...
+    static const DConstruction<lang::french> cl_fut_obj_no = { "cl.fut.obj.no", "CL" };
+    // CL cl.cond.obj.no : {SUBJ} {ne|n'} {verb.cond@1} {OBJNO} {many ARG} => ...
+    static const DConstruction<lang::french> cl_cond_obj_no = { "cl.cond.obj.no", "CL" };
+    // CL cl.modal.obj.no : {SUBJ} {ne|n'} {MOD@1} {verb.inf} {OBJNO} {many AR...
+    static const DConstruction<lang::french> cl_modal_obj_no = { "cl.modal.obj.no", "CL" };
+    // CL cl.modal.nothing rank=-1 : {SUBJ} {ne|n'} {MOD@1} rien {verb.inf} {m...
+    static const DConstruction<lang::french> cl_modal_nothing = { "cl.modal.nothing", "CL" };
+    // VP vp.pres.obj.no : {ne|n'} {verb.pres.ind} {OBJNO} {many ARG} => (clau...
+    static const DConstruction<lang::french> vp_pres_obj_no = { "vp.pres.obj.no", "VP" };
+    // VP vp.past.obj.no : {ne|n'} {=avoir.pres.ind} {verb.part.m.sg} {OBJNO} ...
+    static const DConstruction<lang::french> vp_past_obj_no = { "vp.past.obj.no", "VP" };
+    // VP vp.past.nothing rank=-1 : {ne|n'} {=avoir.pres.ind} rien {verb.part....
+    static const DConstruction<lang::french> vp_past_nothing = { "vp.past.nothing", "VP" };
+    // IMP imp.obj.no : {ne|n'} {IMPV} {OBJNO} {many ARG} => (clause $1 (obj $...
+    static const DConstruction<lang::french> imp_obj_no = { "imp.obj.no", "IMP" };
+    // IMP imp.obj.no.inf say address=infinitive : {ne|n'} {verb.inf} {OBJNO} ...
+    static const DConstruction<lang::french> imp_obj_no_inf = { "imp.obj.no.inf", "IMP" };
+    // IMP imp.nothing.inf say rank=-1 address=infinitive : {ne|n'} rien {verb...
+    static const DConstruction<lang::french> imp_nothing_inf = { "imp.nothing.inf", "IMP" };
+    // CL cl.past.everything rank=-1 : {SUBJ} {=avoir.pres.ind@1} tout {verb.p...
+    static const DConstruction<lang::french> cl_past_everything = { "cl.past.everything", "CL" };
+    // CL cl.past.everything.perf say rank=-1 : {SUBJ} {=avoir.pres.ind@1} tou...
+    static const DConstruction<lang::french> cl_past_everything_perf = { "cl.past.everything.perf", "CL" };
+    // CL cl.modal.everything rank=-1 : {SUBJ} {MOD@1} tout {verb.inf} {many A...
+    static const DConstruction<lang::french> cl_modal_everything = { "cl.modal.everything", "CL" };
+    // CL cl.past.anything say rank=-1 : {SUBJ} {ne|n'} {=avoir.pres.ind@1} ri...
+    static const DConstruction<lang::french> cl_past_anything = { "cl.past.anything", "CL" };
+    // CL cl.past.perf.anything say rank=-1 : {SUBJ} {ne|n'} {=avoir.pres.ind@...
+    static const DConstruction<lang::french> cl_past_perf_anything = { "cl.past.perf.anything", "CL" };
+    // CL cl.state.past.anything say rank=-1 : {SUBJ} {ne|n'} {verb.state.past...
+    static const DConstruction<lang::french> cl_state_past_anything = { "cl.state.past.anything", "CL" };
+    // CL cl.fut.anything say rank=-1 : {SUBJ} {ne|n'} {verb.fut.ind@1} rien {...
+    static const DConstruction<lang::french> cl_fut_anything = { "cl.fut.anything", "CL" };
+    // CL cl.cond.anything say rank=-1 : {SUBJ} {ne|n'} {verb.cond@1} rien {ma...
+    static const DConstruction<lang::french> cl_cond_anything = { "cl.cond.anything", "CL" };
+    // CL cl.modal.anything say rank=-1 : {SUBJ} {ne|n'} {MOD@1} rien {verb.in...
+    static const DConstruction<lang::french> cl_modal_anything = { "cl.modal.anything", "CL" };
+    // CL cl.verb.anything say rank=-1 : {SUBJ} {ne|n'} {verb.pres.ind@1} rien...
+    static const DConstruction<lang::french> cl_verb_anything = { "cl.verb.anything", "CL" };
+    // VP vp.pres.anything say rank=-1 : {ne|n'} {verb.pres.ind} rien {many AR...
+    static const DConstruction<lang::french> vp_pres_anything = { "vp.pres.anything", "VP" };
+    // VP vp.past.anything say rank=-1 : {ne|n'} {=avoir.pres.ind} rien {verb....
+    static const DConstruction<lang::french> vp_past_anything = { "vp.past.anything", "VP" };
+    // CL cl.verb.anyone say rank=-1 : {SUBJ} {ne|n'} {verb.pres.ind@1} person...
+    static const DConstruction<lang::french> cl_verb_anyone = { "cl.verb.anyone", "CL" };
+    // CL cl.past.anyone say rank=-1 : {SUBJ} {ne|n'} {=avoir.pres.ind@1} {ver...
+    static const DConstruction<lang::french> cl_past_anyone = { "cl.past.anyone", "CL" };
+    // CL cl.past.perf.anyone say rank=-1 : {SUBJ} {ne|n'} {=avoir.pres.ind@1}...
+    static const DConstruction<lang::french> cl_past_perf_anyone = { "cl.past.perf.anyone", "CL" };
+    // CL cl.state.past.anyone say rank=-1 : {SUBJ} {ne|n'} {verb.state.past.i...
+    static const DConstruction<lang::french> cl_state_past_anyone = { "cl.state.past.anyone", "CL" };
+    // CL cl.fut.anyone say rank=-1 : {SUBJ} {ne|n'} {verb.fut.ind@1} personne...
+    static const DConstruction<lang::french> cl_fut_anyone = { "cl.fut.anyone", "CL" };
+    // CL cl.cond.anyone say rank=-1 : {SUBJ} {ne|n'} {verb.cond@1} personne {...
+    static const DConstruction<lang::french> cl_cond_anyone = { "cl.cond.anyone", "CL" };
+    // CL cl.modal.anyone say rank=-1 : {SUBJ} {ne|n'} {MOD@1} {verb.inf} pers...
+    static const DConstruction<lang::french> cl_modal_anyone = { "cl.modal.anyone", "CL" };
+    // CL cl.exist.anything say : il {ne|n'} y {=avoir.pres.ind.3.sg} rien {ma...
+    static const DConstruction<lang::french> cl_exist_anything = { "cl.exist.anything", "CL" };
+    // CL cl.exist.past.anything say : il {ne|n'} y {=avoir.past.ind.3.sg} rie...
+    static const DConstruction<lang::french> cl_exist_past_anything = { "cl.exist.past.anything", "CL" };
+    // CL cl.exist.fut.anything say : il {ne|n'} y {=avoir.fut.ind.3.sg} rien ...
+    static const DConstruction<lang::french> cl_exist_fut_anything = { "cl.exist.fut.anything", "CL" };
+    // IMPN impn.anything say rank=-1 : {ne|n'} {IMPV} rien {many ARG} => (cla...
+    static const DConstruction<lang::french> impn_anything = { "impn.anything", "IMPN" };
+    // IMPN impn.anything.inf say rank=-1 address=infinitive : {ne|n'} rien {v...
+    static const DConstruction<lang::french> impn_anything_inf = { "impn.anything.inf", "IMPN" };
     // CL cl.verb : {SUBJ} {verb.pres.ind@1} {OBJ} {many ARG} => (clause $2 (s...
     static const DConstruction<lang::french> cl_verb = { "cl.verb", "CL" };
     // CL cl.verb.intr : {SUBJ} {verb.pres.ind@1} {many ARG} => (clause $2 (su...
@@ -1175,7 +1271,7 @@ namespace fr {
     static const DConstruction<lang::french> cl_no_longer_intr = { "cl.no-longer.intr", "CL" };
     // CL cl.perf : {SUBJ} {HAD@1} {verb.part} {OBJ} {many ARG} => (clause $3 ...
     static const DConstruction<lang::french> cl_perf = { "cl.perf", "CL" };
-    // CL cl.perf.not : {SUBJ} {ne|n'} {HADN@1} {verb.part} {OBJ} {many ARG} =...
+    // CL cl.perf.not : {SUBJ} {ne|n'} {HADN@1} {verb.part} {NOBJ} {many ARG} ...
     static const DConstruction<lang::french> cl_perf_not = { "cl.perf.not", "CL" };
     // CL cl.perf.intr : {SUBJ} {HAD@1} {verb.part} {many ARG} => (clause $3 (...
     static const DConstruction<lang::french> cl_perf_intr = { "cl.perf.intr", "CL" };
@@ -1869,7 +1965,7 @@ namespace fr {
     static const DConstruction<lang::french> vp_perf = { "vp.perf", "VP" };
     // VP vp.perf.intr : {HAD} {verb.part.m.sg} {many ARG} => (clause $2 (subj...
     static const DConstruction<lang::french> vp_perf_intr = { "vp.perf.intr", "VP" };
-    // VP vp.perf.not : {ne|n'} {HADN} {verb.part.m.sg} {OBJ} {many ARG} => (c...
+    // VP vp.perf.not : {ne|n'} {HADN} {verb.part.m.sg} {NOBJ} {many ARG} => (...
     static const DConstruction<lang::french> vp_perf_not = { "vp.perf.not", "VP" };
     // VP vp.perf.not.intr : {ne|n'} {HADN} {verb.part.m.sg} {many ARG} => (cl...
     static const DConstruction<lang::french> vp_perf_not_intr = { "vp.perf.not.intr", "VP" };
@@ -2133,8 +2229,30 @@ namespace fr {
     static const DConstruction<lang::french> subj = { "subj", "SUBJ" };
     // SUBJ subj.pronoun : {pronoun.nom} => (pronoun $1)
     static const DConstruction<lang::french> subj_pronoun = { "subj.pronoun", "SUBJ" };
+    // SUBJ subj.none rank=-1 number=sg : {NPNO} {ne|n'} => $1
+    static const DConstruction<lang::french> subj_none = { "subj.none", "SUBJ" };
+    // SUBJ subj.only : {=seul@1} {COORD} => (only $1)
+    static const DConstruction<lang::french> subj_only = { "subj.only", "SUBJ" };
     // OBJ obj : {COORD} => $1
     static const DConstruction<lang::french> obj = { "obj", "OBJ" };
+    // OBJ obj.only : seulement {COORD} => (only $1)
+    static const DConstruction<lang::french> obj_only = { "obj.only", "OBJ" };
+    // OBJ obj.bound : {BOUND} => (np (num $1) (plural))
+    static const DConstruction<lang::french> obj_bound = { "obj.bound", "OBJ" };
+    // OBJ obj.something : quelque chose => (pronoun something)
+    static const DConstruction<lang::french> obj_something = { "obj.something", "OBJ" };
+    // OBJ obj.anything say : quelque chose => (pronoun anything)
+    static const DConstruction<lang::french> obj_anything = { "obj.anything", "OBJ" };
+    // OBJ obj.someone : quelqu'un => (pronoun someone)
+    static const DConstruction<lang::french> obj_someone = { "obj.someone", "OBJ" };
+    // OBJ obj.anyone say : quelqu'un => (pronoun anyone)
+    static const DConstruction<lang::french> obj_anyone = { "obj.anyone", "OBJ" };
+    // OBJ obj.everyone : tout le monde => (pronoun everyone)
+    static const DConstruction<lang::french> obj_everyone = { "obj.everyone", "OBJ" };
+    // OBJ obj.this : ceci => (pronoun this)
+    static const DConstruction<lang::french> obj_this = { "obj.this", "OBJ" };
+    // OBJ obj.that : cela => (pronoun that)
+    static const DConstruction<lang::french> obj_that = { "obj.that", "OBJ" };
     // COMP comp : {CCOORD} => $1
     static const DConstruction<lang::french> comp = { "comp", "COMP" };
     // OCOMP oc.adj : {adj} => (adj $1)
@@ -2143,6 +2261,10 @@ namespace fr {
     static const DConstruction<lang::french> oc_adj_very = { "oc.adj.very", "OCOMP" };
     // OCOMP oc.adj.non : non {adj} => (adj $1 non)
     static const DConstruction<lang::french> oc_adj_non = { "oc.adj.non", "OCOMP" };
+    // ARG arg.times cost=1 : {number} {=fois@1} => (times (num $1))
+    static const DConstruction<lang::french> arg_times = { "arg.times", "ARG" };
+    // ARG arg.times.one say rank=-1 : une fois => (times (num 1))
+    static const DConstruction<lang::french> arg_times_one = { "arg.times.one", "ARG" };
     // ARG arg.top rank=-1 : à le sommet => (on (np top))
     static const DConstruction<lang::french> arg_top = { "arg.top", "ARG" };
     // ARG arg.top.onto rank=-1 : sur le sommet => (onto (np top))
@@ -2223,6 +2345,24 @@ namespace fr {
     static const DConstruction<lang::french> i_np = { "i.np", "ITEM" };
     // ITEM i.number : {number} => $1
     static const DConstruction<lang::french> i_number = { "i.number", "ITEM" };
+    // ITEM i.range rank=-1 : de {number} à {number} => (range $1 $2)
+    static const DConstruction<lang::french> i_range = { "i.range", "ITEM" };
+    // ITEM i.plus : {DET@2} {noun.new.sg} plus {number} => (calc (+ (np $2 $1...
+    static const DConstruction<lang::french> i_plus = { "i.plus", "ITEM" };
+    // ITEM i.minus : {DET@2} {noun.new.sg} moins {number} => (calc (- (np $2 ...
+    static const DConstruction<lang::french> i_minus = { "i.minus", "ITEM" };
+    // ITEM i.times : {DET@2} {noun.new.sg} fois {number} => (calc (* (np $2 $...
+    static const DConstruction<lang::french> i_times = { "i.times", "ITEM" };
+    // ITEM i.divided : {DET@2} {noun.new.sg} divisé par {number} => (calc (/ ...
+    static const DConstruction<lang::french> i_divided = { "i.divided", "ITEM" };
+    // ITEM i.plus.np say : {NP} plus {number} => (calc (+ $1 $2))
+    static const DConstruction<lang::french> i_plus_np = { "i.plus.np", "ITEM" };
+    // ITEM i.minus.np say : {NP} moins {number} => (calc (- $1 $2))
+    static const DConstruction<lang::french> i_minus_np = { "i.minus.np", "ITEM" };
+    // ITEM i.times.np say : {NP} fois {number} => (calc (* $1 $2))
+    static const DConstruction<lang::french> i_times_np = { "i.times.np", "ITEM" };
+    // ITEM i.divided.np say : {NP} divisé par {number} => (calc (/ $1 $2))
+    static const DConstruction<lang::french> i_divided_np = { "i.divided.np", "ITEM" };
     // ITEM i.text : {text} => $1
     static const DConstruction<lang::french> i_text = { "i.text", "ITEM" };
     // CITEM ci : {ITEM} => $1
@@ -2241,6 +2381,8 @@ namespace fr {
     static const DConstruction<lang::french> ci_adj_as = { "ci.adj.as", "CITEM" };
     // CITEM ci.adj.most : {=le} plus {adj} => (adj $1 (most))
     static const DConstruction<lang::french> ci_adj_most = { "ci.adj.most", "CITEM" };
+    // CITEM ci.adj.most.of : {=le} plus {adj} {OFP} => (adj $1 (most) (of $2))
+    static const DConstruction<lang::french> ci_adj_most_of = { "ci.adj.most.of", "CITEM" };
     // CITEM ci.rel.ge rank=-2 : {=supérieur} ou {=égal} à {ITEM} => (rel >= $1)
     static const DConstruction<lang::french> ci_rel_ge = { "ci.rel.ge", "CITEM" };
     // CITEM ci.rel.le rank=-2 : {=inférieur} ou {=égal} à {ITEM} => (rel <= $1)
@@ -2271,12 +2413,70 @@ namespace fr {
     static const DConstruction<lang::french> np_of = { "np.of", "NP" };
     // NP np.pl.of : {DET@3} {many PRE@3} {noun.new.pl} {OF} {many POSTP@3} =>...
     static const DConstruction<lang::french> np_pl_of = { "np.pl.of", "NP" };
-    // NP np.each.of number=sg : {=chacun@1} {OF} => (np one (det each) (of $1))
+    // NP np.each.of number=sg : {=chacun@1} {OFP} => (np one (det each) (of $1))
     static const DConstruction<lang::french> np_each_of = { "np.each.of", "NP" };
+    // NP np.one.of number=sg : {=le} un {OFP.m} => (np one (of $1))
+    static const DConstruction<lang::french> np_one_of = { "np.one.of", "NP" };
+    // NP np.one.of.f number=sg : {=le} une {OFP.f} => (np one (of $1))
+    static const DConstruction<lang::french> np_one_of_f = { "np.one.of.f", "NP" };
+    // NP np.most.of number=pl : la plupart {OFP} => (np one (det most) (plura...
+    static const DConstruction<lang::french> np_most_of = { "np.most.of", "NP" };
+    // NP np.most say rank=-1 : la plupart de les {many PRE@2} {noun.new.pl} {...
+    static const DConstruction<lang::french> np_most = { "np.most", "NP" };
+    // OFP ofp : {OF} => $1
+    static const DConstruction<lang::french> ofp = { "ofp", "OFP" };
+    // OFP ofp.them : {de|d'} entre {pronoun.stressed} => (pronoun $1)
+    static const DConstruction<lang::french> ofp_them = { "ofp.them", "OFP" };
+    // OFP ofp.them.bare read : {de|d'} {pronoun.stressed} => (pronoun $1)
+    static const DConstruction<lang::french> ofp_them_bare = { "ofp.them.bare", "OFP" };
     // NP np.number read : le nombre {number} => $1
     static const DConstruction<lang::french> np_number = { "np.number", "NP" };
     // NP np.numbers read : les nombres {list NUM et} => (and $1...)
     static const DConstruction<lang::french> np_numbers = { "np.numbers", "NP" };
+    // NP np.named cost=1 : {DET@2} {noun.new.sg} {number} {many POSTS@2} => (...
+    static const DConstruction<lang::french> np_named = { "np.named", "NP" };
+    // NP np.most.big read : {=le@1} plus {=grand@1} {noun.new.sg} {many POSTS...
+    static const DConstruction<lang::french> np_most_big = { "np.most.big", "NP" };
+    // NP np.most.small read : {=le@1} plus {=petit@1} {noun.new.sg} {many POS...
+    static const DConstruction<lang::french> np_most_small = { "np.most.small", "NP" };
+    // NP np.most.long read : {=le@1} plus {=long@1} {noun.new.sg} {many POSTS...
+    static const DConstruction<lang::french> np_most_long = { "np.most.long", "NP" };
+    // NP np.most.high read : {=le@1} plus {=haut@1} {noun.new.sg} {many POSTS...
+    static const DConstruction<lang::french> np_most_high = { "np.most.high", "NP" };
+    // NP np.most.old read : {=le@1} plus {=vieux@1} {noun.new.sg} {many POSTS...
+    static const DConstruction<lang::french> np_most_old = { "np.most.old", "NP" };
+    // NP np.most.big.pl read : {=le@1} plus {=grand@1} {noun.new.pl} {many PO...
+    static const DConstruction<lang::french> np_most_big_pl = { "np.most.big.pl", "NP" };
+    // NP np.most.small.pl read : {=le@1} plus {=petit@1} {noun.new.pl} {many ...
+    static const DConstruction<lang::french> np_most_small_pl = { "np.most.small.pl", "NP" };
+    // NP np.everything number=sg : tout => (pronoun everything)
+    static const DConstruction<lang::french> np_everything = { "np.everything", "NP" };
+    // NP np.much : beaucoup {de|d'} {many PRE@2} {noun.new.sg} {many POSTS@2}...
+    static const DConstruction<lang::french> np_much = { "np.much", "NP" };
+    // NP np.count.of rank=-1 cost=2 : {number} {many PRE@3} {noun.new@1} {OF}...
+    static const DConstruction<lang::french> np_count_of = { "np.count.of", "NP" };
+    // NP np.bare.of : de les {many PRE@2} {noun.new.pl} {OF} {many POSTP@2} =...
+    static const DConstruction<lang::french> np_bare_of = { "np.bare.of", "NP" };
+    // NP np.value rank=-1 cost=1 : {=un} {number} => (np number (det a) (appo...
+    static const DConstruction<lang::french> np_value = { "np.value", "NP" };
+    // NP np.whose say : {=le@2} {many PRE@2} {noun.new.sg} {OF} {many POSTS@2...
+    static const DConstruction<lang::french> np_whose = { "np.whose", "NP" };
+    // NP np.whose.pl say : {=le@2} {many PRE@2} {noun.new.pl} {OF} {many POST...
+    static const DConstruction<lang::french> np_whose_pl = { "np.whose.pl", "NP" };
+    // NP np.of.it say rank=-1 : {=its@2} {many PRE@2} {noun.new.sg} {many POS...
+    static const DConstruction<lang::french> np_of_it = { "np.of.it", "NP" };
+    // NP np.of.it.pl say rank=-1 : {=its@2} {many PRE@2} {noun.new.pl} {many ...
+    static const DConstruction<lang::french> np_of_it_pl = { "np.of.it.pl", "NP" };
+    // NP np.of.them say rank=-1 : {=leur@2} {many PRE@2} {noun.new.sg} {many ...
+    static const DConstruction<lang::french> np_of_them = { "np.of.them", "NP" };
+    // NP np.of.them.pl say rank=-1 : {=leur@2} {many PRE@2} {noun.new.pl} {ma...
+    static const DConstruction<lang::french> np_of_them_pl = { "np.of.them.pl", "NP" };
+    // NP np.top say rank=-1 : {DET@3} {many PRE@3} {noun.new.sg} de le sommet...
+    static const DConstruction<lang::french> np_top = { "np.top", "NP" };
+    // NP np.top.of say rank=-1 : {DET@3} {many PRE@3} {noun.new.sg} de le som...
+    static const DConstruction<lang::french> np_top_of = { "np.top.of", "NP" };
+    // NP np.any.pl say : de les {many PRE@2} {noun.new.pl} {many POSTP@2} => ...
+    static const DConstruction<lang::french> np_any_pl = { "np.any.pl", "NP" };
     // NUM num : {number} => $1
     static const DConstruction<lang::french> num = { "num", "NUM" };
     // OF of : {de|d'} {COORD} => $1
@@ -2307,6 +2507,10 @@ namespace fr {
     static const DConstruction<lang::french> npas = { "npas", "NPAS" };
     // NPAS npas.one : {many PRE@2} {noun.new.sg} {many POSTS@2} => (np $2 (de...
     static const DConstruction<lang::french> npas_one = { "npas.one", "NPAS" };
+    // NPAS npas.any say : {many PRE@2} {noun.new.pl} {many POSTP@2} => (np $2...
+    static const DConstruction<lang::french> npas_any = { "npas.any", "NPAS" };
+    // NPAS npas.any.one say : {many PRE@2} {noun.new.sg} {many POSTS@2} => (n...
+    static const DConstruction<lang::french> npas_any_one = { "npas.any.one", "NPAS" };
     // NOBJ nobj : {OBJ} => $1
     static const DConstruction<lang::french> nobj = { "nobj", "NOBJ" };
     // NOBJ nobj.de rank=-1 : {de|d'} {NPAS} => $1
@@ -2321,6 +2525,28 @@ namespace fr {
     static const DConstruction<lang::french> objno_pl = { "objno.pl", "OBJNO" };
     // NPNO npno.pl say number=sg : {=aucun@2} {many PRE@2} {noun.new.sg} {man...
     static const DConstruction<lang::french> npno_pl = { "npno.pl", "NPNO" };
+    // NPNO npno.nothing number=sg : rien => (pronoun nothing)
+    static const DConstruction<lang::french> npno_nothing = { "npno.nothing", "NPNO" };
+    // NPNO npno.nobody number=sg : personne => (pronoun nobody)
+    static const DConstruction<lang::french> npno_nobody = { "npno.nobody", "NPNO" };
+    // NPNO npno.no-one say number=sg : personne => (np one (det no))
+    static const DConstruction<lang::french> npno_no_one = { "npno.no-one", "NPNO" };
+    // NPNO npno.of number=sg : aucun {OFP.m} => (np one (det none) (of $1))
+    static const DConstruction<lang::french> npno_of = { "npno.of", "NPNO" };
+    // NPNO npno.of.f number=sg : aucune {OFP.f} => (np one (det none) (of $1))
+    static const DConstruction<lang::french> npno_of_f = { "npno.of.f", "NPNO" };
+    // NPNO npno.neither number=sg : aucun de les deux {many PRE@2} {noun.new....
+    static const DConstruction<lang::french> npno_neither = { "npno.neither", "NPNO" };
+    // NPNO npno.neither.f number=sg : aucune de les deux {many PRE@2} {noun.n...
+    static const DConstruction<lang::french> npno_neither_f = { "npno.neither.f", "NPNO" };
+    // NPNO npno.whose say : {=le@2} {many PRE@2} {noun.new.sg} {de|d'} {NPNO}...
+    static const DConstruction<lang::french> npno_whose = { "npno.whose", "NPNO" };
+    // NPNO npno.whose.pl say : {=le@2} {many PRE@2} {noun.new.pl} {de|d'} {NP...
+    static const DConstruction<lang::french> npno_whose_pl = { "npno.whose.pl", "NPNO" };
+    // NPNO npno.of.none : {=le@2} {many PRE@2} {noun.new.sg} {de|d'} {NPNO} =...
+    static const DConstruction<lang::french> npno_of_none = { "npno.of.none", "NPNO" };
+    // NPNO npno.of.none.pl : {=le@2} {many PRE@2} {noun.new.pl} {de|d'} {NPNO...
+    static const DConstruction<lang::french> npno_of_none_pl = { "npno.of.none.pl", "NPNO" };
     // PART part cost=1 : de {=le@2} {many PRE@2} {noun.new.sg} {many POSTS@2}...
     static const DConstruction<lang::french> part = { "part", "PART" };
     // NPC npc.count : {number} {many PRE@3} {noun.new@1} ":" {COORD} => (np $...
@@ -2341,14 +2567,20 @@ namespace fr {
     static const DConstruction<lang::french> d_each = { "d.each", "DET" };
     // DET d.aucun : {=aucun} => (det no)
     static const DConstruction<lang::french> d_aucun = { "d.aucun", "DET" };
+    // DET d.some cost=1 : {=quelque} => (det some)
+    static const DConstruction<lang::french> d_some = { "d.some", "DET" };
+    // DET d.any say : {=un} => (det any)
+    static const DConstruction<lang::french> d_any = { "d.any", "DET" };
+    // DET d.any.all : n' importe {=quel} => (det any)
+    static const DConstruction<lang::french> d_any_all = { "d.any.all", "DET" };
+    // DET d.either : {=le} {=un} ou {=le} autre => (det either)
+    static const DConstruction<lang::french> d_either = { "d.either", "DET" };
     // DET d.autre : {=un} autre => (det another)
     static const DConstruction<lang::french> d_autre = { "d.autre", "DET" };
     // DET d.poss : {POSS} => (det $1)
     static const DConstruction<lang::french> d_poss = { "d.poss", "DET" };
     // DETS ds.all : {=tout} {=le} => (det all)
     static const DConstruction<lang::french> ds_all = { "ds.all", "DETS" };
-    // DETS ds.some : {=quelque} => (det some)
-    static const DConstruction<lang::french> ds_some = { "ds.some", "DETS" };
     // DETS ds.these say : {=ce} => (det these)
     static const DConstruction<lang::french> ds_these = { "ds.these", "DETS" };
     // DETS ds.those say : {=ce} => (det those)
@@ -2357,14 +2589,34 @@ namespace fr {
     static const DConstruction<lang::french> ds_several = { "ds.several", "DETS" };
     // DETS ds.many number=pl : beaucoup {de|d'} => (det many)
     static const DConstruction<lang::french> ds_many = { "ds.many", "DETS" };
-    // DETS ds.gt number=pl : plus {de|d'} {number} => (num (rel > $1))
-    static const DConstruction<lang::french> ds_gt = { "ds.gt", "DETS" };
-    // DETS ds.lt number=pl : moins {de|d'} {number} => (num (rel < $1))
-    static const DConstruction<lang::french> ds_lt = { "ds.lt", "DETS" };
-    // DETS ds.ge number=pl : à le moins {number} => (num (rel >= $1))
-    static const DConstruction<lang::french> ds_ge = { "ds.ge", "DETS" };
-    // DETS ds.le number=pl : à le plus {number} => (num (rel <= $1))
-    static const DConstruction<lang::french> ds_le = { "ds.le", "DETS" };
+    // DETS ds.few number=pl : peu {de|d'} => (det few)
+    static const DConstruction<lang::french> ds_few = { "ds.few", "DETS" };
+    // DETS ds.a-few say : {=quelque} => (det a-few)
+    static const DConstruction<lang::french> ds_a_few = { "ds.a-few", "DETS" };
+    // DETS ds.both number=pl : les deux => (det both)
+    static const DConstruction<lang::french> ds_both = { "ds.both", "DETS" };
+    // DETS ds.bound number=pl : {BOUND} => (num $1)
+    static const DConstruction<lang::french> ds_bound = { "ds.bound", "DETS" };
+    // BOUND b.gt : plus {de|d'} {number} => (rel > $1)
+    static const DConstruction<lang::french> b_gt = { "b.gt", "BOUND" };
+    // BOUND b.lt : moins {de|d'} {number} => (rel < $1)
+    static const DConstruction<lang::french> b_lt = { "b.lt", "BOUND" };
+    // BOUND b.ge : à le moins {number} => (rel >= $1)
+    static const DConstruction<lang::french> b_ge = { "b.ge", "BOUND" };
+    // BOUND b.le : à le plus {number} => (rel <= $1)
+    static const DConstruction<lang::french> b_le = { "b.le", "BOUND" };
+    // BOUND b.exactly : exactement {number} => (rel = $1)
+    static const DConstruction<lang::french> b_exactly = { "b.exactly", "BOUND" };
+    // BOUND b.between : entre {number} et {number} => (rel between $1 $2)
+    static const DConstruction<lang::french> b_between = { "b.between", "BOUND" };
+    // DET d.ge.one : à le moins {=un} => (num (rel >= 1))
+    static const DConstruction<lang::french> d_ge_one = { "d.ge.one", "DET" };
+    // DET d.gt.one : plus {de|d'} {=un} => (num (rel > 1))
+    static const DConstruction<lang::french> d_gt_one = { "d.gt.one", "DET" };
+    // DET d.le.one : à le plus {=un} => (num (rel <= 1))
+    static const DConstruction<lang::french> d_le_one = { "d.le.one", "DET" };
+    // DET d.exactly.one : exactement {=un} => (num (rel = 1))
+    static const DConstruction<lang::french> d_exactly_one = { "d.exactly.one", "DET" };
     // POSS poss.my : {=mon} => (poss I)
     static const DConstruction<lang::french> poss_my = { "poss.my", "POSS" };
     // POSS poss.your : {=votre} => (poss you)
@@ -2377,6 +2629,10 @@ namespace fr {
     static const DConstruction<lang::french> poss_our = { "poss.our", "POSS" };
     // POSS poss.their : {=leur} => (poss they)
     static const DConstruction<lang::french> poss_their = { "poss.their", "POSS" };
+    // POSS poss.his say : {=its} => (poss he)
+    static const DConstruction<lang::french> poss_his = { "poss.his", "POSS" };
+    // POSS poss.her say : {=its} => (poss she)
+    static const DConstruction<lang::french> poss_her = { "poss.her", "POSS" };
     // PRE pre.good : {=bon} => (adj good)
     static const DConstruction<lang::french> pre_good = { "pre.good", "PRE" };
     // PRE pre.bad : {=mauvais} => (adj bad)
@@ -2419,6 +2675,8 @@ namespace fr {
     static const DConstruction<lang::french> post_adj_very = { "post.adj.very", "POST" };
     // POST post.adj.non : non {adj} => (adj $1 non)
     static const DConstruction<lang::french> post_adj_non = { "post.adj.non", "POST" };
+    // POST post.adj.most : {=le@1} plus {adj} => (adj $1 (most))
+    static const DConstruction<lang::french> post_adj_most = { "post.adj.most", "POST" };
     // POST post.de cost=1 : {PDE} {OF} => ($1 $2)
     static const DConstruction<lang::french> post_de = { "post.de", "POST" };
     // POST post.until cost=1 : {jusque|jusqu'} à {COORD} => (until $1)

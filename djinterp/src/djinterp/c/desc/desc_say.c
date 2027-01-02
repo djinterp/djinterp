@@ -1535,7 +1535,9 @@ d_internal_desc_term_features(
 {
     const struct dj_desc_language*   language = _w->session->language;
     const struct dj_desc_lexicon*    lexicon  = NULL;
-    const struct dj_desc_entry*      entry = NULL;
+    const dj_desc_features           third    = D_DESC_VAL(language,
+                                                           PERSON,
+                                                           THIRD);
 
     // no term: no features
     if (_term == NULL)
@@ -1550,9 +1552,7 @@ d_internal_desc_term_features(
          (d_desc_calc_is(_w->session,
                          _term)) )
     {
-        return D_DESC_VAL(language,
-                          PERSON,
-                          THIRD) |
+        return third |
                D_DESC_VAL(language,
                           NUMBER,
                           SG);
@@ -1560,11 +1560,12 @@ d_internal_desc_term_features(
 
     if (_term->kind == D_DESC_TERM_SYMBOL)
     {
-        entry = d_desc_internal_find_word(_w->session,
-                                          d_desc_symbol_text(_w->session,
-                                                             _term->symbol),
-                                          D_DESC_CATEGORY_NOUN,
-                                          &lexicon);
+        const struct dj_desc_entry* const entry =
+            d_desc_internal_find_word(_w->session,
+                                      d_desc_symbol_text(_w->session,
+                                                         _term->symbol),
+                                      D_DESC_CATEGORY_NOUN,
+                                      &lexicon);
 
         return (entry != NULL)
                    ? d_desc_features_merge(language,
@@ -1572,12 +1573,8 @@ d_internal_desc_term_features(
                                                language,
                                                entry,
                                                0u),
-                                           D_DESC_VAL(language,
-                                                      PERSON,
-                                                      THIRD))
-                   : D_DESC_VAL(language,
-                                PERSON,
-                                THIRD);
+                                           third)
+                   : third;
     }
 
     if ( (_term->kind != D_DESC_TERM_LIST) ||
@@ -1607,9 +1604,11 @@ d_internal_desc_term_features(
                                                 _term->items[1]);
     }
 
-    // a choice's, by its first
-    if (strcmp(head,
-               "or") == 0)
+    // a choice's, by its first; what is said with only, as it is
+    if ( (strcmp(head,
+                 "or") == 0) ||
+         (strcmp(head,
+                 "only") == 0) )
     {
         return d_internal_desc_term_features(_w,
                                              _term->items[1]);
@@ -1619,16 +1618,12 @@ d_internal_desc_term_features(
                    "and") == 0) ? D_DESC_VAL(language,
                                              NUMBER,
                                              PL) |
-                                  D_DESC_VAL(language,
-                                             PERSON,
-                                             THIRD)
+                                  third
            : (strcmp(head,
                      "name") == 0) ? D_DESC_VAL(language,
                                                 NUMBER,
                                                 SG) |
-                                     D_DESC_VAL(language,
-                                                PERSON,
-                                                THIRD)
+                                     third
                                    : d_internal_desc_made_features(
                                          _w,
                                          d_desc_term_head(_term));
@@ -1816,7 +1811,8 @@ d_internal_desc_slot_features(
                                                  _bound[_slot]);
     }
 
-    // a slot said by a line that says its number: that number (DS167 A)
+    // a slot said by a line that says its number: that number (DS167
+    // A), and the third person where it has none, as reading takes it
     if ( (_w->numbers != NULL) &&
          (_w->numbers[_slot] != 0u) )
     {
@@ -1829,6 +1825,15 @@ d_internal_desc_slot_features(
                          : D_DESC_VAL(language,
                                       NUMBER,
                                       PL) );
+
+        // no person said: the third
+        if ((features & D_DESC_DIM(language,
+                                   PERSON)) == 0u)
+        {
+            features |= D_DESC_VAL(language,
+                                   PERSON,
+                                   THIRD);
+        }
     }
 
     return d_desc_features_merge(language,
@@ -3643,11 +3648,12 @@ d_internal_desc_say_inverted(
 }
 
 /**
- * @brief Whether a category's slot says a part, by its number and person: one
- *        said .sg or .pl a part of that number only (DS123 B: "la pile est-
- *        elle", "les nombres sont-ils"), one said .3 a part of that person
- *        only (DS189 A: "le programme empile-t-il", and I not so); a clause,
- *        said in the slot's, of any.
+ * @brief Whether a category's slot says a part, by its number, person and
+ *        gender: one said .sg or .pl a part of that number only (DS123 B: "la
+ *        pile est-elle", "les nombres sont-ils"), one said .3 a part of that
+ *        person only (DS189 A: "le programme empile-t-il", and I not so), one
+ *        said .f a part of that gender only ("aucune des piles", DS222 A); a
+ *        clause, said in the slot's, of any.
  *
  * @param[in,out] _w     the writer.
  * @param[in]     _e     the slot's element.
@@ -3661,9 +3667,10 @@ d_internal_desc_category_takes(
     const struct dj_desc_term*      _term
 )
 {
-    const dj_desc_features dim    = D_DESC_DIM(_w->session->language,
+    const dj_desc_features person = D_DESC_DIM(_w->session->language,
                                                PERSON);
-    const dj_desc_features person = _e->want & dim;
+    const dj_desc_features gender = D_DESC_DIM(_w->session->language,
+                                               GENDER);
     dj_desc_features       have   = 0u;
 
     // a clause has no number of its own: its verb takes the slot's (DS222 A)
@@ -3685,17 +3692,22 @@ d_internal_desc_category_takes(
         return 0;
     }
 
-    // it says no person
-    if (person == 0u)
+    // it says no person and no gender
+    if ((_e->want & (person | gender)) == 0u)
     {
         return 1;
     }
 
     have = d_internal_desc_term_features(_w,
-                                         _term) & dim;
+                                         _term);
 
-    return ( (have == 0u) ||
-             (have == person) );
+    // each the slot's, where both say one
+    return ( ( ((_e->want & person) == 0u)  ||
+               ((have & person) == 0u)      ||
+               ((have & person) == (_e->want & person)) ) &&
+             ( ((_e->want & gender) == 0u)  ||
+               ((have & gender) == 0u)      ||
+               ((have & gender) == (_e->want & gender)) ) );
 }
 
 /**
