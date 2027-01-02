@@ -5,7 +5,7 @@
 * subframework: a pipeline configured by options and joined by operator|.
 * A DOptionator<...> carries a DOptionSet as a compile-time environment;
 * the stages piped into it take their configuration from it and contribute
-* a source (a producer<>) or a transform (a transducer); a terminal drives
+* a source (a DProducer<>) or a transform (a transducer); a terminal drives
 * the assembled pipeline into a sink. It is the Reader idiom in djinterp's
 * vocabulary: the DOptionSet is the environment, each stage a Reader action
 * over it, and into() runs the Reader against the concrete options for a
@@ -13,7 +13,7 @@
 *
 *   The functor module stays untouched: optionator imposes no meaning on an
 * option's args and knows no particular functor. A stage becomes
-* configurable by options purely through a configures<Tag> adapter
+* configurable by options purely through a DConfigures<Tag> adapter
 * (pattern C), which may live in an adapter header of its own, so the functor
 * module a stage wraps never imports the option machinery and is never
 * edited: binding options to parameters is the adapter's alone.
@@ -27,16 +27,16 @@
 *
 * HOW TO USE
 * ----------
-*     DOptionator<opts...>              // unsourced: the environment
+*     DOptionator<opts...>{}            // unsourced: the environment
 *         | source_stage(...)           // a DOptionChain, sourced
 *         | DTransformStage(...)        // extended, composed
 *         | into(sink);                 // driven; void
 *
 *   A pipeline may close instead with a configured terminal that reads the
-* same environment, | terminal_stage(...), its sink built by configures<>.
-* The first stage must be a source, its configures<>::apply returning a
-* producer<>; every later stage a transform, a transducer; and a configured
-* terminal's configures<>::apply returns a consumer, void(const A&).
+* same environment, | terminal_stage(...), its sink built by DConfigures<>.
+* The first stage must be a source, its DConfigures<>::apply returning a
+* DProducer<>; every later stage a transform, a transducer; and a configured
+* terminal's DConfigures<>::apply returns a consumer, void(const A&).
 *
 * OPTIONS
 * -------
@@ -52,7 +52,7 @@
 * path:      /inc/djinterp/cpp/option/optionator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.18
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -61,7 +61,7 @@ TABLE OF CONTENTS
 1.  CONFIGURATION DETECTION
     -----------------------
     1.  Configuration detection
-         1.  configures
+         1.  DConfigures
          2.  is_complete_helper
          3.  is_complete_helper<...>
          4.  always_false
@@ -90,7 +90,7 @@ TABLE OF CONTENTS
 5.  THE OPTIONATOR
     --------------
     1.  The optionator
-         1.  optionator
+         1.  DOptionator
          2.  DOptionChain
 6.  PIPING
     ------
@@ -106,9 +106,9 @@ TABLE OF CONTENTS
          3.  is_option_chain
          4.  is_option_chain<...>
               1.  is_option_chain_v
-         5.  optionator_c
-         6.  opt_chain_c
-         7.  configurable_stage_c
+         5.  optionator_type
+         6.  option_chain_type
+         7.  configurable_stage_type
 */
 
 #ifndef DJINTERP_OPTION_OPTIONATOR_HPP
@@ -131,7 +131,7 @@ TABLE OF CONTENTS
 #include "../meta/type_utility.hpp"      // clean_t
 #include "./option_set.hpp"              // DOptionSet<> + queries
 #include "./option_compose.hpp"          // compose_options_t
-#include "../functional/producer.hpp"    // producer<>, is_producer
+#include "../functional/producer.hpp"    // DProducer<>, is_producer
 #include "../functional/transducer.hpp"  // DTransducerBase, is_transducer,
                                          // DReducingState, transducer operator|
 
@@ -165,7 +165,7 @@ NS_DJINTERP
 //
 // reading whatever it needs from the carried DOptionSet Options at COMPILE
 // TIME (e.g. via option_set_find_t + the extractors in
-// option_set_compare.hpp) and returning either a producer<> (a SOURCE
+// option_set_compare.hpp) and returning either a DProducer<> (a SOURCE
 // stage) or a transducer (a TRANSFORM stage).  _args are the runtime
 // values captured at the pipe call site.
 //
@@ -179,7 +179,7 @@ NS_INTERNAL
     // 1.1.2
     // is_complete_helper
     //   trait: detects whether Type is a complete type.  Used only to
-    // turn "no configures<> adapter for this tag" into a friendly
+    // turn "no DConfigures<> adapter for this tag" into a friendly
     // diagnostic; not a load-bearing trait.
     template<typename Type,
              typename = void>
@@ -207,7 +207,7 @@ NS_END  // internal
 
 // 1.1.5
 // is_configurable_stage
-//   trait: true iff a configures<Tag> adapter has been defined.
+//   trait: true iff a DConfigures<Tag> adapter has been defined.
 template<typename Tag>
 struct is_configurable_stage : internal::is_complete_helper<DConfigures<Tag>>
 {};
@@ -226,7 +226,7 @@ NS_INTERNAL
     //   class: an UNCONFIGURED stage descriptor.  Carries the stage tag
     // and the call-site arguments by value; it acquires its configuration
     // only when piped into an optionator, at which point operator| reads
-    // the optionator's DOptionSet and calls configures<Tag>::apply.
+    // the optionator's DOptionSet and calls DConfigures<Tag>::apply.
     template<typename    Tag,
              typename... Args>
     class DPendingStage
@@ -249,9 +249,9 @@ NS_INTERNAL
 
         /**
          * @brief Configure this stage against the DOptionSet Options and
-         *        materialize it (a producer<> or a transducer).
+         *        materialize it (a DProducer<> or a transducer).
          *
-         * @return the materialized stage: a producer<> or a transducer.
+         * @return the materialized stage: a DProducer<> or a transducer.
          */
         template<typename Options>
         D_CONSTEXPR
@@ -265,7 +265,7 @@ NS_INTERNAL
          * @brief Configures the stage against Options from the held arguments,
          *        unpacked by I.
          *
-         * @return the materialized stage: a producer<> or a transducer.
+         * @return the materialized stage: a DProducer<> or a transducer.
          */
         template<typename       Options,
                  std::size_t... I>
@@ -374,8 +374,8 @@ NS_INTERNAL
     // sink counterpart of DPendingStage.  Carries a terminal tag and the
     // call-site arguments by value; it acquires its consumer only when piped
     // onto an DOptionChain, at which point operator| reads the carried
-    // DOptionSet and calls configures<Tag>::apply.  For a terminal that adapter
-    // returns a CONSUMER (a callable of shape void(const A&)) rather than a
+    // DOptionSet and calls DConfigures<Tag>::apply.  For a terminal that
+    // adapter returns a CONSUMER (a callable of shape void(const A&)), not a
     // producer or a transducer, and the assembled pipeline is then driven into
     // it.  This is what lets a sink derive itself from the environment - the
     // report's destinations, document type, and per-node routing all read from
@@ -404,7 +404,7 @@ NS_INTERNAL
          * @brief Configure this terminal against the DOptionSet Options and
          *        materialize its consumer.
          *
-         * @return the materialized stage: a producer<> or a transducer.
+         * @return the materialized stage: a DProducer<> or a transducer.
          */
         template<typename Options>
         D_CONSTEXPR
@@ -475,7 +475,7 @@ collect()
  * @brief Build an unconfigured, option-configured terminal descriptor for Tag,
  *        capturing _args by value.  The sink counterpart of stage(): where
  *        into()/collect() name a concrete sink, terminal() names a tag whose
- *        configures<> adapter READS the optionator's DOptionSet to construct
+ *        DConfigures<> adapter READS the optionator's DOptionSet to construct
  *        the consumer.  A per-functor surface (e.g. a report emitter) is a thin
  *        wrapper over this living in the adapter header, exactly as a source
  *        surface wraps stage().
@@ -595,9 +595,9 @@ NS_INTERNAL
     // normalize_options
     //   trait: canonicalize an optionator's option arguments.  A single
     // DOptionSet passes through unchanged; any other pack of surfaces
-    // (DOption<>/defopt<>, sub-sets, or none) is folded into one set via
-    // the compose layer, so optionator<my_set> and
-    // optionator<defopt<...>, ...> share one canonical environment type.
+    // (DOption<>/DDefopt<>, sub-sets, or none) is folded into one set via
+    // the compose layer, so DOptionator<my_set> and
+    // DOptionator<DDefopt<...>, ...> share one canonical environment type.
     template<typename... Options>
     struct normalize_options
     {
@@ -623,7 +623,7 @@ NS_END  // internal
 // 5.1    The optionator
 //------------------------------------------------------------------------------
 // 5.1.1
-// optionator
+// DOptionator
 //   class: the UNSOURCED head of an option-configured pipeline.  It is the
 // compile-time environment a stage reads from and carries no runtime
 // state.  Pipe a SOURCE stage into it (operator|) to obtain a sourced
@@ -631,11 +631,11 @@ NS_END  // internal
 // with into() / collect().
 //
 //   Options may be a single DOptionSet or a pack of surfaces (DOption<> /
-// defopt<>); either way it is normalized to one canonical set, exposed as
+// DDefopt<>); either way it is normalized to one canonical set, exposed as
 // ::options_t.
 //
 // Usage:
-//   optionator<my_options>{}
+//   DOptionator<my_options>{}
 //       | render::source(text)
 //       | render::clean()
 //       | into(sink);
@@ -809,7 +809,7 @@ NS_END  // internal
 /**
  * @brief An optionator piped into a stage: configures the stage against the
  *        optionator's DOptionSet and requires it to be a source, a
- *        producer<>.
+ *        DProducer<>.
  *
  * @param[in] _stage  the stage, unconfigured.
  * @return a sourced DOptionChain whose transducer is the identity seed.
@@ -828,8 +828,8 @@ operator|(
 
     D_STATIC_ASSERT(
         is_configurable_stage<Tag>::value,
-        "optionator: no configures<> adapter for this stage tag.  Define "
-        "a configures<> specialization (typically in an adapter header) "
+        "optionator: no DConfigures<> adapter for this stage tag.  Define "
+        "a DConfigures<> specialization (typically in an adapter header) "
         "describing how the stage reads its option_set.");
 
     auto first = _stage.template build<set_t>();
@@ -837,7 +837,7 @@ operator|(
     D_STATIC_ASSERT(
         is_producer<decltype(first)>::value,
         "optionator: the FIRST stage piped into an optionator must be a "
-        "SOURCE - its configures<>::apply must return a producer<>.  "
+        "SOURCE - its DConfigures<>::apply must return a DProducer<>.  "
         "Transform stages may only follow a seeded source.");
 
     return internal::DOptionChain<set_t,
@@ -871,7 +871,7 @@ operator|(
 )
 {
     D_STATIC_ASSERT(is_configurable_stage<Tag>::value,
-                    "optionator: no configures<> adapter for this stage tag.");
+                    "optionator: no DConfigures<> adapter for this stage tag.");
 
     auto produced = _stage.template build<Set>();
 
@@ -891,8 +891,8 @@ operator|(
     {
         D_STATIC_ASSERT(
             internal::always_false<Tag>::value,
-            "optionator: a configures<>::apply must return either a "
-            "producer<> (a source) or a transducer (a transform).");
+            "optionator: a DConfigures<>::apply must return either a "
+            "DProducer<> (a source) or a transducer (a transform).");
     }
 }
 
@@ -942,8 +942,8 @@ operator|(
 {
     D_STATIC_ASSERT(
         is_configurable_stage<Tag>::value,
-        "optionator: no configures<> adapter for this terminal tag.  Define a "
-        "configures<> specialization whose apply() returns a consumer "
+        "optionator: no DConfigures<> adapter for this terminal tag.  Define a "
+        "DConfigures<> specialization whose apply() returns a consumer "
         "(void(const A&)) built from the option_set.");
 
     auto sink = _terminal.template build<Set>();
@@ -982,7 +982,7 @@ operator|(
 //------------------------------------------------------------------------------
 // 7.1.1
 // is_optionator
-//   trait: true iff Type is an (unsourced) optionator<...> head.
+//   trait: true iff Type is an (unsourced) DOptionator<...> head.
 template<typename Type>
 struct is_optionator : std::false_type
 {};
@@ -1026,20 +1026,20 @@ D_CONSTEXPR bool is_option_chain_v = is_option_chain<clean_t<Type>>::value;
 
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
     // 7.1.5
-    // optionator_c
-    //   concept: satisfied by an unsourced optionator<...> head.
+    // optionator_type
+    //   concept: satisfied by an unsourced DOptionator<...> head.
     template<typename Type>
     concept optionator_type = is_optionator_v<Type>;
 
     // 7.1.6
-    // opt_chain_c
+    // option_chain_type
     //   concept: satisfied by a sourced DOptionChain pipeline.
     template<typename Type>
     concept option_chain_type = is_option_chain_v<Type>;
 
     // 7.1.7
-    // configurable_stage_c
-    //   concept: satisfied iff a configures<Tag> adapter exists for Tag.
+    // configurable_stage_type
+    //   concept: satisfied iff a DConfigures<Tag> adapter exists for Tag.
     template<typename Tag>
     concept configurable_stage_type = is_configurable_stage<Tag>::value;
 

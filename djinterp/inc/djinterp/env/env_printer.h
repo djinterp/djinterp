@@ -26,7 +26,8 @@
 * in the printer's schema, from config/env/cfg_env_printer.h; a program
 * changes what it wants, at run time:
 *     d_env_printer_put(&printer, "style=json");
-*     d_env_printer_load(&printer, "select=-cpp_features.*; key_width=30");
+*     d_env_printer_load(&printer, "select=-cpp_features.*; key_width=30",
+*                        NULL);
 *     d_env_printer_import(&printer, D_ENV_PRINTER_ENV_PREFIX);   // getenv
 *     d_env_printer_put(&printer, "entry=\"{name}: {value}\\n\"");
 * and a binding may be local to one section: "cpp_features.show_title=0".

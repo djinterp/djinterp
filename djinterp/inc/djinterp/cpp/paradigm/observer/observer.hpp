@@ -45,7 +45,8 @@
 * ----------
 *   Include it, pick the tier - delegate for one slot, event for N fixed slots,
 * observer for any number - connect callables, and notify (or call it) to
-* invoke them; an observer's connection handle disconnects when it goes.
+* invoke them. An observer's connection handle, dropped, leaves its callable
+* connected; a DScopedConnection disconnects it when it goes.
 *
 * OPTIONS
 * -------

@@ -43,7 +43,7 @@
 * path:      /inc/djinterp/cpp/option/option.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.24
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -147,7 +147,7 @@ D_CONSTEXPR_INLINE_VAR std::size_t arg_npos = static_cast<std::size_t>(-1);
 // itself imposes no meaning on the args; consumers attach meaning via
 // their own context tags.
 //
-// Example:
+// Example, value<> and verifier<> arg types of the program's own:
 //   DOption<window_opt::title>
 //   DOption<window_opt::title, value<"Untitled">>
 //   DOption<window_opt::title, value<"Untitled">, verifier<&fn>>

@@ -1038,9 +1038,9 @@ private:
 // Usage:
 //   using bus = DVariantEventBus<click, keypress, resize>;
 //   bus b;
-//   b.subscribe([](const click& c) { ... });
-//   b.subscribe([](const keypress& k) { ... });
-//   b.subscribe([](const resize& r) { ... });
+//   b.subscribe<click>([](const click& c) { ... });
+//   b.subscribe<keypress>([](const keypress& k) { ... });
+//   b.subscribe<resize>([](const resize& r) { ... });
 //   b.publish(click{10, 20});
 template<typename... Events>
 class DVariantEventBus
@@ -1063,7 +1063,7 @@ public:
     {
         D_STATIC_ASSERT(
             (std::is_same<Event, Events>::value || ...),
-            "Event type is not in this variant_event_bus's type list.");
+            "Event type is not in this DVariantEventBus's type list.");
 
         DSubscriptionId tok = m_next_token++;
 
@@ -1144,7 +1144,7 @@ public:
     {
         D_STATIC_ASSERT(
             (std::is_same<Event, Events>::value || ...),
-            "Event type is not in this variant_event_bus's type list.");
+            "Event type is not in this DVariantEventBus's type list.");
 
         event_variant v(_event);
 

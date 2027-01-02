@@ -9,7 +9,7 @@
 *
 * HOW TO USE
 * ----------
-*     D_LOG(dj_log_code_archive_corrupt_input, ...);
+*     D_LOG(archive, corrupt_input, ...);
 *     const struct dj_msg_code* code =
 *         d_log_code_find("archive", 7u, (int32_t)status);
 *
@@ -32,7 +32,7 @@
 * path:      /inc/djinterp/c/log/codes/archive_codes.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*

@@ -48,7 +48,7 @@
 * path:      /inc/djinterp/cpp/option/option_set.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.25
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -285,12 +285,12 @@ NS_INTERNAL
         D_STATIC_ASSERT((are_all_options<First,
                         Rest...>::value),
                         "option_set: every entry (after expansion through "
-                        "::expanded_t) must be an option<...> instantiation "
+                        "::expanded_t) must be a DOption<...> instantiation "
                         "per is_option_v.  The previous structural "
                         "'is_keyed' contract is no longer accepted.  Custom "
                         "option-like types must satisfy is_option_v - see "
                         "option.hpp.  Multi-expanders must produce a "
-                        "std::tuple of option<>s (or an empty tuple for "
+                        "std::tuple of DOption<>s (or an empty tuple for "
                         "passthrough markers).");
 
         D_STATIC_ASSERT((all_same_type<typename First::key_type,

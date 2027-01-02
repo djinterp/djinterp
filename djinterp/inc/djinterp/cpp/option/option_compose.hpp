@@ -10,11 +10,11 @@
 * set extended by a newly described option, all at compile time. Nothing
 * here mutates; every idiom yields a type.
 *
-*   It has three layers, each more fluent than the last. defopt<Key,
+*   It has three layers, each more fluent than the last. DDefopt<Key,
 * Args...> defines an option's surface: a thin alias for DOption<Key,
 * Args...>, so a call site reads as a declaration rather than a raw
 * template instantiation. with_option_t<Set, Key, Args...> defines the
-* surface and adds it in one statement, folding defopt<Key, Args...> into
+* surface and adds it in one statement, folding DDefopt<Key, Args...> into
 * Set under the default policy, DOverrideReplace, a colliding key taking
 * the new args; with_option_as_t<Policy, ...> lets the caller name the
 * policy. with_options_t<Set, Surfaces...> and compose_options_t<...> fold
@@ -30,7 +30,7 @@
 * HOW TO USE
 * ----------
 *   using with_width = with_option_t<base_set, k::width, slot_a>; or
-* compose_options_t<defopt<k::a>, defopt<k::b>> from nothing.
+* compose_options_t<DDefopt<k::a>, DDefopt<k::b>> from nothing.
 *
 * OPTIONS
 * -------
@@ -46,7 +46,7 @@
 * path:      /inc/djinterp/cpp/option/option_compose.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.03
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -55,7 +55,7 @@ TABLE OF CONTENTS
 1.  DEFAULT OPTIONS
     ---------------
     1.  Default options
-         1.  defopt
+         1.  DDefopt
 2.  ONE OPTION
     ----------
     1.  One option
@@ -106,14 +106,15 @@ NS_DJINTERP
 // 1.1    Default options
 //------------------------------------------------------------------------------
 // 1.1.1
-// defopt
+// DDefopt
 //   type: defines an option SURFACE.  An intention-revealing alias for
 // DOption<Key, Args...> so call sites read as a declaration of the
 // surface being described rather than a bare template instantiation.
-// Carries no semantics of its own; args remain opaque per option.hpp.
+// Carries no semantics of its own; args remain opaque per option.hpp, and the
+// value<> of these examples is an arg type of the program's own.
 //
 // Usage:
-//   using title_surface = defopt<window_opt::title, value<"Untitled">>;
+//   using title_surface = DDefopt<window_opt::title, value<"Untitled">>;
 template<auto        Key,
          typename... Args>
 using DDefopt = DOption<Key, Args...>;
@@ -292,9 +293,9 @@ using compose_options_as_t =
 //
 // Usage:
 //   using window_opts = compose_options_t<
-//       defopt<window_opt::title, value<"Untitled">>,
-//       defopt<window_opt::width, value<800>>,
-//       defopt<window_opt::height, value<600>>>;
+//       DDefopt<window_opt::title, value<"Untitled">>,
+//       DDefopt<window_opt::width, value<800>>,
+//       DDefopt<window_opt::height, value<600>>>;
 template<typename... Surfaces>
 using compose_options_t = compose_options_as_t<DOverrideReplace, Surfaces...>;
 

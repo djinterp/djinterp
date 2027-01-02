@@ -14,9 +14,9 @@
 * dispatchers, priority delivery, filtered or wildcard routing, retained-value
 * channels, and so on. The shared machinery is factored into three reusable
 * pieces:
-*  1. subscription        RAII handle for a single registration.
+*  1. DSubscription       handle to a single registration.
 *  2. DSubscriberRegistry topic -> subscribers storage + dispatch.
-*  3. broker              CRTP base wiring subscribe/publish around
+*  3. DBroker             CRTP base wiring subscribe/publish around
 *                         the registry, with the delivery step left
 *                         as a customization point for derived types.
 *   A derived module customizes only how each message is delivered by
@@ -40,13 +40,13 @@
 *   Contents:
 *   - DPubSubStatus            delivery outcome codes
 *   - DSubscriptionToken       opaque per-broker registration id
-*   - subscription             RAII handle (lazy revoke)
+*   - DSubscription            handle to one registration (lazy revoke)
 *   - DScopedSubscription      single-handle RAII guard (move-only)
 *   - DScopedSubscriptions     multi-handle RAII guard
 *   - DPubsubMessage           topic + payload envelope
 *   - DSubscriberRegistry      shared topic -> subscribers store
-*   - broker                   CRTP base for all broker variants
-*   - bus                      synchronous in-process broker
+*   - DBroker                  CRTP base for all broker variants
+*   - DBus                     synchronous in-process broker
 *   - pubsub_has_*, is_broker  conformance traits
 *   - broker_type, publisher_handler_for C++20 concepts
 *   - make_bus                 factory
@@ -58,8 +58,8 @@
 *   // a string-keyed bus carrying integer payloads
 *   DBus<std::string, int> b;
 *
-*   // subscribe; keep the returned handle alive to stay subscribed
-*   subscription s = b.subscribe("temperature",
+*   // subscribe; the handle says whether it is live, and revokes it
+*   DSubscription s = b.subscribe("temperature",
 *       [](const std::string& _topic, const int& _value)
 *       {
 *           // react to the value
@@ -68,8 +68,12 @@
 *   // publish to all current subscribers of the topic
 *   b.publish("temperature", 21);
 *
-*   // revoke explicitly, or let the handle's destructor do it
+*   // revoke; a handle dropped leaves its handler subscribed
 *   s.unsubscribe();
+*
+*   // or have a scope do it: a DScopedSubscription revokes when it goes,
+*   // which a handler that captures an object of the scope needs
+*   DScopedSubscription guard(b.subscribe("temperature", handler));
 *
 * OPTIONS
 * -------
@@ -84,7 +88,7 @@
 * path:      /inc/djinterp/cpp/paradigm/publisher/publisher.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.08
-*                                                            revised: 2026.12.31
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*

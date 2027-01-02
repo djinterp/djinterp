@@ -42,7 +42,7 @@
 * path:      /inc/djinterp/cpp/option/option_override.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.25
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -655,7 +655,7 @@ using option_set_override_t =
 using DOverrideReplace = DKeepDelta;
 
 // DOverrideKeep
-//   type: keep_base: the base wins, the delta ignored.
+//   type: DKeepBase: the base wins, the delta ignored.
 using DOverrideKeep = DKeepBase;
 
 // DOverrideSubset

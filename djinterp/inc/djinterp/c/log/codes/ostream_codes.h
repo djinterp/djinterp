@@ -9,7 +9,7 @@
 *
 * HOW TO USE
 * ----------
-*     D_LOG(dj_log_code_ostream_failed, ...);
+*     D_LOG(ostream, failed, ...);
 *     const struct dj_msg_code* code =
 *         d_log_code_find("ostream", 7u, (int32_t)status);
 *
@@ -33,7 +33,7 @@
 * path:      /inc/djinterp/c/log/codes/ostream_codes.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*

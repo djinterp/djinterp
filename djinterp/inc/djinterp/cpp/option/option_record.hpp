@@ -33,7 +33,7 @@
 * path:      /inc/djinterp/cpp/option/option_record.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.22
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -426,7 +426,7 @@ private:
         D_STATIC_ASSERT(( (std::is_integral<Number>::value) ||
                           (std::is_floating_point<Number>::value) ),
                         "option_record::set: a value must be a bool, a number, "
-                        "a string or an option_value");
+                        "a string or a DOptionValue");
 
         if constexpr (std::is_integral<Number>::value)
         {
