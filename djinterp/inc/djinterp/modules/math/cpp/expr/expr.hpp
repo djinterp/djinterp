@@ -89,7 +89,9 @@
 * at -O2. To build in seconds, give every file -DD_CFG_MATH_EXPR_COMPILED=1,
 * compile src/djinterp/modules/math/cpp/expr/expr.cpp with them once, and link
 * it (S768): the headers then declare the language, and that source defines it,
-* with the same names, options and answers.
+* with the same names, options and answers. With CMake that is a library,
+* djinterp_cpp_math, made where DJINTERP_MATH_LIBRARY is on: a program that
+* links it is given the definition too (S807).
 *
 * OPTIONS
 * -------
@@ -113,7 +115,7 @@
 * path:      /inc/djinterp/modules/math/cpp/expr/expr.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 /*

@@ -165,7 +165,7 @@
 * path:      /tests/djinterp/modules/math/cpp/expr/t_expr_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 // expr_antiderivative, expr_integral
@@ -412,6 +412,7 @@ namespace
         d_tests_derivative_entries();
         d_tests_derivative_quotients();
         d_tests_derivative_sympy();
+        d_tests_derivative_deep();
         d_tests_derivative_random();
         d_tests_declarations_tokens();
         d_tests_declarations_grammar();
@@ -463,6 +464,7 @@ namespace
         d_tests_limits_knobs();
         d_tests_limits_ruled();
         d_tests_limits_granted();
+        d_tests_limits_deep();
         d_tests_limits_methods();
         d_tests_limits_in_terms();
         d_tests_limits_compiled();
@@ -485,6 +487,7 @@ namespace
         d_tests_antiderivative_refused();
         d_tests_antiderivative_options();
         d_tests_antiderivative_steps();
+        d_tests_antiderivative_deep();
         d_tests_antiderivative_parts();
         d_tests_antiderivative_random();
         d_tests_antiderivative_chains();

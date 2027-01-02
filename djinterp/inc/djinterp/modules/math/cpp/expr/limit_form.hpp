@@ -18,6 +18,12 @@
 * e^-x sqrt(2 pi x), Stirling's series; and a part that swings without end but
 * is bounded, as sin(x) does. An antiderivative's have besides the hyperbolic
 * sine and cosine of a form, the sign of one, and an inverse function's call.
+*   EACH ONCE. A kernel is kept once, and so is an exponential's argument: two
+* that are alike are one, by its place in a list. Where functions stand in one
+* another a part may be held twice at each step, as sinh(t) holds t in two
+* exponentials, and 60 of them hold it 2^60 times; what is asked of a form goes
+* into each kernel and each argument once, and what stays as it is, whether it
+* varies, its value, is kept with it (S810).
 *   WHAT IS KNOWN. A form of numbers alone has a value, in pairs of doubles
 * (pair.hpp) or where they do not hold in long double, and an estimate of its
 * error: it is not 0 where the value is well above that. One that is 0 by a
@@ -48,7 +54,7 @@
 * path:      /inc/djinterp/modules/math/cpp/expr/limit_form.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 /*
@@ -58,6 +64,7 @@ TABLE OF CONTENTS
     --------
     1.  Its parts
          1.  expr_form
+             expr_form_argument
              expr_form_factor
              expr_form_product
          2.  expr_form_order
@@ -111,12 +118,15 @@ NS_INTERNAL
 // 1.1    Its parts
 //------------------------------------------------------------------------------
     // 1.1.1
-    // expr_form, expr_form_factor, expr_form_product
-    //   structs: a sum of products, in expr_form_order's order, none for 0; a
-    // kernel, by its place in expr_forms' list, to a rational power not 0; and
-    // a product: its coefficient, not 0; its exponential's argument, null for
-    // none; and its factors, by their kernels' places.
-    struct expr_form;
+    // expr_form, expr_form_argument, expr_form_factor, expr_form_product
+    //   structs: a sum of products, in expr_form_order's order, none for 0; an
+    // exponential's argument, one of all that are alike (expr_forms), by its
+    // place in their list, and what it holds: another, and kernels that vary,
+    // are open or swing; a kernel, by its place in expr_forms' list, to a
+    // rational power not 0; and a product: its coefficient, not 0; its
+    // exponential's argument, null for none; and its factors, by their
+    // kernels' places.
+    struct expr_form_argument;
 
     struct expr_form_factor
     {
@@ -126,9 +136,9 @@ NS_INTERNAL
 
     struct expr_form_product
     {
-        value                            coefficient;
-        std::shared_ptr<const expr_form> exponent;
-        std::vector<expr_form_factor>    factors;
+        value                                     coefficient;
+        std::shared_ptr<const expr_form_argument> exponent;
+        std::vector<expr_form_factor>             factors;
 
         // a number.
         explicit expr_form_product(
@@ -155,6 +165,30 @@ NS_INTERNAL
         {
             return products.empty();
         }
+    };
+
+    struct expr_form_argument
+        : expr_form
+    {
+        std::size_t place;
+        std::size_t mark;
+        bool        nested;
+        bool        varies;
+        bool        open;
+        bool        swings;
+
+        // _form, alone.
+        explicit expr_form_argument(
+            const expr_form& _form
+        )
+            : expr_form(_form),
+              place(0),
+              mark(0),
+              nested(false),
+              varies(false),
+              open(false),
+              swings(false)
+        {}
     };
 
     // 1.1.2
@@ -213,7 +247,7 @@ NS_INTERNAL
             return ( (n < m) ? -1 : 1 );
         }
 
-        // the exponentials, none before one
+        // the exponentials, none before one; one pointer where two are alike
         if ( (!_a.exponent) || (!_b.exponent) )
         {
             if ( (_a.exponent) || (_b.exponent) )
@@ -326,7 +360,8 @@ NS_INTERNAL
 
             if (product.exponent)
             {
-                _seed = expr_form_mark(_seed, *product.exponent);
+                _seed = expr_form_mark(_seed, static_cast<dj_math_umax>(
+                                                  product.exponent->mark));
             }
 
             for (std::size_t j = 0; j < product.factors.size(); ++j)
@@ -560,6 +595,10 @@ NS_INTERNAL
         )
             : m_kernels(),
               m_places(),
+              m_arguments(),
+              m_argument_places(),
+              m_values(),
+              m_sizes(),
               m_most(_steps),
               m_steps(0),
               m_refused(false),
@@ -709,8 +748,7 @@ NS_INTERNAL
 
             if (!_exponent.empty())
             {
-                product.exponent = std::make_shared<const expr_form>(
-                    _exponent);
+                product.exponent = argument(_exponent);
             }
 
             return of_product(product);
@@ -764,6 +802,53 @@ NS_INTERNAL
             m_places.insert(std::make_pair(mark, m_kernels.size() - 1));
 
             return (m_kernels.size() - 1);
+        }
+
+        // argument
+        //   _form as the argument of an exponential: one like it there already
+        // or itself, added; so that no walk compares two alike, and what is
+        // asked of each is worked out once.
+        std::shared_ptr<const expr_form_argument>
+        argument(
+            const expr_form& _form
+        )
+        {
+            const std::size_t mark = expr_form_mark(0, _form);
+            const std::pair<place_of_mark, place_of_mark> alike =
+                m_argument_places.equal_range(mark);
+
+            for (place_of_mark at = alike.first; at != alike.second; ++at)
+            {
+                if (expr_form_order(*m_arguments[at->second], _form) == 0)
+                {
+                    return m_arguments[at->second];
+                }
+            }
+
+            const std::shared_ptr<expr_form_argument> made =
+                std::make_shared<expr_form_argument>(_form);
+            long double                               size = 0.0L;
+
+            made->place  = m_arguments.size();
+            made->mark   = mark;
+            made->varies = varies(_form);
+            made->open   = open(_form);
+            made->swings = swings(_form);
+
+            for (std::size_t i = 0; i < _form.products.size(); ++i)
+            {
+                made->nested = ( (made->nested) ||
+                                 (_form.products[i].exponent) );
+            }
+
+            m_values.push_back(( (made->varies) || (made->open) )
+                                   ? expr_form_value(value(0))
+                                   : value_of(_form, size));
+            m_sizes.push_back(size);
+            m_arguments.push_back(made);
+            m_argument_places.insert(std::make_pair(mark, made->place));
+
+            return made;
         }
 
         // prime
@@ -1045,6 +1130,49 @@ NS_INTERNAL
             return true;
         }
 
+        // new_to
+        //   whether a walk that keeps _seen has not been to the kernel at
+        // _kernel, or to _argument, which it now has. A walk goes into each
+        // once: a term of n functions, each of the last one twice, has 2^n ways
+        // down, and n of them. An argument that holds no other is not kept: to
+        // go there again is as soon done.
+        static bool
+        new_to(
+            std::vector<bool>& _seen,
+            std::size_t        _kernel
+        )
+        {
+            return new_at(_seen, 2 * _kernel);
+        }
+
+        static bool
+        new_to(
+            std::vector<bool>&        _seen,
+            const expr_form_argument& _argument
+        )
+        {
+            return ( (!_argument.nested) ||
+                     (new_at(_seen, (2 * _argument.place) + 1)) );
+        }
+
+        static bool
+        new_at(
+            std::vector<bool>& _seen,
+            std::size_t        _at
+        )
+        {
+            if (_at >= _seen.size())
+            {
+                _seen.resize(_at + 1, false);
+            }
+
+            const bool is_new = !_seen[_at];
+
+            _seen[_at] = true;
+
+            return is_new;
+        }
+
         // varies, open, swings, real
         //   whether _a varies with the limit's variable; holds a part whose
         // value is not known; swings; and is a real number.
@@ -1053,7 +1181,8 @@ NS_INTERNAL
             const expr_form& _a
         ) const
         {
-            return any(_a, &expr_form_kernel::varies);
+            return any(_a, &expr_form_kernel::varies,
+                       &expr_form_argument::varies);
         }
 
         bool
@@ -1061,7 +1190,8 @@ NS_INTERNAL
             const expr_form& _a
         ) const
         {
-            return any(_a, &expr_form_kernel::open);
+            return any(_a, &expr_form_kernel::open,
+                       &expr_form_argument::open);
         }
 
         bool
@@ -1069,7 +1199,8 @@ NS_INTERNAL
             const expr_form& _a
         ) const
         {
-            return any(_a, &expr_form_kernel::swings);
+            return any(_a, &expr_form_kernel::swings,
+                       &expr_form_argument::swings);
         }
 
         bool
@@ -1077,11 +1208,24 @@ NS_INTERNAL
             const expr_form& _a
         ) const
         {
+            std::vector<bool> seen;
+
+            return real(_a, seen);
+        }
+
+        bool
+        real(
+            const expr_form&   _a,
+            std::vector<bool>& _seen
+        ) const
+        {
             for (std::size_t i = 0; i < _a.products.size(); ++i)
             {
                 const expr_form_product& product = _a.products[i];
 
-                if ( (product.exponent) && (!real(*product.exponent)) )
+                if ( (product.exponent)                  &&
+                     (new_to(_seen, *product.exponent))  &&
+                     (!real(*product.exponent, _seen)) )
                 {
                     return false;
                 }
@@ -1124,11 +1268,9 @@ NS_INTERNAL
                 // an error of the argument is the exponential's, relatively
                 if (product.exponent)
                 {
-                    long double size = 0.0L;
-
-                    x      = x * expr_form_exp(value_of(*product.exponent,
-                                                        size));
-                    slack += size;
+                    x      = x * expr_form_exp(
+                                     m_values[product.exponent->place]);
+                    slack += m_sizes[product.exponent->place];
                 }
 
                 for (std::size_t j = 0; j < product.factors.size(); ++j)
@@ -1663,18 +1805,20 @@ NS_INTERNAL
         }
 
         // any
-        //   whether a kernel _a holds has _what.
+        //   whether a kernel _a holds has _what, which an argument that holds
+        // one has as _held.
         bool
         any(
-            const expr_form&        _a,
-            bool expr_form_kernel::*_what
+            const expr_form&          _a,
+            bool expr_form_kernel::*  _what,
+            bool expr_form_argument::*_held
         ) const
         {
             for (std::size_t i = 0; i < _a.products.size(); ++i)
             {
                 const expr_form_product& product = _a.products[i];
 
-                if ( (product.exponent) && (any(*product.exponent, _what)) )
+                if ( (product.exponent) && ((*product.exponent).*_held) )
                 {
                     return true;
                 }
@@ -1716,8 +1860,7 @@ NS_INTERNAL
 
                 if (!both.empty())
                 {
-                    product.exponent = std::make_shared<const expr_form>(
-                        both);
+                    product.exponent = argument(both);
                 }
             }
             else
@@ -1823,9 +1966,8 @@ NS_INTERNAL
 
                     if (opposite.exponent)
                     {
-                        opposite.exponent =
-                            std::make_shared<const expr_form>(
-                                scaled(*opposite.exponent, value(-1)));
+                        opposite.exponent = argument(
+                            scaled(*opposite.exponent, value(-1)));
                     }
 
                     for (std::size_t j = 0; j < opposite.factors.size(); ++j)
@@ -2326,6 +2468,13 @@ NS_INTERNAL
 
         std::deque<expr_form_kernel>                      m_kernels;
         std::unordered_multimap<std::size_t, std::size_t> m_places;
+        // the exponentials' arguments, each one's place by its mark, and the
+        // value of each that has one, with how far off it may be
+        std::vector<std::shared_ptr<const expr_form_argument> >
+                                                          m_arguments;
+        std::unordered_multimap<std::size_t, std::size_t> m_argument_places;
+        std::vector<expr_form_number>                     m_values;
+        std::vector<long double>                          m_sizes;
         std::size_t                                       m_most;
         std::size_t                                       m_steps;
         bool                                              m_refused;

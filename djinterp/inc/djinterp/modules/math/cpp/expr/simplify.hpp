@@ -116,7 +116,8 @@
 * derivative needs; step 27 (4c), its second part, the calls that bind a
 * variable, and its fourth the limits known by rules; S708's chunk, 108, the
 * integrals; and step 28 (4d) those an antiderivative gives, a product's equal
-* factors as one power (S674), and turns.
+* factors as one power (S674), and turns; and S810's chunk, 111, a pass that
+* does not go again into what it left as it was.
 *
 * HOW TO USE
 * ----------
@@ -146,7 +147,7 @@
 * path:      /inc/djinterp/modules/math/cpp/expr/simplify.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 /*
@@ -165,8 +166,9 @@ TABLE OF CONTENTS
     2.  Of a term
          1.  expr_holds_matrix
          2.  expr_holds_quaternion
-         3.  expr_square_matrix
-         4.  expr_well_formed
+         3.  expr_size_of
+         4.  expr_square_matrix
+         5.  expr_well_formed
 3.  THE RULES
     ---------
     1.  Constants
@@ -197,13 +199,18 @@ TABLE OF CONTENTS
     --------------
     1.  A pass
          1.  expr_chain
-         2.  expr_fold_bound
-         3.  expr_integral_of_nothing
-         4.  expr_ruled_bound
-         5.  expr_simplify_bound
-         6.  expr_simplify_pass
+         2.  expr_unchanged
+         3.  expr_simplified
+         4.  expr_simplify_passes
+         5.  expr_fold_bound
+         6.  expr_integral_of_nothing
+         7.  expr_ruled_bound
+         8.  expr_simplify_bound
+         9.  expr_simplify_node
+             expr_simplify_pass
     2.  The entry, defined
-         1.  expr_simplify
+         1.  expr_simplify_kept
+         2.  expr_simplify
 */
 
 #ifndef DJINTERP_MATH_EXPR_SIMPLIFY_HPP
@@ -280,8 +287,9 @@ NS_END  // djinterp
 #if D_INTERNAL_MATH_EXPR_DEFINED
 
 // std
-#include <cstddef>  // std::size_t
-#include <vector>   // std::vector
+#include <cstddef>        // std::size_t
+#include <unordered_map>  // std::unordered_map
+#include <vector>         // std::vector
 // djinterp
 #include "../../../parse/cpp/expression/expression_ops.hpp" // size,
                                                        // structural_equal
@@ -375,32 +383,31 @@ NS_INTERNAL
         const expr_declarations& _declared
     )
     {
-        return ::djinterp::evaluate<bool, expr_op, expr_atom>(
-            _term,
-            // a leaf: a matrix a fold made, or declared
-            [&_declared](const expr_atom& _atom) -> bool
-            {
-                return ( ( (_atom.kind == expr_atom_kind::number) &&
-                           (expr_is_matrix(_atom.number)) ) ||
-                         ( (_atom.kind == expr_atom_kind::variable) &&
-                           (expr_domain_of(_declared,
-                                           _atom.text).domain ==
-                                expr_domain::matrix) ) );
-            },
-            // an application: a literal, or of an operand that holds one
-            [](const expr_op&           _op,
-               const std::vector<bool>& _operands) -> bool
-            {
-                bool holds = ( (_op.kind == expr_op_kind::vector) ||
-                               (_op.kind == expr_op_kind::matrix) );
+        // a leaf: a matrix a fold made, or declared
+        if (!expr_is_application(_term))
+        {
+            const expr_atom& atom = expr_atom_of(_term);
 
-                for (std::size_t i = 0; i < _operands.size(); ++i)
-                {
-                    holds = ( (holds) || (_operands[i]) );
-                }
+            return ( ( (atom.kind == expr_atom_kind::number) &&
+                       (expr_is_matrix(atom.number)) ) ||
+                     ( (atom.kind == expr_atom_kind::variable) &&
+                       (expr_domain_of(_declared, atom.text).domain ==
+                            expr_domain::matrix) ) );
+        }
 
-                return holds;
-            });
+        // an application: a literal, or of an operand that holds one
+        const std::vector<expr_term>& operands = expr_operands_of(_term);
+        const expr_op_kind            kind     = expr_op_of(_term).kind;
+        bool                          holds    =
+            ( (kind == expr_op_kind::vector) ||
+              (kind == expr_op_kind::matrix) );
+
+        for (std::size_t i = 0; ( (!holds) && (i < operands.size()) ); ++i)
+        {
+            holds = expr_holds_matrix(operands[i], _declared);
+        }
+
+        return holds;
     }
 
     // 2.2.2
@@ -413,38 +420,59 @@ NS_INTERNAL
         const expr_declarations& _declared
     )
     {
-        return ::djinterp::evaluate<bool, expr_op, expr_atom>(
-            _term,
-            // a leaf: jm, km, a quaternion a fold made, or declared
-            [&_declared](const expr_atom& _atom) -> bool
-            {
-                return ( ( (_atom.kind == expr_atom_kind::constant) &&
-                           ( (_atom.text == "jm") ||
-                             (_atom.text == "km") ) )            ||
-                         ( (_atom.kind == expr_atom_kind::number) &&
-                           (expr_is_quaternion(_atom.number)) )  ||
-                         ( (_atom.kind == expr_atom_kind::variable) &&
-                           (expr_domain_of(_declared,
-                                           _atom.text).domain ==
-                                expr_domain::quaternion) ) );
-            },
-            // an application: a call of quat, or of an operand that holds one
-            [](const expr_op&           _op,
-               const std::vector<bool>& _operands) -> bool
-            {
-                bool holds = ( (_op.kind == expr_op_kind::call) &&
-                               (_op.function == "quat") );
+        // a leaf: jm, km, a quaternion a fold made, or declared
+        if (!expr_is_application(_term))
+        {
+            const expr_atom& atom = expr_atom_of(_term);
 
-                for (std::size_t i = 0; i < _operands.size(); ++i)
-                {
-                    holds = ( (holds) || (_operands[i]) );
-                }
+            return ( ( (atom.kind == expr_atom_kind::constant) &&
+                       ( (atom.text == "jm") || (atom.text == "km") ) )  ||
+                     ( (atom.kind == expr_atom_kind::number) &&
+                       (expr_is_quaternion(atom.number)) )               ||
+                     ( (atom.kind == expr_atom_kind::variable) &&
+                       (expr_domain_of(_declared, atom.text).domain ==
+                            expr_domain::quaternion) ) );
+        }
 
-                return holds;
-            });
+        // an application: a call of quat, or of an operand that holds one
+        const std::vector<expr_term>& operands = expr_operands_of(_term);
+        const expr_op&                op       = expr_op_of(_term);
+        bool                          holds    =
+            ( (op.kind == expr_op_kind::call) && (op.function == "quat") );
+
+        for (std::size_t i = 0; ( (!holds) && (i < operands.size()) ); ++i)
+        {
+            holds = expr_holds_quaternion(operands[i], _declared);
+        }
+
+        return holds;
     }
 
     // 2.2.3
+    // expr_size_of
+    //   function: how many nodes _term has, as parse/expression's size, which
+    // keeps a list at each: the rules ask at every node.
+    inline std::size_t
+    expr_size_of(
+        const expr_term& _term
+    )
+    {
+        std::size_t nodes = 1;
+
+        if (expr_is_application(_term))
+        {
+            const std::vector<expr_term>& operands = expr_operands_of(_term);
+
+            for (std::size_t i = 0; i < operands.size(); ++i)
+            {
+                nodes += expr_size_of(operands[i]);
+            }
+        }
+
+        return nodes;
+    }
+
+    // 2.2.4
     // expr_square_matrix
     //   function: whether _term is a square matrix by its shape alone: a
     // literal of as many rows as each of its rows has elements, the vector
@@ -513,7 +541,7 @@ NS_INTERNAL
         return square;
     }
 
-    // 2.2.4
+    // 2.2.5
     // expr_well_formed
     //   function: whether _term's folds can fail only for want of a binding:
     // each call of a function the standard table has, with a number of
@@ -1461,8 +1489,8 @@ NS_INTERNAL
             sum = expr_number(zero);
         }
 
-        const std::size_t before = ::djinterp::size<expr_op, expr_atom>(_term);
-        const std::size_t after  = ::djinterp::size<expr_op, expr_atom>(sum);
+        const std::size_t before = expr_size_of(_term);
+        const std::size_t after  = expr_size_of(sum);
 
         return ( ( (after < before) ||
                    ( (after == before) &&
@@ -1668,9 +1696,8 @@ NS_INTERNAL
                                        (!expr_is_exactly(product.beneath,
                                                          q.den)) ) );
 
-        const std::size_t before = ::djinterp::size<expr_op, expr_atom>(_term);
-        const std::size_t after  =
-            ::djinterp::size<expr_op, expr_atom>(collected);
+        const std::size_t before = expr_size_of(_term);
+        const std::size_t after  = expr_size_of(collected);
 
         return ( ( (after < before) ||
                    ( (after == before) &&
@@ -1929,6 +1956,118 @@ NS_INTERNAL
         }
     }
 
+    // 4.1.2
+    // expr_unchanged
+    //   function: whether _a is _b as it is written: one node, a leaf of an
+    // equal atom, exact alike, or a node of an equal operator whose operands
+    // are so. Two nodes of one address are not gone into.
+    inline bool
+    expr_unchanged(
+        const expr_term& _a,
+        const expr_term& _b
+    )
+    {
+        if (expr_is_application(_a) != expr_is_application(_b))
+        {
+            return false;
+        }
+
+        if (!expr_is_application(_a))
+        {
+            const expr_atom& a = expr_atom_of(_a);
+            const expr_atom& b = expr_atom_of(_b);
+
+            return ( (&a == &b) ||
+                     ( (a == b) &&
+                       (a.number.is_exact() == b.number.is_exact()) ) );
+        }
+
+        if (&expr_op_of(_a) == &expr_op_of(_b))
+        {
+            return true;
+        }
+
+        const std::vector<expr_term>& a    = expr_operands_of(_a);
+        const std::vector<expr_term>& b    = expr_operands_of(_b);
+        bool                          same =
+            ( (expr_op_of(_a) == expr_op_of(_b)) &&
+              (a.size() == b.size()) );
+
+        for (std::size_t i = 0; ( (same) && (i < a.size()) ); ++i)
+        {
+            same = expr_unchanged(a[i], b[i]);
+        }
+
+        return same;
+    }
+
+    // 4.1.3
+    // expr_simplified
+    //   class: the nodes a pass has left as they are, each with the chains it
+    // was in, for the variables' domains of one set of declarations: no pass
+    // goes into one again. Each is held, so that its address stays its own.
+    class expr_simplified
+    {
+    public:
+        expr_simplified()
+            : m_nodes()
+        {}
+
+        // holds
+        //   whether a pass leaves _node, in a chain _parent, as it is.
+        bool
+        holds(
+            const expr_term& _node,
+            expr_chain       _parent
+        ) const
+        {
+            const std::unordered_map<const expr_op*, held>::const_iterator at =
+                m_nodes.find(&expr_op_of(_node));
+
+            return ( (at != m_nodes.end()) &&
+                     ((at->second.chains & bit_of(_parent)) != 0u) );
+        }
+
+        // hold
+        //   that it does.
+        void
+        hold(
+            const expr_term& _node,
+            expr_chain       _parent
+        )
+        {
+            held& at = m_nodes[&expr_op_of(_node)];
+
+            at.node    = _node;
+            at.chains |= bit_of(_parent);
+
+            return;
+        }
+
+    private:
+        struct held
+        {
+            expr_term node;
+            unsigned  chains;
+
+            held()
+                : node(),
+                  chains(0u)
+            {}
+        };
+
+        static unsigned
+        bit_of(
+            expr_chain _chain
+        )
+        {
+            return (1u << static_cast<unsigned>(_chain));
+        }
+
+        std::unordered_map<const expr_op*, held> m_nodes;
+    };
+
+    // 4.1.4
     // expr_simplify_passes
     //   constant: the most passes expr_simplify makes, as many as
     // rewrite_to_fixpoint's; each pass that changes the term makes it
@@ -1940,10 +2079,11 @@ NS_INTERNAL
     expr_simplify_pass(
         const expr_term&         _term,
         expr_chain               _parent,
-        const expr_declarations& _declared
+        const expr_declarations& _declared,
+        expr_simplified&         _kept
     );
 
-    // 4.1.2
+    // 4.1.5
     // expr_fold_bound
     //   function: the value of _bound, a sum or a product that reads no
     // variable, from one exact integer to another, of no more terms than
@@ -2010,7 +2150,7 @@ NS_INTERNAL
         return true;
     }
 
-    // 4.1.3
+    // 4.1.6
     // expr_integral_of_nothing
     //   function: whether _bound, its parts simplified, is an integral of 0, or
     // one whose bounds differ by 0, and so is 0 itself; and well formed, by the
@@ -2021,7 +2161,8 @@ NS_INTERNAL
         const expr_declarations& _declared
     )
     {
-        value number;
+        value           number;
+        expr_simplified kept;
 
         if (_bound.binding != expr_binding::integral)
         {
@@ -2037,7 +2178,8 @@ NS_INTERNAL
                                          _bound.bounds[1],
                                          _bound.bounds[0]),
                         expr_chain::none,
-                        _declared),
+                        _declared,
+                        kept),
                     number)) ||
                (!expr_is_exactly(number, 0)) ) )
         {
@@ -2048,7 +2190,7 @@ NS_INTERNAL
                                 _declared);
     }
 
-    // 4.1.4
+    // 4.1.7
     // expr_ruled_bound
     //   function: the limit, or the integral, _bound, its parts simplified, by
     // the rules, to _out: the limit where D_CFG_MATH_EXPR_LIMIT asks them; and
@@ -2097,7 +2239,7 @@ NS_INTERNAL
         return;
     }
 
-    // 4.1.5
+    // 4.1.8
     // expr_simplify_bound
     //   function: one pass over _term, a binding call (binder.hpp): its body in
     // the domains inside it, its index an integer, then its bounds, each a term
@@ -2108,10 +2250,13 @@ NS_INTERNAL
     inline expr_term
     expr_simplify_bound(
         const expr_term&         _term,
-        const expr_declarations& _declared
+        const expr_declarations& _declared,
+        expr_simplified&         _kept
     )
     {
         const expr_result<expr_bound> read = expr_bound_of(_term);
+        // what is simplified in the body's domains
+        expr_simplified               within;
 
         if (read.is_err())
         {
@@ -2124,13 +2269,15 @@ NS_INTERNAL
         bound.body = expr_simplify_pass(bound.body,
                                         expr_chain::none,
                                         expr_declared_inside(bound,
-                                                             _declared));
+                                                             _declared),
+                                        within);
 
         for (std::size_t i = 0; i < bound.bounds.size(); ++i)
         {
             bound.bounds[i] = expr_simplify_pass(bound.bounds[i],
                                                  expr_chain::none,
-                                                 _declared);
+                                                 _declared,
+                                                 _kept);
         }
 
         // of 0, or over no range
@@ -2148,37 +2295,34 @@ NS_INTERNAL
         expr_ruled_bound(bound, _declared, ruled);
 
         return ( ( (!ruled.empty()) &&
-                   (::djinterp::size<expr_op, expr_atom>(ruled) <=
-                        ::djinterp::size<expr_op, expr_atom>(left)) )
+                   (expr_size_of(ruled) <= expr_size_of(left)) )
                      ? ruled
                      : left );
     }
 
-    // 4.1.6
-    // expr_simplify_pass
-    //   function: one pass of the rules over _term, bottom up: its operands
+    // 4.1.9
+    // expr_simplify_node, expr_simplify_pass
+    //   functions: one pass of the rules over _term, bottom up: its operands
     // first, then at its node the constants folded, the powers' identities
     // and the declared domains', and, where the node is the root of a
     // chain, its parent's chain, _parent, another, the chain collected; its
-    // variables' domains _declared's.
+    // variables' domains _declared's. The pass is that, but for what _kept has
+    // as it is already, and it keeps there each node that comes out as it went
+    // in: that node itself is given, not one like it.
     inline expr_term
-    expr_simplify_pass(
+    expr_simplify_node(
         const expr_term&         _term,
         expr_chain               _parent,
-        const expr_declarations& _declared
+        const expr_declarations& _declared,
+        expr_simplified&         _kept
     )
     {
-        // a leaf
-        if (!expr_is_application(_term))
-        {
-            return _term;
-        }
-
         // a call that binds a variable: its body apart
         if (expr_binding_of(expr_op_of(_term)) != expr_binding::none)
         {
             return expr_simplify_bound(_term,
-                                       _declared);
+                                       _declared,
+                                       _kept);
         }
 
         const expr_op                 op       = expr_op_of(_term);
@@ -2192,7 +2336,8 @@ NS_INTERNAL
         {
             simplified.push_back(expr_simplify_pass(operands[i],
                                                     expr_chain_of(op.kind),
-                                                    _declared));
+                                                    _declared,
+                                                    _kept));
         }
 
         const expr_term node =
@@ -2224,11 +2369,87 @@ NS_INTERNAL
                                             _declared) );
     }
 
+    inline expr_term
+    expr_simplify_pass(
+        const expr_term&         _term,
+        expr_chain               _parent,
+        const expr_declarations& _declared,
+        expr_simplified&         _kept
+    )
+    {
+        // a leaf, or a node that stays
+        if ( (!expr_is_application(_term)) ||
+             (_kept.holds(_term, _parent)) )
+        {
+            return _term;
+        }
+
+        const expr_term made = expr_simplify_node(_term,
+                                                  _parent,
+                                                  _declared,
+                                                  _kept);
+
+        if (!expr_unchanged(made, _term))
+        {
+            return made;
+        }
+
+        _kept.hold(_term, _parent);
+
+        return _term;
+    }
+
 NS_END  // internal
 
 // 4.2    The entry, defined
 //------------------------------------------------------------------------------
-// 4.2.1
+NS_INTERNAL
+
+    // 4.2.1
+    // expr_simplify_kept
+    //   function: expr_simplify, for a caller that simplifies terms made of
+    // ones that it simplified before, in the same domains: _kept has what
+    // stays as it is from one call to the next.
+    inline expr_term
+    expr_simplify_kept(
+        const expr_term&         _term,
+        const expr_declarations& _declared,
+        expr_simplified&         _kept
+    )
+    {
+        // a term made by default: nothing to rewrite
+        if (_term.empty())
+        {
+            return _term;
+        }
+
+        expr_term   current = _term;
+        expr_term   next    = expr_simplify_pass(current,
+                                                 expr_chain::none,
+                                                 _declared,
+                                                 _kept);
+        std::size_t passes  = 1;
+
+        // pass after pass, until one changes nothing
+        while ( (!expr_unchanged(current, next))                           &&
+                (!::djinterp::structural_equal<expr_op, expr_atom>(current,
+                                                                   next))  &&
+                (passes < expr_simplify_passes) )
+        {
+            current = next;
+            next    = expr_simplify_pass(current,
+                                         expr_chain::none,
+                                         _declared,
+                                         _kept);
+            ++passes;
+        }
+
+        return next;
+    }
+
+NS_END  // internal
+
+// 4.2.2
 // expr_simplify
 //   function: 1.1.1's, defined.
 D_NODISCARD D_MATH_EXPR_FN expr_term
@@ -2237,32 +2458,9 @@ expr_simplify(
     const expr_declarations& _declared
 )
 {
-    // a term made by default: nothing to rewrite
-    if (_term.empty())
-    {
-        return _term;
-    }
+    internal::expr_simplified kept;
 
-    expr_term   current = _term;
-    expr_term   next    = internal::expr_simplify_pass(
-                              current,
-                              internal::expr_chain::none,
-                              _declared);
-    std::size_t passes  = 1;
-
-    // pass after pass, until one changes nothing
-    while ( (!::djinterp::structural_equal<expr_op, expr_atom>(current,
-                                                               next)) &&
-            (passes < internal::expr_simplify_passes) )
-    {
-        current = next;
-        next    = internal::expr_simplify_pass(current,
-                                               internal::expr_chain::none,
-                                               _declared);
-        ++passes;
-    }
-
-    return next;
+    return internal::expr_simplify_kept(_term, _declared, kept);
 }
 
 NS_END  // math

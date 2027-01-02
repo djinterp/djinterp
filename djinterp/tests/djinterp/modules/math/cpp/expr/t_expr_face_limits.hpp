@@ -19,7 +19,7 @@
 * path:      /tests/djinterp/modules/math/cpp/expr/t_expr_face_limits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_CPP_MATH_EXPR_T_EXPR_FACE_LIMITS_HPP
@@ -412,6 +412,46 @@ namespace
                              m::parse("x +").error().status),
                         "the steps spent; a term or a point made by default; "
                         "an error passed on");
+
+        return;
+    }
+
+    // d_tests_limits_deep
+    //   limits of 60 functions in one another, each held twice by the
+    // exponentials of the next, by the rules alone: of tanh(t) + cos(x) and
+    // of sinh(t) / 4 + exp(x) / 4 at 0 the numbers t that they come to.
+    void
+    d_tests_limits_deep()
+    {
+        static const struct
+        {
+            const char* before;
+            const char* after;
+            long double limit;
+        } cases[] =
+            { { "(tanh(", ") + cos(x))", 1.96117975137153947e+0L },
+              { "(sinh(", ") / 4 + exp(x) / 4)", 3.35442073841612823e-1L } };
+        m::expr_limit_options rules;
+        std::string           wrong;
+
+        rules.method = m::expr_limit_method::symbolic;
+
+        for (std::size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); ++i)
+        {
+            const m::expr_result<double> found =
+                m::parse(d_tests_nested(cases[i].before, cases[i].after, 60))
+                    .limit<double>("x", 0.0, m::expr_bindings(), rules);
+
+            wrong += ( ( (found.is_ok()) &&
+                         (std::fabs(found.value() - cases[i].limit) <
+                              1e-15L * cases[i].limit) )
+                           ? ""
+                           : cases[i].before );
+        }
+
+        D_TESTS_EXPECT( (wrong.empty()),
+                        ("the limit of a deep term by the rules " +
+                             wrong).c_str());
 
         return;
     }

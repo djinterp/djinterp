@@ -25,7 +25,8 @@
 * sources in src/djinterp/modules/math/cpp/expr/ as C++11 or above, expr.cpp,
 * which is the language, and expr_entry.cpp, which defines the calls; and link
 * them with the program and the parser's C units, as C++ is linked, for its
-* library.
+* library. With CMake, configure with -DDJINTERP_MATH_LIBRARY=ON and link
+* djinterp_cpp_math, which is all of that (build/cmake/djinterp/math.cmake).
 *     struct dj_math_expr*        area   = NULL;
 *     struct dj_math_expr_binding r      = { "r", d_math_value_from_d(2.0) };
 *     struct dj_math_value        value  = d_math_value_none();
@@ -71,7 +72,7 @@
 * path:      /inc/djinterp/modules/math/c/expr/expr.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 /*

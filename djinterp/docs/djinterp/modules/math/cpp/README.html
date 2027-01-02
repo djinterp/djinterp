@@ -711,7 +711,9 @@ antiderivatives by rules, each answer proved,
 <code>antiderivative.hpp</code>, their options
 <code>antiderivative_options.hpp</code>'s, and integrals by them, as
 terms, as exact values and in simplification,
-<code>integral_exact.hpp</code> (chunk 110, step 28, S795 to S806)</td>
+<code>integral_exact.hpp</code> (chunk 110, step 28, S795 to S806); the
+compiled form as a library of CMake's, <code>djinterp_cpp_math</code>
+(chunk 111, S807 to S809)</td>
 </tr>
 </tbody>
 </table>
@@ -3004,7 +3006,10 @@ where it was 33,704 (S806). From C there are
 known of a term reaches further since (S805): of a real x
 <code>x ^ 2 + 1</code> is above 0, so that <code>abs(x ^ 2 + 1)</code>
 simplifies to it, and <code>expr_known_nonnegative</code> says what is
-not below 0. The face test gains section 24 (S804).</p>
+not below 0. The face test gains section 24 (S804). Since chunk 111 a
+search ends within its steps for functions many deep in one another too,
+as 60 tangents, and simplification and derivatives take a third to a
+half of the time they took (S810).</p>
 <p><strong>Where <code>long double</code> is
 <code>double</code>.</strong> Chunk 109 (S792, S793). With MSVC
 <code>long double</code> has no more digits than <code>double</code>.
@@ -3413,7 +3418,7 @@ at C++11, C++17 and C++23: 168 builds of seven tests.
 the headers declare and every entry in every type;
 <code>t_expr_entry_face.cpp</code> calls the entry for C, and
 <code>t_math_djin_face.cpp</code> the djin, for which the tier builds
-the interpreter and the option core too. It took 30 minutes on two
+the interpreter and the option core too. It took 11 minutes on two
 cores.</p>
 <p><strong>The language, compiled once.</strong> The headers define the
 run-time expression language, so a file that uses it takes a compiler
@@ -3467,18 +3472,33 @@ for Windows has more sections than an object file has by default:
 <code>-Wa,-mbig-obj</code> with MinGW, <code>/bigobj</code> with MSVC.
 It is built by itself: after a precompiled header that holds the
 language, or in a unity build, it refuses.</p>
+<p><strong>The same with CMake.</strong> Chunk 111 (S807 to S809). The
+framework's build makes a library of it where it is asked to:</p>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cmake</span> <span class="at">-S</span> build/cmake/config <span class="at">-B</span> out <span class="at">-DDJINTERP_MATH_LIBRARY</span><span class="op">=</span>ON</span></code></pre></div>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode cmake"><code class="sourceCode cmake"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="kw">target_link_libraries</span>(<span class="bn">program</span> <span class="ot">PRIVATE</span> djinterp_cpp_math)    <span class="co"># in the tree</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="kw">target_link_libraries</span>(<span class="bn">program</span> <span class="ot">PRIVATE</span> <span class="bn">djinterp::cpp_math</span>)   <span class="co"># installed</span></span></code></pre></div>
+<p>It has the language, its entry for C, the settings and the djin, and
+gives a program that links it the knob too, so that nothing is said
+twice. A C program links it by the C++ compiler, which CMake sees to;
+<code>djinterp.pc</code> has it for <code>pkg-config</code>. Other
+knobs, for the library and for what links it alike, are
+<code>DJINTERP_MATH_DEFINITIONS</code>'s, <code>NAME=VALUE;...</code>.
+Three limits are the library's own, whatever a program says: a compiled
+term's stack, a folded sum's terms and a Taylor polynomial's order.</p>
 <p><strong>From C.</strong> A C program calls the language through
 <code>math/c/expr/expr.h</code> (S777). It is built with the knob, and
 with a second source beside the language's own, which takes four seconds
 (S778); the C++ compiler links it, for its library:</p>
-<div class="sourceCode" id="cb11"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="va">D</span><span class="op">=</span><span class="st">&quot;-Iinc -DD_CFG_MATH_EXPR_COMPILED=1&quot;</span></span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="ex">c++</span> <span class="at">-std</span><span class="op">=</span>c++17 <span class="at">-O2</span> <span class="va">$D</span> <span class="at">-c</span> src/djinterp/modules/math/cpp/expr/expr<span class="pp">*</span>.cpp</span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="fu">cc</span> <span class="at">-std</span><span class="op">=</span>c99 <span class="at">-O2</span> <span class="at">-D_XOPEN_SOURCE</span><span class="op">=</span>700 <span class="va">$D</span> <span class="at">-c</span> program.c <span class="dt">\</span></span>
-<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>    src/djinterp/modules/parse/c/expr/<span class="pp">[</span><span class="ss">a</span><span class="pp">-</span><span class="ss">z</span><span class="pp">]*</span>.c <span class="dt">\</span></span>
-<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>    src/djinterp/modules/parse/c/diagnostic.c <span class="dt">\</span></span>
-<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>    src/djinterp/modules/parse/c/storage.c          <span class="co"># core v2&#39;s units</span></span>
-<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a><span class="ex">c++</span> <span class="pp">*</span>.o <span class="at">-o</span> program <span class="at">-lm</span></span></code></pre></div>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="va">D</span><span class="op">=</span><span class="st">&quot;-Iinc -DD_CFG_MATH_EXPR_COMPILED=1&quot;</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="ex">c++</span> <span class="at">-std</span><span class="op">=</span>c++17 <span class="at">-O2</span> <span class="va">$D</span> <span class="at">-c</span> src/djinterp/modules/math/cpp/expr/expr<span class="pp">*</span>.cpp</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="fu">cc</span> <span class="at">-std</span><span class="op">=</span>c99 <span class="at">-O2</span> <span class="at">-D_XOPEN_SOURCE</span><span class="op">=</span>700 <span class="va">$D</span> <span class="at">-c</span> program.c <span class="dt">\</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>    src/djinterp/modules/parse/c/expr/<span class="pp">[</span><span class="ss">a</span><span class="pp">-</span><span class="ss">z</span><span class="pp">]*</span>.c <span class="dt">\</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>    src/djinterp/modules/parse/c/diagnostic.c <span class="dt">\</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>    src/djinterp/modules/parse/c/storage.c          <span class="co"># core v2&#39;s units</span></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a><span class="ex">c++</span> <span class="pp">*</span>.o <span class="at">-o</span> program <span class="at">-lm</span></span></code></pre></div>
 <p>A program that has djins registers <code>math</code> among them, by
 <code>d_djin_register(&amp;djins, d_math_djin_record())</code>
 (<code>math/c/math_djin.h</code>), and compiles the two sources in
@@ -3497,10 +3517,10 @@ unit whose build may differ, and stops where it is not 0 (S419).</p>
 <li><p><strong>WSL 2 with Ubuntu 24.04</strong> runs all of the above
 unchanged. This is the recommended route because it is the environment
 everything was measured in:</p>
-<div class="sourceCode" id="cb12"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt-get update</span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt-get install <span class="at">-y</span> build-essential clang python3 git <span class="dt">\</span></span>
-<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>    gcc-multilib g++-multilib lib32stdc++-13-dev libc6-dev-i386 libssl-dev</span></code></pre></div>
+<div class="sourceCode" id="cb14"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt-get update</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt-get install <span class="at">-y</span> build-essential clang python3 git <span class="dt">\</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>    gcc-multilib g++-multilib lib32stdc++-13-dev libc6-dev-i386 libssl-dev</span></code></pre></div>
 <p>Clone into the Linux file system (<code>~/</code>), not
 <code>/mnt/c</code>. File access across the boundary is many times
 slower. Then run <code>scripts/ci/check_math_tests.sh</code> from the

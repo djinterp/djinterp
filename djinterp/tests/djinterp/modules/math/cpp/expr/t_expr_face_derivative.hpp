@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/modules/math/cpp/expr/t_expr_face_derivative.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.20
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_CPP_MATH_EXPR_T_EXPR_FACE_DERIVATIVE_HPP
@@ -1204,6 +1204,38 @@ namespace
                                      1e-6L)) ? 1 : 0 );
             }
         }
+
+        return;
+    }
+
+    // d_tests_derivative_deep
+    //   the slope of x + 1 / (4 cos(t)), 60 of them in one another, at 1/4:
+    // the chain rule's, 1 + t' sin(t) / (4 cos(t)^2), taken 60 times.
+    void
+    d_tests_derivative_deep()
+    {
+        const m::expr slope =
+            m::parse(d_tests_nested("(x + 1 / (4 * cos(", ")))", 60))
+                .diff("x");
+        long double t    = 0.25L;
+        long double want = 1.0L;
+
+        for (int i = 0; i < 60; ++i)
+        {
+            const long double c = std::cos(t);
+
+            want = 1.0L + ((want * std::sin(t)) / (4.0L * c * c));
+            t    = 0.25L + (1.0L / (4.0L * c));
+        }
+
+        const m::expr_result<double> found =
+            slope.eval<double>(m::at("x", 0.25));
+
+        D_TESTS_EXPECT( (found.is_ok()) &&
+                        (std::fabs(found.value() - want) <
+                             1e-14L * want),
+                        "the slope of 60 quotients in one another, as the "
+                        "chain rule has it");
 
         return;
     }

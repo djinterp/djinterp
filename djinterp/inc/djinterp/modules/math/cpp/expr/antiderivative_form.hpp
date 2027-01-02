@@ -49,7 +49,7 @@
 * path:      /inc/djinterp/modules/math/cpp/expr/antiderivative_form.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 /*
@@ -279,11 +279,24 @@ NS_INTERNAL
             const expr_form& _a
         ) const
         {
+            std::vector<bool> seen;
+
+            return is_real(_a, seen);
+        }
+
+        bool
+        is_real(
+            const expr_form&   _a,
+            std::vector<bool>& _seen
+        ) const
+        {
             for (std::size_t i = 0; i < _a.products.size(); ++i)
             {
                 const expr_form_product& product = _a.products[i];
 
-                if ( (product.exponent) && (!is_real(*product.exponent)) )
+                if ( (product.exponent)                  &&
+                     (new_to(_seen, *product.exponent))  &&
+                     (!is_real(*product.exponent, _seen)) )
                 {
                     return false;
                 }
@@ -438,16 +451,18 @@ NS_INTERNAL
                     }
 
                     // the logarithm's multiple out of e's argument
-                    expr_form rest = minus(
-                        (product.exponent) ? *product.exponent : expr_form(),
-                        scaled(of_kernel(logs[j], value(1)), of));
+                    expr_form rest = scaled(of_kernel(logs[j], value(1)),
+                                            -of);
+
+                    rest = ( (product.exponent)
+                                 ? plus(*product.exponent, rest)
+                                 : rest );
 
                     product.exponent.reset();
 
                     if (!rest.empty())
                     {
-                        product.exponent =
-                            std::make_shared<const expr_form>(rest);
+                        product.exponent = argument(rest);
                     }
 
                     if ( (left_.to(n)) && (n > most_opened) )
@@ -676,10 +691,10 @@ NS_INTERNAL
                 return _a;
             }
 
-            const std::shared_ptr<const expr_form> first =
+            const std::shared_ptr<const expr_form_argument> first =
                 _a.products[0].exponent;
-            std::vector<std::size_t>               held;
-            bool                                   raised = true;
+            std::vector<std::size_t>                        held;
+            bool                                            raised = true;
 
             _common = expr_form_product(content(_a, _whole));
 
@@ -2749,20 +2764,37 @@ NS_INTERNAL
             std::size_t      _i
         ) const
         {
+            std::vector<bool> seen;
+
+            return holds(_a, _i, seen);
+        }
+
+        bool
+        holds(
+            const expr_form&   _a,
+            std::size_t        _i,
+            std::vector<bool>& _seen
+        ) const
+        {
             for (std::size_t i = 0; i < _a.products.size(); ++i)
             {
                 const expr_form_product& product = _a.products[i];
 
-                if ( (product.exponent) && (holds(*product.exponent, _i)) )
+                if ( (product.exponent)                  &&
+                     (new_to(_seen, *product.exponent))  &&
+                     (holds(*product.exponent, _i, _seen)) )
                 {
                     return true;
                 }
 
                 for (std::size_t j = 0; j < product.factors.size(); ++j)
                 {
-                    if ( (product.factors[j].kernel == _i) ||
-                         (holds(kernel(product.factors[j].kernel).form,
-                                _i)) )
+                    const std::size_t at = product.factors[j].kernel;
+
+                    // a kernel is of ones numbered before it
+                    if ( (at == _i) ||
+                         ( (at > _i) && (new_to(_seen, at)) &&
+                           (holds(kernel(at).form, _i, _seen)) ) )
                     {
                         return true;
                     }

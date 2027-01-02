@@ -55,7 +55,7 @@
 * path:      /inc/djinterp/modules/math/cpp/expr/antiderivative_rule.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 /*
@@ -683,8 +683,9 @@ NS_INTERNAL
         {
             std::vector<std::size_t>  kernels;
             std::vector<dj_math_imax> dens;
+            std::vector<bool>         seen;
 
-            roots_in(_f, kernels, dens);
+            roots_in(_f, kernels, dens, seen);
 
             for (std::size_t i = 0; i < kernels.size(); ++i)
             {
@@ -723,16 +724,18 @@ NS_INTERNAL
         roots_in(
             const expr_form&           _a,
             std::vector<std::size_t>&  _kernels,
-            std::vector<dj_math_imax>& _dens
+            std::vector<dj_math_imax>& _dens,
+            std::vector<bool>&         _seen
         ) const
         {
             for (std::size_t i = 0; i < _a.products.size(); ++i)
             {
                 const expr_form_product& product = _a.products[i];
 
-                if (product.exponent)
+                if ( (product.exponent) &&
+                     (new_to(_seen, *product.exponent)) )
                 {
-                    roots_in(*product.exponent, _kernels, _dens);
+                    roots_in(*product.exponent, _kernels, _dens, _seen);
                 }
 
                 for (std::size_t j = 0; j < product.factors.size(); ++j)
@@ -747,7 +750,11 @@ NS_INTERNAL
                         continue;
                     }
 
-                    roots_in(of.form, _kernels, _dens);
+                    if (new_to(_seen, factor.kernel))
+                    {
+                        roots_in(of.form, _kernels, _dens, _seen);
+                    }
+
                     static_cast<void>(factor.power.to(q));
 
                     if ( (q.den == 1) ||
@@ -1254,9 +1261,10 @@ NS_INTERNAL
             expr_form&       _out
         )
         {
-            expr_form w;
+            expr_form         w;
+            std::vector<bool> seen;
 
-            return ( (exponent_shared(_f, w)) && (!w.empty()) &&
+            return ( (exponent_shared(_f, w, seen)) && (!w.empty()) &&
                      (by_part(_f, of_exponential(w), _out, true)) );
         }
 
@@ -1266,8 +1274,9 @@ NS_INTERNAL
         // one, that to _w.
         bool
         exponent_shared(
-            const expr_form& _a,
-            expr_form&       _w
+            const expr_form&   _a,
+            expr_form&         _w,
+            std::vector<bool>& _seen
         )
         {
             for (std::size_t i = 0; i < _a.products.size(); ++i)
@@ -1286,7 +1295,8 @@ NS_INTERNAL
                     const expr_form_kernel& of = kernel(
                         product.factors[j].kernel);
 
-                    if ( (!of.varies) || (product.factors[j].kernel == 0) )
+                    if ( (!of.varies) || (product.factors[j].kernel == 0) ||
+                         (!new_to(_seen, product.factors[j].kernel)) )
                     {
                         continue;
                     }
@@ -1303,7 +1313,7 @@ NS_INTERNAL
                         continue;
                     }
 
-                    if (!exponent_shared(of.form, _w))
+                    if (!exponent_shared(of.form, _w, _seen))
                     {
                         return false;
                     }
@@ -1323,9 +1333,10 @@ NS_INTERNAL
         )
         {
             std::vector<expr_form> parts;
+            std::vector<bool>      seen;
             expr_form              front;
 
-            parts_in(_f, parts);
+            parts_in(_f, parts, seen);
 
             // what a polynomial that multiplies all of it is the slope of
             if (polynomial_in_front(_f, front))
@@ -1476,18 +1487,20 @@ NS_INTERNAL
         void
         parts_in(
             const expr_form&        _a,
-            std::vector<expr_form>& _parts
+            std::vector<expr_form>& _parts,
+            std::vector<bool>&      _seen
         )
         {
             for (std::size_t i = 0; i < _a.products.size(); ++i)
             {
                 const expr_form_product& product = _a.products[i];
 
-                if ( (product.exponent) && (varies(*product.exponent)) )
+                if ( (product.exponent) && (varies(*product.exponent)) &&
+                     (new_to(_seen, *product.exponent)) )
                 {
                     add_part(of_exponential(*product.exponent), _parts);
                     add_part(*product.exponent, _parts);
-                    parts_in(*product.exponent, _parts);
+                    parts_in(*product.exponent, _parts, _seen);
                 }
 
                 for (std::size_t j = 0; j < product.factors.size(); ++j)
@@ -1495,14 +1508,14 @@ NS_INTERNAL
                     const std::size_t      at = product.factors[j].kernel;
                     const expr_form_kernel& of = kernel(at);
 
-                    if ( (at == 0) || (!of.varies) )
+                    if ( (at == 0) || (!of.varies) || (!new_to(_seen, at)) )
                     {
                         continue;
                     }
 
                     add_part(of_kernel(at, value(1)), _parts);
                     add_part(of.form, _parts);
-                    parts_in(of.form, _parts);
+                    parts_in(of.form, _parts, _seen);
 
                     // the angle's other function, and its tangent
                     if (is_circular(of.kind))
@@ -1997,6 +2010,7 @@ NS_INTERNAL
         )
         {
             std::vector<expr_form> parts;
+            std::vector<bool>      seen;
             bool                   found = false;
 
             if (m_inverted)
@@ -2004,7 +2018,7 @@ NS_INTERNAL
                 return false;
             }
 
-            parts_in(_f, parts);
+            parts_in(_f, parts, seen);
 
             for (std::size_t i = 0; ( (!found) && (i < parts.size()) ); ++i)
             {
@@ -3509,7 +3523,8 @@ NS_INTERNAL
             expr_form&       _out
         )
         {
-            const std::size_t at = sign_in(_f);
+            std::vector<bool> seen;
+            const std::size_t at = sign_in(_f, seen);
             polynomial        line;
             expr_form         sum;
 
@@ -3559,7 +3574,8 @@ NS_INTERNAL
         //   the first kernel in _a that is the sign of what varies, or 0.
         std::size_t
         sign_in(
-            const expr_form& _a
+            const expr_form&   _a,
+            std::vector<bool>& _seen
         ) const
         {
             std::size_t at = 0;
@@ -3569,18 +3585,23 @@ NS_INTERNAL
             {
                 const expr_form_product& product = _a.products[i];
 
-                at = ( (product.exponent) ? sign_in(*product.exponent) : 0 );
+                at = ( ( (product.exponent) &&
+                         (new_to(_seen, *product.exponent)) )
+                           ? sign_in(*product.exponent, _seen)
+                           : 0 );
 
                 for (std::size_t j = 0; ( (at == 0) &&
                                           (j < product.factors.size()) ); ++j)
                 {
-                    const expr_form_kernel& of =
-                        kernel(product.factors[j].kernel);
+                    const std::size_t       no = product.factors[j].kernel;
+                    const expr_form_kernel& of = kernel(no);
 
                     at = ( ( (of.kind == expr_form_kind::sign) &&
                              (of.varies) )
-                               ? product.factors[j].kernel
-                               : sign_in(of.form) );
+                               ? no
+                               : ( (new_to(_seen, no))
+                                       ? sign_in(of.form, _seen)
+                                       : 0 ) );
                 }
             }
 

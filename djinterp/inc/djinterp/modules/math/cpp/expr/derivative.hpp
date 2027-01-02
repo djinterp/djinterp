@@ -94,7 +94,7 @@
 * path:      /inc/djinterp/modules/math/cpp/expr/derivative.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 /*
@@ -318,7 +318,7 @@ NS_END  // djinterp
 #include "./operator.hpp"         // expr_op_kind
 #include "./partial.hpp"          // expr_partial_rule
 #include "./render.hpp"           // expr_render
-#include "./simplify.hpp"         // expr_simplify, expr_holds_matrix
+#include "./simplify.hpp"         // expr_simplify_kept, expr_holds_matrix
 #include "./substitute.hpp"       // expr_substitute
 
 NS_DJINTERP
@@ -608,7 +608,8 @@ NS_INTERNAL
     expr_differentiate(
         const expr_term&         _term,
         const std::string&       _name,
-        const expr_declarations& _declared
+        const expr_declarations& _declared,
+        expr_simplified&         _kept
     );
 
     // 3.2.2
@@ -770,7 +771,8 @@ NS_INTERNAL
     expr_divisor_of(
         const expr_term&         _factor,
         const std::string&       _name,
-        const expr_declarations& _declared
+        const expr_declarations& _declared,
+        expr_simplified&         _kept
     )
     {
         expr_divisor divisor;
@@ -835,14 +837,15 @@ NS_INTERNAL
         }
 
         const expr_differential_result slope =
-            expr_differentiate(divisor.base, _name, _declared);
+            expr_differentiate(divisor.base, _name, _declared, _kept);
 
         if (slope.is_err())
         {
             return err<expr_divisor, expr_error>(slope.error());
         }
 
-        divisor.slope = expr_simplify(slope.value().or_zero(), _declared);
+        divisor.slope = expr_simplify_kept(slope.value().or_zero(), _declared,
+                                           _kept);
 
         return ok<expr_divisor, expr_error>(divisor);
     }
@@ -906,11 +909,13 @@ NS_INTERNAL
     expr_unsigned(
         const expr_term&         _term,
         bool&                    _negative,
-        const expr_declarations& _declared
+        const expr_declarations& _declared,
+        expr_simplified&         _kept
     )
     {
         const value            zero(0);
-        const expr_term        term = expr_simplify(_term, _declared);
+        const expr_term        term = expr_simplify_kept(_term, _declared,
+                                                         _kept);
         std::vector<expr_term> above;
         std::vector<expr_term> beneath;
 
@@ -924,9 +929,10 @@ NS_INTERNAL
             {
                 _negative = !_negative;
 
-                return expr_simplify(
+                return expr_simplify_kept(
                     expr_application(expr_op(expr_op_kind::neg), term),
-                    _declared);
+                    _declared,
+                    _kept);
             }
         }
 
@@ -936,7 +942,8 @@ NS_INTERNAL
     inline expr_term
     expr_ordered_sum(
         const std::vector<expr_term>& _terms,
-        const expr_declarations&      _declared
+        const expr_declarations&      _declared,
+        expr_simplified&              _kept
     )
     {
         std::vector<expr_term> terms;
@@ -948,7 +955,8 @@ NS_INTERNAL
         {
             bool taken = false;
 
-            terms.push_back(expr_unsigned(_terms[i], taken, _declared));
+            terms.push_back(expr_unsigned(_terms[i], taken, _declared,
+                                          _kept));
             negative[i] = taken;
         }
 
@@ -1106,7 +1114,8 @@ NS_INTERNAL
     inline expr_term
     expr_shortest(
         const std::vector<expr_term>& _terms,
-        const expr_declarations&      _declared
+        const expr_declarations&      _declared,
+        expr_simplified&              _kept
     )
     {
         expr_term   best;
@@ -1114,7 +1123,8 @@ NS_INTERNAL
 
         for (std::size_t i = 0; i < _terms.size(); ++i)
         {
-            const expr_term   term   = expr_simplify(_terms[i], _declared);
+            const expr_term   term   = expr_simplify_kept(_terms[i], _declared,
+                                                          _kept);
             const std::size_t length = expr_render(term).size();
 
             if ( (least == 0) ||
@@ -1140,6 +1150,7 @@ NS_INTERNAL
         const expr_term&         _term,
         const std::string&       _name,
         const expr_declarations& _declared,
+        expr_simplified&         _kept,
         expr_differential&       _apart
     )
     {
@@ -1152,8 +1163,8 @@ NS_INTERNAL
 
         const expr_term                a     = expr_derivative_product(above);
         const expr_term                b     = expr_derivative_product(beneath);
-        const expr_differential_result slope = expr_differentiate(a, _name,
-                                                                  _declared);
+        const expr_differential_result slope =
+            expr_differentiate(a, _name, _declared, _kept);
 
         if (slope.is_err())
         {
@@ -1169,7 +1180,7 @@ NS_INTERNAL
             }
 
             const expr_result<expr_divisor> made =
-                expr_divisor_of(beneath[i], _name, _declared);
+                expr_divisor_of(beneath[i], _name, _declared, _kept);
 
             if (made.is_err())
             {
@@ -1205,8 +1216,8 @@ NS_INTERNAL
         const expr_differential da  =
             ( (slope.value().zero)
                   ? expr_differential()
-                  : expr_differential(expr_simplify(slope.value().term,
-                                                    _declared)) );
+                  : expr_differential(expr_simplify_kept(slope.value().term,
+                                                         _declared, _kept)) );
         expr_term               all      = b;
         std::size_t             sums     = 0;
         bool                    of_power = false;
@@ -1225,7 +1236,8 @@ NS_INTERNAL
             of_power = ( (of_power) ||
                          ( (sum) &&
                            (!expr_same_term(
-                               expr_simplify(divisors[i].power, _declared),
+                               expr_simplify_kept(divisors[i].power, _declared,
+                                                  _kept),
                                expr_number(value(1)))) ) );
         }
 
@@ -1268,7 +1280,7 @@ NS_INTERNAL
 
             bool            taken = (!first);
             const expr_term part  = expr_unsigned(
-                expr_quotient_over(line, under), taken, _declared);
+                expr_quotient_over(line, under), taken, _declared, _kept);
 
             whole = expr_derivative_sum(whole, part, taken);
             ++parts;
@@ -1289,7 +1301,8 @@ NS_INTERNAL
                     expr_quotient_over(expr_application(mul, terms[j], by),
                                        under),
                     off,
-                    _declared);
+                    _declared,
+                    _kept);
 
                 _apart = expr_derivative_sum(_apart, piece, off);
             }
@@ -1323,10 +1336,10 @@ NS_INTERNAL
              i < ( (spread.size() > numbered.size()) ? 2 : 1 );
              ++i)
         {
-            const expr_term        sum = expr_simplify(
+            const expr_term        sum = expr_simplify_kept(
                 expr_ordered_sum(( (i == 0) ? numbered : spread ),
-                                 _declared),
-                _declared);
+                                 _declared, _kept),
+                _declared, _kept);
             std::vector<expr_term> terms;
             std::vector<bool>      negative;
 
@@ -1342,9 +1355,10 @@ NS_INTERNAL
                 }
             }
 
-            const expr_term top = ( (terms.size() > 1)
-                                        ? expr_ordered_sum(terms, _declared)
-                                        : sum );
+            const expr_term top =
+                ( (terms.size() > 1)
+                      ? expr_ordered_sum(terms, _declared, _kept)
+                      : sum );
 
             if ( (!expr_divides(top)) &&
                  (expr_settled(top,
@@ -1371,7 +1385,7 @@ NS_INTERNAL
         }
 
         return expr_differential_ok(
-            expr_differential(expr_shortest(forms, _declared)));
+            expr_differential(expr_shortest(forms, _declared, _kept)));
     }
 
     // expr_differentiate_quotient
@@ -1449,7 +1463,8 @@ NS_INTERNAL
     expr_differentiate_sum(
         const expr_term&         _term,
         const std::string&       _name,
-        const expr_declarations& _declared
+        const expr_declarations& _declared,
+        expr_simplified&         _kept
     )
     {
         std::vector<expr_term> terms;
@@ -1468,8 +1483,9 @@ NS_INTERNAL
             const expr_differential_result slope =
                 ( (quotient)
                       ? expr_differentiate_quotient(terms[i], _name,
-                                                    _declared, apart)
-                      : expr_differentiate(terms[i], _name, _declared) );
+                                                    _declared, _kept, apart)
+                      : expr_differentiate(terms[i], _name, _declared,
+                                           _kept) );
 
             if (slope.is_err())
             {
@@ -1517,7 +1533,7 @@ NS_INTERNAL
         forms.push_back(parted.term);
 
         return expr_differential_ok(
-            expr_differential(expr_shortest(forms, _declared)));
+            expr_differential(expr_shortest(forms, _declared, _kept)));
     }
 
     // 3.2.11
@@ -1866,16 +1882,20 @@ NS_INTERNAL
     expr_differentiate_integral(
         const expr_bound&        _bound,
         const std::string&       _name,
-        const expr_declarations& _declared
+        const expr_declarations& _declared,
+        expr_simplified&         _kept
     )
     {
+        // what is simplified in the body's domains
+        expr_simplified                within;
         const expr_differential_result inside =
             ( (_bound.variable == _name)
                   ? expr_differential_ok(expr_differential())
                   : expr_differentiate(_bound.body,
                                        _name,
                                        expr_declared_inside(_bound,
-                                                            _declared)) );
+                                                            _declared),
+                                       within) );
         expr_differential              sum;
 
         if (inside.is_err())
@@ -1896,7 +1916,8 @@ NS_INTERNAL
         for (std::size_t i = 2; i > 0; --i)
         {
             const expr_differential_result moved =
-                expr_differentiate(_bound.bounds[i - 1], _name, _declared);
+                expr_differentiate(_bound.bounds[i - 1], _name, _declared,
+                                   _kept);
 
             if (moved.is_err())
             {
@@ -1933,7 +1954,8 @@ NS_INTERNAL
     expr_differentiate_bound(
         const expr_term&         _term,
         const std::string&       _name,
-        const expr_declarations& _declared
+        const expr_declarations& _declared,
+        expr_simplified&         _kept
     )
     {
         const expr_result<expr_bound> read     = expr_bound_of(_term);
@@ -1947,6 +1969,8 @@ NS_INTERNAL
         expr_bound              bound  = read.value();
         const expr_declarations inside = expr_declared_inside(bound,
                                                               _declared);
+        // what is simplified in the body's domains
+        expr_simplified         within;
 
         // a Taylor polynomial: written out first
         if (bound.binding == expr_binding::taylor)
@@ -1973,12 +1997,12 @@ NS_INTERNAL
 
         if (!limit.empty())
         {
-            return expr_differentiate(limit, _name, _declared);
+            return expr_differentiate(limit, _name, _declared, _kept);
         }
 
         if (bound.binding == expr_binding::integral)
         {
-            return expr_differentiate_integral(bound, _name, _declared);
+            return expr_differentiate_integral(bound, _name, _declared, _kept);
         }
 
         // a bound that holds the variable
@@ -2005,7 +2029,7 @@ NS_INTERNAL
         }
 
         const expr_differential_result derivative =
-            expr_differentiate(bound.body, _name, inside);
+            expr_differentiate(bound.body, _name, inside, within);
 
         // its error, or none of the body's
         if ( (derivative.is_err()) ||
@@ -2040,7 +2064,8 @@ NS_INTERNAL
     expr_differentiate_call(
         const expr_term&         _term,
         const std::string&       _name,
-        const expr_declarations& _declared
+        const expr_declarations& _declared,
+        expr_simplified&         _kept
     )
     {
         const std::string&             function = expr_op_of(_term).function;
@@ -2062,7 +2087,7 @@ NS_INTERNAL
             }
 
             const expr_differential_result derivative =
-                expr_differentiate(arguments[i], _name, _declared);
+                expr_differentiate(arguments[i], _name, _declared, _kept);
 
             if (derivative.is_err())
             {
@@ -2192,7 +2217,8 @@ NS_INTERNAL
     expr_differentiate(
         const expr_term&         _term,
         const std::string&       _name,
-        const expr_declarations& _declared
+        const expr_declarations& _declared,
+        expr_simplified&         _kept
     )
     {
         // a part that does not hold the variable: 0
@@ -2216,13 +2242,13 @@ NS_INTERNAL
         // a call that binds a variable: its body's
         if (expr_binding_of(expr_op_of(_term)) != expr_binding::none)
         {
-            return expr_differentiate_bound(_term, _name, _declared);
+            return expr_differentiate_bound(_term, _name, _declared, _kept);
         }
 
         // a call: its own rules
         if (kind == expr_op_kind::call)
         {
-            return expr_differentiate_call(_term, _name, _declared);
+            return expr_differentiate_call(_term, _name, _declared, _kept);
         }
 
         // relations and truth values
@@ -2265,7 +2291,8 @@ NS_INTERNAL
         {
             expr_differential apart;
 
-            return expr_differentiate_quotient(_term, _name, _declared, apart);
+            return expr_differentiate_quotient(_term, _name, _declared, _kept,
+                                               apart);
         }
 
         // a sum
@@ -2273,14 +2300,14 @@ NS_INTERNAL
              (kind == expr_op_kind::sub)  ||
              (kind == expr_op_kind::neg) )
         {
-            return expr_differentiate_sum(_term, _name, _declared);
+            return expr_differentiate_sum(_term, _name, _declared, _kept);
         }
 
         // each operand's derivative
         for (std::size_t i = 0; i < operands.size(); ++i)
         {
             const expr_differential_result derivative =
-                expr_differentiate(operands[i], _name, _declared);
+                expr_differentiate(operands[i], _name, _declared, _kept);
 
             if (derivative.is_err())
             {
@@ -2460,8 +2487,10 @@ expr_derivative(
             "quaternion, has no rule");
     }
 
+    // what is simplified, from one rule to the next
+    internal::expr_simplified                kept;
     const internal::expr_differential_result derivative =
-        internal::expr_differentiate(_term, _variable, _declared);
+        internal::expr_differentiate(_term, _variable, _declared, kept);
 
     if (derivative.is_err())
     {
@@ -2477,8 +2506,9 @@ expr_derivative(
     }
 
     return ok<expr_term, expr_error>(
-        expr_simplify(derivative.value().term,
-                      _declared));
+        internal::expr_simplify_kept(derivative.value().term,
+                                     _declared,
+                                     kept));
 }
 
 D_NODISCARD D_MATH_EXPR_FN expr_result<expr_term>

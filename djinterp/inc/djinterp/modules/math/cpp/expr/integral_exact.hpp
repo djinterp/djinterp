@@ -40,7 +40,7 @@
 * path:      /inc/djinterp/modules/math/cpp/expr/integral_exact.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 /*
@@ -1246,8 +1246,7 @@ NS_INTERNAL
 
         return ( ( (calls[1] < calls[0]) ||
                    ( (calls[1] == calls[0]) &&
-                     (::djinterp::size<expr_op, expr_atom>(other) <=
-                          ::djinterp::size<expr_op, expr_atom>(plain)) ) )
+                     (expr_size_of(other) <= expr_size_of(plain)) ) )
                      ? other
                      : plain );
     }

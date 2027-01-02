@@ -23,7 +23,7 @@
 * path:      /tests/djinterp/modules/math/cpp/expr/t_expr_face_antiderive.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_CPP_MATH_EXPR_T_EXPR_FACE_ANTIDERIVE_HPP
@@ -1004,6 +1004,62 @@ namespace
 
         D_TESTS_EXPECT( (wrong.empty()),
                         ("refused, and then found, by the steps allowed " +
+                             wrong).c_str());
+
+        return;
+    }
+
+    // d_tests_antiderivative_deep
+    //   functions in one another, whose parts are many times as many as they
+    // are: those of 60 and of 200 end within the steps, none found; and the
+    // derivatives of fewer have what they are the derivatives of.
+    void
+    d_tests_antiderivative_deep()
+    {
+        static const char* const around[][2] =
+            { { "tan(", ")" }, { "sin(", ")" }, { "(x + sinh(", "))" },
+              { "(exp(x) + exp(", "))" }, { "(x + 1 / cos(", "))" },
+              { "sqrt(1 + ", ")" } };
+        static const struct
+        {
+            const char* before;
+            const char* after;
+            std::size_t n;
+        } back[] =
+            { { "sin(", ")", 6 }, { "exp(", ")", 12 }, { "tan(", ")", 4 },
+              { "sqrt(", " + 1)", 12 } };
+        std::string wrong;
+
+        for (std::size_t i = 0; i < sizeof(around) / sizeof(around[0]); ++i)
+        {
+            for (std::size_t n = 60; n <= 200; n += 140)
+            {
+                const m::expr found =
+                    m::parse(d_tests_nested(around[i][0], around[i][1], n))
+                        .antiderivative("x");
+
+                wrong += ( ( (!found.ok()) &&
+                             (found.error().status ==
+                                  m::expr_status::no_closed_form) )
+                               ? ""
+                               : around[i][0] );
+            }
+        }
+
+        for (std::size_t i = 0; i < sizeof(back) / sizeof(back[0]); ++i)
+        {
+            const m::expr read  = m::parse(
+                d_tests_nested(back[i].before, back[i].after, back[i].n));
+            const m::expr found = read.diff("x").antiderivative("x");
+
+            wrong += ( ( (found.ok()) &&
+                         (found.str() == read.simplify().str()) )
+                           ? ""
+                           : back[i].before + found.str() );
+        }
+
+        D_TESTS_EXPECT( (wrong.empty()),
+                        ("a deep term given up by its steps, or found " +
                              wrong).c_str());
 
         return;

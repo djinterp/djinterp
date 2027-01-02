@@ -66,7 +66,8 @@
 * a name's last declaration, as declare does. -DD_CFG_MATH_EXPR_COMPILED=1,
 * for every unit, builds a program that uses the language in seconds: compile
 * src/djinterp/modules/math/cpp/expr/expr.cpp once, with the same compiler
-* and knobs, and link it.
+* and knobs, and link it. CMake's library djinterp_cpp_math is that, its knobs
+* those DJINTERP_MATH_DEFINITIONS names (build/cmake/djinterp/math.cmake).
 *
 * OPTIONS
 * -------
@@ -141,7 +142,7 @@
 * path:      /inc/djinterp/modules/math/config/cpp/expr/cfg_expr.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 /*
@@ -1191,7 +1192,8 @@ TABLE OF CONTENTS
 // D_CFG_MATH_EXPR_ANTIDERIVATIVE_STEPS
 //   knob: the most products of exact numbers and kernels an antiderivative
 // makes as it is looked for, past which it is refused; 0 for any number.
-// 1,000,000 by default, a third of a second of them or less.
+// 1,000,000 by default: half a second of them or less, but for functions some
+// hundreds deep in one another, whose products are longer: a few seconds.
 #ifndef D_CFG_MATH_EXPR_ANTIDERIVATIVE_STEPS
     #define D_CFG_MATH_EXPR_ANTIDERIVATIVE_STEPS 1000000
 #endif  // D_CFG_MATH_EXPR_ANTIDERIVATIVE_STEPS

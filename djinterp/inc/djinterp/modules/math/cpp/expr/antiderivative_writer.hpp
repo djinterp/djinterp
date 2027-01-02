@@ -40,7 +40,7 @@
 * path:      /inc/djinterp/modules/math/cpp/expr/antiderivative_writer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 /*
@@ -645,7 +645,7 @@ NS_INTERNAL
 
                     if (power_)
                     {
-                        product.exponent = std::make_shared<const expr_form>(
+                        product.exponent = argument(
                             plus(*first.exponent,
                                  scaled(of_kernel(at, value(1)), more)));
                     }
@@ -1242,7 +1242,7 @@ NS_INTERNAL
             }
             else if (first.exponent)
             {
-                key.exponent = std::make_shared<const expr_form>(
+                key.exponent = argument(
                     plus(*first.exponent, *key.exponent));
             }
 

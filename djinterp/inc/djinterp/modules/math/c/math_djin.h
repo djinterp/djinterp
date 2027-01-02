@@ -57,7 +57,7 @@
 * path:      /inc/djinterp/modules/math/c/math_djin.h
 * link(s):   /docs/djinterp/modules/interp/cpp/DESIGN.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 /*
@@ -98,8 +98,8 @@ struct dj_parse_diag_sink;  // parse's diagnostic sink (parse/c/diagnostic.h)
 // 1.1    d_math_djin_record
 //------------------------------------------------------------------------------
 /**
- * @brief Gives math's djin record: `math`, its commands eval, simplify, diff
- *        and parse, and the module's settings.
+ * @brief Gives math's djin record: `math`, its commands eval, simplify, diff,
+ *        integrate and parse, and the module's settings.
  *
  * @return the record, static; never NULL.
  */

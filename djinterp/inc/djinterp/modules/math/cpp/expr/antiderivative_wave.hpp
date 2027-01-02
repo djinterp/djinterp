@@ -40,7 +40,7 @@
 * path:      /inc/djinterp/modules/math/cpp/expr/antiderivative_wave.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 /*
@@ -99,7 +99,8 @@ NS_INTERNAL
         )
             : expr_rational_calculus(_options, _variable, _declared),
               m_last_scope(0),
-              m_angle_left()
+              m_angle_left(),
+              m_weights()
         {}
 
         virtual ~expr_wave_calculus()
@@ -338,10 +339,11 @@ NS_INTERNAL
             expr_form&       _out
         )
         {
-            const expr_form more = times(_f, variable());
-            dj_math_imax    n    = 0;
+            const expr_form   more = times(_f, variable());
+            std::vector<bool> seen;
+            dj_math_imax      n    = 0;
 
-            if ( (!common_power(more, n)) || (n < 2) )
+            if ( (!common_power(more, n, seen)) || (n < 2) )
             {
                 return false;
             }
@@ -361,16 +363,18 @@ NS_INTERNAL
         // greatest number that divides them and _n, to _n.
         bool
         common_power(
-            const expr_form& _a,
-            dj_math_imax&    _n
+            const expr_form&   _a,
+            dj_math_imax&      _n,
+            std::vector<bool>& _seen
         ) const
         {
             for (std::size_t i = 0; i < _a.products.size(); ++i)
             {
                 const expr_form_product& product = _a.products[i];
 
-                if ( (product.exponent) &&
-                     (!common_power(*product.exponent, _n)) )
+                if ( (product.exponent)                  &&
+                     (new_to(_seen, *product.exponent))  &&
+                     (!common_power(*product.exponent, _n, _seen)) )
                 {
                     return false;
                 }
@@ -382,8 +386,9 @@ NS_INTERNAL
 
                     if ( (factor.kernel == 0)
                              ? (!factor.power.to(n))
-                             : (!common_power(kernel(factor.kernel).form,
-                                              _n)) )
+                             : ( (new_to(_seen, factor.kernel)) &&
+                                 (!common_power(kernel(factor.kernel).form,
+                                                _n, _seen)) ) )
                     {
                         return false;
                     }
@@ -488,13 +493,15 @@ NS_INTERNAL
 
         // weight
         //   how much there is of _a: its products and their factors, and what
-        // those hold.
+        // those hold, each kernel's and each argument's worked out once, as one
+        // stays what it is; or as much as is counted.
         std::size_t
         weight(
             const expr_form& _a
         ) const
         {
-            std::size_t sum = 0;
+            const std::size_t most = static_cast<std::size_t>(-1) / 4;
+            std::size_t       sum  = 0;
 
             for (std::size_t i = 0; i < _a.products.size(); ++i)
             {
@@ -504,19 +511,50 @@ NS_INTERNAL
 
                 if (product.exponent)
                 {
-                    sum += 1 + weight(*product.exponent);
+                    sum += held_weight((2 * product.exponent->place) + 1,
+                                       *product.exponent);
                 }
 
                 for (std::size_t j = 0; j < product.factors.size(); ++j)
                 {
-                    const expr_form_kernel& of =
-                        kernel(product.factors[j].kernel);
+                    const std::size_t at = product.factors[j].kernel;
 
-                    sum += ( (of.varies) ? 1 + weight(of.form) : 0 );
+                    sum = ( (sum < most) ? sum : most );
+
+                    if (kernel(at).varies)
+                    {
+                        sum += held_weight(2 * at, kernel(at).form);
+                    }
                 }
+
+                sum = ( (sum < most) ? sum : most );
             }
 
             return sum;
+        }
+
+        // held_weight
+        //   that of a part that holds _of, whose place among the weights is
+        // _at: an even one for a kernel, an odd one for an argument.
+        std::size_t
+        held_weight(
+            std::size_t      _at,
+            const expr_form& _of
+        ) const
+        {
+            if ( (_at >= m_weights.size()) || (m_weights[_at] == 0) )
+            {
+                const std::size_t held = 1 + weight(_of);
+
+                if (_at >= m_weights.size())
+                {
+                    m_weights.resize(_at + 1, 0);
+                }
+
+                m_weights[_at] = held;
+            }
+
+            return m_weights[_at];
         }
 
         // is_circular
@@ -1029,9 +1067,10 @@ NS_INTERNAL
         // slope, and of nothing else that varies; and that angle, to _angle.
         bool
         angle_of(
-            const expr_form& _a,
-            expr_form&       _angle,
-            bool&            _flat
+            const expr_form&   _a,
+            expr_form&         _angle,
+            bool&              _flat,
+            std::vector<bool>& _seen
         )
         {
             for (std::size_t i = 0; i < _a.products.size(); ++i)
@@ -1064,7 +1103,8 @@ NS_INTERNAL
 
                     if (of.kind == expr_form_kind::sum)
                     {
-                        if (!angle_of(of.form, _angle, _flat))
+                        if ( (new_to(_seen, product.factors[j].kernel)) &&
+                             (!angle_of(of.form, _angle, _flat, _seen)) )
                         {
                             return false;
                         }
@@ -1145,6 +1185,18 @@ NS_INTERNAL
             const expr_form& _angle
         ) const
         {
+            std::vector<bool> seen;
+
+            return is_single(_a, _angle, seen);
+        }
+
+        bool
+        is_single(
+            const expr_form&   _a,
+            const expr_form&   _angle,
+            std::vector<bool>& _seen
+        ) const
+        {
             for (std::size_t i = 0; i < _a.products.size(); ++i)
             {
                 const std::vector<expr_form_factor>& factors =
@@ -1154,10 +1206,10 @@ NS_INTERNAL
                 {
                     const expr_form_kernel& of = kernel(factors[j].kernel);
 
-                    if ( (of.varies) &&
+                    if ( (of.varies) && (new_to(_seen, factors[j].kernel)) &&
                          ( (is_circular(of.kind))
                                ? (expr_form_order(of.form, _angle) != 0)
-                               : (!is_single(of.form, _angle)) ) )
+                               : (!is_single(of.form, _angle, _seen)) ) )
                     {
                         return false;
                     }
@@ -1506,12 +1558,13 @@ NS_INTERNAL
             expr_form&       _out
         )
         {
-            expr_form  angle;
-            bool       flat = false;
-            angle_pair up;
-            angle_pair down;
+            expr_form         angle;
+            std::vector<bool> seen;
+            bool              flat = false;
+            angle_pair        up;
+            angle_pair        down;
 
-            if (!angle_of(_f, angle, flat))
+            if (!angle_of(_f, angle, flat, seen))
             {
                 return false;
             }
@@ -1653,12 +1706,13 @@ NS_INTERNAL
             expr_form&       _out
         )
         {
-            expr_form  angle;
-            bool       flat = false;
-            angle_pair up;
-            angle_pair down;
+            expr_form         angle;
+            std::vector<bool> seen;
+            bool              flat = false;
+            angle_pair        up;
+            angle_pair        down;
 
-            if (!angle_of(_f, angle, flat))
+            if (!angle_of(_f, angle, flat, seen))
             {
                 return false;
             }
@@ -1956,6 +2010,8 @@ NS_INTERNAL
         std::size_t m_last_scope;
         // what angle_polynomial_rule leaves
         expr_form   m_angle_left;
+        // each kernel's weight, by its number, 0 until it is asked for
+        mutable std::vector<std::size_t> m_weights;
     };
 
 NS_END  // internal

@@ -165,15 +165,15 @@
   </style>
 </head>
 <body>
-<h1 id="djinterp-math-the-lanes-decisions-s1-to-s806">djinterp math: the
-lane's decisions, S1 to S806</h1>
+<h1 id="djinterp-math-the-lanes-decisions-s1-to-s810">djinterp math: the
+lane's decisions, S1 to S810</h1>
 <p>Every decision the math lane has taken, in the words of the record
 that took it, with the alternative it set aside. The numbers run across
 the lane's records from S1 (slice 3, 2026.10.08); each record's section
 of decisions is here as its README has it, its own first lines among it.
 A decision was the lane's to take within the owner's rulings, and stands
 once his next word on its delivery, his "continue", has accepted it: S1
-to S783 stand, his own rulings of 2026.10.27 on complex numbers and
+to S791 stand, his own rulings of 2026.10.27 on complex numbers and
 quaternions, S265 to S278, the design of steps 22 to 24, and his choice
 of 2026.11.07, S383, among them. His rulings of 2026.11.03 and
 2026.11.04 on the flagged decisions are in the reviews they rule, each
@@ -358,13 +358,18 @@ done in chunk 107, and S774 as B, a compensated sum in
 does. S775 to S783 are chunk 107's, those two, and the language's entry
 for C and its djin, which stand by his rulings of the same day at 18:24,
 each as recommended. S784 to S791 are chunk 108's, an adaptive rule and
-infinite ranges for integrals, and S792 to S806 chunks 109's and 110's,
-the module where <code>long double</code> is <code>double</code>, and
-antiderivatives, step 28 (4d); both are open. His word of 2026.11.14 on
-the language's names, which kept them flat in
-<code>djinterp::math</code>, is S397's. Where a later decision changes
-an earlier one, the later one says so; the earlier one stays here as it
-was taken.</p>
+infinite ranges for integrals, which stand by his word of 2026.12.24 at
+19:00, "continue", each as recommended. S792 to S806 are chunks 109's
+and 110's, the module where <code>long double</code> is
+<code>double</code>, and antiderivatives, step 28 (4d). By his rulings
+of 2026.12.25 at 09:57 ten of them stand, S792 and S793 as B, pairs of
+doubles now and a tier for the model of MSVC, S794 with his note, and
+S795, S797, S801, S805 and S806 are open, four with a question of his.
+S807 to S810 are chunk 111's, the language as a library of CMake's and
+terms deep in one another, and open. His word of 2026.11.14 on the
+language's names, which kept them flat in <code>djinterp::math</code>,
+is S397's. Where a later decision changes an earlier one, the later one
+says so; the earlier one stays here as it was taken.</p>
 <p>A decision names files and functions as they were when it was taken.
 Chunk 79 put the C core's headers in nine submodules' folders and gave
 the family files <code>_dbl</code> and <code>_ldbl</code> (S591, S594):
@@ -409,7 +414,7 @@ review recommends, judged on accuracy and functionality, the best
 solution rather than the cheapest. A review ends "Taken" where the path
 taken is the one it recommends, or "Ruled" where the owner ruled it; it
 ends in a flag where the path taken is not the one it recommends, or has
-a significant drawback. The 31 flagged decisions, the outstanding ones,
+a significant drawback. The 33 flagged decisions, the outstanding ones,
 come first, in ten groups by what they concern, the most urgent first in
 each (section 1); then every decision, by record (section 2).</p>
 <p>The questions put to the owner before the S numbers began, M0 to M3,
@@ -419,22 +424,87 @@ the notes that followed it; his rulings on them are the roadmap's
 principles and items (<code>roadmap.html</code>). From chunk 34 on, each
 chunk's delivery brings this file, its own decisions added at the end.
 This file is made by
-<code>_handoffs/math98_chunk110_2026.12.24/tools/decisions_c110.py</code>.</p>
+<code>_handoffs/math98_chunk111_2026.12.25/tools/decisions_c111.py</code>.</p>
 <h2 id="1-outstanding-decisions">1. Outstanding decisions</h2>
-<p>The 31 flagged decisions: those whose review recommends what is not
+<p>The 33 flagged decisions: those whose review recommends what is not
 yet done, or names a significant drawback of what was. Each gives when
 it is due, by the roadmap's steps, its flag and its review's
 recommendation; the decision itself and its whole review are in its
 record's part of section 2. The groups and the steps are
-<code>decisions_outstanding_c110.md</code>'s, in chunk 110's record.</p>
-<h3 id="11-the-releases-gates">1.1 The release's gates</h3>
+<code>decisions_outstanding_c111.md</code>'s, in chunk 111's record.</p>
+<h3 id="11-precision-and-one-answer">1.1 Precision and one answer</h3>
+<ul>
+<li>S792. When: next, chunk 112, as the owner ruled: pairs for what
+computes in <code>long double</code> to round once.
+<code>double</code>'s functions of a quaternion that round once from
+<code>long double</code> are a few steps off where that is
+<code>double</code>. Ruled 2026.12.25 (09:57): B, against the
+recommendation: the pairs now, before what else is planned. Recommended:
+pairs with step 39, whose subject MSVC is. Taken.</li>
+<li>S793. When: next, chunk 112, as the owner ruled: the model of MSVC
+as a tier of <code>check_math_tests.sh</code>. The tier is not written
+yet. Recommended: as taken, while CI's own MSVC has the last word.
+Taken. Ruled 2026.12.25 (09:57): B, against the recommendation: a tier
+of <code>check_math_tests.sh</code>.</li>
+<li>S794. When: next but one, chunk 113, as his note asks: an error
+where memory runs out in a build without exceptions. An error where
+memory runs out, in a build without exceptions, cannot be asked for yet.
+Recommended: as taken; whoever turns exceptions off has chosen it.
+Taken. Ruled 2026.12.25 (09:57): A, as recommended. His note asks that
+either be had, by a knob or an option.</li>
+<li>S15. When: step 36 (6a), where one answer becomes bit-identity;
+sooner at no cost. Not the recommendation; two answers across levels.
+Recommended: the library's functions wherever
+<code>&lt;math.h&gt;</code> declares them, the <code>_c</code> forms
+only where it does not. Ruled 2026.11.04 (the owner's, settled): as
+recommended, one answer per platform, at step 36 (6a).</li>
+<li>S460. When: as ruling 12 (made 2026.11.24) switches each plain
+function: a reified term's atan the plain function, one ulp from the C
+core's correctly rounded kernel at 3 of 20,000 arguments; exp the kernel
+since chunk 63 (S478), log since chunk 66 (S496), the double sin and cos
+since chunk 71 (S526), the double tan since chunk 78 (S586). Until the
+plain atan switches, a reified term's atan can differ from the
+expression's in the last bit, the expression's being the right one.
+Recommended: as taken, the plain functions made the correctly rounded
+kernels as ruling 12 decides. Taken in part: ruling 12, made 2026.11.24,
+switched the plain <code>exp</code> in chunk 63, and a reified term's
+exp is now the expression's, bit for bit (S478, S480); the plain
+<code>log</code> switched in chunk 66, and a reified term's log is the
+expression's too (S496, S498); the plain double <code>sin</code> and
+<code>cos</code> switched in chunk 71, and a reified term's sin and cos
+are the expression's too (S526, S528); the plain double <code>tan</code>
+switched in chunk 78, and a reified term's tan is the expression's too
+(S586, S588).</li>
+<li>S9. When: step 39 (6d), with MSVC. Significant drawback on compilers
+without the builtin. Recommended: as taken, plus
+<code>std::bit_cast</code> from C++20 where the builtin is missing, so
+every C++20 compiler gets it. Taken in part. Ruled 2026.11.04: as
+recommended, at step 39 (6d).</li>
+<li>S37. When: step 39 (6d), where clang on the x87 is taken up;
+documented until then. Significant drawback on clang's x87, documented.
+Recommended: as taken, given that C allows no fix inside a constant
+expression; keep the SSE advice prominent. Taken. Ruled 2026.11.04: as
+taken, the SSE advice kept prominent.</li>
+<li>S39. When: step 39 (6d), with the x87. Not the recommendation.
+Recommended: the alternative, as S38 does for the roots. Ruled
+2026.11.04: the alternative, as recommended, at step 39 (6d).</li>
+<li>S370. When: step 40 (6e): chunk 42's whole power, in the family's
+own type, a <code>_fast</code> form where measured demand asks for one.
+Significant drawback: the plain forms' whole powers cost 2.0 to 3.5
+times chunk 44's time for double and 3.3 to 6.2 for float, n from 2 to
+100. Recommended: as taken, every part within its bound before a power
+is fast, as the roadmap's seventh principle has it; chunk 42's squaring
+in the family's own type, the faster, kept for a <code>_fast</code> form
+at step 40 (6e), where measured demand asks for one.</li>
+</ul>
+<h3 id="12-the-releases-gates">1.2 The release's gates</h3>
 <ul>
 <li>S726. When: ruled A: the window's to add, before the next candidate.
 A gate that builds the tests, the owner's to add. Recommended: the face
 tests compiled in the window, and the smoke tier run before a candidate.
 Ruled 2026.12.22 (10:05): A, as recommended.</li>
 </ul>
-<h3 id="12-the-expression-language">1.2 The expression language</h3>
+<h3 id="13-the-expression-language">1.3 The expression language</h3>
 <ul>
 <li>S652. When: with S729's node, all that is left of the plan: 4a done
 in chunks 92, 94, 95 and 96, 4b in chunks 99 and 108, 4c in chunks 100,
@@ -496,58 +566,6 @@ step 23's second part, chunk 41 (S324), which gave it,
 <code>expr_context</code>'s <code>real_results</code> (S340). Ruled
 2026.11.04: S272 follows S340's ruling, the option on each function's
 evaluator, made in chunk 46 (S385).</li>
-</ul>
-<h3 id="13-precision-and-one-answer">1.3 Precision and one answer</h3>
-<ul>
-<li>S15. When: step 36 (6a), where one answer becomes bit-identity;
-sooner at no cost. Not the recommendation; two answers across levels.
-Recommended: the library's functions wherever
-<code>&lt;math.h&gt;</code> declares them, the <code>_c</code> forms
-only where it does not. Ruled 2026.11.04 (the owner's, settled): as
-recommended, one answer per platform, at step 36 (6a).</li>
-<li>S460. When: as ruling 12 (made 2026.11.24) switches each plain
-function: a reified term's atan the plain function, one ulp from the C
-core's correctly rounded kernel at 3 of 20,000 arguments; exp the kernel
-since chunk 63 (S478), log since chunk 66 (S496), the double sin and cos
-since chunk 71 (S526), the double tan since chunk 78 (S586). Until the
-plain atan switches, a reified term's atan can differ from the
-expression's in the last bit, the expression's being the right one.
-Recommended: as taken, the plain functions made the correctly rounded
-kernels as ruling 12 decides. Taken in part: ruling 12, made 2026.11.24,
-switched the plain <code>exp</code> in chunk 63, and a reified term's
-exp is now the expression's, bit for bit (S478, S480); the plain
-<code>log</code> switched in chunk 66, and a reified term's log is the
-expression's too (S496, S498); the plain double <code>sin</code> and
-<code>cos</code> switched in chunk 71, and a reified term's sin and cos
-are the expression's too (S526, S528); the plain double <code>tan</code>
-switched in chunk 78, and a reified term's tan is the expression's too
-(S586, S588).</li>
-<li>S9. When: step 39 (6d), with MSVC. Significant drawback on compilers
-without the builtin. Recommended: as taken, plus
-<code>std::bit_cast</code> from C++20 where the builtin is missing, so
-every C++20 compiler gets it. Taken in part. Ruled 2026.11.04: as
-recommended, at step 39 (6d).</li>
-<li>S37. When: step 39 (6d), where clang on the x87 is taken up;
-documented until then. Significant drawback on clang's x87, documented.
-Recommended: as taken, given that C allows no fix inside a constant
-expression; keep the SSE advice prominent. Taken. Ruled 2026.11.04: as
-taken, the SSE advice kept prominent.</li>
-<li>S39. When: step 39 (6d), with the x87. Not the recommendation.
-Recommended: the alternative, as S38 does for the roots. Ruled
-2026.11.04: the alternative, as recommended, at step 39 (6d).</li>
-<li>S792. When: step 39 (6d), with MSVC: pairs for what computes in
-<code>long double</code> to round once. <code>double</code>'s functions
-of a quaternion that round once from <code>long double</code> are a few
-steps off where that is <code>double</code>. Recommended: pairs with
-step 39, whose subject MSVC is. Taken.</li>
-<li>S370. When: step 40 (6e): chunk 42's whole power, in the family's
-own type, a <code>_fast</code> form where measured demand asks for one.
-Significant drawback: the plain forms' whole powers cost 2.0 to 3.5
-times chunk 44's time for double and 3.3 to 6.2 for float, n from 2 to
-100. Recommended: as taken, every part within its bound before a power
-is fast, as the roadmap's seventh principle has it; chunk 42's squaring
-in the family's own type, the faster, kept for a <code>_fast</code> form
-at step 40 (6e), where measured demand asks for one.</li>
 </ul>
 <h3 id="14-linear-algebra-and-eigenvalues">1.4 Linear algebra and
 eigenvalues</h3>
@@ -23262,7 +23280,8 @@ there for these functions. The alternatives: pairs now; the bounds for
 good. Recommended: pairs with step 39, whose subject MSVC is. Taken.
 <strong>Flag:</strong> <code>double</code>'s functions of a quaternion
 that round once from <code>long double</code> are a few steps off where
-that is <code>double</code>.</p>
+that is <code>double</code>. Ruled 2026.12.25 (09:57): B, against the
+recommendation: the pairs now, before what else is planned.</p>
 </blockquote>
 <p><strong>S793. Each chunk's tests are run in a model of MSVC before it
 is sent. The lane has no MSVC. The model is MinGW with a
@@ -23280,7 +23299,9 @@ wine.</li>
 on the day it is written. Against: a model is not the compiler: what
 <code>cl</code> itself does not take may pass here. The alternative: a
 tier in the tree. Recommended: as taken, while CI's own MSVC has the
-last word. Taken.</p>
+last word. Taken. Ruled 2026.12.25 (09:57): B, against the
+recommendation: a tier of <code>check_math_tests.sh</code>.
+<strong>Flag:</strong> the tier is not written yet.</p>
 </blockquote>
 <p><strong>S794. The language compiles with exceptions off
 (<code>-fno-exceptions</code>), as main's new gate asks of every header.
@@ -23298,7 +23319,10 @@ another type.</li>
 no gate to except it from. Against: without exceptions a program cannot
 go on after memory runs out in the parser. The alternative: an allocator
 that says no. Recommended: as taken; whoever turns exceptions off has
-chosen it. Taken.</p>
+chosen it. Taken. Ruled 2026.12.25 (09:57): A, as recommended. His note
+asks that either be had, by a knob or an option. <strong>Flag:</strong>
+an error where memory runs out, in a build without exceptions, cannot be
+asked for yet.</p>
 </blockquote>
 <p><strong>S795. Antiderivatives are found by rules,
 <code>expr_antiderivative(term, name)</code> and the handle's
@@ -23333,8 +23357,14 @@ own first, of which step 36 brings <code>erf</code> (S203).</li>
 in a fraction of a millisecond, and nothing given that is not right.
 Against: a refusal does not say whether there is an antiderivative at
 all. The alternatives: a table; Risch's procedure; new functions.
-Recommended: as taken, the new functions as their kernels come.
-Taken.</p>
+Recommended: as taken, the new functions as their kernels come. Taken.
+Not ruled 2026.12.25 (09:57); his note asks what Risch's procedure is,
+and for its advantages and disadvantages: answered on his page, with 534
+of the integrands refused here given to FriCAS, which has it. It says
+that 485 have no antiderivative in these functions, finds 16 that the
+rules miss, 5 with the roots of a cubic, gives 8 wrong answers and gives
+20 up. Proposed there: the rules first, and that procedure behind them
+once there are big integers (step 45).</p>
 </blockquote>
 <p><strong>S796. Each answer is proved before it is given: read back as
 it is written, its derivative is the integrand, by the rules of the
@@ -23362,7 +23392,8 @@ explain.</li>
 <p><strong>Review.</strong> Taken: for, a fault in some 13,000 lines of
 forms and rules is a refusal and not a wrong answer. Against: its time,
 spent on what has refused nothing lately. The alternatives: off by
-default; no option. Recommended: as taken. Taken.</p>
+default; no option. Recommended: as taken. Taken. Ruled 2026.12.25
+(09:57): A, as recommended.</p>
 </blockquote>
 <p><strong>S797. What the rules take for granted is the caller's choice,
 <code>expr_antiderivative_options</code>, each with a knob for its
@@ -23387,7 +23418,11 @@ declared.</li>
 asked of options, and defaults that suit a text without declarations.
 Against: <code>x ^ (n + 1) / (n + 1)</code> is no answer at n = -1, and
 nothing says so there. The alternatives: magnitudes always; nothing for
-granted. Recommended: as taken. Taken.</p>
+granted. Recommended: as taken. Taken. Not ruled 2026.12.25 (09:57); his
+note asks for the best default, and what other systems do: answered on
+his page. Proposed there: the defaults as they are, the cases as a third
+choice, <code>log(x)</code> where n is -1, as SymPy and MATLAB write
+them, and a report of what was taken not to be 0.</p>
 </blockquote>
 <p><strong>S798. <code>cbrt(x)</code> is the real cube root, also below
 0, and <code>x ^ (1/3)</code> the principal one, which below 0 is a
@@ -23406,7 +23441,8 @@ answer, and a wrong one below 0.</li>
 <p><strong>Review.</strong> Taken: for, an answer that is right wherever
 the integrand has a value. Against: <code>sqrt(cbrt(x))</code> has an
 antiderivative only once x is declared positive. The alternative: x
-taken above 0. Recommended: as taken. Taken.</p>
+taken above 0. Recommended: as taken. Taken. Ruled 2026.12.25 (09:57):
+A, as recommended.</p>
 </blockquote>
 <p><strong>S799. An integral from one term to another is a term too,
 <code>expr_integral(term, name, a, b)</code> and the handle's
@@ -23428,7 +23464,8 @@ that integral, whose integrand is above 0 throughout.</li>
 plain difference is wrong without a word, and infinite ranges with it.
 Against: with a bound that is no number many a jump is not placed, and
 the integral is refused. The alternative: the plain difference.
-Recommended: as taken. Taken.</p>
+Recommended: as taken. Taken. Ruled 2026.12.25 (09:57): A, as
+recommended.</p>
 </blockquote>
 <p><strong>S800. <code>integral(f, x, a, b)</code> in a text is exact
 where it can be. As a value it is the rational number it is, 1/3 for x^2
@@ -23449,7 +23486,7 @@ they were, and the build as fast as it was.</li>
 a sum or a matrix too. Against: each integral simplified costs up to 10
 ms, and a build of the headers a sixth more. The alternative: off by
 default. Recommended: as taken, with the knob for who counts either.
-Taken.</p>
+Taken. Ruled 2026.12.25 (09:57): A, as recommended.</p>
 </blockquote>
 <p><strong>S801. Simplification collects like factors, which S674 left
 for this step: <code>x * x</code> is <code>x ^ 2</code>,
@@ -23468,7 +23505,10 @@ nested roots: longer than what it replaces.</li>
 <p><strong>Review.</strong> Taken: for, shorter terms, and shorter
 derivatives of them. Against: a text written <code>x * x</code> comes
 back as <code>x ^ 2</code>. The alternative: every exact sine.
-Recommended: as taken. Taken.</p>
+Recommended: as taken. Taken. Not ruled 2026.12.25 (09:57), and no note.
+Proposed on his page: the sines of the common angles too,
+<code>sin(pi / 4)</code> as <code>sqrt(2) / 2</code>, as every system
+tried writes it.</p>
 </blockquote>
 <p><strong>S802. C has the two calls,
 <code>d_math_expr_antiderivative</code> and
@@ -23487,7 +23527,7 @@ one command less to learn, and no antiderivative from a script.</li>
 <p><strong>Review.</strong> Taken: for, all of it from C and from a
 script, as with <code>math diff</code>. Against: a command more, and six
 settings more to list. The alternative: no command. Recommended: as
-taken. Taken.</p>
+taken. Taken. Ruled 2026.12.25 (09:57): A, as recommended.</p>
 </blockquote>
 <p><strong>S803. The rules are seven headers, within the owner's 4,000
 lines each: the options, the forms and their calculus, rational
@@ -23506,7 +23546,7 @@ more files to open for one function.</li>
 header read first, which a test of each alone holds. Against: a header
 whose guard waits is read twice before it is understood once. The
 alternative: declarations apart. Recommended: as taken; its banner
-explains it. Taken.</p>
+explains it. Taken. Ruled 2026.12.25 (09:57): A, as recommended.</p>
 </blockquote>
 <p><strong>S804. The tests. <code>t_expr_face</code> gains section 24:
 297 integrands, each answer as it is written and its derivative compared
@@ -23526,7 +23566,8 @@ keep, and a page's examples that one compiler does not write.</li>
 <p><strong>Review.</strong> Taken: for, answers held to the letter, by
 both compilers, and to their numbers where a letter may change. Against:
 a better rule changes a row of the table. The alternative: numbers
-alone. Recommended: as taken. Taken.</p>
+alone. Recommended: as taken. Taken. Ruled 2026.12.25 (09:57): A, as
+recommended.</p>
 </blockquote>
 <p><strong>S805. What a term is known to be by its form (S663, S664)
 reaches further. It may be known not to be below 0,
@@ -23553,7 +23594,10 @@ where it bears, in the rewrites, in derivatives and in integrals alike;
 found in one pass over a term, where a question asked its parts again.
 Against: a sign read from a value computed rests on the bound of its
 error, a wide one. The alternative: S663's rules as they were.
-Recommended: as taken. Taken.</p>
+Recommended: as taken. Taken. Not ruled 2026.12.25 (09:57); his note
+asks for the advantages and disadvantages of each: answered on his page.
+Proposed there: as taken, with a knob that turns the computed signs
+off.</p>
 </blockquote>
 <p><strong>S806. The derivative of a quotient has one more power
 beneath, where the rule of the square beneath made each derivative
@@ -23581,8 +23625,134 @@ or a root that grows by a term or two, not several times over, and a
 value beside a pole with its digits; both rules measured on 590
 integrands and on functions drawn at random. Against: a first derivative
 takes longer to find, since its forms are written and the shortest is
-kept. The alternative: the square beneath. Recommended: as taken.
-Taken.</p>
+kept. The alternative: the square beneath. Recommended: as taken. Taken.
+Not ruled 2026.12.25 (09:57); his note asks for the advantages and
+disadvantages, and what other systems do: answered on his page. None of
+four lets the square grow; two raise the power by one, as here, and two
+write one fraction multiplied out. Since chunk 111 no rule simplifies
+again what an earlier one did, and a first derivative takes a third of
+the time it took, 0.03 ms in the mean, which is what it took before
+chunk 110 (S810).</p>
+</blockquote>
+<h3 id="s807-to-s810-chunk-111-20261225">S807 to S810: chunk 111,
+2026.12.25</h3>
+<p>The record:
+<code>_handoffs/math98_chunk111_2026.12.25/README.md</code>.</p>
+<p>Chunk 111's decisions, S807 to S810: the language as a library of
+CMake's, and terms whose functions stand deep in one another. The
+owner's rulings of 2026.12.25 at 09:57 came while it was checked: of
+chunks 109's and 110's decisions, S792 to S806, ten are ruled, S792 and
+S793 as B, and five are open.</p>
+<p><strong>S807. The language is a library in CMake,
+<code>djinterp_cpp_math</code>, made where
+<code>DJINTERP_MATH_LIBRARY</code> is on; it is off by default. The
+library has the language, its entry for C, the module's settings and its
+djin, compiled once as C++17, and is static as the framework's others
+are. A program that links it is given
+<code>D_CFG_MATH_EXPR_COMPILED=1</code> with it, and so reads the
+declarations alone: a file that evaluates a term compiles in one second
+at -O2, where one that has the language in its headers takes 110 seconds
+with g++ and 75 with clang++. The program may be C++ at any level from
+C++11 to C++23, strict or with GNU's extensions, built by GCC or clang
+whichever built the library, or C from C99, which CMake links by the C++
+compiler. Installed, it is <code>djinterp::cpp_math</code>, and
+pkg-config's <code>djinterp.pc</code> has it too. The library itself
+takes two minutes with g++ and a minute and a half with clang++ at -O2.
+With the option off the build is what it was, command for
+command.</strong></p>
+<ul>
+<li>Alternative: on by default: nothing to switch, and every build of
+the framework longer by those minutes, for programs that have no terms
+too.</li>
+<li>Alternative: two libraries, the language and what C calls: a C++
+program names less, and links the same, since the linker takes from an
+archive what is asked of it.</li>
+<li>Alternative: a shared library: one copy for several programs, and
+each of its names to declare for Windows first.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, a program that has terms builds
+in seconds by one word in its CMake file, and nothing changes for
+whoever does not ask. Against: a library that is off by default is one
+that somebody has to hear of; the headers' banners and the module's
+README say it. The alternatives: on by default; two libraries; a shared
+one. Recommended: as taken. Taken.</p>
+</blockquote>
+<p><strong>S808. The library's knobs are given where it is configured,
+<code>DJINTERP_MATH_DEFINITIONS</code>, a list of
+<code>NAME=VALUE</code>, and they go to the library and to whatever
+links it alike, installed too, so that the two differ only where a
+program says so itself. One that does has its own defaults for its
+options, as without CMake (S771); three limits stay the library's: a
+compiled term's stack, a folded sum's terms and a Taylor polynomial's
+order.</strong></p>
+<ul>
+<li>Alternative: an option of CMake's for each knob: each with its help
+and its check in <code>cmake-gui</code>, and 46 more there.</li>
+<li>Alternative: <code>cfg_custom.h</code> alone: one file for every
+module's knobs, and each change to it builds every module again.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, one list for the library and its
+users, and no knob to add there when the language gains one. Against: a
+name misspelled in it is a macro nobody reads, and nothing says so. The
+alternatives: an option for each knob; <code>cfg_custom.h</code>.
+Recommended: as taken. Taken.</p>
+</blockquote>
+<p><strong>S809. Where the library is made, the seven tests of the
+compiled form link it, and the others keep the headers, so that both
+forms are tested in one build. The install test builds a C++11 and a C99
+program over the installed library, found by CMake and by pkg-config.
+Where it is not made the tests are as they were.
+<code>check_math_tests.sh</code> still compiles the sources itself, at
+every level, as before.</strong></p>
+<ul>
+<li>Alternative: every test of the language over the library: the others
+built in seconds too, and the headers' own form, the default, tested by
+the script alone.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, the library is tested as a
+program has it, installed and not, and one build has both forms.
+Against: no build of CI's turns the option on yet; that is one word in
+its workflow, once the library is on main. The alternative: every test
+over it. Recommended: as taken. Taken.</p>
+</blockquote>
+<p><strong>S810. A search ends within its steps however deep its term
+is. Functions in one another hold a part several times over:
+<code>tan(t)</code> is a quotient that has t twice, so that 60 of them
+have x 2^60 times, and rules that went into every part of a form went as
+many ways. An integrand of 18 tangents in one another took 6 seconds to
+be refused, one of 60 did not end, and nor did the limit of 60
+hyperbolic tangents; nothing counted those walks among the steps. Now an
+exponential's argument is kept once, as a function of a form already
+was, and a walk goes into each once. Of 150 nests of 25 kinds, 10 to 300
+deep, 127 are answered or refused in under a second, and the slowest,
+300 powers <code>x ^ 2 + 2 ^ t</code>, in eight; before, 58 of them took
+more than two seconds. Limits of all take milliseconds. The answers are
+the same: of 16,685 terms, each with its antiderivative, its two
+derivatives, itself simplified and its limits at five points, one
+differs, an integrand that was refused for its steps and is refused by
+its rules now. Simplification is quicker with it: a pass keeps the nodes
+it leaves as they are and does not go into them again, from one rule of
+a derivative to the next too, and what the rules ask at every node, how
+large a term is and whether it holds a matrix or a quaternion, no longer
+makes a list at each. A first derivative takes a third of the time it
+took, 0.03 ms in the mean, which is what it took before chunk 110, and
+one of 60 quotients in one another 0.2 seconds, where it took more than
+40.</strong></p>
+<ul>
+<li>Alternative: a walk's parts counted among the steps: it ends too,
+and refuses terms that have an answer now.</li>
+<li>Alternative: a limit on how deep a term may be: a line of code, a
+knob more, and a number that suits no one.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, the limit on a search's work
+holds for every term, and nothing that had an answer has lost it.
+Against: each search keeps its exponentials' arguments until it ends,
+where it let them go before. The alternatives: a walk's parts counted; a
+limit on depth. Recommended: as taken. Taken.</p>
 </blockquote>
 </body>
 </html>
