@@ -12,7 +12,7 @@
 * path:      /src/djinterp/tools/desc_gen/desc_gen_cpp.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.11
-*                                                            revised: 2026.12.22
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/desc_gen/desc_gen.h"  // corresponding header
 
@@ -996,6 +996,96 @@ d_internal_desc_gen_namespaces(
                            _space);
 }
 
+/**
+ * @brief A construction's handle: its name as a C++ one, its module's prefix
+ *        off.
+ *
+ * @param[in,out] _gen   the run.
+ * @param[in]     _gram  the construction.
+ * @return the name, or NULL, said.
+ */
+static
+const char*
+d_internal_desc_gen_handle(
+    struct dj_desc_gen*            _gen,
+    const struct dj_desc_gen_gram* _gram
+)
+{
+    const char* const colon = strrchr(_gram->name,
+                                      ':');
+
+    return d_desc_gen_cpp_name(_gen,
+                               (colon != NULL) ? (colon + 1)
+                                               : _gram->name);
+}
+
+/**
+ * @brief Refuses a grammar two of whose constructions have one handle: C++
+ *        has no name defined twice, and a style prefers a line by its name.
+ *
+ * @param[in,out] _gen      the run.
+ * @param[in]     _grams    the constructions (dj_desc_gen_gram).
+ * @param[in]     _sources  the .gram's path under the root.
+ * @return 0, or -1, said.
+ */
+static
+int
+d_internal_desc_gen_handles_once(
+    struct dj_desc_gen*             _gen,
+    const struct dj_desc_gen_array* _grams,
+    const char*                     _sources
+)
+{
+    struct dj_desc_gen_array names;  // filled before it is read
+    size_t                   i = 0u;
+    size_t                   j = 0u;
+
+    d_desc_gen_array_init(&names,
+                          sizeof(const char*));
+
+    // each handle, against the ones before it
+    for (i = 0u;
+         i < _grams->count;
+         ++i)
+    {
+        const struct dj_desc_gen_gram* const gram =
+            (const struct dj_desc_gen_gram*)d_desc_gen_at(_grams,
+                                                          i);
+        const char* const name = d_internal_desc_gen_handle(_gen,
+                                                            gram);
+
+        // no name, or no memory: said
+        if ( (name == NULL) ||
+             (d_desc_gen_push_str(_gen,
+                                  &names,
+                                  name) != 0) )
+        {
+            return -1;
+        }
+
+        // one of them has it already: refused
+        for (j = 0u;
+             j < i;
+             ++j)
+        {
+            // this one
+            if (strcmp(d_desc_gen_str(&names,
+                                      j),
+                       name) == 0)
+            {
+                return d_desc_gen_fail(_gen,
+                                       "%s: two constructions are named %s, "
+                                       "which is one name in C++: name one "
+                                       "of them otherwise",
+                                       _sources,
+                                       gram->name);
+            }
+        }
+    }
+
+    return 0;
+}
+
 /*
 d_desc_gen_write_grammar_hpp
   Makes a grammar's constructions as handles: each a construction's name and
@@ -1027,6 +1117,10 @@ d_desc_gen_write_grammar_hpp(
         "never applies.",
         _what);
 
+    held = (held == 0) ? d_internal_desc_gen_handles_once(_gen,
+                                                          _grams,
+                                                          _sources)
+                       : -1;
     paragraphs[0] = what.data;
     paragraphs[1] = (held == 0) ? d_desc_gen_generated(_gen,
                                                        _sources)
@@ -1069,8 +1163,6 @@ d_desc_gen_write_grammar_hpp(
         const struct dj_desc_gen_gram* const gram =
             (const struct dj_desc_gen_gram*)d_desc_gen_at(_grams,
                                                           i);
-        const char* const colon = strrchr(gram->name,
-                                          ':');
 
         held = d_desc_gen_line(_gen,
                                &out,
@@ -1079,10 +1171,8 @@ d_desc_gen_write_grammar_hpp(
                                d_internal_desc_gen_comment(_gen,
                                                            gram->line),
                                _language,
-                               d_desc_gen_cpp_name(_gen,
-                                                   (colon != NULL)
-                                                       ? (colon + 1)
-                                                       : gram->name),
+                               d_internal_desc_gen_handle(_gen,
+                                                          gram),
                                gram->name,
                                gram->category);
     }

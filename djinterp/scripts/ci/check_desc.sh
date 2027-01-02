@@ -40,6 +40,7 @@ say "generator up to date" "$(./desc_gen --root "$N" --check > /dev/null && echo
 say "generator self-test" "$(last ./desc_gen --root "$N" --selftest)"
 say "generator, codes past 7" "$(last sh "$N/tests/djinterp/tools/desc_gen/wide.sh" "$N" ./desc_gen "$W/wide")"
 say "generator, own frames" "$(last sh "$N/tests/djinterp/tools/desc_gen/frames.sh" "$N" ./desc_gen "$W/frames")"
+say "generator, names once" "$(last sh "$N/tests/djinterp/tools/desc_gen/names.sh" "$N" ./desc_gen "$W/names")"
 say "generator, concepts" "$(last sh "$N/tests/djinterp/tools/desc_gen/concepts.sh" "$N" ./desc_gen "$W/concepts")"
 say "ABNF specs" "$(cd "$N" && last python3 -I scripts/ci/check_desc_abnf.py)"
 say "ABNF self-test" "$(cd "$N" && last python3 -I scripts/ci/check_desc_abnf.py --selftest)"
