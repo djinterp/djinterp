@@ -2534,6 +2534,8 @@ d_tests_desc_elicit_french_verb
   - each form typed that the rules do not make, listed, and those they do
     (je and tu, "bois") not; a state and être, its flags
   - a phrase's preposition in its frame by what it means: "dans", in
+  - the phrases any verb may take that it was not said with, refused, each by
+    what it means: "avant" taken, "devant" not, and before is not (DS221 A)
 */
 static void
 d_tests_desc_elicit_french_verb(
@@ -2553,8 +2555,12 @@ d_tests_desc_elicit_french_verb(
         "verb.form.sje=boive",
         "verb.form.snous=buvions",
         "verb.takes=bare obj",
-        "verb.preps=dans",
+        "verb.preps=",
+        "verb.adjuncts.where=dans",
         "verb.role.dans=into",
+        "verb.adjuncts.apart=none",
+        "verb.adjuncts.when=pendant avant",
+        "verb.adjuncts.manner=avec sans pour",
         "verb.aux=etre",
         "verb.stative=no",
         "verb.passive=yes",
@@ -2562,7 +2568,7 @@ d_tests_desc_elicit_french_verb(
         "verb.object=thing",
         "verb.means=drink",
         "verb.gloss=une chose",
-        "verb.check=s1 s2 s18",
+        "verb.check=s1 s2",
         NULL
     };
     struct dj_desc*                fr         = d_desc_new(&dj_desc_fr);
@@ -2591,28 +2597,33 @@ d_tests_desc_elicit_french_verb(
 
     (void)d_test_suite_test(_suite,
                             "each form typed the rules do not make listed; "
-                            "a state and être, flags; dans as in");
+                            "a state and être, flags; dans as in; what it "
+                            "does not take, refused");
     D_TEST_CHECK(_suite,
-                 ( (settled)                           &&
+                 ( (settled)                                &&
                    (strncmp(line,
                             "verb boire state unaccusative il=boit ",
-                            38u) == 0)                 &&
+                            38u) == 0)                      &&
                    (strstr(line,
-                           " je=") == NULL)            &&
+                           " je=") == NULL)                 &&
                    (strstr(line,
-                           " tu=") == NULL)            &&
+                           " tu=") == NULL)                 &&
                    (strstr(line,
-                           "nous=buvons ") != NULL)    &&
+                           "nous=buvons ") != NULL)         &&
                    (strstr(line,
-                           "ils=boivent ") != NULL)    &&
+                           "ils=boivent ") != NULL)         &&
                    (strstr(line,
-                           "participle=bu ") != NULL)  &&
+                           "participle=bu ") != NULL)       &&
                    (strstr(line,
-                           "sje=boive ") != NULL)      &&
+                           "sje=boive ") != NULL)           &&
                    (strstr(line,
-                           "sense=drink") != NULL)     &&
+                           "sense=drink") != NULL)          &&
                    (strstr(line,
-                           "in>into") != NULL)         &&
+                           "in>into") != NULL)              &&
+                   (strstr(line,
+                           "refuses=\"at on under behind near "
+                           "between among around "
+                           "after until since\"") != NULL)  &&
                    (strstr(line,
                            "dans") == NULL) ));
     d_desc_free(fr);
@@ -2764,6 +2775,10 @@ d_tests_desc_elicit_french_to(
         "verb.forms=je tu il nous vous ils fje participle sje snous",
         "verb.takes=obj to_de",
         "verb.preps=",
+        "verb.adjuncts.where=none",
+        "verb.adjuncts.apart=none",
+        "verb.adjuncts.when=none",
+        "verb.adjuncts.manner=none",
         "verb.object=thing",
         "verb.subject=person",
         "verb.aux=avoir",
@@ -2779,6 +2794,10 @@ d_tests_desc_elicit_french_to(
         "verb.forms=je tu il nous vous ils fje participle sje snous",
         "verb.takes=obj obj+to_a",
         "verb.preps=",
+        "verb.adjuncts.where=none",
+        "verb.adjuncts.apart=none",
+        "verb.adjuncts.when=none",
+        "verb.adjuncts.manner=none",
         "verb.object=person",
         "verb.subject=person",
         "verb.aux=avoir",
@@ -2794,6 +2813,10 @@ d_tests_desc_elicit_french_to(
         "verb.forms=je tu il nous vous ils fje participle sje snous",
         "verb.takes=to",
         "verb.preps=",
+        "verb.adjuncts.where=none",
+        "verb.adjuncts.apart=none",
+        "verb.adjuncts.when=none",
+        "verb.adjuncts.manner=none",
         "verb.subject=person",
         "verb.aux=avoir",
         "verb.stative=yes",
@@ -2808,6 +2831,10 @@ d_tests_desc_elicit_french_to(
         "verb.forms=je tu il nous vous ils fje participle sje snous",
         "verb.takes=obj obj_to+to_de",
         "verb.preps=",
+        "verb.adjuncts.where=none",
+        "verb.adjuncts.apart=none",
+        "verb.adjuncts.when=none",
+        "verb.adjuncts.manner=none",
         "verb.object=thing",
         "verb.subject=person",
         "verb.aux=avoir",
@@ -2885,24 +2912,30 @@ d_tests_desc_elicit_french_to(
                             "gives: de, à, or none; and obj=to where its "
                             "object is lui");
     D_TEST_CHECK(_suite,
-                 ( (settled[0])                                &&
+                 ( (settled[0])                            &&
                    (strstr(line[0],
-                           " frame=to to=de") != NULL)         &&
+                           " frame=to ") != NULL)          &&
                    (strstr(line[0],
-                           "obj=") == NULL)                    &&
-                   (settled[1])                                &&
+                           " to=de") != NULL)              &&
+                   (strstr(line[0],
+                           "obj=") == NULL)                &&
+                   (settled[1])                            &&
                    (strstr(line[1],
-                           "frame=\"obj to?\" to=à") != NULL)  &&
+                           "frame=\"obj to?\" ") != NULL)  &&
                    (strstr(line[1],
-                           "obj=") == NULL)                    &&
-                   (settled[2])                                &&
+                           " to=à") != NULL)               &&
+                   (strstr(line[1],
+                           "obj=") == NULL)                &&
+                   (settled[2])                            &&
                    (strstr(line[2],
-                           " frame=to") != NULL)               &&
+                           " frame=to") != NULL)           &&
                    (strstr(line[2],
-                           "to=") == NULL)                     &&
-                   (settled[3])                                &&
+                           "to=") == NULL)                 &&
+                   (settled[3])                            &&
                    (strstr(line[3],
-                           "frame=\"obj to?\" to=de obj=to") != NULL) ));
+                           "frame=\"obj to?\" ") != NULL)  &&
+                   (strstr(line[3],
+                           " to=de obj=to") != NULL) ));
     d_desc_free(fr);
 
     return;
@@ -2930,6 +2963,10 @@ d_tests_desc_elicit_french_se(
         "verb.forms=je tu il nous vous ils fje participle sje snous",
         "verb.takes=se se+to_de",
         "verb.preps=",
+        "verb.adjuncts.where=none",
+        "verb.adjuncts.apart=none",
+        "verb.adjuncts.when=none",
+        "verb.adjuncts.manner=none",
         "verb.subject=person",
         "verb.aux=etre",
         "verb.stative=no",
@@ -2944,6 +2981,10 @@ d_tests_desc_elicit_french_se(
         "verb.forms=je tu il nous vous ils fje participle sje snous",
         "verb.takes=obj se se+to_a",
         "verb.preps=",
+        "verb.adjuncts.where=none",
+        "verb.adjuncts.apart=none",
+        "verb.adjuncts.when=none",
+        "verb.adjuncts.manner=none",
         "verb.object=person",
         "verb.subject=person",
         "verb.aux=avoir",
@@ -2959,6 +3000,10 @@ d_tests_desc_elicit_french_se(
         "verb.forms=je tu il nous vous ils fje participle sje snous",
         "verb.takes=obj",
         "verb.preps=",
+        "verb.adjuncts.where=none",
+        "verb.adjuncts.apart=none",
+        "verb.adjuncts.when=none",
+        "verb.adjuncts.manner=none",
         "verb.object=thing",
         "verb.subject=person",
         "verb.aux=avoir",

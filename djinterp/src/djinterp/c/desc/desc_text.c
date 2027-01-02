@@ -2530,8 +2530,8 @@ d_internal_desc_link(
  * @brief Undoes the language's orthography on a word just read, which is the
  *        last of _count tokens: the link before it (d_internal_desc_link); and
  *        a contraction read and never written (d_internal_desc_reading), an
- *        elision (d_internal_desc_elision), a contraction
- *        (d_internal_desc_contraction), or an enclitic
+ *        elision (d_internal_desc_elision) and a contraction of what follows
+ *        it, a contraction (d_internal_desc_contraction), or an enclitic
  *        (d_internal_desc_enclitic), the first that is one.
  *
  * @param[in,out] _session   the session.
@@ -2550,6 +2550,7 @@ d_internal_desc_undo(
 )
 {
     int      done  = 0;
+    int      again = 0;
     size_t   count = _count;
 
     // only words come undone
@@ -2576,9 +2577,23 @@ d_internal_desc_undo(
                                     count,
                                     _capacity,
                                     &done);
+        again = ( (done)     &&
+                  (n != 0u)  &&
+                  (n <= _capacity) );
     }
 
-    // nor that: a contraction
+    // what follows the elided form, a contraction of its own: "jusqu'au"
+    // (DS221 A)
+    if (again)
+    {
+        n = d_internal_desc_contraction(_session,
+                                        _out,
+                                        n,
+                                        _capacity,
+                                        &again);
+    }
+
+    // neither: a contraction
     if (!done)
     {
         n = d_internal_desc_contraction(_session,

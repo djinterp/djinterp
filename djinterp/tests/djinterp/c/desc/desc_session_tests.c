@@ -3685,6 +3685,38 @@ static const char* const dj_internal_tests_desc_fr_ing_asked[] =
     NULL
 };
 
+// dj_internal_tests_desc_fr_phrase_written
+//   constant: the phrases any verb may take, at a thing à and at a person
+// chez (DS221 A).
+static const char* const dj_internal_tests_desc_fr_phrase_written[] =
+{
+    "you stop at the end",            "Vous vous arrêtez à la fin.",
+    "5 is at the end",                "5 est à la fin.",
+    "the file is at the top of the list",
+    "Le fichier est au sommet de la liste.",
+    "you stop at the user",           "Vous vous arrêtez chez l'utilisateur.",
+    "you stop at me",                 "Vous vous arrêtez chez moi.",
+    "push 5 with the program",        "Empilez 5 avec le programme.",
+    "push 5 for me",                  "Empilez 5 pour moi.",
+    "wait until the test",            "Attendez jusqu'au test.",
+    "it stops near the box",          "Il s'arrête près de la boîte.",
+    "the file stops in the folder",   "Le fichier s'arrête dans le dossier.",
+    "push 5 at the end",              "Empilez 5 à la fin.",
+    NULL
+};
+
+// dj_internal_tests_desc_fr_phrase_read
+//   constant: the same read.
+static const char* const dj_internal_tests_desc_fr_phrase_read[] =
+{
+    "empilez 5 pendant le test",      "push 5 during the test",
+    "vous arrêtez à la fin",          "you stop at the end",
+    "empilez 5 sans le programme",    "push 5 without the program",
+    "attendez jusqu'aux tests",       "wait until the tests",
+    "il y a 5 à la fin",              "there is 5 at the end",
+    NULL
+};
+
 // dj_internal_tests_desc_french_cards
 //   constant: the cards, in the order they were built.
 static const struct dj_tests_desc_french_card
@@ -3745,7 +3777,11 @@ static const struct dj_tests_desc_french_card
     { "what English says with an -ing form (DS206 A)",
       dj_internal_tests_desc_fr_ing_written,
       dj_internal_tests_desc_fr_ing_read,
-      dj_internal_tests_desc_fr_ing_asked }
+      dj_internal_tests_desc_fr_ing_asked },
+    { "the phrases any verb may take, at a thing à and at a person chez (DS221 A)",
+      dj_internal_tests_desc_fr_phrase_written,
+      dj_internal_tests_desc_fr_phrase_read,
+      NULL }
 };
 
 /*

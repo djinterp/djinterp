@@ -389,6 +389,12 @@ struct dj_desc_layout
 // French's il of "empile-t-il ?", which quelqu'un is not (DS189 A).
 #define D_DESC_FLAG_CLITIC        0x20000u
 
+// D_DESC_FLAG_PERSON
+//   constant: person: a noun or a pronoun that says a person, where a language
+// says something else of one: French's "chez l'utilisateur" and "chez moi",
+// at one, where at a thing is "à la fin" (a .person slot; DS221 A).
+#define D_DESC_FLAG_PERSON        0x40000u
+
 // 1.5    The entry
 //------------------------------------------------------------------------------
 // D_DESC_SE_NONE

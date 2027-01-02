@@ -6,12 +6,12 @@
 # a noun's gender (by un or une), what it takes, and what it means - a French
 # word's sense is the English lemma it means (pile sense=stack), which is what
 # its meaning says (DS120), so the form asks for it where the word has none.
-#   A verb's frames and the roles its phrases mark say a preposition by what
-# it means ("à" is to), as French's core.lex does. French's grammar has no
-# adjunct lines, so every preposition is asked as a phrase the verb takes, and
-# no adjunct question is asked. A sentence's words are said as French writes
-# them where they meet ("le arbre" is "l'arbre", "de le sable" "du sable"),
-# so a line may say "le {base}" and "je {je}".
+#   A verb's frames, the roles its phrases mark and what it refuses say a
+# preposition by what it means ("à" is to, "pendant" during), as French's
+# core.lex and its grammar's adjunct lines do; this file says it as French
+# spells it. A sentence's words are said as French writes them where they meet
+# ("le arbre" is "l'arbre", "de le sable" "du sable"), so a line may say "le
+# {base}" and "je {je}".
 
 # ---- the words the sentences are made of -------------------------------------
 # each said in the noun's gender where it has one: f its feminine
@@ -120,17 +120,23 @@ sets verb.takes se+to_a se=yes
 sets verb.takes se+to_a to=à
 
 # the phrases it takes: one choice for each of the lexicon's prepositions of
-# one word but comme, which means as and is a complement
+# one word that is not on the list of phrases any verb may take (core.gram's
+# adjunct lines), but comme, which means as and is a complement; à is asked
+# here, as where something goes, though that list lets it say where it is
 ask verb.preps pick "Lesquelles pouvez-vous dire ?"
 pattern "{subject} {object?} {vous} {prep} {phrase}"
 
 # the role a phrase it takes marks, where its preposition may mark another
 ask verb.role one "Dans « {sentence} », que dit « {prep} {phrase} » ?"
 
-# the phrases any verb may take: French's grammar has none, so it is never
-# asked; the form needs it, with its pattern, all the same
+# the phrases any verb may take (DS221 A): one question for each group below,
+# as English's form has; one it is not said with is one it refuses
 ask verb.adjuncts pick "Lesquelles pouvez-vous dire ?"
 pattern "{subject} {object?} {vous} {prep} {phrase}"
+group where chez dans en sur sous derrière devant près
+group apart entre parmi autour
+group when pendant après avant jusque depuis
+group manner avec sans pour
 
 # whether it is a state: one that cannot be said in progress is, and French
 # says its past in the imparfait (DS121 B)

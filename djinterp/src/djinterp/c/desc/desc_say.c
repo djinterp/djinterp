@@ -1987,8 +1987,8 @@ d_internal_desc_word_takes(
 )
 {
     // a .state or .unaccusative slot says a verb so flagged only, a .clitic
-    // slot a pronoun so flagged, a .passive slot a verb not flagged
-    // unaccusative, a .to= slot one whose to= is its
+    // slot a pronoun so flagged, a .person slot a word so flagged, a .passive
+    // slot a verb not flagged unaccusative, a .to= slot one whose to= is its
     // word, a .se= slot one whose se= is its, and a .obj= slot one whose obj=
     // is its
     if ( ( (_e->mode & D_DESC_MODE_STATE) &&
@@ -2003,6 +2003,9 @@ d_internal_desc_word_takes(
          ( (_e->mode & D_DESC_MODE_CLITIC) &&
            ( (_entry == NULL) ||
              ((_entry->flags & D_DESC_FLAG_CLITIC) == 0u) ) )        ||
+         ( (_e->mode & D_DESC_MODE_PERSON) &&
+           ( (_entry == NULL) ||
+             ((_entry->flags & D_DESC_FLAG_PERSON) == 0u) ) )        ||
          (!d_desc_internal_to_takes(_w->session,
                                     _e,
                                     _entry))                         ||
@@ -3757,6 +3760,56 @@ d_internal_desc_say_alternative(
 }
 
 /**
+ * @brief Whether an alternative is the elided form of a choice's first, French's
+ *        "n'" of {ne|n'}: the first is said for it, which the orthography
+ *        elides where the word after it begins so ("n'est", "ne sont").
+ *
+ * @param[in] _w   the writer.
+ * @param[in] _e   the choice.
+ * @param[in] _lo  the alternative's first element.
+ * @return 1 when it is, else 0.
+ */
+static int
+d_internal_desc_say_elided(
+    const struct dj_internal_desc_writer* _w,
+    const struct dj_desc_elem*            _e,
+    size_t                                _lo
+)
+{
+    const struct dj_desc_grammar* const g     = &_w->session->grammar;
+    const struct dj_desc_elem* const    first = &g->elems[_e->lo];
+    const struct dj_desc_elem* const    said  = &g->elems[_lo];
+    const char* const*                  pair  =
+        _w->session->language->orthography.elisions;
+
+    // the first itself, or either no word
+    if ( (_lo == _e->lo)                     ||
+         (_lo >= _e->hi)                     ||
+         (first->type != D_DESC_ELEM_LIT)    ||
+         (said->type != D_DESC_ELEM_LIT)     ||
+         (pair == NULL) )
+    {
+        return 0;
+    }
+
+    // the language's elisions, each an elided form and its word
+    for (; *pair != NULL; pair += 2)
+    {
+        if ( (strcmp(pair[0],
+                     d_desc_symbol_text(_w->session,
+                                        said->symbol)) == 0) &&
+             (strcmp(pair[1],
+                     d_desc_symbol_text(_w->session,
+                                        first->symbol)) == 0) )
+        {
+            return 1;
+        }
+    }
+
+    return 0;
+}
+
+/**
  * @brief A pattern's elements _lo to _hi said with the slots bound
  *        (d_internal_desc_say_elem); an option only when the reader saw it
  *        said, and of choices the one it saw
@@ -3830,6 +3883,18 @@ d_internal_desc_say_pattern(
                                                        3u),
                                             &lo,
                                             &hi);
+
+            // an elided form, by the word it elides
+            if (d_internal_desc_say_elided(_w,
+                                           e,
+                                           lo))
+            {
+                d_internal_desc_say_alternative(g,
+                                                e,
+                                                0u,
+                                                &lo,
+                                                &hi);
+            }
         }
 
         // a [ ] said, or a choice's alternative

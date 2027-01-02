@@ -908,6 +908,15 @@ ARG  arg.from.bare say rank=-1 : {OFBARE}  => (from $1)
 ARG  arg.until      : {jusque|jusqu'} à {COORD} => (until $1)
 ARG  arg            : {prep} {COORD}       => ($1 $2)
 ARG  arg.pronoun    : {prep} {pronoun.stressed} => ($1 (pronoun $2))
+# where something is, at a thing, is said with à, "à la fin", and at a person
+# with chez, "chez l'utilisateur", "chez moi" (DS221 A); "à la fin" is read
+# as to it, and as at it by the adjunct line below
+ARG  arg.at say     : à {COORD}            => (at $1)
+ARG  arg.at.one say rank=-1 : chez {WHOM}  => (at $1)
+WHOM whom.pronoun   : {pronoun.stressed.person} => (pronoun $1)
+WHOM whom           : {DET@3} {many PRE@3} {noun.person.sg} {many POSTS@3}  => (np $3 $1 $2... $4...)
+WHOM whom.pl        : {DET@3} {many PRE@3} {noun.person.pl} {many POSTP@3}  => (np $3 $1 (plural) $2... $4...)
+WHOM whom.pls       : {DETS@3} {many PRE@3} {noun.person.pl} {many POSTP@3} => (np $3 $1 (plural) $2... $4...)
 ARG  arg.adv        : {adv}                => (adv $1)
 
 # the prepositions said with "de" after them (DS160 A), each what it means
@@ -1095,6 +1104,10 @@ POST post.adj.non   : non {adj}             => (adj $1 non)
 POST post.de cost=1 : {PDE} {OF}            => ($1 $2)
 POST post.until cost=1 : {jusque|jusqu'} à {COORD} => (until $1)
 POST post cost=1    : {prep} {COORD}        => ($1 $2)
+# where it is, as a clause's is said (DS221 A): "le fichier à la fin", "le
+# fichier chez moi"; "à" after a noun is read as to, "la réponse à 5"
+POST post.at say cost=1 : à {COORD}         => (at $1)
+POST post.at.one say rank=-1 cost=1 : chez {WHOM} => (at $1)
 POSTS posts         : {POST}                => $1
 POSTS rels.be       : qui {=être.pres.ind.3.sg} {COMP}       => (rel (clause be (subj (gap)) (comp $1)))
 POSTS rels.be.where : qui {=être.pres.ind.3.sg} {ARG}        => (rel (clause be (subj (gap)) $1))
@@ -1113,9 +1126,22 @@ POSTP relp.be.where.not : qui {ne|n'} {=être.pres.ind.3.pl} pas {ARG} => (rel (
 POSTP relp.verb     : qui {verb.pres.ind.3.pl} {OBJ}         => (rel (clause $1 (subj (gap)) (obj $2)))
 POSTP relp.obj      : {que|qu'} {SUBJ} {verb.pres.ind@1}     => (rel (clause $2 (subj $1) (obj (gap))))
 
-# ---- a passive's agent
-# of any verb, "par" and who does it, as English's by (DS32 A), so that what
-# is written so is read: "le fichier a été supprimé par le programme"
+# ---- what any verb may take
+# the phrases any verb may take beside its frames' (DS221 A), as English's
+# adjunct lines list them, each preposition by what it means: dans and en,
+# sur, sous, derrière, près de; entre, parmi, autour de; pendant, après, avant
+# and devant, jusqu'à, depuis; avec, sans, pour; and at, which is à before a
+# thing and chez before a person. "À" is to, and a verb whose frames list it
+# takes it so; of any other, "à la fin" is at it. Such a phrase costs two, one
+# more than the noun's before it, so it goes with the noun where there is one
+adjunct to>at at
+adjunct in on under behind near
+adjunct between among around
+adjunct during after before until since
+adjunct with without for
+# a passive's agent, of any verb, "par" and who does it, as English's by (DS32
+# A), so that what is written so is read: "le fichier a été supprimé par le
+# programme"
 adjunct passive cost=0 by
 
 # ---- what a pack may extend: a sentence, a question, a command, a clause,

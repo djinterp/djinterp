@@ -1076,6 +1076,9 @@ static const struct dj_tests_desc_exchange dj_internal_tests_desc_nots_fr[] =
                                   "Non, la pile n'est pas vide." },
     { "le sommet n'est-il pas 8 ?",
                                   "Si, 8 est au sommet." },
+    { "est-ce que des nombres n'est pas sur la pile ?",
+      "(j'ai lu : Est-ce que des nombres ne sont pas sur la pile ?)\n"
+      "Si, la pile n'est pas vide." },
     { NULL, NULL }
 };
 

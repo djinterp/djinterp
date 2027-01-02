@@ -797,7 +797,7 @@ CATEGORY = noun | name | pronoun | verb | aux | adj | adv | det | prep
          | conj | wh | filler | unit | particle | modal | op
 FLAG     = an | a | invariant | plural-only | mass | the | double
          | function | spelled | aspirate | ungraded | more | state
-         | familiar | unaccusative | read | say | clitic
+         | familiar | unaccusative | read | say | clitic | person
 FEATURES = e.g. 3.sg, 2.pl                      ; person.number, from features.dims
 KEY      = s | past | participle | ing | plural | acc  ; a form the rules do not give
          | am | are | were                      ; an auxiliary&#39;s own forms
@@ -1010,6 +1010,7 @@ MODE     = new | base | silent | framed       ; framed: a verb with frames
          | state | unaccusative               ; a verb so flagged
          | passive                            ; a verb not unaccusative
          | clitic                             ; a pronoun so flagged
+         | person                             ; a noun or pronoun so flagged
          | inverted                           ; a clause asked inverted
          | to                                 ; a part led as its verb says
          | FEATURE                            ; sg, pl, past, part, ger,

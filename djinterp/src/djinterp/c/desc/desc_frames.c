@@ -1149,6 +1149,9 @@ d_internal_desc_frames_free(
         return a;
     }
 
+    const char* const marks = d_desc_symbol_text(_session,
+                                                 a->role);
+
     // each preposition the verb refuses, between spaces
     for (const char* at = _c->refuses; *at != '\0'; )
     {
@@ -1157,11 +1160,16 @@ d_internal_desc_frames_free(
         const size_t n     = (space != NULL) ? (size_t)(space - at)
                                              : strlen(at);
 
-        // a refused preposition: the phrase is not free
-        if ( (n == p->head_size) &&
-             (memcmp(at,
-                     p->head,
-                     n) == 0) )
+        // a refused preposition, or what its line says it marks, "at" of
+        // "to>at": the phrase is not free
+        if ( ( (n == p->head_size) &&
+               (memcmp(at,
+                       p->head,
+                       n) == 0) )        ||
+             ( (n == strlen(marks))  &&
+               (memcmp(at,
+                       marks,
+                       n) == 0) ) )
         {
             return NULL;
         }
@@ -1295,19 +1303,18 @@ d_internal_desc_frames_mark(
 }
 
 /**
- * @brief Whether a clause is one a frame lets be: the complements it must
- *        take and no other, each phrase one it lists, in its role once, or an
- *        adjunct (not in a relative clause), at its cost, and each phrase it
- *        needs; each phrase's role and cost are set.
+ * @brief Whether a frame lets each of a clause's phrases be: one it lists, in
+ *        its role once, or an adjunct (not in a relative clause), at its cost;
+ *        each phrase's role and cost are set.
  *
  * @param[in]     _session  the session.
  * @param[in]     _frame    the frame.
  * @param[in,out] _c        the clause.
  * @param[out]    _cost     what the adjuncts cost.
- * @return 1 when it fits, else 0.
+ * @return 1 when it does, else 0.
  */
 static int
-d_internal_desc_frames_try(
+d_internal_desc_frames_phrases(
     const struct dj_desc*           _session,
     const struct dj_desc_frame*     _frame,
     struct dj_internal_desc_clause* _c,
@@ -1315,14 +1322,6 @@ d_internal_desc_frames_try(
 )
 {
     *_cost = 0u;
-
-    // a part the frame does not take, or one it needs that is missing: not this
-    // frame
-    if ( (_c->present & ~(unsigned)(_frame->need | _frame->may)) ||
-         ((unsigned)_frame->need & ~_c->present) )
-    {
-        return 0;
-    }
 
     // each phrase: a mark of the frame, or else a free adjunct
     for (unsigned k = 0; k < _c->count; ++k)
@@ -1381,6 +1380,46 @@ d_internal_desc_frames_try(
         p->role_size = strlen(p->role);
         p->cost      = a->cost;
         *_cost      += a->cost;
+    }
+
+    return 1;
+}
+
+/**
+ * @brief Whether a clause is one a frame lets be: the complements it must
+ *        take and no other, each phrase one it lists, in its role once, or an
+ *        adjunct (not in a relative clause), at its cost, and each phrase it
+ *        needs; each phrase's role and cost are set.
+ *
+ * @param[in]     _session  the session.
+ * @param[in]     _frame    the frame.
+ * @param[in,out] _c        the clause.
+ * @param[out]    _cost     what the adjuncts cost.
+ * @return 1 when it fits, else 0.
+ */
+static int
+d_internal_desc_frames_try(
+    const struct dj_desc*           _session,
+    const struct dj_desc_frame*     _frame,
+    struct dj_internal_desc_clause* _c,
+    unsigned*                       _cost
+)
+{
+    // a part the frame does not take, or one it needs that is missing: not this
+    // frame
+    if ( (_c->present & ~(unsigned)(_frame->need | _frame->may)) ||
+         ((unsigned)_frame->need & ~_c->present) )
+    {
+        return 0;
+    }
+
+    // a phrase it does not let be
+    if (!d_internal_desc_frames_phrases(_session,
+                                        _frame,
+                                        _c,
+                                        _cost))
+    {
+        return 0;
     }
 
     // a phrase the frame needs and the clause lacks: not this frame
@@ -1862,6 +1901,72 @@ d_internal_desc_frames_unframed(
 }
 
 /**
+ * @brief Where something is, said of be and of there is, which have no frames:
+ *        a phrase before a thing takes the role its adjunct line gives it
+ *        where that is another, so that French's "5 est à la fin" is at the
+ *        end, and not to it (DS221 A).
+ *
+ * @param[in,out] _session  the session: its grammar and scratch.
+ * @param[in,out] _made     the made clause.
+ * @return 0, or -1 when the scratch is spent.
+ */
+static int
+d_internal_desc_frames_stands(
+    struct dj_desc*      _session,
+    struct dj_desc_term* _made
+)
+{
+    const char* const verb = d_desc_symbol_text(_session,
+                                                _made->items[1]->symbol);
+
+    // another verb: as it is said
+    if ( (strcmp(verb,
+                 "be") != 0) &&
+         (strcmp(verb,
+                 "exist") != 0) )
+    {
+        return 0;
+    }
+
+    // each part after the verb, for a phrase before a thing
+    for (size_t i = 2u; i < _made->count; ++i)
+    {
+        const struct dj_desc_term* item  = _made->items[i];
+        const int                  thing =
+            ( (item->kind == D_DESC_TERM_LIST)              &&
+              (item->count == 2u)                           &&
+              (item->items[0]->kind == D_DESC_TERM_SYMBOL)  &&
+              (!d_desc_term_is(_session,
+                               item->items[1],
+                               "pronoun")) );
+        const struct dj_desc_adjunct* const a =
+            thing ? d_internal_desc_frames_adjunct(_session,
+                                                   item->items[0]->symbol,
+                                                   0)
+                  : NULL;
+
+        // one whose line gives it another role
+        if ( (a != NULL) &&
+             (a->role != a->marker) )
+        {
+            const char* const role = d_desc_symbol_text(_session,
+                                                        a->role);
+
+            if (d_internal_desc_frames_rename(_session,
+                                              _made,
+                                              i,
+                                              role,
+                                              strlen(role)) != 0)
+            {
+                return -1;
+            }
+        }
+    }
+
+    return 0;
+}
+
+/**
  * @brief Whether the word read is another of its clause's verb's sense than the
  *        one the sense names first, whose frames may let what that one's do not
  *        (DS195 A): rendre, "rendez la pile vide", where make's first is
@@ -1975,7 +2080,9 @@ d_internal_desc_frames_any(
  *        (d_internal_desc_frames_any), of the line of it that was read
  *        (d_internal_desc_frames_line); else, where the word read is another
  *        of the verb's sense (d_internal_desc_frames_another), the best of its
- *        own; and where none does, the part to blame
+ *        own, as where that costs less: French's s'interroger sur is wonder
+ *        about, which se demander, wonder's first, would take as on (DS221
+ *        A); and where none does, the part to blame
  *        (d_internal_desc_frames_refused).
  *
  * @param[in,out] _session  the session.
@@ -2004,16 +2111,34 @@ d_internal_desc_frames_held(
                                                                   _c,
                                                                   &cost);
 
-    // refused by the frames of the sense's first word: the word's own
-    if ( (!fits) &&
+    // refused by the frames of the sense's first word, or let with a phrase
+    // that any verb may take: the word's own, where they let it, or for less
+    if ( ( (!fits) ||
+           (cost != 0u) ) &&
          (d_internal_desc_frames_another(verb,
                                          _word)) )
     {
-        verb = _word;
-        fits = d_internal_desc_frames_any(_session,
-                                          verb,
-                                          _c,
-                                          &cost);
+        const struct dj_internal_desc_clause first = *_c;
+        const unsigned                       was   = cost;
+        const int                            own   =
+            d_internal_desc_frames_any(_session,
+                                       _word,
+                                       _c,
+                                       &cost);
+
+        // the first word's stand: theirs cost no more
+        if ( (fits) &&
+             ( (!own) ||
+               (cost >= was) ) )
+        {
+            *_c  = first;
+            cost = was;
+        }
+        else
+        {
+            verb = _word;
+            fits = own;
+        }
     }
 
     // a clause none lets be: the part to blame
@@ -2107,7 +2232,10 @@ d_desc_internal_frames_fit(
     {
         return d_internal_desc_frames_unframed(_session,
                                                _x,
-                                               made);
+                                               made)
+                   ? 1
+                   : d_internal_desc_frames_stands(_session,
+                                                   made);
     }
 
     if (d_internal_desc_frames_parts(_session,
@@ -2182,8 +2310,9 @@ d_desc_internal_frames_clause(
 /*
 d_desc_internal_frames_let
   The clause's parts as reading finds them (d_internal_desc_frames_parts), its
-complements held to each frame's. A name as, which reading finds a complement,
-a line may write as a phrase, "comme le sommet".
+complements and its phrases held to each frame's, and a phrase none lists to
+the adjunct lines (DS221 A). A name as, which reading finds a complement, a line
+may write as a phrase, "comme le sommet".
 */
 int
 d_desc_internal_frames_let(
@@ -2201,6 +2330,7 @@ d_desc_internal_frames_let(
     const struct dj_desc_term*      clause =
         d_desc_internal_frames_clause(_x,
                                       _said);
+    unsigned                        cost = 0u;
     int                             let = 0;
 
     // no clause, or a verb with no frames
@@ -2224,7 +2354,11 @@ d_desc_internal_frames_let(
         return 0;
     }
 
-    // a name as, written as a phrase: the complement it is
+    c.relative = (_x->clause & D_DESC_CLAUSE_RELATIVE) != 0u;
+    c.passive  = (_x->clause & D_DESC_CLAUSE_PASSIVE) != 0u;
+    c.refuses  = _verb->refuses;
+
+    // a name as, written as a phrase: the complement it is, and no phrase
     for (unsigned k = 0; k < c.count; ++k)
     {
         // as, and no other
@@ -2233,6 +2367,11 @@ d_desc_internal_frames_let(
             D_DESC_FRAME_AS)
         {
             c.present |= D_DESC_FRAME_AS;
+            --c.count;
+            memmove(&c.phrases[k],
+                    &c.phrases[k + 1u],
+                    sizeof(c.phrases[0]) * (c.count - k));
+            --k;
         }
     }
 
@@ -2244,14 +2383,21 @@ d_desc_internal_frames_let(
         const size_t       size = (bar != NULL) ? (size_t)(bar - at)
                                                 : strlen(at);
 
-        // one that takes each complement said
+        // one that takes each complement and each phrase said
         if ( (d_desc_internal_frame_read(at,
                                          size,
-                                         &frame) == 0) &&
-             ((c.present & ~(unsigned)(frame.need | frame.may)) == 0u) )
+                                         &frame) == 0)                  &&
+             ((c.present & ~(unsigned)(frame.need | frame.may)) == 0u)  &&
+             (d_internal_desc_frames_phrases(_session,
+                                             &frame,
+                                             &c,
+                                             &cost)) )
         {
             let = ( (let == 2) ||
-                    (((unsigned)frame.need & ~c.present) == 0u) ) ? 2 : 1;
+                    ( (((unsigned)frame.need & ~c.present) == 0u) &&
+                      (d_internal_desc_frames_lacking(&frame,
+                                                      &c) ==
+                       frame.count) ) ) ? 2 : 1;
         }
 
         at = (bar != NULL) ? bar + 1 : NULL;

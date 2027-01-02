@@ -1225,6 +1225,18 @@ namespace fr {
     static const DConstruction<lang::french> arg = { "arg", "ARG" };
     // ARG arg.pronoun : {prep} {pronoun.stressed} => ($1 (pronoun $2))
     static const DConstruction<lang::french> arg_pronoun = { "arg.pronoun", "ARG" };
+    // ARG arg.at say : à {COORD} => (at $1)
+    static const DConstruction<lang::french> arg_at = { "arg.at", "ARG" };
+    // ARG arg.at.one say rank=-1 : chez {WHOM} => (at $1)
+    static const DConstruction<lang::french> arg_at_one = { "arg.at.one", "ARG" };
+    // WHOM whom.pronoun : {pronoun.stressed.person} => (pronoun $1)
+    static const DConstruction<lang::french> whom_pronoun = { "whom.pronoun", "WHOM" };
+    // WHOM whom : {DET@3} {many PRE@3} {noun.person.sg} {many POSTS@3} => (np...
+    static const DConstruction<lang::french> whom = { "whom", "WHOM" };
+    // WHOM whom.pl : {DET@3} {many PRE@3} {noun.person.pl} {many POSTP@3} => ...
+    static const DConstruction<lang::french> whom_pl = { "whom.pl", "WHOM" };
+    // WHOM whom.pls : {DETS@3} {many PRE@3} {noun.person.pl} {many POSTP@3} =...
+    static const DConstruction<lang::french> whom_pls = { "whom.pls", "WHOM" };
     // ARG arg.adv : {adv} => (adv $1)
     static const DConstruction<lang::french> arg_adv = { "arg.adv", "ARG" };
     // PDE pde.near : près => near
@@ -1455,6 +1467,10 @@ namespace fr {
     static const DConstruction<lang::french> post_until = { "post.until", "POST" };
     // POST post cost=1 : {prep} {COORD} => ($1 $2)
     static const DConstruction<lang::french> post = { "post", "POST" };
+    // POST post.at say cost=1 : à {COORD} => (at $1)
+    static const DConstruction<lang::french> post_at = { "post.at", "POST" };
+    // POST post.at.one say rank=-1 cost=1 : chez {WHOM} => (at $1)
+    static const DConstruction<lang::french> post_at_one = { "post.at.one", "POST" };
     // POSTS posts : {POST} => $1
     static const DConstruction<lang::french> posts = { "posts", "POSTS" };
     // POSTS rels.be : qui {=être.pres.ind.3.sg} {COMP} => (rel (clause be (su...

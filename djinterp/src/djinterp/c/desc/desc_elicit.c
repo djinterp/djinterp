@@ -7545,9 +7545,41 @@ d_internal_desc_elicit_frames(
 }
 
 /**
+ * @brief Whether a verb was said to take a phrase any verb may take by any of
+ *        the words that mean what a preposition does: "avant" or "devant" for
+ *        before (DS221 A).
+ *
+ * @param[in] _form   the form.
+ * @param[in] _means  what the preposition means.
+ * @return 1 when it was, else 0.
+ */
+static
+int
+d_internal_desc_elicit_meaning_taken(
+    const struct dj_desc_elicit* _form,
+    const char*                  _means
+)
+{
+    // each free preposition of that meaning, for one taken
+    for (size_t i = 0; i < _form->free_count; ++i)
+    {
+        if ( (strcmp(d_internal_desc_elicit_meant(_form,
+                                                  _form->free_[i]),
+                     _means) == 0) &&
+             (d_internal_desc_elicit_adjunct_taken(_form,
+                                                   _form->free_[i])) )
+        {
+            return 1;
+        }
+    }
+
+    return 0;
+}
+
+/**
  * @brief The phrases any verb may take that the verb was not said with: those
  *        on the session's list that no adjunct question's answer picked, one
- *        space apart (DS37 A).
+ *        space apart (DS37 A), each by what it means.
  *
  * @param[in]  _form      the form.
  * @param[out] _out       where to write.
@@ -7570,16 +7602,15 @@ d_internal_desc_elicit_refused(
     // each free preposition
     for (size_t i = 0; i < _form->free_count; ++i)
     {
-        const char* p = _form->free_[i];
+        const char* means = d_internal_desc_elicit_meant(_form,
+                                                         _form->free_[i]);
 
-        // one not taken as an adjunct, by what it means, once
-        if ( (!d_internal_desc_elicit_adjunct_taken(_form,
-                                                    p)) &&
+        // one no word was taken for, once
+        if ( (!d_internal_desc_elicit_meaning_taken(_form,
+                                                    means)) &&
              (d_internal_desc_elicit_write_once(written,
                                                 &w,
-                                                d_internal_desc_elicit_meant(
-                                                    _form,
-                                                    p))) )
+                                                means)) )
         {
             d_internal_desc_elicit_puts(_out,
                                         _capacity,
@@ -7588,8 +7619,7 @@ d_internal_desc_elicit_refused(
             d_internal_desc_elicit_puts(_out,
                                         _capacity,
                                         &at,
-                                        d_internal_desc_elicit_meant(_form,
-                                                                     p));
+                                        means);
         }
     }
 
@@ -8591,9 +8621,67 @@ d_internal_desc_elicit_add_prep(
 }
 
 /**
+ * @brief Keeps the words of what an adjunct line names, a preposition by what
+ *        it means (DS221 A): each lexicon's preposition of that sense, one of
+ *        one word, "pendant" for during, "avant" and "devant" for before; or,
+ *        where no lexicon has one, its name.
+ *
+ * @param[in,out] _form   the form.
+ * @param[in]     _means  what the line names.
+ */
+static
+void
+d_internal_desc_elicit_free_words(
+    struct dj_desc_elicit* _form,
+    const char*            _means
+)
+{
+    int found = 0;
+
+    // each lexicon's words
+    for (size_t l = 0; l < _form->session->layer_count; ++l)
+    {
+        const struct dj_desc_lexicon* x = _form->session->layers[l];
+        const struct dj_desc_entry*   e = NULL;
+
+        // each entry, for a preposition of that sense
+        for (size_t i = 0;
+             (e = d_desc_lexicon_entry(x,
+                                       i)) != NULL;
+             ++i)
+        {
+            if ( (e->category == D_DESC_CATEGORY_PREP)  &&
+                 (strcmp((e->sense != NULL) ? e->sense
+                                            : e->lemma,
+                         _means) == 0)                  &&
+                 (strchr(e->lemma,
+                         ' ') == NULL) )
+            {
+                d_internal_desc_elicit_add_prep(_form->free_,
+                                                &_form->free_count,
+                                                e->lemma);
+                found = 1;
+            }
+        }
+    }
+
+    // none: as the line names it
+    if (!found)
+    {
+        d_internal_desc_elicit_add_prep(_form->free_,
+                                        &_form->free_count,
+                                        _means);
+    }
+
+    return;
+}
+
+/**
  * @brief The prepositions a verb's form asks about: those on the grammar's
  *        adjunct lines that are not a passive's (the phrases any verb may
- *        take), and the lexicons' other prepositions but one that means "as"
+ *        take) and that mark what they mean, French's "à" being a verb's own
+ *        though its line lets it say at; and the lexicons' other prepositions
+ *        but one that means "as"
  *        ("comme"; DS127 A), which is a
  *        complement, and those of more than one word, each once, in order of
  *        their spelling.
@@ -8608,16 +8696,16 @@ d_internal_desc_elicit_prepositions(
 {
     const struct dj_desc_grammar* g = &_form->session->grammar;
 
-    // each adjunct but a passive's: a free preposition
+    // each adjunct but a passive's, marking what it means: free prepositions
     for (size_t k = 0; k < g->adjunct_count; ++k)
     {
-        if (!g->adjuncts[k].passive)
+        if ( (!g->adjuncts[k].passive) &&
+             (g->adjuncts[k].marker == g->adjuncts[k].role) )
         {
-            d_internal_desc_elicit_add_prep(_form->free_,
-                                            &_form->free_count,
-                                            d_desc_symbol_text(
-                                                _form->session,
-                                                g->adjuncts[k].marker));
+            d_internal_desc_elicit_free_words(
+                _form,
+                d_desc_symbol_text(_form->session,
+                                   g->adjuncts[k].marker));
         }
     }
 

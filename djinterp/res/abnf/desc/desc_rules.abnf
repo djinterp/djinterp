@@ -23,7 +23,7 @@
 ; path:      /res/abnf/desc/desc_rules.abnf
 ; link(s):   TBA
 ; author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.30
-;                                                            revised: 2026.12.28
+;                                                            revised: 2027.01.01
 ;*******************************************************************************
 
 rules-file   = *( skip-line / rules-line )
@@ -87,7 +87,7 @@ flag         = %s"an" / %s"a" / %s"invariant" / %s"plural-only" / %s"mass"
              / %s"the" / %s"double" / %s"function" / %s"spelled"
              / %s"aspirate" / %s"ungraded" / %s"more" / %s"state"
              / %s"familiar" / %s"unaccusative" / %s"read"
-             / %s"say" / %s"clitic"
+             / %s"say" / %s"clitic" / %s"person"
 form-name    = 1*LCALPHA
 UCALPHA      = %x41-5A
 

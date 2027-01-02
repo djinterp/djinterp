@@ -1130,6 +1130,11 @@ d_desc_internal_flag_find(
 // likes doing (DS206 A).
 #define D_DESC_MODE_TAKES_ING    0x1000000u
 
+// D_DESC_MODE_PERSON
+//   constant: a noun or a pronoun flagged person only, one that says a person:
+// French's "chez l'utilisateur" (DS221 A).
+#define D_DESC_MODE_PERSON       0x2000000u
+
 // D_INTERNAL_DESC_MODE_TAKES
 //   macro: the complements a slot's modes name, as a frame's bits
 // (D_DESC_FRAME_*); 0 for none.
@@ -1932,7 +1937,8 @@ d_desc_internal_frames_clause(
  * @brief Whether a verb's frames let it take what a clause gives it, as a
  *        construction writes the clause (DS195 A): some frame lists each
  *        complement it has, its object, a clause, an infinitive, a name as and
- *        an adjective; its phrases are not asked.
+ *        an adjective, and each phrase, or an adjunct line does and the verb
+ *        does not refuse it (DS221 A).
  *
  * @param[in,out] _session  the session: its words.
  * @param[in]     _x        the construction.

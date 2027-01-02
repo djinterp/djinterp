@@ -726,3 +726,20 @@ dites-lui d'arrêter d'empiler 5
 
 ## propre, avant le nom (DS217 A)
 la boîte est sur sa propre ligne
+
+## ce que tout verbe peut prendre (DS221 A)
+vous vous arrêtez à la fin
+5 est à la fin
+le fichier est au sommet de la liste
+vous vous arrêtez chez l'utilisateur
+vous vous arrêtez chez moi
+empilez 5 avec le programme
+empilez 5 pour moi
+attendez jusqu'au test
+il s'arrête près de la boîte
+le fichier s'arrête dans le dossier
+empilez 5 pendant le test
+vous arrêtez à la fin => vous vous arrêtez à la fin
+empilez 5 sans le programme
+attendez jusqu'aux tests
+il y a 5 à la fin

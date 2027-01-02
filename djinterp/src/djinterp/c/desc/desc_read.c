@@ -2305,6 +2305,8 @@ d_internal_desc_mode_takes(
                ((_entry->flags & D_DESC_FLAG_UNACCUSATIVE) == 0u) )  &&
              ( ((_e->mode & D_DESC_MODE_CLITIC) == 0u) ||
                ((_entry->flags & D_DESC_FLAG_CLITIC) != 0u) )        &&
+             ( ((_e->mode & D_DESC_MODE_PERSON) == 0u) ||
+               ((_entry->flags & D_DESC_FLAG_PERSON) != 0u) )        &&
              (d_desc_internal_to_takes(_r->session,
                                        _e,
                                        _entry))                      &&
