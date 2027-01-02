@@ -19,11 +19,13 @@
 #     - c_log_own_hash_tests: the same suite and units built with a hash of
 #       the suite's own for the codes' keys (D_CFG_EVENT_KEY_HASH), and the
 #       keys always compared (D_CFG_EVENT_KEY_CHECK 2).
+#     - c_log_no_options_tests: the same suite and units built without the
+#       log's djin (D_CFG_LOG_OPTIONS 0), where the knobs decide alone.
 #
 #
 # path:      /build/cmake/config/testing/djinterp/c/log/CMakeLists.txt
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-#                                                            revised: 2026.12.29
+#                                                            revised: 2026.12.30
 # =============================================================================
 
 set(_tests_dir "${DJINTERP_TESTS_ROOT}/djinterp/c/log")
@@ -92,3 +94,14 @@ djinterp_add_test_executable(c_log_own_hash_tests
               D_CFG_EVENT_KEY_CHECK=2)
 
 target_link_libraries(c_log_own_hash_tests PRIVATE Threads::Threads)
+
+djinterp_add_test_executable(c_log_no_options_tests
+    SOURCES
+        "${CMAKE_CURRENT_SOURCE_DIR}/log_contracts_tests_runner.c"
+        "${_tests_dir}/log_contracts_tests.c"
+        ${_log_units}
+    INCLUDES  "${_tests_dir}"
+    LIBRARIES djinterp_c_filesys
+    DEFINES   D_CFG_LOG_OPTIONS=0)
+
+target_link_libraries(c_log_no_options_tests PRIVATE Threads::Threads)

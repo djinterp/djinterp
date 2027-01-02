@@ -20,7 +20,7 @@
 * path:      /tests/djinterp/c/log/log_contracts_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./log_contracts_tests.h"  // corresponding header
 
@@ -984,7 +984,9 @@ d_tests_lc_register
   Tests the following:
   - the djin is there where the build has the log's options
   - registered in a registry of the suite's own, then again, KEY_DUPLICATE;
-    taken off it
+    taken off it; where there is no djin, INVALID_ARGUMENT
+  - the tables below the log are found once the log is registered, its options
+    built or not
   - d_log_settings takes a null module, and does nothing for null settings
 */
 static
@@ -1025,11 +1027,16 @@ d_tests_lc_register(
     D_TEST_CHECK(_suite,
                  result.is_ok);
 #else
-    (void)registry;
-    (void)result;
     D_TEST_CHECK(_suite,
                  d_log_djin() == NULL);
+    result = d_log_register(&registry);
+    D_TEST_CHECK(_suite,
+                 d_option_result_status(&result) ==
+                 (int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
 #endif
+    D_TEST_CHECK(_suite,
+                 (d_log_code_find("archive", 7u, 4) != NULL) ==
+                 (D_CFG_LOG_CODES_BELOW != 0));
 
     // the defaults, with no binding: what the build gives
     d_log_settings(&settings, NULL);

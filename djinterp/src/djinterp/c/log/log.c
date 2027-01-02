@@ -12,7 +12,7 @@
 * path:      /src/djinterp/c/log/log.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/log/log.h"  // corresponding header
 
@@ -918,8 +918,7 @@ d_log_djin(void)
 d_log_register
   The log's own tables are added first where they are built in
 (D_CFG_LOG_CODES_BELOW), so their modules are scopes before the djin is; then
-the djin goes in the registry given, or the program's. Without the log's
-options there is nothing to register.
+the djin goes in the registry given, or the program's.
 */
 struct dj_option_result
 d_log_register(
@@ -1018,10 +1017,9 @@ d_log_djin(void)
 
 /*
 d_log_register
-  The log's own tables are added first where they are built in
-(D_CFG_LOG_CODES_BELOW), so their modules are scopes before the djin is; then
-the djin goes in the registry given, or the program's. Without the log's
-options there is nothing to register.
+  The log's own tables are added where they are built in
+(D_CFG_LOG_CODES_BELOW), so d_log_code_find has their codes. Without the log's
+options there is no djin to register.
 */
 struct dj_option_result
 d_log_register(
@@ -1029,6 +1027,10 @@ d_log_register(
 )
 {
     (void)_registry;
+
+#if D_CFG_LOG_CODES_BELOW
+    (void)d_log_codes_add();
+#endif
 
     return d_option_fail((int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
 }
