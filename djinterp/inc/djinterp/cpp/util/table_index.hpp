@@ -5,7 +5,7 @@
 *
 *   A table gives primary access by its key column. A caller that needs fast
 * retrieval by some other column (every row whose column 2 equals X, say)
-* instantiates a table_index over that column. The index keeps a side structure
+* instantiates a DTableIndex over that column. The index keeps a side structure
 * that maps the column's values back to the rows' positions, so a lookup need
 * not read the table, at the cost of one structure per index.
 *
@@ -104,11 +104,11 @@ TABLE OF CONTENTS
 4.  INDEX STORAGE PRIMITIVES
     ------------------------
     1.  A value and its row
-         1.  index_entry
+         1.  DIndexEntry
 5.  TABLE INDEX
     -----------
     1.  Primary template
-         1.  table_index
+         1.  DTableIndex
     2.  Linear, non-unique
     3.  Sorted, non-unique
     4.  Sorted, unique
@@ -252,25 +252,25 @@ inline constexpr bool is_index_uniqueness_v =
 // 4.1    A value and its row
 //------------------------------------------------------------------------------
 // 4.1.1
-// index_entry
+// DIndexEntry
 //   struct: a value of the column and the offset of a row that holds it, the
 // element of the linear and sorted strategies. The hashed ones keep the value
 // as the map's key and the offset as what it maps to, and do not use it.
 //   Entries compare by value alone, and row_offset is a payload that no
 // comparison reads, so a vector of entries can go to std::lower_bound as it is.
 template<typename ColumnType>
-struct index_entry
+struct DIndexEntry
 {
     using column_type = ColumnType;
 
     ColumnType  column_value;
     std::size_t row_offset;
 
-    index_entry() = default;
+    DIndexEntry() = default;
 
     // from a value and the offset of its row, the value copied or moved
     D_CONSTEXPR
-    index_entry(
+    DIndexEntry(
         const ColumnType& _cv,
         std::size_t       _ro
     )
@@ -279,7 +279,7 @@ struct index_entry
     {}
 
     D_CONSTEXPR
-    index_entry(
+    DIndexEntry(
         ColumnType&& _cv,
         std::size_t  _ro
     )
@@ -290,7 +290,7 @@ struct index_entry
     // by the value alone
     D_CONSTEXPR
     bool operator<(
-        const index_entry& _other
+        const DIndexEntry& _other
     ) const
     {
         return (column_value < _other.column_value);
@@ -298,7 +298,7 @@ struct index_entry
 
     D_CONSTEXPR
     bool operator==(
-        const index_entry& _other
+        const DIndexEntry& _other
     ) const
     {
         return (column_value == _other.column_value);
@@ -313,7 +313,7 @@ struct index_entry
 // 5.1    Primary template
 //------------------------------------------------------------------------------
 // 5.1.1
-// table_index
+// DTableIndex
 //   class: a secondary index over one column of a table. Declared here and
 // defined nowhere: only the forms below may be used.
 //   Table is the table's type, with a row_type, size(), begin(), end() and a
@@ -325,16 +325,16 @@ template<typename    Table,
          std::size_t Column,
          typename    Strategy   = sorted_index_strategy,
          typename    Uniqueness = non_unique_index>
-class table_index;
+class DTableIndex;
 
 // 5.2    Linear, non-unique
 //------------------------------------------------------------------------------
-// table_index, linear and non-unique
+// DTableIndex, linear and non-unique
 //   class: a flat list of entries, searched from its start in O(N). The
 // column's type needs only equality.
 template<typename    Table,
          std::size_t Column>
-class table_index<Table, Column,
+class DTableIndex<Table, Column,
                   linear_index_strategy,
                   non_unique_index>
 {
@@ -343,7 +343,7 @@ public:
     using row_type     = typename Table::row_type;
     using column_type  =
         lookup_row_column_type_t<row_type, Column>;
-    using entry_type   = index_entry<column_type>;
+    using entry_type   = DIndexEntry<column_type>;
     using storage_type = std::vector<entry_type>;
     using size_type    = std::size_t;
 
@@ -358,7 +358,7 @@ public:
      * @param[in] _table  the table.
      */
     explicit
-    table_index(
+    DTableIndex(
         Table& _table
     )
         : m_table(&_table)
@@ -570,12 +570,12 @@ private:
 
 // 5.3    Sorted, non-unique
 //------------------------------------------------------------------------------
-// table_index, sorted and non-unique
+// DTableIndex, sorted and non-unique
 //   class: a sorted list of entries, searched in O(log N) and the matches. The
 // column's type needs operator<.
 template<typename    Table,
          std::size_t Column>
-class table_index<Table, Column,
+class DTableIndex<Table, Column,
                   sorted_index_strategy,
                   non_unique_index>
 {
@@ -584,7 +584,7 @@ public:
     using row_type     = typename Table::row_type;
     using column_type  =
         lookup_row_column_type_t<row_type, Column>;
-    using entry_type   = index_entry<column_type>;
+    using entry_type   = DIndexEntry<column_type>;
     using storage_type = std::vector<entry_type>;
     using size_type    = std::size_t;
 
@@ -599,7 +599,7 @@ public:
      * @param[in] _table  the table.
      */
     explicit
-    table_index(
+    DTableIndex(
         Table& _table
     )
         : m_table(&_table)
@@ -844,12 +844,12 @@ private:
 
 // 5.4    Sorted, unique
 //------------------------------------------------------------------------------
-// table_index, sorted and unique
+// DTableIndex, sorted and unique
 //   class: the sorted form, refusing a value of the column that the index
 // already has.
 template<typename    Table,
          std::size_t Column>
-class table_index<Table, Column,
+class DTableIndex<Table, Column,
                   sorted_index_strategy,
                   unique_index>
 {
@@ -858,7 +858,7 @@ public:
     using row_type     = typename Table::row_type;
     using column_type  =
         lookup_row_column_type_t<row_type, Column>;
-    using entry_type   = index_entry<column_type>;
+    using entry_type   = DIndexEntry<column_type>;
     using storage_type = std::vector<entry_type>;
     using size_type    = std::size_t;
 
@@ -873,7 +873,7 @@ public:
      * @param[in] _table  the table.
      */
     explicit
-    table_index(
+    DTableIndex(
         Table& _table
     )
         : m_table(&_table)
@@ -1112,12 +1112,12 @@ private:
 
 // 5.5    Hashed, non-unique
 //------------------------------------------------------------------------------
-// table_index, hashed and non-unique
+// DTableIndex, hashed and non-unique
 //   class: a map from a value to the offsets of its rows, searched in O(1) on
 // average. The column's type needs a std::hash.
 template<typename    Table,
          std::size_t Column>
-class table_index<Table, Column,
+class DTableIndex<Table, Column,
                   hashed_index_strategy,
                   non_unique_index>
 {
@@ -1142,7 +1142,7 @@ public:
      * @param[in] _table  the table.
      */
     explicit
-    table_index(
+    DTableIndex(
         Table& _table
     )
         : m_table(&_table)
@@ -1387,12 +1387,12 @@ private:
 
 // 5.6    Hashed, unique
 //------------------------------------------------------------------------------
-// table_index, hashed and unique
+// DTableIndex, hashed and unique
 //   class: a map from a value to the offset of its one row, refusing a value
 // that the index already has.
 template<typename    Table,
          std::size_t Column>
-class table_index<Table, Column,
+class DTableIndex<Table, Column,
                   hashed_index_strategy,
                   unique_index>
 {
@@ -1416,7 +1416,7 @@ public:
      * @param[in] _table  the table.
      */
     explicit
-    table_index(
+    DTableIndex(
         Table& _table
     )
         : m_table(&_table)
@@ -1623,13 +1623,13 @@ private:
  */
 template<std::size_t Column,
          typename    Table>
-table_index<Table, Column,
+DTableIndex<Table, Column,
             linear_index_strategy, non_unique_index>
 make_linear_index(
     Table& _table
 )
 {
-    return table_index<Table, Column,
+    return DTableIndex<Table, Column,
                        linear_index_strategy,
                        non_unique_index>(_table);
 }
@@ -1648,13 +1648,13 @@ make_linear_index(
  */
 template<std::size_t Column,
          typename    Table>
-table_index<Table, Column,
+DTableIndex<Table, Column,
             sorted_index_strategy, non_unique_index>
 make_sorted_index(
     Table& _table
 )
 {
-    return table_index<Table, Column,
+    return DTableIndex<Table, Column,
                        sorted_index_strategy,
                        non_unique_index>(_table);
 }
@@ -1673,13 +1673,13 @@ make_sorted_index(
  */
 template<std::size_t Column,
          typename    Table>
-table_index<Table, Column,
+DTableIndex<Table, Column,
             sorted_index_strategy, unique_index>
 make_unique_sorted_index(
     Table& _table
 )
 {
-    return table_index<Table, Column,
+    return DTableIndex<Table, Column,
                        sorted_index_strategy,
                        unique_index>(_table);
 }
@@ -1698,13 +1698,13 @@ make_unique_sorted_index(
  */
 template<std::size_t Column,
          typename    Table>
-table_index<Table, Column,
+DTableIndex<Table, Column,
             hashed_index_strategy, non_unique_index>
 make_hashed_index(
     Table& _table
 )
 {
-    return table_index<Table, Column,
+    return DTableIndex<Table, Column,
                        hashed_index_strategy,
                        non_unique_index>(_table);
 }
@@ -1723,13 +1723,13 @@ make_hashed_index(
  */
 template<std::size_t Column,
          typename    Table>
-table_index<Table, Column,
+DTableIndex<Table, Column,
             hashed_index_strategy, unique_index>
 make_unique_hashed_index(
     Table& _table
 )
 {
-    return table_index<Table, Column,
+    return DTableIndex<Table, Column,
                        hashed_index_strategy,
                        unique_index>(_table);
 }

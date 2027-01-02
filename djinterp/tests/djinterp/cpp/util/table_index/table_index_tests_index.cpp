@@ -21,14 +21,14 @@
 #include <type_traits>  // std::is_same
 #include <vector>       // std::vector
 // djinterp
-#include "../../../../../inc/djinterp/cpp/util/table_index.hpp"  // table_index
+#include "../../../../../inc/djinterp/cpp/util/table_index.hpp"  // DTableIndex
 
 
 NS_DJINTERP
 NS_TESTING
 
 // DRowTable
-//   struct: the least a table_index asks of a table, over a vector of rows
+//   struct: the least a DTableIndex asks of a table, over a vector of rows
 // whose first column is a name and whose second is a number.
 struct DRowTable
 {
@@ -236,7 +236,7 @@ tests_table_index_types
   - the traits know the tags, with const and a reference about them or not, and
     nothing else
   - each factory makes the form its name says, over the column it is given
-  - a table_index given no tags is sorted and not unique
+  - a DTableIndex given no tags is sorted and not unique
 */
 bool
 tests_table_index_types()
@@ -252,24 +252,24 @@ tests_table_index_types()
                    (!is_index_uniqueness_v<int>) );
 
     D_TEST_EXPECT((std::is_same<decltype(make_linear_index<1>(table)),
-                                table_index<DRowTable, 1,
+                                DTableIndex<DRowTable, 1,
                                             linear_index_strategy,
                                             non_unique_index>>::value));
     D_TEST_EXPECT((std::is_same<decltype(make_sorted_index<1>(table)),
-                                table_index<DRowTable, 1>>::value));
+                                DTableIndex<DRowTable, 1>>::value));
     D_TEST_EXPECT((std::is_same<decltype(make_unique_sorted_index<0>(table)),
-                                table_index<DRowTable, 0,
+                                DTableIndex<DRowTable, 0,
                                             sorted_index_strategy,
                                             unique_index>>::value));
     D_TEST_EXPECT((std::is_same<decltype(make_hashed_index<1>(table)),
-                                table_index<DRowTable, 1,
+                                DTableIndex<DRowTable, 1,
                                             hashed_index_strategy,
                                             non_unique_index>>::value));
     D_TEST_EXPECT((std::is_same<decltype(make_unique_hashed_index<0>(table)),
-                                table_index<DRowTable, 0,
+                                DTableIndex<DRowTable, 0,
                                             hashed_index_strategy,
                                             unique_index>>::value));
-    D_TEST_EXPECT((std::is_same<table_index<DRowTable, 0>::column_type,
+    D_TEST_EXPECT((std::is_same<DTableIndex<DRowTable, 0>::column_type,
                                 std::string>::value));
 
     return true;

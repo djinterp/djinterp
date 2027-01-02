@@ -81,7 +81,7 @@
 * path:      /inc/djinterp/cpp/util/lookup/lookup_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.12.28
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -314,7 +314,7 @@ struct has_value_column<Row, true> : std::integral_constant<bool,
 //   - singular rows: only I == 0 is valid; type is clean_t<Row>.
 //   - tuple rows:    delegates to dtuple::DTupleTypeAt<I, Row>.
 //
-//   Provided primarily so table_index can address arbitrary columns;
+//   Provided primarily so DTableIndex can address arbitrary columns;
 // lookup itself only ever resolves the key and value columns.
 template<typename    Row,
          std::size_t I,
@@ -493,7 +493,7 @@ lookup_value_of(
 //------------------------------------------------------------------------------
 // lookup_column_of
 //   function: extracts the I-th column from a row instance.  Used
-// primarily by table_index to address arbitrary columns; lookup itself
+// primarily by DTableIndex to address arbitrary columns; lookup itself
 // only ever calls lookup_key_of / lookup_value_of.
 //
 //   For singular rows only I == 0 is well-formed (returns the row).
@@ -548,7 +548,7 @@ NS_INTERNAL
 NS_END  // internal
 
 /**
- * @brief Extracts column I of a row, mostly for table_index to address any
+ * @brief Extracts column I of a row, mostly for DTableIndex to address any
  *        column; lookup itself calls only lookup_key_of and lookup_value_of.
  *
  * @tparam    I     the column's index: 0 for a singular row, below
