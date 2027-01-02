@@ -4,11 +4,12 @@
 * The options of the run-time expression language for C (expr.h): the syntax a
 * text is read and written by, the context a value is computed under, with the
 * options of its sums, series, limits and integrals, and those of a derivative
-* at a point. They are C++'s expr_syntax and expr_context
-* (math/cpp/expr/expr_common_options.hpp, summation_options.hpp,
-* numeric_options.hpp), member for member, in a file of their own, as the
-* guides' rule of 2026.12.20 has options another header reads: expr.h's calls
-* take them, and settings.h gives them from a program's settings.
+* at a point and of an antiderivative. They are C++'s expr_syntax, expr_context
+* and the rest (math/cpp/expr/expr_common_options.hpp, summation_options.hpp,
+* numeric_options.hpp, antiderivative_options.hpp), member for member, in a file
+* of their own, as the guides' rule of 2026.12.20 has options another header
+* reads: expr.h's calls take them, and settings.h gives them from a program's
+* settings.
 *
 * HOW TO USE
 * ----------
@@ -31,6 +32,8 @@
 * sum, and what a call with no value gives.
 * dj_math_expr_difference_options: a derivative at a point's difference, and
 * its step.
+* dj_math_expr_antiderivative_options: how an antiderivative's logarithms are
+* written, what it takes for granted, and how long it is sought.
 *
 * CONFIGURATION
 * -------------
@@ -43,7 +46,7 @@
 * path:      /inc/djinterp/modules/math/c/expr/expr_options.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 
 /*
@@ -66,6 +69,10 @@ TABLE OF CONTENTS
     -----------------------
     1.  dj_math_expr_difference_options
     2.  d_math_expr_difference_options_default
+4.  AN ANTIDERIVATIVE
+    -----------------
+    1.  dj_math_expr_antiderivative_options
+    2.  d_math_expr_antiderivative_options_default
 */
 
 #ifndef DJINTERP_C_MATH_EXPR_OPTIONS_H
@@ -77,6 +84,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../../../c/djinterp.h"          // framework root
 #include "../../config/cpp/expr/cfg_expr.h"  // D_CFG_MATH_EXPR_*
+#include "./expr_options_codes.h"            // its flags' values
 
 
 //==============================================================================
@@ -86,15 +94,16 @@ TABLE OF CONTENTS
 // 1.1
 // dj_math_expr_declare_place
 //   enum: the places a text may declare its variables' domains in, bits a
-// syntax's `declarations` holds together, C++'s expr_declare_place.
+// syntax's `declarations` holds together, C++'s expr_declare_place. Values:
+// expr_options_codes.h, 1.
 enum dj_math_expr_declare_place
 {
-    D_MATH_EXPR_DECLARE_NONE   = 0,  // the term alone
-    D_MATH_EXPR_DECLARE_AFTER  = 1,  // x ^ 2; x: real
-    D_MATH_EXPR_DECLARE_WHERE  = 2,  // x ^ 2 where x: real
-    D_MATH_EXPR_DECLARE_BEFORE = 4,  // x: real; x ^ 2
-    D_MATH_EXPR_DECLARE_INLINE = 8,  // (x: real) ^ 2
-    D_MATH_EXPR_DECLARE_EVERY  = 15  // each of the four
+    D_MATH_EXPR_DECLARE_NONE   = D_MATH_EXPR_DECLARE_NONE_V,
+    D_MATH_EXPR_DECLARE_AFTER  = D_MATH_EXPR_DECLARE_AFTER_V,
+    D_MATH_EXPR_DECLARE_WHERE  = D_MATH_EXPR_DECLARE_WHERE_V,
+    D_MATH_EXPR_DECLARE_BEFORE = D_MATH_EXPR_DECLARE_BEFORE_V,
+    D_MATH_EXPR_DECLARE_INLINE = D_MATH_EXPR_DECLARE_INLINE_V,
+    D_MATH_EXPR_DECLARE_EVERY  = D_MATH_EXPR_DECLARE_EVERY_V
 };
 
 // 1.2
@@ -194,7 +203,9 @@ struct dj_math_expr_limit_options
 // the precision they work in; and the relative tolerance, or where that is 0 as
 // many of the answer's type's epsilon, for 0 of them half of the type's
 // digits, and what it is relative to. A tolerance below 0 takes the last
-// answer, whatever its error, where there is one.
+// answer, whatever its error, where there is one. And whether an integral as a
+// value is the rational number an antiderivative shows it to be, and the most
+// steps that is sought in, 0 for any number.
 struct dj_math_expr_quadrature_options
 {
     int         rule;          // a D_CFG_MATH_EXPR_QUADRATURE_ rule
@@ -206,6 +217,8 @@ struct dj_math_expr_quadrature_options
     size_t      epsilons;      // from 0
     int         relative_to;   // a D_CFG_MATH_EXPR_SCALE_ value
     int         precision;     // a D_CFG_MATH_EXPR_PRECISION_ value
+    bool        exact;
+    size_t      exact_steps;   // from 0
 };
 
 // 2.4
@@ -230,6 +243,8 @@ d_math_expr_quadrature_options_default(void)
     options.epsilons     = (size_t)(D_CFG_MATH_EXPR_QUADRATURE_EPSILONS);
     options.relative_to  = D_CFG_MATH_EXPR_QUADRATURE_SCALE;
     options.precision    = D_CFG_MATH_EXPR_QUADRATURE_PRECISION;
+    options.exact        = (D_CFG_MATH_EXPR_QUADRATURE_EXACT != 0);
+    options.exact_steps  = (size_t)(D_CFG_MATH_EXPR_QUADRATURE_EXACT_STEPS);
 
     return options;
 }
@@ -323,6 +338,48 @@ d_math_expr_difference_options_default(void)
 
     options.method = D_CFG_MATH_EXPR_DIFFERENCE;
     options.step   = 0.0L;
+
+    return options;
+}
+
+
+//==============================================================================
+// 4.  AN ANTIDERIVATIVE
+//==============================================================================
+
+// 4.1
+// dj_math_expr_antiderivative_options
+//   struct: how an antiderivative is found, C++'s expr_antiderivative_options:
+// how a logarithm it makes is written, a D_CFG_MATH_EXPR_LOGARITHM_ value;
+// whether what does not hold the variable, and is not known to be 0, is taken
+// not to be; whether it is given only once its derivative is known to be the
+// term; and the most steps it is sought in, 0 for any number.
+struct dj_math_expr_antiderivative_options
+{
+    int    logarithm;
+    bool   generic;
+    bool   proved;
+    size_t steps;  // from 0
+};
+
+// 4.2
+/**
+ * @brief An antiderivative's options as cfg_expr.h's knobs give them, as C++'s
+ *        expr_antiderivative_options made by default are.
+ *
+ * @return the options.
+ */
+D_NODISCARD D_INLINE
+struct dj_math_expr_antiderivative_options
+d_math_expr_antiderivative_options_default(void)
+{
+    // each member set below
+    struct dj_math_expr_antiderivative_options options;
+
+    options.logarithm = D_CFG_MATH_EXPR_ANTIDERIVATIVE_LOGARITHM;
+    options.generic   = (D_CFG_MATH_EXPR_ANTIDERIVATIVE_GENERIC != 0);
+    options.proved    = (D_CFG_MATH_EXPR_ANTIDERIVATIVE_PROVED != 0);
+    options.steps     = (size_t)(D_CFG_MATH_EXPR_ANTIDERIVATIVE_STEPS);
 
     return options;
 }

@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/math/cpp/expr/t_expr_face_handle.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_CPP_MATH_EXPR_T_EXPR_FACE_HANDLE_HPP
@@ -133,21 +133,22 @@ namespace
     }
 
     // d_tests_calculus
-    //   the stub of Phase 4 left, 4d's; 4b's entries, filled in chunk 99,
-    // are section 18's, and 4c's, filled in chunk 100, section 19's.
+    //   Phase 4's entries, every one filled: 4b's, in chunk 99, are section
+    // 18's; 4c's, in chunk 100, section 19's; and 4d's, in chunk 110, section
+    // 24's. Here the last answers, where its stub once did.
     void
     d_tests_calculus()
     {
-        const m::expr_term sum = d_tests_x_plus_1();
+        const m::expr_result<m::expr_term> made =
+            m::expr_antiderivative(d_tests_x_plus_1(), "x");
 
         D_TESTS_EXPECT( (static_cast<int>(m::expr_quadrature::trapezoid) ==
                              1) &&
                         (static_cast<int>(m::expr_quadrature::romberg) == 4),
                         "the quadrature rules numbered 1 to 4");
-        D_TESTS_EXPECT( d_tests_not_yet(m::expr_antiderivative(sum, "x"),
-                                        "expr_antiderivative: not yet (step "
-                                        "28, 4d)"),
-                        "expr_antiderivative: not yet");
+        D_TESTS_EXPECT( (made.is_ok()) &&
+                        (m::expr_render(made.value()) == "x ^ 2 / 2 + x"),
+                        "expr_antiderivative: no stub");
 
         return;
     }
@@ -682,6 +683,9 @@ namespace
                                            m::expr_declarations(), "x")),
                                        m::expr_declaration>::value)   &&
                          (std::is_same<decltype(m::expr_known_real(
+                                           t, m::expr_declarations())),
+                                       bool>::value)                  &&
+                         (std::is_same<decltype(m::expr_known_nonnegative(
                                            t, m::expr_declarations())),
                                        bool>::value)                  &&
                          (std::is_same<decltype(m::expr_known_positive(

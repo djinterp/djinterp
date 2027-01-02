@@ -19,7 +19,7 @@
 * path:      /tests/djinterp/modules/math/cpp/expr/t_expr_face_limits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_CPP_MATH_EXPR_T_EXPR_FACE_LIMITS_HPP
@@ -229,7 +229,7 @@ namespace
             { "(x^3 - 8)/(x - 2)", "x", "2", 0, "12" },
             { "(sqrt(1 + x) - 1)/x", "x", "0", 0, "(1/2)" },
             { "(sqrt(x + h) - sqrt(x))/h; x: positive",
-              "h", "0", 0, "(1/2) / sqrt(x); x: positive" },
+              "h", "0", 0, "1 / (2 * sqrt(x)); x: positive" },
             { "((x + h)^3 - x^3)/h", "h", "0", 0, "3 * x ^ 2" },
             { "(exp(x + h) - exp(x))/h", "h", "0", 0, "exp(x)" },
             { "(sin(x + h) - sin(x))/h", "h", "0", 0, "cos(x)" },
@@ -281,8 +281,8 @@ namespace
             { "cos(x)", "x", "inf", 0, "unknown" },
             { "tan(x)/x", "x", "inf", 0, "unknown" },
             { "0.1*x/x", "x", "0", 0, "(1/10)" },
-            { "sin(x)", "x", "pi/6", 0, "sin(pi / 6)" },
-            { "tan(x)", "x", "pi/4", 0, "tan(pi / 4)" },
+            { "sin(x)", "x", "pi/6", 0, "(1/2)" },
+            { "tan(x)", "x", "pi/4", 0, "1" },
             { "sin(x)/(x - pi)", "x", "pi", 0, "(-1)" },
             { "(x^2 - 2)/(x - sqrt(2))", "x", "sqrt(2)", 0, "2 * sqrt(2)" },
             { "sqrt(a) * x/x", "x", "0", 0, "sqrt(a)" },

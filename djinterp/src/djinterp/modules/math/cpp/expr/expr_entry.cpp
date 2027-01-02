@@ -350,6 +350,41 @@ entry_quadrature_of(
     _to.epsilons     = _from->epsilons;
     _to.relative_to  = static_cast<expr_series_scale>(_from->relative_to);
     _to.precision    = static_cast<expr_working_precision>(_from->precision);
+    _to.exact        = _from->exact;
+    _to.exact_steps  = _from->exact_steps;
+
+    return true;
+}
+
+/**
+ * @brief Turns C's options of an antiderivative into C++'s.
+ *
+ * @param[in]  _from  C's; or null, for those made by default.
+ * @param[out] _to    C++'s.
+ * @return `true`; `false` for a way to write a logarithm there is not.
+ */
+static
+bool
+entry_antiderivative_of(
+    const struct dj_math_expr_antiderivative_options* _from,
+    expr_antiderivative_options&                      _to
+)
+{
+    // made by default
+    if (_from == D_NULLPTR)
+    {
+        return true;
+    }
+
+    if (!entry_named(_from->logarithm, D_CFG_MATH_EXPR_LOGARITHM_MAGNITUDE))
+    {
+        return false;
+    }
+
+    _to.logarithm = static_cast<expr_logarithm>(_from->logarithm);
+    _to.generic   = _from->generic;
+    _to.proved    = _from->proved;
+    _to.steps     = _from->steps;
 
     return true;
 }
@@ -990,6 +1025,125 @@ d_math_expr_derivative(
                                                     _order),
                                  _derivative,
                                  _error);
+        });
+}
+
+/*
+d_math_expr_antiderivative
+  C++'s antiderivative, of the domains the expression declares.
+*/
+extern "C"
+enum dj_math_expr_status
+d_math_expr_antiderivative(
+    const struct dj_math_expr*                        _expr,
+    const char*                                       _variable,
+    const struct dj_math_expr_antiderivative_options* _options,
+    struct dj_math_expr**                             _antiderivative,
+    struct dj_math_expr_error*                        _error
+)
+{
+    // nowhere to give the expression
+    if (_antiderivative == D_NULLPTR)
+    {
+        return m::entry_refused(_error,
+                                "no place for the expression");
+    }
+
+    *_antiderivative = D_NULLPTR;
+
+    // nothing to integrate, or by nothing
+    if ( (_expr == D_NULLPTR) ||
+         (_variable == D_NULLPTR) )
+    {
+        return m::entry_refused(_error,
+                                (_expr == D_NULLPTR) ? "no expression"
+                                                     : "no variable");
+    }
+
+    return m::entry_guarded(
+        _error,
+        [&]()
+        {
+            m::expr_antiderivative_options options;
+
+            if (!m::entry_antiderivative_of(_options,
+                                            options))
+            {
+                return m::entry_refused(_error,
+                                        "an option out of its range");
+            }
+
+            return m::entry_made(
+                _expr->handle.antiderivative(_variable,
+                                             m::expr_declarations(),
+                                             options),
+                _antiderivative,
+                _error);
+        });
+}
+
+/*
+d_math_expr_integral
+  C++'s integral, of the domains the expression and then its bounds declare.
+*/
+extern "C"
+enum dj_math_expr_status
+d_math_expr_integral(
+    const struct dj_math_expr*                        _expr,
+    const char*                                       _variable,
+    const struct dj_math_expr*                        _from,
+    const struct dj_math_expr*                        _to,
+    const struct dj_math_expr_antiderivative_options* _options,
+    struct dj_math_expr**                             _integral,
+    struct dj_math_expr_error*                        _error
+)
+{
+    // nowhere to give the expression
+    if (_integral == D_NULLPTR)
+    {
+        return m::entry_refused(_error,
+                                "no place for the expression");
+    }
+
+    *_integral = D_NULLPTR;
+
+    // nothing to integrate, by nothing, or over no range
+    if ( (_expr == D_NULLPTR)      ||
+         (_variable == D_NULLPTR)  ||
+         (_from == D_NULLPTR)      ||
+         (_to == D_NULLPTR) )
+    {
+        return m::entry_refused(_error,
+                                (_expr == D_NULLPTR)
+                                    ? "no expression"
+                                    : ( (_variable == D_NULLPTR)
+                                            ? "no variable"
+                                            : "no bound" ));
+    }
+
+    return m::entry_guarded(
+        _error,
+        [&]()
+        {
+            m::expr_antiderivative_options options;
+            m::expr_declarations           declared =
+                _from->handle.declarations();
+
+            if (!m::entry_antiderivative_of(_options,
+                                            options))
+            {
+                return m::entry_refused(_error,
+                                        "an option out of its range");
+            }
+
+            return m::entry_made(
+                _expr->handle.integral(_variable,
+                                       _from->handle.term(),
+                                       _to->handle.term(),
+                                       declared.at(_to->handle.declarations()),
+                                       options),
+                _integral,
+                _error);
         });
 }
 

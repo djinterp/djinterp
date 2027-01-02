@@ -19,7 +19,7 @@
 * path:      /src/djinterp/modules/math/c/math_djin.c
 * link(s):   /docs/djinterp/modules/interp/cpp/DESIGN.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/math/c/math_djin.h"  // corresponding header
 // std
@@ -59,8 +59,13 @@
 //   constant: diff's -n's names.
 #define D_INTERNAL_MATH_DJIN_ORDER     "-n,--order"
 
+// D_INTERNAL_MATH_DJIN_FROM, D_INTERNAL_MATH_DJIN_TO
+//   constants: the names of integrate's bounds.
+#define D_INTERNAL_MATH_DJIN_FROM      "-a,--from"
+#define D_INTERNAL_MATH_DJIN_TO        "-b,--to"
+
 // D_INTERNAL_MATH_DJIN_VARIABLE
-//   constant: diff's -v's names.
+//   constant: diff's and integrate's -v's names.
 #define D_INTERNAL_MATH_DJIN_VARIABLE  "-v,--variable"
 
 // D_INTERNAL_MATH_DJIN_WORDS
@@ -1143,8 +1148,9 @@ d_internal_math_djin_run_parse(
 }
 
 /**
- * @brief Finds the variable `diff` differentiates by: -v's, else the operand
- *        after the term, else the term's only one.
+ * @brief Finds the variable `diff` differentiates by, and `integrate`
+ *        integrates in: -v's, else the operand after the term, else the term's
+ *        only one.
  *
  * @param[in]  _run       the run, its term read.
  * @param[out] _variable  the variable's name, borrowed.
@@ -1351,6 +1357,144 @@ d_internal_math_djin_run_diff(
 }
 
 /**
+ * @brief Reads one of `integrate`'s bounds, where it is given.
+ *
+ * @param[in,out] _run    the run.
+ * @param[in]     _name   the option's name.
+ * @param[out]    _bound  the bound, for the caller to free; NULL where it is
+ *                        not given.
+ * @return 0; 2, said, for a text that is no term.
+ */
+static
+int
+d_internal_math_djin_bound(
+    struct dj_internal_math_djin_run* _run,
+    const char*                       _name,
+    struct dj_math_expr**             _bound
+)
+{
+    size_t                           count = 0u;
+    const struct dj_pack_text* const words =
+        d_arg_option_values(d_arg_command_option(_run->call->parsed,
+                                                 _name),
+                            &count);
+    struct dj_math_expr_error        error;  // filled before it is read
+
+    *_bound = NULL;
+
+    // not given
+    if ( (words == NULL) ||
+         (count == 0u) )
+    {
+        return 0;
+    }
+
+    return (d_math_expr_parse(words[count - 1u].data,
+                              words[count - 1u].length,
+                              &_run->syntax,
+                              _bound,
+                              &error) == D_MATH_EXPR_STATUS_OK)
+           ? 0
+           : d_internal_math_djin_wrong(_run,
+                                        words[count - 1u].data,
+                                        words[count - 1u].length,
+                                        &error);
+}
+
+/**
+ * @brief Runs `integrate`.
+ *
+ * @param[in,out] _call  the call.
+ * @return 0; 2, said, for trouble.
+ */
+static
+int
+d_internal_math_djin_run_integrate(
+    struct dj_djin_call* _call
+)
+{
+    // filled before they are read
+    struct dj_internal_math_djin_run           run;
+    struct dj_math_expr_antiderivative_options options;
+    struct dj_math_expr_error                  error;
+    struct dj_math_expr*                       bounds[2] = { NULL, NULL };
+    struct dj_math_expr*                       found     = NULL;
+    const char*                                variable  = NULL;
+    int                                        status    =
+        d_internal_math_djin_begin(&run,
+                                   _call);
+
+    if (status == 0)
+    {
+        status = d_internal_math_djin_term(&run,
+                                           false);
+    }
+
+    if (status == 0)
+    {
+        status = d_internal_math_djin_variable(&run,
+                                               &variable);
+    }
+
+    if (status == 0)
+    {
+        status = d_internal_math_djin_bound(&run,
+                                            "--from",
+                                            &bounds[0]);
+    }
+
+    if (status == 0)
+    {
+        status = d_internal_math_djin_bound(&run,
+                                            "--to",
+                                            &bounds[1]);
+    }
+
+    // one bound alone
+    if ( (status == 0) &&
+         ( (bounds[0] == NULL) != (bounds[1] == NULL) ) )
+    {
+        status = d_internal_math_djin_refuse(&run,
+                                             "both bounds, or neither");
+    }
+
+    if (status == 0)
+    {
+        options = d_math_settings_antiderivative();
+
+        const enum dj_math_expr_status came =
+            (bounds[0] == NULL)
+            ? d_math_expr_antiderivative(run.term,
+                                         variable,
+                                         &options,
+                                         &found,
+                                         &error)
+            : d_math_expr_integral(run.term,
+                                   variable,
+                                   bounds[0],
+                                   bounds[1],
+                                   &options,
+                                   &found,
+                                   &error);
+
+        status = (came == D_MATH_EXPR_STATUS_OK)
+                 ? d_internal_math_djin_give_expr(&run,
+                                                  found)
+                 : d_internal_math_djin_wrong(&run,
+                                              run.text,
+                                              run.length,
+                                              &error);
+    }
+
+    d_math_expr_free(found);
+    d_math_expr_free(bounds[0]);
+    d_math_expr_free(bounds[1]);
+    d_internal_math_djin_end(&run);
+
+    return status;
+}
+
+/**
  * @brief Adds an option that takes one value, or the operands, to a command.
  *
  * @param[in,out] _command  the command.
@@ -1498,6 +1642,50 @@ d_internal_math_djin_define_diff(
            : D_ARG_ERROR_OUT_OF_MEMORY;
 }
 
+/**
+ * @brief Defines `integrate`'s options and operands.
+ *
+ * @param[in]     _program  the program; unused.
+ * @param[in,out] _command  the command.
+ * @return D_ARG_OK; D_ARG_ERROR_OUT_OF_MEMORY where one was not added.
+ */
+static
+int
+d_internal_math_djin_define_integrate(
+    struct dj_cli_program* _program,
+    struct dj_arg_command* _command
+)
+{
+    (void)_program;
+
+    return ( (d_internal_math_djin_add(_command,
+                                       D_INTERNAL_MATH_DJIN_FROM,
+                                       "TERM",
+                                       "the lower bound, inf among them; with "
+                                       "--to, the integral between them",
+                                       1))  &&
+             (d_internal_math_djin_add(_command,
+                                       D_INTERNAL_MATH_DJIN_TO,
+                                       "TERM",
+                                       "the upper bound",
+                                       1))  &&
+             (d_internal_math_djin_add(_command,
+                                       D_INTERNAL_MATH_DJIN_VARIABLE,
+                                       "NAME",
+                                       "the variable, where no operand names "
+                                       "it",
+                                       1))  &&
+             (d_internal_math_djin_add(_command,
+                                       D_INTERNAL_MATH_DJIN_OPERANDS,
+                                       NULL,
+                                       "the term, where no block or value "
+                                       "gives it, then the variable, where "
+                                       "the term has more than one",
+                                       2)) )
+           ? D_ARG_OK
+           : D_ARG_ERROR_OUT_OF_MEMORY;
+}
+
 // dj_internal_math_djin_commands
 //   constant: math's commands, each of which takes the term as a raw block.
 static const struct dj_djin_command dj_internal_math_djin_commands[] =
@@ -1520,6 +1708,12 @@ static const struct dj_djin_command dj_internal_math_djin_commands[] =
                          d_internal_math_djin_run_diff,
                          D_DJIN_BLOCK_RAW,
                          d_math_djin_block_end),
+    D_DJIN_COMMAND_BLOCK("integrate",
+                         "integrate a term by a variable",
+                         d_internal_math_djin_define_integrate,
+                         d_internal_math_djin_run_integrate,
+                         D_DJIN_BLOCK_RAW,
+                         d_math_djin_block_end),
     D_DJIN_COMMAND_BLOCK("parse",
                          "read a term and write it back",
                          d_internal_math_djin_define_rewrite,
@@ -1533,7 +1727,7 @@ static const struct dj_djin_command dj_internal_math_djin_commands[] =
 static struct dj_djin dj_internal_math_djin_record =
     D_DJIN("math",
            D_VERSION_STRING,
-           "expressions: evaluated, simplified and differentiated",
+           "expressions: evaluated, simplified, differentiated, integrated",
            dj_internal_math_djin_commands,
            sizeof(dj_internal_math_djin_commands) /
                sizeof(dj_internal_math_djin_commands[0]),

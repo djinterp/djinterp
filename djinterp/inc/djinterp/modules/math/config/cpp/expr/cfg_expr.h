@@ -58,9 +58,9 @@
 * HOW TO USE
 * ----------
 *   Not included by a caller: dconfig.h includes it, and so do
-* expr/program.hpp, expr/expr_common_options.hpp, expr/numeric_options.hpp
-* and expr/summation_options.hpp. Set a knob before the first of them, with
-* -D, in cfg_custom.h or in the including file:
+* expr/program.hpp, expr/expr_common_options.hpp, expr/numeric_options.hpp,
+* expr/summation_options.hpp and expr/antiderivative_options.hpp. Set a knob
+* before the first of them, with -D, in cfg_custom.h or in the including file:
 * -DD_CFG_MATH_EXPR_DECLARE_BEFORE=1 lets every text declare before its term
 * too; -DD_CFG_MATH_EXPR_REDECLARE=D_CFG_MATH_EXPR_REDECLARE_KEEP_LAST keeps
 * a name's last declaration, as declare does. -DD_CFG_MATH_EXPR_COMPILED=1,
@@ -75,13 +75,14 @@
 * values the option's, each described in its options header: the declarations'
 * places, word and redeclaration an expr_syntax's
 * (expr/expr_common_options.hpp); the integral's rule, subintervals, levels,
-* pieces, points, precision, tolerance and scale, and the difference
-* (expr/numeric_options.hpp); the summation, the series' method, terms,
-* precision, tolerance, scale and exactness, the limit's method, side,
+* pieces, points, precision, tolerance, scale and exactness, and the
+* difference (expr/numeric_options.hpp); the summation, the series' method,
+* terms, precision, tolerance, scale and exactness, the limit's method, side,
 * precision, tolerance, steps and generic, the Taylor polynomial's
 * coefficients, and what a compiled term compiles with it
-* (expr/summation_options.hpp); and a call's failure an expr_context's
-* (expr/expr_common_options.hpp).
+* (expr/summation_options.hpp); the antiderivative's logarithm, generic, proof
+* and steps (expr/antiderivative_options.hpp); and a call's failure an
+* expr_context's (expr/expr_common_options.hpp).
 *
 * CONFIGURATION
 * -------------
@@ -103,6 +104,8 @@
 *     D_CFG_MATH_EXPR_QUADRATURE_TOLERANCE     0.0L, by the type's epsilon
 *     D_CFG_MATH_EXPR_QUADRATURE_EPSILONS      16 of them
 *     D_CFG_MATH_EXPR_QUADRATURE_SCALE         the integrand's magnitude
+*     D_CFG_MATH_EXPR_QUADRATURE_EXACT         1, by an antiderivative
+*     D_CFG_MATH_EXPR_QUADRATURE_EXACT_STEPS   20000, 0 for no limit
 *     D_CFG_MATH_EXPR_DIFFERENCE               Ridders'
 *     D_CFG_MATH_EXPR_SUMMATION                compensated
 *     D_CFG_MATH_EXPR_SERIES                   automatic
@@ -120,6 +123,10 @@
 *     D_CFG_MATH_EXPR_LIMIT_STEPS              100000, 0 for no limit
 *     D_CFG_MATH_EXPR_LIMIT_GENERIC            0, no variable taken not 0
 *     D_CFG_MATH_EXPR_BODIES                   compiled with the term
+*     D_CFG_MATH_EXPR_ANTIDERIVATIVE_LOGARITHM  by the variables' domains
+*     D_CFG_MATH_EXPR_ANTIDERIVATIVE_GENERIC   1, a variable taken not 0
+*     D_CFG_MATH_EXPR_ANTIDERIVATIVE_PROVED    1, checked before it is given
+*     D_CFG_MATH_EXPR_ANTIDERIVATIVE_STEPS     1000000, 0 for no limit
 *     D_CFG_MATH_EXPR_SUM_TERMS                2^24, 0 for no limit
 *     D_CFG_MATH_EXPR_SUM_FOLD_TERMS           1024, 0 for no limit
 *     D_CFG_MATH_EXPR_TAYLOR_ORDER             64, 0 for no limit
@@ -134,7 +141,7 @@
 * path:      /inc/djinterp/modules/math/config/cpp/expr/cfg_expr.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 
 /*
@@ -197,6 +204,10 @@ TABLE OF CONTENTS
          1.  D_CFG_MATH_EXPR_BODIES_WITH_TERM
          2.  D_CFG_MATH_EXPR_BODIES_AT_FIRST_RUN
          3.  D_CFG_MATH_EXPR_BODIES_AT_EACH_RUN
+    13. How a logarithm an antiderivative makes is written
+         1.  D_CFG_MATH_EXPR_LOGARITHM_DECLARED
+         2.  D_CFG_MATH_EXPR_LOGARITHM_PLAIN
+         3.  D_CFG_MATH_EXPR_LOGARITHM_MAGNITUDE
 2.  KNOBS
     -----
     1.  A compiled term
@@ -218,7 +229,9 @@ TABLE OF CONTENTS
          7.  D_CFG_MATH_EXPR_QUADRATURE_TOLERANCE
          8.  D_CFG_MATH_EXPR_QUADRATURE_EPSILONS
          9.  D_CFG_MATH_EXPR_QUADRATURE_SCALE
-         10. D_CFG_MATH_EXPR_DIFFERENCE
+         10. D_CFG_MATH_EXPR_QUADRATURE_EXACT
+         11. D_CFG_MATH_EXPR_QUADRATURE_EXACT_STEPS
+         12. D_CFG_MATH_EXPR_DIFFERENCE
     4.  Sums, series and limits
          1.  D_CFG_MATH_EXPR_SUMMATION
          2.  D_CFG_MATH_EXPR_SERIES
@@ -236,13 +249,18 @@ TABLE OF CONTENTS
          14. D_CFG_MATH_EXPR_LIMIT_STEPS
          15. D_CFG_MATH_EXPR_LIMIT_GENERIC
          16. D_CFG_MATH_EXPR_BODIES
-    5.  The calls in a text
+    5.  An antiderivative
+         1.  D_CFG_MATH_EXPR_ANTIDERIVATIVE_LOGARITHM
+         2.  D_CFG_MATH_EXPR_ANTIDERIVATIVE_GENERIC
+         3.  D_CFG_MATH_EXPR_ANTIDERIVATIVE_PROVED
+         4.  D_CFG_MATH_EXPR_ANTIDERIVATIVE_STEPS
+    6.  The calls in a text
          1.  D_CFG_MATH_EXPR_SUM_TERMS
          2.  D_CFG_MATH_EXPR_SUM_FOLD_TERMS
          3.  D_CFG_MATH_EXPR_TAYLOR_ORDER
          4.  D_CFG_MATH_EXPR_TAYLOR_COEFFICIENTS
          5.  D_CFG_MATH_EXPR_FAILURE
-    6.  The language itself
+    7.  The language itself
          1.  D_CFG_MATH_EXPR_COMPILED
          2.  D_CFG_MATH_EXPR_ENTRY
 3.  DERIVED
@@ -569,6 +587,26 @@ TABLE OF CONTENTS
 //   constant: at each run that asks for it, and not kept.
 #define D_CFG_MATH_EXPR_BODIES_AT_EACH_RUN          3
 
+// 1.13   How a logarithm an antiderivative makes is written
+//------------------------------------------------------------------------------
+// expr_logarithm's values (expr/antiderivative_options.hpp).
+
+// 1.13.1
+// D_CFG_MATH_EXPR_LOGARITHM_DECLARED
+//   constant: by the variables' domains: log(abs(u)) of a u known real but not
+// known above 0, log(u) otherwise.
+#define D_CFG_MATH_EXPR_LOGARITHM_DECLARED          1
+
+// 1.13.2
+// D_CFG_MATH_EXPR_LOGARITHM_PLAIN
+//   constant: log(u).
+#define D_CFG_MATH_EXPR_LOGARITHM_PLAIN             2
+
+// 1.13.3
+// D_CFG_MATH_EXPR_LOGARITHM_MAGNITUDE
+//   constant: log(abs(u)).
+#define D_CFG_MATH_EXPR_LOGARITHM_MAGNITUDE         3
+
 
 //==============================================================================
 // 2.  KNOBS
@@ -815,6 +853,37 @@ TABLE OF CONTENTS
 #endif
 
 // 2.3.10
+// D_CFG_MATH_EXPR_QUADRATURE_EXACT
+//   knob: 1, the default, an integral is found by an antiderivative
+// (expr/antiderivative.hpp) where that is a rational number, as a value, and
+// where it is no longer than the call, simplified: integral(x ^ 2, x, 0, 1) is
+// 1/3 exactly, and integral(1 / x, x, 1, 2) simplifies to log(2). 0, a value is
+// computed, whatever its options say, and simplification leaves the call; and a
+// program that keeps the language in its headers, and asks for no
+// antiderivative, compiles in a seventh less time at -O2, though in no less
+// without optimization.
+#ifndef D_CFG_MATH_EXPR_QUADRATURE_EXACT
+    #define D_CFG_MATH_EXPR_QUADRATURE_EXACT 1
+#endif  // D_CFG_MATH_EXPR_QUADRATURE_EXACT
+
+#if (!D_CFG_IS_BOOL(D_CFG_MATH_EXPR_QUADRATURE_EXACT))
+    #error "cfg_expr.h: D_CFG_MATH_EXPR_QUADRATURE_EXACT must be 0 or 1"
+#endif
+
+// 2.3.11
+// D_CFG_MATH_EXPR_QUADRATURE_EXACT_STEPS
+//   knob: the most products an antiderivative sought so makes before it is
+// given up, 20000 by default, some 10 ms of them; 0 for no limit.
+#ifndef D_CFG_MATH_EXPR_QUADRATURE_EXACT_STEPS
+    #define D_CFG_MATH_EXPR_QUADRATURE_EXACT_STEPS 20000
+#endif  // D_CFG_MATH_EXPR_QUADRATURE_EXACT_STEPS
+
+// validated: a number from 0
+#if ( (D_CFG_MATH_EXPR_QUADRATURE_EXACT_STEPS) < 0 )
+    #error "cfg_expr.h: D_CFG_MATH_EXPR_QUADRATURE_EXACT_STEPS must be from 0"
+#endif
+
+// 2.3.12
 // D_CFG_MATH_EXPR_DIFFERENCE
 //   knob: a derivative at a point's difference, one of section 1.3's
 // values; D_CFG_MATH_EXPR_DIFFERENCE_RIDDERS by default.
@@ -1070,13 +1139,75 @@ TABLE OF CONTENTS
     #error "cfg_expr.h: D_CFG_MATH_EXPR_BODIES must name one of its values"
 #endif
 
-// 2.5    The calls in a text
+// 2.5    An antiderivative
+//------------------------------------------------------------------------------
+// expr_antiderivative_options' defaults (expr/antiderivative_options.hpp).
+
+// 2.5.1
+// D_CFG_MATH_EXPR_ANTIDERIVATIVE_LOGARITHM
+//   knob: how a logarithm an antiderivative makes is written, one of
+// 1.13's values: by the variables' domains by default.
+#ifndef D_CFG_MATH_EXPR_ANTIDERIVATIVE_LOGARITHM
+    #define D_CFG_MATH_EXPR_ANTIDERIVATIVE_LOGARITHM                          \
+        D_CFG_MATH_EXPR_LOGARITHM_DECLARED
+#endif  // D_CFG_MATH_EXPR_ANTIDERIVATIVE_LOGARITHM
+
+// a value it does not name
+#if ( (!D_CFG_IS_INT_LITERAL(D_CFG_MATH_EXPR_ANTIDERIVATIVE_LOGARITHM))  ||   \
+      (D_CFG_MATH_EXPR_ANTIDERIVATIVE_LOGARITHM < 1)                     ||   \
+      (D_CFG_MATH_EXPR_ANTIDERIVATIVE_LOGARITHM > 3) )
+    #error "cfg_expr.h: D_CFG_MATH_EXPR_ANTIDERIVATIVE_LOGARITHM must name one"
+#endif
+
+// 2.5.2
+// D_CFG_MATH_EXPR_ANTIDERIVATIVE_GENERIC
+//   knob: 1 for an antiderivative that takes what does not read the variable,
+// and is not known to be 0, not to be: x ^ n's is then x ^ (n + 1) / (n + 1),
+// which no n of -1 has; 0 for one that is refused where it would have to. 1 by
+// default, as tables of integrals have it.
+#ifndef D_CFG_MATH_EXPR_ANTIDERIVATIVE_GENERIC
+    #define D_CFG_MATH_EXPR_ANTIDERIVATIVE_GENERIC 1
+#endif  // D_CFG_MATH_EXPR_ANTIDERIVATIVE_GENERIC
+
+#if (!D_CFG_IS_BOOL(D_CFG_MATH_EXPR_ANTIDERIVATIVE_GENERIC))
+    #error "cfg_expr.h: D_CFG_MATH_EXPR_ANTIDERIVATIVE_GENERIC must be 0 or 1"
+#endif
+
+// 2.5.3
+// D_CFG_MATH_EXPR_ANTIDERIVATIVE_PROVED
+//   knob: 1, the default, an antiderivative is given once its derivative is
+// known to be the term, by the rules or at numbers for each variable, and an
+// integral across a jump of one once the integral computed agrees; 0, as the
+// rules make it, in some three fifths of the time.
+#ifndef D_CFG_MATH_EXPR_ANTIDERIVATIVE_PROVED
+    #define D_CFG_MATH_EXPR_ANTIDERIVATIVE_PROVED 1
+#endif  // D_CFG_MATH_EXPR_ANTIDERIVATIVE_PROVED
+
+#if (!D_CFG_IS_BOOL(D_CFG_MATH_EXPR_ANTIDERIVATIVE_PROVED))
+    #error "cfg_expr.h: D_CFG_MATH_EXPR_ANTIDERIVATIVE_PROVED must be 0 or 1"
+#endif
+
+// 2.5.4
+// D_CFG_MATH_EXPR_ANTIDERIVATIVE_STEPS
+//   knob: the most products of exact numbers and kernels an antiderivative
+// makes as it is looked for, past which it is refused; 0 for any number.
+// 1,000,000 by default, a third of a second of them or less.
+#ifndef D_CFG_MATH_EXPR_ANTIDERIVATIVE_STEPS
+    #define D_CFG_MATH_EXPR_ANTIDERIVATIVE_STEPS 1000000
+#endif  // D_CFG_MATH_EXPR_ANTIDERIVATIVE_STEPS
+
+// a number below 0
+#if ( (D_CFG_MATH_EXPR_ANTIDERIVATIVE_STEPS) < 0 )
+    #error "cfg_expr.h: D_CFG_MATH_EXPR_ANTIDERIVATIVE_STEPS must be from 0"
+#endif
+
+// 2.6    The calls in a text
 //------------------------------------------------------------------------------
 // What a text's own calls of sum, product and taylor may ask for
 // (expr/binder.hpp, S728), so that a text from outside cannot ask for a
 // computation without end. Each is a number, 0 for no limit.
 
-// 2.5.1
+// 2.6.1
 // D_CFG_MATH_EXPR_SUM_TERMS
 //   knob: the most terms a call of sum or product takes in a fold or a run,
 // 2^24 by default; one of more is a domain error, a NaN in a type. An
@@ -1091,7 +1222,7 @@ TABLE OF CONTENTS
     #error "cfg_expr.h: D_CFG_MATH_EXPR_SUM_TERMS must be a number from 0"
 #endif
 
-// 2.5.2
+// 2.6.2
 // D_CFG_MATH_EXPR_SUM_FOLD_TERMS
 //   knob: the most terms of a sum or a product of no variable that
 // simplification writes as its exact number, 1024 by default:
@@ -1105,7 +1236,7 @@ TABLE OF CONTENTS
     #error "cfg_expr.h: D_CFG_MATH_EXPR_SUM_FOLD_TERMS must be a number from 0"
 #endif
 
-// 2.5.3
+// 2.6.3
 // D_CFG_MATH_EXPR_TAYLOR_ORDER
 //   knob: the greatest order a call of taylor is written out to, 64 by
 // default: each order takes one derivative more.
@@ -1118,7 +1249,7 @@ TABLE OF CONTENTS
     #error "cfg_expr.h: D_CFG_MATH_EXPR_TAYLOR_ORDER must be a number from 0"
 #endif
 
-// 2.5.4
+// 2.6.4
 // D_CFG_MATH_EXPR_TAYLOR_COEFFICIENTS
 //   knob: a Taylor polynomial's coefficients, one of section 1.11's values;
 // D_CFG_MATH_EXPR_TAYLOR_SYMBOLIC by default.
@@ -1133,7 +1264,7 @@ TABLE OF CONTENTS
     #error "cfg_expr.h: D_CFG_MATH_EXPR_TAYLOR_COEFFICIENTS must name a value"
 #endif
 
-// 2.5.5
+// 2.6.5
 // D_CFG_MATH_EXPR_FAILURE
 //   knob: what a call of sum, product, series, limit or integral with no value
 // gives, one of section 1.9's values; D_CFG_MATH_EXPR_FAILURE_VALUE by default.
@@ -1148,14 +1279,14 @@ TABLE OF CONTENTS
     #error "cfg_expr.h: D_CFG_MATH_EXPR_FAILURE must name one of its values"
 #endif
 
-// 2.6    The language itself
+// 2.7    The language itself
 //------------------------------------------------------------------------------
 // Where the language is compiled: in each unit that includes it, or once, in a
 // source of its own (S768). Its table names every function in every type, so
 // that a unit which evaluates one text compiles nearly all of it, a minute or
 // more at -O2; one that reads its declarations alone takes a second or two.
 
-// 2.6.1
+// 2.7.1
 // D_CFG_MATH_EXPR_COMPILED
 //   knob: 0, the default, the headers define the language, and a program links
 // nothing for it but the parser's C units. 1, they declare it, and
@@ -1171,7 +1302,7 @@ TABLE OF CONTENTS
     #error "cfg_expr.h: D_CFG_MATH_EXPR_COMPILED must be 0 or 1"
 #endif
 
-// 2.6.2
+// 2.7.2
 // D_CFG_MATH_EXPR_ENTRY
 //   knob: whether src/djinterp/modules/math/cpp/expr/expr_entry.cpp defines the
 // language's calls for C (math/c/expr/expr.h), or is empty: 1 defines them in

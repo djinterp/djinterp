@@ -51,7 +51,7 @@
 * path:      /inc/djinterp/modules/math/cpp/expr/numeric_options.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.21
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 
 /*
@@ -140,6 +140,11 @@ enum class expr_quadrature
 // but for an integral that has none, as one of no value has not. A rule that
 // adapts computes an integral to the type's last place where it can, or to a
 // sixteenth of a tolerance given that is more.
+//   Where exact is so, an integral as a value is the rational number an
+// antiderivative shows it to be (antiderivative.hpp), sought where what is
+// computed is near such a number, in exact_steps steps or fewer, 0 for any
+// number of them; but not where D_CFG_MATH_EXPR_QUADRATURE_EXACT is 0, which
+// leaves the antiderivatives out.
 //   Made by default, each is cfg_expr.h's knob's.
 struct expr_quadrature_options
 {
@@ -152,6 +157,8 @@ struct expr_quadrature_options
     std::size_t            epsilons;
     expr_series_scale      relative_to;
     expr_working_precision precision;
+    bool                   exact;
+    std::size_t            exact_steps;
 
     // the knobs' rule and the rest.
     expr_quadrature_options() D_NOEXCEPT
@@ -165,7 +172,9 @@ struct expr_quadrature_options
           relative_to(static_cast<expr_series_scale>(
               D_CFG_MATH_EXPR_QUADRATURE_SCALE)),
           precision(static_cast<expr_working_precision>(
-              D_CFG_MATH_EXPR_QUADRATURE_PRECISION))
+              D_CFG_MATH_EXPR_QUADRATURE_PRECISION)),
+          exact(D_CFG_MATH_EXPR_QUADRATURE_EXACT != 0),
+          exact_steps(D_CFG_MATH_EXPR_QUADRATURE_EXACT_STEPS)
     {}
 
     // _rule, the rest as made by default.
@@ -182,7 +191,9 @@ struct expr_quadrature_options
           relative_to(static_cast<expr_series_scale>(
               D_CFG_MATH_EXPR_QUADRATURE_SCALE)),
           precision(static_cast<expr_working_precision>(
-              D_CFG_MATH_EXPR_QUADRATURE_PRECISION))
+              D_CFG_MATH_EXPR_QUADRATURE_PRECISION)),
+          exact(D_CFG_MATH_EXPR_QUADRATURE_EXACT != 0),
+          exact_steps(D_CFG_MATH_EXPR_QUADRATURE_EXACT_STEPS)
     {}
 };
 

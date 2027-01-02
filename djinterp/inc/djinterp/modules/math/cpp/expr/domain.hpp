@@ -17,37 +17,52 @@
 * name declared once more takes its last domain. Simplification reads them
 * (simplify.hpp); a fold does not, as a declaration is a promise about the
 * values a term will be given, not a value.
-*   WHAT A TERM IS KNOWN TO BE. A term is known real, positive or an integer
-* by its form alone: its numbers, its constants pi and e, its variables'
-* domains, and what its operators and functions make of those, below;
-* every other term is not known to be, and may be. Known real: a real
+*   WHAT A TERM IS KNOWN TO BE. A term is known real, not below 0, positive
+* or an integer by its form alone: its numbers, its constants pi and e, its
+* variables' domains, and what its operators and functions make of those,
+* below; every other term is not known to be, and may be. Known real: a real
 * number, pi, e, a variable declared real, positive or an integer; a sum,
 * difference, product, quotient, mod, -x or +x of terms known real; a
 * power of a base known real to an exponent known an integer, or of a base
-* known positive to an exponent known real; exp, exp2, expm1, sin, cos, tan,
-* sinh, cosh, tanh, atan, asinh, cbrt, floor, ceil, round, trunc, sign,
-* abs, conj, real, imag or arg of an argument known real; atan2, hypot,
-* fmod, remainder, max or min of arguments known real; and sqrt, log,
-* log2 or log10 of an argument known positive, as sqrt(-2) is a complex
-* number, 1.414... im. Known positive: a real number above 0, pi, e, a
-* variable declared positive; a sum, product or quotient of terms known
-* positive, or +x of one; a power of a base known positive to an exponent
-* known real; exp, exp2 or cosh of an argument known real, and sqrt or abs
-* of one known positive. Known an integer: an exact integer, a variable
-* declared an integer; a sum, difference or product of terms known
-* integers, or -x or +x of one; a power of a base known an integer to an
-* exact integer of 0 or more; floor, ceil, round or trunc of an argument
-* known real, and abs of one known an integer.
+* known not to be below 0 to an exponent known real; exp, exp2, expm1, sin,
+* cos, tan, sinh, cosh, tanh, atan, asinh, cbrt, floor, ceil, round, trunc,
+* sign, abs, conj, real, imag or arg of an argument known real; atan2, hypot,
+* fmod, remainder, max or min of arguments known real; log, log2 or log10 of
+* an argument known positive, and sqrt of one known not to be below 0, as
+* sqrt(-2) is a complex number, 1.414... im. Known not to be below 0: 0, a
+* term known positive; abs of a term known real, and its power to an exact
+* even integer; a sum, a product or a quotient of such terms, sqrt of one,
+* its power to an exponent known real, and a function of it that keeps a
+* sign. Known positive: a real number above 0, pi, e, a variable declared
+* positive; a product of terms known positive, one over a term known not to
+* be below 0, or +x of one; a sum of terms known not to be below 0, one of
+* them positive, as x ^ 2 + 1 is of a real x; a power of a base known
+* positive to an exponent known real, and of one known real to an exact even
+* integer below 0; exp, exp2 or cosh of an argument known real, and sqrt or
+* abs of one known positive, and a function of it that keeps a sign: cbrt,
+* sinh, tanh, asinh, atan, expm1, log1p and sign, of which log1p is real of
+* what is not below 0. Known an integer: an exact integer, a variable
+* declared an integer; a sum, difference or product of terms known integers,
+* or -x or +x of one; a power of a base known an integer to an exact integer
+* of 0 or more; floor, ceil, round or trunc of an argument known real, and
+* abs of one known an integer. What has no value where a variable is 0, as
+* 1 / x ^ 2 has none, is what it is known to be wherever it has one.
+*   A TERM OF NUMBERS ALONE, by the four operations, powers and sqrt, cbrt,
+* abs, exp and log, is known positive too where its value is: it is computed
+* in long double with a bound on how far off that may be, and where that does
+* not tell it from 0 it is as its form has it. So sqrt(sqrt(2) - 1) is known
+* real, and sqrt(1 - sqrt(2)), a complex number, is not.
 *   A CALL THAT BINDS A VARIABLE (binder.hpp) is known by its body, in which
 * the variable is an integer where it is an index and real where a limit is
 * taken in it or it is integrated over, whatever the term declares of that
 * name: real, a sum, a product, a series, a limit or an integral of a body
-* known real; an integer, a sum or a product of one known an integer; and
-* positive, a product of one known positive, as a sum of no term is 0.
+* known real; an integer, a sum or a product of one known an integer; not
+* below 0, a sum or a product of one that is not; and positive, a product of
+* one known positive, as a sum of no term is 0.
 *   STEPS. Step 25 (4a), its second part, made this header: the domains the
 * rewrites of simplify.hpp read, as its third part's derivative will. Step
-* 27 (4c), its second part, added the calls that bind a variable, and S708's
-* chunk, 108, the integral.
+* 27 (4c), its second part, added the calls that bind a variable, S708's
+* chunk, 108, the integral, and step 28 (4d) what is not below 0.
 *
 * HOW TO USE
 * ----------
@@ -71,7 +86,7 @@
 * path:      /inc/djinterp/modules/math/cpp/expr/domain.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.19
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 
 /*
@@ -93,23 +108,29 @@ TABLE OF CONTENTS
     --------------------------
     1.  Of a term
          1.  expr_known_real
-         2.  expr_known_positive
-         3.  expr_known_integer
+         2.  expr_known_nonnegative
+         3.  expr_known_positive
+         4.  expr_known_integer
 3.  WHAT A TERM IS KNOWN TO BE, DEFINED
     -----------------------------------
     1.  Of its leaves and calls
-         1.  expr_call_of_count
-             expr_call_of_one
-             expr_call_of_two
-         2.  expr_exact_whole
+         1.  expr_exact_whole
              expr_whole_at_least
-         3.  expr_real_leaf
-         4.  expr_declared_inside
+         2.  expr_declared_inside
+         3.  expr_near
+             expr_near_of
+         4.  expr_fact
+             expr_facts
+         5.  expr_known
+             expr_known_leaf
+             expr_known_power
+             expr_known_call
              expr_known_bound
     2.  Of a term
          1.  expr_known_real
-         2.  expr_known_positive
-         3.  expr_known_integer
+         2.  expr_known_nonnegative
+         3.  expr_known_positive
+         4.  expr_known_integer
 */
 
 #ifndef DJINTERP_MATH_EXPR_DOMAIN_HPP
@@ -511,6 +532,16 @@ expr_known_real(
 );
 
 // 2.1.2
+// expr_known_nonnegative
+//   function: whether _term is known to be a real number not below 0, by its
+// form and _declared (the banner's list).
+D_NODISCARD D_MATH_EXPR_FN bool
+expr_known_nonnegative(
+    const expr_term&         _term,
+    const expr_declarations& _declared
+);
+
+// 2.1.3
 // expr_known_positive
 //   function: whether _term is known to be a real number above 0, by its
 // form and _declared (the banner's list).
@@ -520,7 +551,7 @@ expr_known_positive(
     const expr_declarations& _declared
 );
 
-// 2.1.3
+// 2.1.4
 // expr_known_integer
 //   function: whether _term is known to be an integer, by its form and
 // _declared (the banner's list).
@@ -535,6 +566,9 @@ NS_END  // djinterp
 
 #if D_INTERNAL_MATH_EXPR_DEFINED
 
+// std
+#include <cmath>   // std::isfinite, std::fabs, std::exp, std::log, ...
+#include <limits>  // std::numeric_limits
 // djinterp
 #include "../value.hpp"        // value
 #include "./binder.hpp"        // expr_binding_of, expr_bound_of
@@ -554,59 +588,6 @@ NS_MATH
 NS_INTERNAL
 
     // 3.1.1
-    // expr_call_of_count, expr_call_of_one, expr_call_of_two
-    //   functions: whether _term is a call of one of _names with _count
-    // arguments, with one, or with two.
-    inline bool
-    expr_call_of_count(
-        const expr_term&                _term,
-        const std::vector<std::string>& _names,
-        std::size_t                     _count
-    )
-    {
-        // a call, of as many arguments
-        if ( (!expr_is_application(_term))                   ||
-             (expr_op_of(_term).kind != expr_op_kind::call)  ||
-             (expr_operands_of(_term).size() != _count) )
-        {
-            return false;
-        }
-
-        // of one of the names
-        for (std::size_t i = 0; i < _names.size(); ++i)
-        {
-            if (expr_op_of(_term).function == _names[i])
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    inline bool
-    expr_call_of_one(
-        const expr_term&                _term,
-        const std::vector<std::string>& _names
-    )
-    {
-        return expr_call_of_count(_term,
-                                  _names,
-                                  1);
-    }
-
-    inline bool
-    expr_call_of_two(
-        const expr_term&                _term,
-        const std::vector<std::string>& _names
-    )
-    {
-        return expr_call_of_count(_term,
-                                  _names,
-                                  2);
-    }
-
-    // 3.1.2
     // expr_exact_whole, expr_whole_at_least
     //   functions: whether _term is an exact integer; and whether it is one
     // of _least or more.
@@ -635,22 +616,7 @@ NS_INTERNAL
                  (whole >= _least) );
     }
 
-    // 3.1.3
-    // expr_real_leaf
-    //   function: whether _term is a real number, or the constant pi or e.
-    inline bool
-    expr_real_leaf(
-        const expr_term& _term
-    )
-    {
-        return ( ( (expr_is_number(_term)) &&
-                   (expr_complex_real_number(expr_atom_of(_term).number)) ) ||
-                 ( (expr_is_constant(_term)) &&
-                   ( (expr_atom_of(_term).text == "pi") ||
-                     (expr_atom_of(_term).text == "e") ) ) );
-    }
-
-    // 3.1.4
+    // 3.1.2
     // expr_declared_inside
     //   function: the domains of the variables of a binding call's body: the
     // term's, _declared, but the call's own variable's: an integer, a sum's,
@@ -686,39 +652,594 @@ NS_INTERNAL
         return inside;
     }
 
-    // expr_known_bound
-    //   function: whether _term is a binding call, and its body known to be
-    // what _known asks, by the domains inside it.
-    inline bool
-    expr_known_bound(
-        const expr_term&         _term,
-        const expr_declarations& _declared,
-        bool                     _products,
-        bool                     _sums,
-        bool                     _limits,
-        bool                   (*_known)(const expr_term&,
-                                         const expr_declarations&)
-    )
+    // 3.1.3
+    // expr_near
+    //   struct: a number near the value of a real term that holds no variable,
+    // and how far from it that may be; none, of any other term.
+    struct expr_near
     {
-        const expr_binding binding = expr_binding_of(expr_op_of(_term));
+        bool        found;
+        long double value;
+        long double error;
 
-        // a call the question's answer carries through
-        if ( !( ( (_products) && (binding == expr_binding::product) )  ||
-                ( (_sums)     && (binding == expr_binding::sum) )      ||
-                ( (_limits)   &&
-                  ( (binding == expr_binding::series)  ||
-                    (binding == expr_binding::limit)   ||
-                    (binding == expr_binding::integral) ) ) ) )
+        expr_near() D_NOEXCEPT :
+            found(false),
+            value(0.0L),
+            error(0.0L)
         {
-            return false;
         }
 
-        const expr_result<expr_bound> bound = expr_bound_of(_term);
+        // _value, computed of what is off by _error, and rounded
+        expr_near(
+            long double _value,
+            long double _error
+        ) D_NOEXCEPT :
+            found( (std::isfinite(_value)) && (std::isfinite(_error)) ),
+            value(_value),
+            error(_error + (8.0L * std::fabs(_value) *
+                            std::numeric_limits<long double>::epsilon()))
+        {
+        }
 
-        return ( (bound.is_ok()) &&
-                 (_known(bound.value().body,
-                         expr_declared_inside(bound.value(),
-                                              _declared))) );
+        // whether what it is near is above 0
+        bool
+        is_above() const D_NOEXCEPT
+        {
+            return ( (found) && (value > error) );
+        }
+
+        // near the opposite of that
+        expr_near
+        opposite() const D_NOEXCEPT
+        {
+            expr_near made = *this;
+
+            made.value = -value;
+
+            return made;
+        }
+    };
+
+    // expr_near_of
+    //   functions: what the function _name gives of _a; and what _a and _b give
+    // by the operator _kind, a power of a base above 0.
+    inline expr_near
+    expr_near_of(
+        const std::string& _name,
+        const expr_near&   _a
+    )
+    {
+        const long double a    = _a.value;
+        const long double e    = _a.error;
+        const bool        over = _a.is_above();
+
+        if (!_a.found)
+        {
+            return expr_near();
+        }
+
+        if (_name == "abs")
+        {
+            return expr_near(std::fabs(a), e);
+        }
+
+        if ( (_name == "exp") && (e < 1.0L) )
+        {
+            return expr_near(std::exp(a), std::exp(a) * 2.0L * e);
+        }
+
+        if ( (_name == "log") && (over) )
+        {
+            return expr_near(std::log(a), e / (a - e));
+        }
+
+        if ( (_name == "sqrt") && (over) )
+        {
+            return expr_near(std::sqrt(a), e / std::sqrt(a));
+        }
+
+        if ( (_name == "cbrt") && (std::fabs(a) > 2.0L * e) )
+        {
+            const long double root = std::cbrt(a);
+
+            return expr_near(root, e / (root * root));
+        }
+
+        return expr_near();
+    }
+
+    inline expr_near
+    expr_near_of(
+        expr_op_kind     _kind,
+        const expr_near& _a,
+        const expr_near& _b
+    )
+    {
+        const long double a = _a.value;
+        const long double b = _b.value;
+        const long double p = std::fabs(a);
+        const long double q = std::fabs(b);
+
+        if ( (!_a.found) || (!_b.found) )
+        {
+            return expr_near();
+        }
+
+        // by the operator
+        switch (_kind)
+        {
+            case expr_op_kind::add:
+                return expr_near(a + b, _a.error + _b.error);
+            case expr_op_kind::sub:
+                return expr_near(a - b, _a.error + _b.error);
+            case expr_op_kind::mul:
+                return expr_near(a * b, (p * _b.error) + (q * _a.error) +
+                                            (_a.error * _b.error));
+            case expr_op_kind::div:
+                return ( (q > _b.error)
+                             ? expr_near(a / b,
+                                         (_a.error + ((p / q) * _b.error)) /
+                                             (q - _b.error))
+                             : expr_near() );
+            case expr_op_kind::pow:
+                return expr_near_of(
+                    "exp",
+                    expr_near_of(expr_op_kind::mul,
+                                 _b,
+                                 expr_near_of("log", _a)));
+            default:
+                break;
+        }
+
+        return expr_near();
+    }
+
+    // 3.1.4
+    // expr_fact
+    //   enum: what a term may be known to be: a real number; one that is not
+    // below 0; one above it, which is not below it either; and an integer.
+    enum class expr_fact
+    {
+        real,
+        nonnegative,
+        positive,
+        integer
+    };
+
+    // expr_facts
+    //   struct: what a term is known to be, each fact held with those that
+    // follow from it, so that one of which nothing else is known is real; and
+    // a number near its value.
+    struct expr_facts
+    {
+        bool      real;
+        bool      nonnegative;
+        bool      positive;
+        bool      integer;
+        expr_near number;
+
+        // nothing known; and one fact, with what follows from it
+        expr_facts() D_NOEXCEPT :
+            real(false),
+            nonnegative(false),
+            positive(false),
+            integer(false),
+            number()
+        {
+        }
+
+        explicit expr_facts(
+            expr_fact _fact
+        ) D_NOEXCEPT :
+            real(true),
+            nonnegative( (_fact == expr_fact::nonnegative) ||
+                         (_fact == expr_fact::positive) ),
+            positive(_fact == expr_fact::positive),
+            integer(_fact == expr_fact::integer),
+            number()
+        {
+        }
+
+        // whether _fact is known
+        bool
+        knows(
+            expr_fact _fact
+        ) const D_NOEXCEPT
+        {
+            return ( (_fact == expr_fact::real)
+                         ? real
+                         : ( (_fact == expr_fact::nonnegative)
+                                 ? nonnegative
+                                 : ( (_fact == expr_fact::positive)
+                                         ? positive
+                                         : integer ) ) );
+        }
+
+        // what either of the two says of one term
+        expr_facts&
+        add(
+            const expr_facts& _other
+        ) D_NOEXCEPT
+        {
+            real        = ( (real)        || (_other.real) );
+            nonnegative = ( (nonnegative) || (_other.nonnegative) );
+            positive    = ( (positive)    || (_other.positive) );
+            integer     = ( (integer)     || (_other.integer) );
+
+            return *this;
+        }
+
+        // the number near its value, and its sign where that tells it
+        expr_facts&
+        is_near(
+            const expr_near& _near
+        ) D_NOEXCEPT
+        {
+            number      = ( (real) ? _near : expr_near() );
+            positive    = ( (positive) || (number.is_above()) );
+            nonnegative = ( (nonnegative) || (positive) );
+
+            return *this;
+        }
+
+        // what is known of two terms both
+        expr_facts&
+        keep(
+            const expr_facts& _other
+        ) D_NOEXCEPT
+        {
+            real        = ( (real)        && (_other.real) );
+            nonnegative = ( (nonnegative) && (_other.nonnegative) );
+            positive    = ( (positive)    && (_other.positive) );
+            integer     = ( (integer)     && (_other.integer) );
+
+            return *this;
+        }
+    };
+
+    // 3.1.5
+    // expr_known
+    //   function: what _term is known to be (the banner's), in one pass: each
+    // operand is asked once, so that a deep term takes no more than its size.
+    inline expr_facts
+    expr_known(
+        const expr_term&         _term,
+        const expr_declarations& _declared
+    );
+
+    // expr_known_leaf, expr_known_power, expr_known_call, expr_known_bound
+    //   functions: expr_known's of a number, a constant or a variable; of a
+    // power, of a base known as _base; of a call of one or of two arguments;
+    // and of a call that binds a variable, by its body.
+    inline expr_facts
+    expr_known_leaf(
+        const expr_term&         _term,
+        const expr_declarations& _declared
+    )
+    {
+        if (expr_is_variable(_term))
+        {
+            const expr_declaration of = expr_domain_of(
+                _declared, expr_atom_of(_term).text);
+
+            if (!of.is_real())
+            {
+                return expr_facts();
+            }
+
+            return expr_facts( (of.domain == expr_domain::positive)
+                                   ? expr_fact::positive
+                                   : ( (of.domain == expr_domain::integer)
+                                           ? expr_fact::integer
+                                           : expr_fact::real ) );
+        }
+
+        if (expr_is_constant(_term))
+        {
+            const bool pi = (expr_atom_of(_term).text == "pi");
+
+            return ( ( (pi) || (expr_atom_of(_term).text == "e") )
+                         ? expr_facts(expr_fact::positive).is_near(expr_near(
+                               ( (pi) ? std::acos(-1.0L) : std::exp(1.0L) ),
+                               0.0L))
+                         : expr_facts() );
+        }
+
+        if ( (!expr_is_number(_term)) ||
+             (!expr_complex_real_number(expr_atom_of(_term).number)) )
+        {
+            return expr_facts();
+        }
+
+        // a real number: by its sign, and whether it is whole
+        const dj_math_value_order order =
+            expr_atom_of(_term).number.compare(value(0));
+        long double               nearest = 0.0L;
+        expr_facts                known(expr_fact::real);
+
+        known.nonnegative = ( (order == D_MATH_VALUE_GREATER) ||
+                              (order == D_MATH_VALUE_EQUAL) );
+        known.positive    = (order == D_MATH_VALUE_GREATER);
+        known.integer     = expr_exact_whole(_term);
+
+        return ( (expr_atom_of(_term).number.to(nearest))
+                     ? known.is_near(expr_near(nearest, 0.0L))
+                     : known );
+    }
+
+    inline expr_facts
+    expr_known_power(
+        const expr_facts&        _base,
+        const expr_term&         _exponent,
+        const expr_declarations& _declared
+    )
+    {
+        const expr_facts  to = expr_known(_exponent, _declared);
+        const long double n  = to.number.value;
+        expr_facts        known;
+
+        // an integer of numbers alone, told from the others, and an even one
+        const bool whole = ( (to.integer) && (to.number.found) &&
+                             (to.number.error < 0.25L) );
+        const bool even  = ( (whole) &&
+                             (std::fmod(std::floor(n + 0.5L), 2.0L) == 0.0L) );
+
+        if ( ( (_base.positive) && (to.real) ) ||
+             ( (_base.real) && (even) && (n < -0.5L) ) )
+        {
+            known = expr_facts(expr_fact::positive);
+        }
+        else if ( ( (_base.nonnegative) && (to.real) ) ||
+                  ( (_base.real) && (even) ) )
+        {
+            known = expr_facts(expr_fact::nonnegative);
+        }
+        else if ( (_base.real) && (to.integer) )
+        {
+            known = expr_facts(expr_fact::real);
+        }
+
+        known.integer = ( (_base.integer) &&
+                          (expr_whole_at_least(_exponent, 0)) );
+
+        // near it, by its base's magnitude, and of one below 0 by the sign
+        const expr_near size = expr_near_of(expr_op_kind::pow,
+                                            expr_near_of("abs", _base.number),
+                                            to.number);
+
+        return known.is_near( ( (_base.positive) || (even) )
+                                  ? size
+                                  : ( (whole) ? size.opposite()
+                                              : expr_near() ) );
+    }
+
+    inline expr_facts
+    expr_known_call(
+        const expr_term&         _term,
+        const expr_declarations& _declared
+    )
+    {
+        // of an argument that is the first, a call is the second
+        static const struct
+        {
+            const char* name;
+            expr_fact   argument;
+            expr_fact   call;
+        } ones[] =
+            { { "exp",   expr_fact::real,        expr_fact::positive    },
+              { "exp2",  expr_fact::real,        expr_fact::positive    },
+              { "cosh",  expr_fact::real,        expr_fact::positive    },
+              { "expm1", expr_fact::real,        expr_fact::real        },
+              { "sin",   expr_fact::real,        expr_fact::real        },
+              { "cos",   expr_fact::real,        expr_fact::real        },
+              { "tan",   expr_fact::real,        expr_fact::real        },
+              { "sinh",  expr_fact::real,        expr_fact::real        },
+              { "tanh",  expr_fact::real,        expr_fact::real        },
+              { "atan",  expr_fact::real,        expr_fact::real        },
+              { "asinh", expr_fact::real,        expr_fact::real        },
+              { "cbrt",  expr_fact::real,        expr_fact::real        },
+              { "sign",  expr_fact::real,        expr_fact::real        },
+              { "conj",  expr_fact::real,        expr_fact::real        },
+              { "real",  expr_fact::real,        expr_fact::real        },
+              { "imag",  expr_fact::real,        expr_fact::real        },
+              { "arg",   expr_fact::real,        expr_fact::real        },
+              { "floor", expr_fact::real,        expr_fact::integer     },
+              { "ceil",  expr_fact::real,        expr_fact::integer     },
+              { "round", expr_fact::real,        expr_fact::integer     },
+              { "trunc", expr_fact::real,        expr_fact::integer     },
+              { "abs",   expr_fact::real,        expr_fact::nonnegative },
+              { "abs",   expr_fact::positive,    expr_fact::positive    },
+              { "abs",   expr_fact::integer,     expr_fact::integer     },
+              { "sqrt",  expr_fact::nonnegative, expr_fact::nonnegative },
+              { "sqrt",  expr_fact::positive,    expr_fact::positive    },
+              { "log",   expr_fact::positive,    expr_fact::real        },
+              { "log2",  expr_fact::positive,    expr_fact::real        },
+              { "log10", expr_fact::positive,    expr_fact::real        } };
+        // those that keep an argument's sign, and those of two arguments
+        static const char* const signs[] =
+            { "cbrt", "sinh", "tanh", "asinh", "atan", "expm1", "log1p",
+              "sign" };
+        static const char* const twos[] =
+            { "atan2", "hypot", "fmod", "remainder", "max", "min" };
+
+        const std::vector<expr_term>& operands = expr_operands_of(_term);
+        const std::string             name     = expr_op_of(_term).function;
+        expr_facts                    known;
+        expr_facts                    argument;
+
+        if (operands.empty())
+        {
+            return known;
+        }
+
+        argument = expr_known(operands[0], _declared);
+
+        for (std::size_t i = 0; ( (operands.size() == 1) &&
+                                  (i < sizeof(ones) / sizeof(ones[0])) ); ++i)
+        {
+            if ( (name == ones[i].name) &&
+                 (argument.knows(ones[i].argument)) )
+            {
+                known.add(expr_facts(ones[i].call));
+            }
+        }
+
+        for (std::size_t i = 0;
+             ( (argument.nonnegative) && (operands.size() == 1) &&
+               (i < sizeof(signs) / sizeof(signs[0])) ); ++i)
+        {
+            if (name == signs[i])
+            {
+                known = expr_facts( (argument.positive)
+                                        ? expr_fact::positive
+                                        : expr_fact::nonnegative );
+            }
+        }
+
+        known.is_near(expr_near_of(name, argument.number));
+
+        for (std::size_t i = 0; ( (operands.size() == 2) &&
+                                  (i < sizeof(twos) / sizeof(twos[0])) ); ++i)
+        {
+            if ( (name == twos[i])  &&
+                 (argument.real)    &&
+                 (expr_known(operands[1], _declared).real) )
+            {
+                known = expr_facts(expr_fact::real);
+            }
+        }
+
+        return known;
+    }
+
+    inline expr_facts
+    expr_known_bound(
+        const expr_term&         _term,
+        const expr_declarations& _declared
+    )
+    {
+        const expr_result<expr_bound> bound = expr_bound_of(_term);
+        expr_facts                    known;
+
+        if (bound.is_err())
+        {
+            return known;
+        }
+
+        const expr_facts body = expr_known(
+            bound.value().body,
+            expr_declared_inside(bound.value(),
+                                 _declared));
+
+        // by call
+        switch (bound.value().binding)
+        {
+            case expr_binding::product:
+                known = body;
+                break;
+            case expr_binding::sum:
+                known          = body;
+                known.positive = false;  // a sum of no term is 0
+                break;
+            case expr_binding::series:
+            case expr_binding::limit:
+            case expr_binding::integral:
+                known.real = body.real;
+                break;
+            case expr_binding::taylor:
+            case expr_binding::none:
+            default:
+                break;
+        }
+
+        // the body's number is one term's alone
+        known.number = expr_near();
+
+        return known;
+    }
+
+    inline expr_facts
+    expr_known(
+        const expr_term&         _term,
+        const expr_declarations& _declared
+    )
+    {
+        if (!expr_is_application(_term))
+        {
+            return expr_known_leaf(_term,
+                                   _declared);
+        }
+
+        const expr_op                 op       = expr_op_of(_term);
+        const std::vector<expr_term>& operands = expr_operands_of(_term);
+
+        if (op.kind == expr_op_kind::call)
+        {
+            return ( (expr_binding_of(op) != expr_binding::none)
+                         ? expr_known_bound(_term, _declared)
+                         : expr_known_call(_term, _declared) );
+        }
+
+        if (operands.empty())
+        {
+            return expr_facts();
+        }
+
+        expr_facts all    = expr_known(operands[0], _declared);
+        expr_near  number = all.number;
+        bool       above  = all.positive;
+
+        if ( (op.kind == expr_op_kind::pow) && (operands.size() == 2) )
+        {
+            return expr_known_power(all,
+                                    operands[1],
+                                    _declared);
+        }
+
+        // what every operand is, one that divides above 0 wherever it is not
+        // below it; whether one is above 0; and a number near them together
+        for (std::size_t i = 1; ( (all.real) && (i < operands.size()) ); ++i)
+        {
+            expr_facts next = expr_known(operands[i], _declared);
+
+            next.positive = ( (next.positive) ||
+                              ( (op.kind == expr_op_kind::div) &&
+                                (next.nonnegative) ) );
+            number        = expr_near_of(op.kind, number, next.number);
+            above         = ( (above) || (next.positive) );
+            all.keep(next);
+        }
+
+        number = ( (op.kind == expr_op_kind::neg) ? number.opposite()
+                                                  : number );
+
+        // by the operator
+        switch (op.kind)
+        {
+            case expr_op_kind::add:
+                all.positive = ( (all.nonnegative) && (above) );
+                break;
+            case expr_op_kind::mul:
+            case expr_op_kind::pos:
+                break;
+            case expr_op_kind::div:
+                all.integer = false;
+                break;
+            case expr_op_kind::sub:
+            case expr_op_kind::neg:
+                all.nonnegative = false;
+                all.positive    = false;
+                break;
+            case expr_op_kind::mod:
+                all = ( (all.real) ? expr_facts(expr_fact::real)
+                                   : expr_facts() );
+                break;
+            default:
+                all = expr_facts();
+                break;
+        }
+
+        return all.is_near(number);
     }
 
 NS_END  // internal
@@ -734,226 +1255,47 @@ expr_known_real(
     const expr_declarations& _declared
 )
 {
-    // a leaf: a real number, pi or e, or a variable declared real
-    if (!expr_is_application(_term))
-    {
-        return ( (internal::expr_real_leaf(_term)) ||
-                 ( (expr_is_variable(_term)) &&
-                   (expr_domain_of(_declared,
-                                   expr_atom_of(_term).text).is_real()) ) );
-    }
-
-    const expr_op_kind            kind     = expr_op_of(_term).kind;
-    const std::vector<expr_term>& operands = expr_operands_of(_term);
-    bool                          real     = true;
-
-    // the arithmetic of real terms
-    if ( (kind == expr_op_kind::add)  ||
-         (kind == expr_op_kind::sub)  ||
-         (kind == expr_op_kind::mul)  ||
-         (kind == expr_op_kind::div)  ||
-         (kind == expr_op_kind::mod)  ||
-         (kind == expr_op_kind::neg)  ||
-         (kind == expr_op_kind::pos) )
-    {
-        for (std::size_t i = 0; i < operands.size(); ++i)
-        {
-            real = ( (real) &&
-                     (expr_known_real(operands[i],
-                                      _declared)) );
-        }
-
-        return ( (real) && (!operands.empty()) );
-    }
-
-    // a power: real to an integer, or positive to a real
-    if ( (kind == expr_op_kind::pow) &&
-         (operands.size() == 2) )
-    {
-        return ( ( (expr_known_real(operands[0], _declared))  &&
-                   (expr_known_integer(operands[1], _declared)) ) ||
-                 ( (expr_known_positive(operands[0], _declared))  &&
-                   (expr_known_real(operands[1], _declared)) ) );
-    }
-
-    // a function real on the reals, of a real argument
-    if (internal::expr_call_of_one(_term,
-                                   { "exp", "exp2", "expm1", "sin", "cos",
-                                     "tan", "sinh", "cosh", "tanh", "atan",
-                                     "asinh", "cbrt", "floor", "ceil",
-                                     "round", "trunc", "sign", "abs",
-                                     "conj", "real", "imag", "arg" }))
-    {
-        return expr_known_real(operands[0],
-                               _declared);
-    }
-
-    if (internal::expr_call_of_two(_term,
-                                   { "atan2", "hypot", "fmod", "remainder",
-                                     "max", "min" }))
-    {
-        return ( (expr_known_real(operands[0], _declared)) &&
-                 (expr_known_real(operands[1], _declared)) );
-    }
-
-    // a function real on the positive numbers, of a positive argument
-    if (internal::expr_call_of_one(_term,
-                                   { "sqrt", "log", "log2", "log10" }))
-    {
-        return expr_known_positive(operands[0],
-                                   _declared);
-    }
-
-    // a sum, a product, a series, a limit or an integral of real values
-    return internal::expr_known_bound(_term, _declared, true, true, true,
-                                      &expr_known_real);
+    return internal::expr_known(_term,
+                                _declared).real;
 }
 
 // 3.2.2
-// expr_known_positive
+// expr_known_nonnegative
 //   function: 2.1.2's, defined.
+D_NODISCARD D_MATH_EXPR_FN bool
+expr_known_nonnegative(
+    const expr_term&         _term,
+    const expr_declarations& _declared
+)
+{
+    return internal::expr_known(_term,
+                                _declared).nonnegative;
+}
+
+// 3.2.3
+// expr_known_positive
+//   function: 2.1.3's, defined.
 D_NODISCARD D_MATH_EXPR_FN bool
 expr_known_positive(
     const expr_term&         _term,
     const expr_declarations& _declared
 )
 {
-    // a leaf: a real number above 0, pi or e, or a variable declared
-    // positive
-    if (!expr_is_application(_term))
-    {
-        if (expr_is_number(_term))
-        {
-            return ( (internal::expr_real_leaf(_term)) &&
-                     (expr_atom_of(_term).number.compare(value(0)) ==
-                          D_MATH_VALUE_GREATER) );
-        }
-
-        return ( ( (expr_is_constant(_term)) &&
-                   (internal::expr_real_leaf(_term)) ) ||
-                 ( (expr_is_variable(_term)) &&
-                   (expr_domain_of(_declared,
-                                   expr_atom_of(_term).text).domain ==
-                        expr_domain::positive) ) );
-    }
-
-    const expr_op_kind            kind     = expr_op_of(_term).kind;
-    const std::vector<expr_term>& operands = expr_operands_of(_term);
-    bool                          positive = true;
-
-    // the sums, products and quotients of positive terms
-    if ( (kind == expr_op_kind::add)  ||
-         (kind == expr_op_kind::mul)  ||
-         (kind == expr_op_kind::div)  ||
-         (kind == expr_op_kind::pos) )
-    {
-        for (std::size_t i = 0; i < operands.size(); ++i)
-        {
-            positive = ( (positive) &&
-                         (expr_known_positive(operands[i],
-                                              _declared)) );
-        }
-
-        return ( (positive) && (!operands.empty()) );
-    }
-
-    // a power: positive to a real
-    if ( (kind == expr_op_kind::pow) &&
-         (operands.size() == 2) )
-    {
-        return ( (expr_known_positive(operands[0], _declared)) &&
-                 (expr_known_real(operands[1], _declared)) );
-    }
-
-    // a function positive on the reals, of a real argument
-    if (internal::expr_call_of_one(_term,
-                                   { "exp", "exp2", "cosh" }))
-    {
-        return expr_known_real(operands[0],
-                               _declared);
-    }
-
-    // a function positive on the positive numbers, of a positive argument
-    if (internal::expr_call_of_one(_term,
-                                   { "sqrt", "abs" }))
-    {
-        return expr_known_positive(operands[0],
-                                   _declared);
-    }
-
-    // a product of positive factors, of none too; a sum of no term is 0,
-    // and a limit of positive values may be
-    return internal::expr_known_bound(_term, _declared, true, false, false,
-                                      &expr_known_positive);
+    return internal::expr_known(_term,
+                                _declared).positive;
 }
 
-// 3.2.3
+// 3.2.4
 // expr_known_integer
-//   function: 2.1.3's, defined.
+//   function: 2.1.4's, defined.
 D_NODISCARD D_MATH_EXPR_FN bool
 expr_known_integer(
     const expr_term&         _term,
     const expr_declarations& _declared
 )
 {
-    // a leaf: an exact integer, or a variable declared an integer
-    if (!expr_is_application(_term))
-    {
-        return ( (internal::expr_exact_whole(_term)) ||
-                 ( (expr_is_variable(_term)) &&
-                   (expr_domain_of(_declared,
-                                   expr_atom_of(_term).text).domain ==
-                        expr_domain::integer) ) );
-    }
-
-    const expr_op_kind            kind     = expr_op_of(_term).kind;
-    const std::vector<expr_term>& operands = expr_operands_of(_term);
-    bool                          integer  = true;
-
-    // the sums, differences and products of integers
-    if ( (kind == expr_op_kind::add)  ||
-         (kind == expr_op_kind::sub)  ||
-         (kind == expr_op_kind::mul)  ||
-         (kind == expr_op_kind::neg)  ||
-         (kind == expr_op_kind::pos) )
-    {
-        for (std::size_t i = 0; i < operands.size(); ++i)
-        {
-            integer = ( (integer) &&
-                        (expr_known_integer(operands[i],
-                                            _declared)) );
-        }
-
-        return ( (integer) && (!operands.empty()) );
-    }
-
-    // a power: an integer to an exact integer of 0 or more
-    if ( (kind == expr_op_kind::pow) &&
-         (operands.size() == 2) )
-    {
-        return ( (expr_known_integer(operands[0], _declared)) &&
-                 (internal::expr_whole_at_least(operands[1], 0)) );
-    }
-
-    // a rounding of a real argument
-    if (internal::expr_call_of_one(_term,
-                                   { "floor", "ceil", "round", "trunc" }))
-    {
-        return expr_known_real(operands[0],
-                               _declared);
-    }
-
-    // the absolute value of an integer
-    if (internal::expr_call_of_one(_term,
-                                   { "abs" }))
-    {
-        return expr_known_integer(operands[0],
-                                  _declared);
-    }
-
-    // a sum or a product of integers
-    return internal::expr_known_bound(_term, _declared, true, true, false,
-                                      &expr_known_integer);
+    return internal::expr_known(_term,
+                                _declared).integer;
 }
 
 NS_END  // math

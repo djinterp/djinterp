@@ -11,7 +11,7 @@
 * path:      /src/djinterp/modules/math/c/settings.c
 * link(s):   /docs/djinterp/c/option/knob_and_option.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/math/c/settings.h"  // corresponding header
 // std
@@ -138,6 +138,15 @@ static const struct dj_option_env_name dj_internal_math_quadratures[] =
     { "double_exponential", D_CFG_MATH_EXPR_QUADRATURE_DOUBLE_EXPONENTIAL },
     { "oscillating",        D_CFG_MATH_EXPR_QUADRATURE_OSCILLATING },
     { "automatic",          D_CFG_MATH_EXPR_QUADRATURE_AUTOMATIC }
+};
+
+// dj_internal_math_logarithms
+//   table: how a logarithm an antiderivative makes is written.
+static const struct dj_option_env_name dj_internal_math_logarithms[] =
+{
+    { "declared",  D_CFG_MATH_EXPR_LOGARITHM_DECLARED },
+    { "plain",     D_CFG_MATH_EXPR_LOGARITHM_PLAIN },
+    { "magnitude", D_CFG_MATH_EXPR_LOGARITHM_MAGNITUDE }
 };
 
 // dj_internal_math_types
@@ -274,6 +283,11 @@ d_internal_math_setting_quadrature(void)
     options.precision    =
         d_internal_math_setting_choice(
             d_math_setting_expr_quadrature_precision);
+    options.exact        =
+        d_internal_math_setting_bool(d_math_setting_expr_quadrature_exact);
+    options.exact_steps  =
+        d_internal_math_setting_count(
+            d_math_setting_expr_quadrature_exact_steps);
 
     return options;
 }
@@ -409,6 +423,30 @@ d_math_settings_eval_type(void)
 {
     return (enum dj_math_expr_type)
         d_internal_math_setting_choice(d_math_setting_eval_type);
+}
+
+/*
+d_math_settings_antiderivative
+  Each member its row's.
+*/
+struct dj_math_expr_antiderivative_options
+d_math_settings_antiderivative(void)
+{
+    // each member set below
+    struct dj_math_expr_antiderivative_options options;
+
+    options.logarithm =
+        d_internal_math_setting_choice(
+            d_math_setting_expr_antiderivative_logarithm);
+    options.generic   =
+        d_internal_math_setting_bool(
+            d_math_setting_expr_antiderivative_generic);
+    options.proved    =
+        d_internal_math_setting_bool(d_math_setting_expr_antiderivative_proved);
+    options.steps     =
+        d_internal_math_setting_count(d_math_setting_expr_antiderivative_steps);
+
+    return options;
 }
 
 

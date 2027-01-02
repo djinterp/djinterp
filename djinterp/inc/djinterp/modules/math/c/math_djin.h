@@ -8,6 +8,8 @@
 *     math eval TERM [NAME=VALUE]...    its value, exact while it can be
 *     math simplify TERM                a simpler term of the same value
 *     math diff TERM [VARIABLE]         its derivative, simplified
+*     math integrate TERM [VARIABLE]    an antiderivative; or with --from A
+*                                       --to B its integral between them
 *     math parse TERM                   the term as the language writes it
 * A sum, a product, a series, a limit, a Taylor polynomial and an integral are
 * calls of the term itself: `math eval "limit(sin(x) / x, x, 0)"` is 1, and
@@ -37,8 +39,10 @@
 * does. `eval` takes -t TYPE, in place of math.eval_type: value, float, double
 * or long_double; and each NAME=VALUE gives a variable the value of a term,
 * which may name the variables before it. `diff` takes -n N, how many times,
-* and -v NAME, the variable, where the term is not an operand; with neither it
-* is the term's only one. A term that begins with - is written in a block, or in
+* and it and `integrate` -v NAME, the variable, where the term is not an
+* operand; with neither it is the term's only one. `integrate` takes -a TERM and
+* -b TERM, or --from and --to, its bounds: --from=-inf, with an =, where one
+* begins with -. A term that begins with - is written in a block, or in
 * brackets, (-x ^ 2), so that it is not read as an option; and an equation, x =
 * 2, with a space or in brackets, so that it is not read as x's value.
 *
@@ -53,7 +57,7 @@
 * path:      /inc/djinterp/modules/math/c/math_djin.h
 * link(s):   /docs/djinterp/modules/interp/cpp/DESIGN.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 
 /*

@@ -13,8 +13,9 @@
 * file's `math.eval_type = double` has every value computed in double.
 *   THE LANGUAGE DOES NOT READ THEM. expr.h's calls take their options, and
 * those of C++ theirs: a program reads the settings in force into them with
-* d_math_settings_syntax and d_math_settings_context, once, before it computes.
-* The djin's commands do.
+* d_math_settings_syntax, d_math_settings_context and
+* d_math_settings_antiderivative, once, before it computes. The djin's commands
+* do.
 *   A number the row takes and the language does not, as a tolerance of 2, is
 * refused where it is used, by the call it is given to.
 *
@@ -44,7 +45,7 @@
 * path:      /inc/djinterp/modules/math/c/settings.h
 * link(s):   /docs/djinterp/c/option/knob_and_option.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 
 /*
@@ -61,6 +62,7 @@ TABLE OF CONTENTS
     2.  d_math_settings_syntax
     3.  d_math_settings_context
     4.  d_math_settings_eval_type
+    5.  d_math_settings_antiderivative
 */
 
 #ifndef DJINTERP_C_MATH_SETTINGS_H
@@ -294,6 +296,40 @@ D_EXTERN_C_BEGIN
                                D_CFG_MATH_EXPR_QUADRATURE_SCALE,               \
                                "what an integral's tolerance is relative "     \
                                "to"))                                          \
+    X(m, expr_quadrature_exact,                                                \
+      D_OPTION_ENV_BOOL_KNOB("expr_quadrature_exact",                          \
+                             D_CFG_MATH_EXPR_QUADRATURE_EXACT,                 \
+                             "an integral that is rational is exact"))         \
+    X(m, expr_quadrature_exact_steps,                                          \
+      D_OPTION_ENV_INT_RANGE_KNOB("expr_quadrature_exact_steps",               \
+                                  D_CFG_MATH_EXPR_QUADRATURE_EXACT_STEPS,      \
+                                  0,                                           \
+                                  D_INTERNAL_MATH_SETTING_MOST,                \
+                                  "the most steps an exact integral is "       \
+                                  "sought in; 0 for no limit"))                \
+    X(m, expr_antiderivative_logarithm,                                        \
+      D_OPTION_ENV_CHOICE_KNOB("expr_antiderivative_logarithm",                \
+                               dj_internal_math_logarithms,                    \
+                               D_CFG_MATH_EXPR_ANTIDERIVATIVE_LOGARITHM,       \
+                               "how an antiderivative's logarithm is "         \
+                               "written"))                                     \
+    X(m, expr_antiderivative_generic,                                          \
+      D_OPTION_ENV_BOOL_KNOB("expr_antiderivative_generic",                    \
+                             D_CFG_MATH_EXPR_ANTIDERIVATIVE_GENERIC,           \
+                             "an antiderivative takes what is not known for "  \
+                             "a number that is not 0"))                        \
+    X(m, expr_antiderivative_proved,                                           \
+      D_OPTION_ENV_BOOL_KNOB("expr_antiderivative_proved",                     \
+                             D_CFG_MATH_EXPR_ANTIDERIVATIVE_PROVED,            \
+                             "an antiderivative is checked before it is "      \
+                             "given"))                                         \
+    X(m, expr_antiderivative_steps,                                            \
+      D_OPTION_ENV_INT_RANGE_KNOB("expr_antiderivative_steps",                 \
+                                  D_CFG_MATH_EXPR_ANTIDERIVATIVE_STEPS,        \
+                                  0,                                           \
+                                  D_INTERNAL_MATH_SETTING_MOST,                \
+                                  "the most steps an antiderivative is "       \
+                                  "sought in; 0 for no limit"))                \
     X(m, eval_type,                                                            \
       D_OPTION_ENV_CHOICE("eval_type",                                         \
                           dj_internal_math_types,                              \
@@ -366,6 +402,16 @@ d_math_settings_context(void);
 D_NODISCARD
 enum dj_math_expr_type
 d_math_settings_eval_type(void);
+
+// 2.5
+/**
+ * @brief The options of an antiderivative the settings in force give.
+ *
+ * @return the options.
+ */
+D_NODISCARD
+struct dj_math_expr_antiderivative_options
+d_math_settings_antiderivative(void);
 
 D_EXTERN_C_END
 

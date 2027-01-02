@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/math/cpp/expr/t_expr_face_rewrites.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_CPP_MATH_EXPR_T_EXPR_FACE_REWRITES_HPP
@@ -514,8 +514,8 @@ namespace
     }
 
     // d_tests_simplify_products
-    //   a product's exact numbers multiplied into one coefficient, first;
-    // 1 * x, x / 1 and 0 * x.
+    //   a product's exact numbers multiplied into one coefficient, first; 1 *
+    // x, x / 1 and 0 * x; and a quotient written as one.
     void
     d_tests_simplify_products()
     {
@@ -545,6 +545,32 @@ namespace
                         "a product as it was where the collected one is no "
                         "smaller, or its coefficient passes the family's "
                         "integers");
+        D_TESTS_EXPECT( (d_tests_simplifies("1 / (4 * a * b)",
+                                            "1 / (4 * a * b)"))    &&
+                        (d_tests_simplifies("2 * x / (4 * a)",
+                                            "x / (2 * a)"))        &&
+                        (d_tests_simplifies("1 / (4 * a) / b",
+                                            "1 / (4 * a * b)"))    &&
+                        (d_tests_simplifies("a * b / (a ^ 2 * (x + 1))",
+                                            "b / (a * (x + 1))"))  &&
+                        (d_tests_simplifies("2 * (-x * y / (8 * a))",
+                                            "-x * y / (4 * a)"))   &&
+                        (d_tests_simplifies("3 / (-6 * x)",
+                                            "(-1) / (2 * x)")),
+                        "a quotient with a number beneath, or of one bar, as "
+                        "one: its number reduced, the denominator beneath, a "
+                        "minus before the first factor above");
+        D_TESTS_EXPECT( (d_tests_simplifies("x / a / b", "x / a / b"))  &&
+                        (d_tests_simplifies("(1/2) / sqrt(x)",
+                                            "(1/2) / sqrt(x)"))         &&
+                        (d_tests_simplifies("x / (a * 2)",
+                                            "x / (a * 2)"))             &&
+                        (d_tests_simplifies("x + x + (1/2) / y",
+                                            "2 * x + (1/2) / y"))       &&
+                        (d_tests_simplifies("x + x + 1 / (2 * y)",
+                                            "2 * x + 1 / (2 * y)")),
+                        "quotients one after another, and a number before "
+                        "one, as they are written");
         D_TESTS_EXPECT( (d_tests_simplifies("2 * x ^ (2 - 1) * 1",
                                             "2 * x")) &&
                         (d_tests_simplifies("2 * (x + x)", "4 * x")),
@@ -724,6 +750,29 @@ namespace
                                         _declared) == _integer) );
     }
 
+    // d_tests_known_sign
+    //   whether _text parses, and is known real, not below 0 as _nonnegative
+    // says and above 0 as _positive says, by _declared.
+    bool
+    d_tests_known_sign(
+        const char*                 _text,
+        const m::expr_declarations& _declared,
+        bool                        _nonnegative,
+        bool                        _positive
+    )
+    {
+        const m::expr_result<m::expr_term> term = m::expr_parse(_text);
+
+        return ( (term.is_ok())                   &&
+                 (m::expr_known_real(term.value(),
+                                     _declared))  &&
+                 (m::expr_known_nonnegative(term.value(),
+                                            _declared) ==
+                      _nonnegative)               &&
+                 (m::expr_known_positive(term.value(),
+                                         _declared) == _positive) );
+    }
+
     // d_tests_declared
     //   the declarations of the tests below: x real, p positive, n an
     // integer, z complex, q a quaternion, A and B square matrices, V a
@@ -790,6 +839,157 @@ namespace
                              m::expr_domain::complex),
                         "a variable not declared a complex number; real, "
                         "positive and integer variables real");
+
+        return;
+    }
+
+    // d_tests_known_signs
+    //   what a real term is known to be beside 0: below it perhaps, not below
+    // it, or above it, as domain.hpp's banner lists.
+    void
+    d_tests_known_signs()
+    {
+        const m::expr_declarations d = d_tests_declared();
+
+        D_TESTS_EXPECT( (d_tests_known_sign("0", d, true, false))      &&
+                        (d_tests_known_sign("p", d, true, true))       &&
+                        (d_tests_known_sign("x", d, false, false))     &&
+                        (d_tests_known_sign("-1", d, false, false))    &&
+                        (d_tests_known_sign("abs(x)", d, true,
+                                            false))                    &&
+                        (d_tests_known_sign("x ^ 2", d, true, false))  &&
+                        (d_tests_known_sign("n ^ 4", d, true, false))  &&
+                        (d_tests_known_sign("x ^ 0", d, true, false))  &&
+                        (d_tests_known_sign("x ^ 3", d, false,
+                                            false))                    &&
+                        (d_tests_known_sign("x ^ (-2)", d, true, true)),
+                        "not below 0: 0, a modulus, an even power of a real "
+                        "term, and what is above it");
+        D_TESTS_EXPECT( (d_tests_known_sign("x ^ 2 + abs(n)", d, true,
+                                            false))                       &&
+                        (d_tests_known_sign("x ^ 2 * p + n ^ 2", d,
+                                            true, false))                 &&
+                        (d_tests_known_sign("x ^ 2 + 1", d, true, true))  &&
+                        (d_tests_known_sign("abs(x) + n ^ 2 + p", d,
+                                            true, true))                  &&
+                        (d_tests_known_sign("x ^ 2 + x", d, false,
+                                            false))                       &&
+                        (d_tests_known_sign("x ^ 2 - 1", d, false,
+                                            false))                       &&
+                        (d_tests_known_sign("-(x ^ 2)", d, false,
+                                            false))                       &&
+                        (d_tests_known_sign("x ^ 2 / p", d, true,
+                                            false))                       &&
+                        (d_tests_known_sign("p / x ^ 2", d, true, true))  &&
+                        (d_tests_known_sign("n ^ 2 / x ^ 2", d, true,
+                                            false))                       &&
+                        (d_tests_known_sign("p / x", d, false, false))    &&
+                        (d_tests_known_sign("1 / (x ^ 2 + 1)", d, true,
+                                            true)),
+                        "sums and products of them, a sum above 0 with one "
+                        "that is, and what is over one, where it is a number");
+        D_TESTS_EXPECT( (d_tests_known_sign("sqrt(x ^ 2)", d, true,
+                                            false))                         &&
+                        (d_tests_known_sign("sqrt(0)", d, true, false))     &&
+                        (d_tests_known_sign("sqrt(x ^ 2 + 1)", d, true,
+                                            true))                          &&
+                        (d_tests_known_sign("log(x ^ 2 + 1)", d, false,
+                                            false))                         &&
+                        (d_tests_known_sign("abs(x) ^ (1/2)", d, true,
+                                            false))                         &&
+                        (d_tests_known_sign("abs(x) ^ p", d, true,
+                                            false))                         &&
+                        (d_tests_known_sign("abs(x) ^ 3", d, true,
+                                            false))                         &&
+                        (d_tests_known_sign("(x ^ 2 + 1) ^ x", d, true,
+                                            true))                          &&
+                        (d_tests_known_sign("abs(x) ^ x", d, true, false))  &&
+                        (d_tests_known("x ^ x", d, false, false,
+                                       false))                              &&
+                        (d_tests_known("log(x ^ 2)", d, false, false,
+                                       false))                              &&
+                        (d_tests_known("z ^ 2 + 1", d, false, false,
+                                       false))                              &&
+                        (d_tests_known("n ^ 2 + 1", d, true, true,
+                                       true)),
+                        "a root real of what is not below 0, a logarithm of "
+                        "what is above it, and their powers");
+        D_TESTS_EXPECT( (d_tests_known_sign("cbrt(p)", d, true, true))  &&
+                        (d_tests_known_sign("tanh(x ^ 2)", d, true,
+                                            false))                     &&
+                        (d_tests_known_sign("sign(expm1(p))", d, true,
+                                            true))                      &&
+                        (d_tests_known_sign("log1p(abs(x))", d, true,
+                                            false))                     &&
+                        (d_tests_known_sign("log(atan(p))", d, false,
+                                            false))                     &&
+                        (d_tests_known_sign("cbrt(x)", d, false,
+                                            false))                     &&
+                        (d_tests_known("log1p(x)", d, false, false,
+                                       false))                          &&
+                        (d_tests_known_sign("sin(p)", d, false, false)),
+                        "a function that keeps its argument's sign, and one "
+                        "that does not");
+        D_TESTS_EXPECT( (d_tests_known_sign("sum(x ^ 2, k, 1, n)", d,
+                                            true, false))   &&
+                        (d_tests_known_sign("sum(k ^ 2, k, 1, n) + 1", d,
+                                            true, true))    &&
+                        (d_tests_known_sign("product(abs(x), k, 1, n)", d,
+                                            true, false))   &&
+                        (d_tests_known_sign("integral(y ^ 2, y, 1, 0)", d,
+                                            false, false))  &&
+                        (d_tests_known_sign("limit(y ^ 2, y, x)", d,
+                                            false, false))  &&
+                        (d_tests_known_sign("sum(-2, k, 1, 3) + 3", d,
+                                            false, false))  &&
+                        (d_tests_known_sign("product(-2, k, 1, 3) + 3", d,
+                                            false, false)),
+                        "a sum's and a product's by the body's, a sum's of "
+                        "no term 0, and not by the body's number; an "
+                        "integral's and a limit's not");
+        D_TESTS_EXPECT( (d_tests_known_sign("sqrt(2) - 1", d, true, true))  &&
+                        (d_tests_known_sign("1 - sqrt(2)", d, false,
+                                            false))                         &&
+                        (d_tests_known_sign("(1 - sqrt(2)) * (2 - sqrt(5))",
+                                            d, true, true))                 &&
+                        (d_tests_known_sign("(1 - sqrt(2)) ^ 3 + 1", d,
+                                            true, true))                    &&
+                        (d_tests_known_sign("(1 - sqrt(2)) ^ 3", d, false,
+                                            false))                         &&
+                        (d_tests_known_sign("sqrt(9 - 4 * sqrt(2))", d,
+                                            true, true))                    &&
+                        (d_tests_known_sign("pi / log(2) - cbrt(91)", d,
+                                            true, true))                    &&
+                        (d_tests_known_sign("exp(abs(1 - e)) - 3 ^ (3/2)",
+                                            d, true, true))                 &&
+                        (d_tests_known_sign("sqrt(8) - 2 * sqrt(2)", d,
+                                            false, false))                  &&
+                        (d_tests_known_sign("x + sqrt(2) - 1", d, false,
+                                            false))                         &&
+                        (d_tests_known_sign("sin(1) - 1/2", d, false,
+                                            false))                         &&
+                        (d_tests_known("sqrt(1 - sqrt(2))", d, false, false,
+                                       false)),
+                        "a term of numbers alone by its value, where that "
+                        "tells it from 0; a function past the banner's not");
+        D_TESTS_EXPECT( (d_tests_simplifies_declared("abs(x ^ 2)", d,
+                                                     "x ^ 2"))          &&
+                        (d_tests_simplifies_declared("abs(x ^ 2 + 1)", d,
+                                                     "x ^ 2 + 1"))      &&
+                        (d_tests_simplifies_declared("abs(abs(x))", d,
+                                                     "abs(x)"))         &&
+                        (d_tests_simplifies_declared("abs(abs(z))", d,
+                                                     "abs(abs(z))"))    &&
+                        (d_tests_simplifies_declared(
+                             "sqrt((x ^ 2 + 1) ^ 2)", d, "x ^ 2 + 1"))  &&
+                        (d_tests_simplifies_declared("sign(x ^ 2 + 1)",
+                                                     d, "1"))           &&
+                        (d_tests_simplifies_declared("sign(x ^ 2)", d,
+                                                     "sign(x ^ 2)"))    &&
+                        (d_tests_simplifies_declared("arg(x ^ 2)", d,
+                                                     "0")),
+                        "the modulus and the argument of what is not below "
+                        "0, and the sign of what is above it");
 
         return;
     }

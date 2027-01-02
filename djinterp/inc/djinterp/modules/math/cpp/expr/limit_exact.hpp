@@ -57,7 +57,7 @@
 * path:      /inc/djinterp/modules/math/cpp/expr/limit_exact.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 
 /*
@@ -323,9 +323,10 @@ NS_INTERNAL
             {
                 expr_form_product up(value(1));
                 expr_form_product down(value(1));
+                const expr_form   a = common(_a, true, up);
+                const expr_form   b = common(_b, true, down);
 
-                if (expr_form_order(common(_a, true, up),
-                                    common(_b, true, down)) == 0)
+                if (expr_form_order(a, b) == 0)
                 {
                     return times(of_product(up),
                                  power(of_product(down), value(-1)));
@@ -512,22 +513,11 @@ NS_INTERNAL
                 return lose();
             }
 
-            // 1, sqrt(3) and 1 / sqrt(3)
-            const expr_form known[3] = {
-                number(value(1)),
-                number_power(value(3), value::ratio(1, 2)),
-                number_power(value(3), value::ratio(-1, 2)) };
-            const dj_math_imax part[3] = { 4, 3, 6 };
+            expr_form known;
 
-            for (int i = 0; i < 3; ++i)
-            {
-                if (expr_form_order(_a, known[i]) == 0)
-                {
-                    return scaled(pi(), value::ratio(1, part[i]));
-                }
-            }
-
-            return function(expr_form_kind::atan, _a, 0);
+            return ( (inverse_known(_a, false, known))
+                         ? known
+                         : function(expr_form_kind::atan, _a, 0) );
         }
 
         // absolute, signum
@@ -647,14 +637,13 @@ NS_INTERNAL
                 return lose();
             }
 
-            const expr_form of = logarithm(_a, true);
+            const expr_form of   = logarithm(_a, true);
+            const expr_form root = power(times(scaled(pi(), value(2)), _a),
+                                         value::ratio(1, 2), true);
+            const expr_form less = function(expr_form_kind::stirling, _a, 0);
 
-            return times(
-                power(times(scaled(pi(), value(2)), _a),
-                      value::ratio(1, 2), true),
-                exponential(plus(minus(times(_a, of), _a),
-                                 function(expr_form_kind::stirling,
-                                          _a, 0))));
+            return times(root,
+                         exponential(plus(minus(times(_a, of), _a), less)));
         }
 
         // ---- near the limit --------------------------------------------
@@ -712,180 +701,7 @@ NS_INTERNAL
             return ( (m_short) || (lost()) );
         }
 
-        // ---- a function's kernel ---------------------------------------
-
-        // function
-        //   the kernel _kind of _a, _number its own number, to the first
-        // power; its value where _a has one.
-        expr_form
-        function(
-            expr_form_kind   _kind,
-            const expr_form& _a,
-            dj_math_imax     _number
-        )
-        {
-            expr_form_kernel made(_kind);
-
-            made.form   = _a;
-            made.number = _number;
-            made.varies = varies(_a);
-            made.open   = open(_a);
-            made.swings = ( (swings(_a)) ||
-                            (_kind == expr_form_kind::swinging) );
-            made.real   = real(_a);
-
-            if ( (!made.varies) && (!made.open) )
-            {
-                function_value(made);
-            }
-
-            return of_kernel(place(made), value(1));
-        }
-
-        // function_value
-        //   the value of the kernel _made, of its form's, and its slack: the
-        // argument's error times the function's slope, over its value.
-        void
-        function_value(
-            expr_form_kernel& _made
-        )
-        {
-            typedef expr_work<expr_form_number> work;
-
-            long double            size = 0.0L;
-            const expr_form_number x    = value_of(_made.form, size);
-
-            // by kind
-            switch (_made.kind)
-            {
-                case expr_form_kind::log:
-                    _made.value = expr_form_log(x);
-                    size        = size / work::size(x);
-                    break;
-                case expr_form_kind::atan:
-                    _made.value = expr_form_atan(x);
-                    break;
-                case expr_form_kind::sine:
-                case expr_form_kind::cosine:
-                    _made.value = expr_form_circular(
-                        x, _made.kind == expr_form_kind::cosine);
-                    break;
-                default:
-                    _made.value = x;
-                    break;
-            }
-
-            _made.slack    = 1.0L + (size / work::size(_made.value));
-            _made.positive = ( (_made.real) &&
-                               (_made.value > expr_form_value(value(0))) );
-
-            return;
-        }
-
-        // logarithm_kernel
-        //   the logarithm of _a, one kernel or a sum with no common factor.
-        expr_form
-        logarithm_kernel(
-            const expr_form& _a
-        )
-        {
-            return function(expr_form_kind::log, _a, 0);
-        }
-
-        // number_logarithm
-        //   the logarithm of the rational number _x above 0: its primes'.
-        expr_form
-        number_logarithm(
-            const value& _x
-        )
-        {
-            dj_rational x = { 1, 1 };
-            expr_form   sum;
-
-            static_cast<void>(_x.to(x));
-
-            for (int under = 0; under < 2; ++under)
-            {
-                std::vector<dj_math_imax> primes;
-                std::vector<dj_math_imax> times_of;
-
-                primes_of( (under == 1) ? x.den : x.num, primes, times_of);
-
-                for (std::size_t i = 0; i < primes.size(); ++i)
-                {
-                    sum = plus(sum,
-                               scaled(logarithm_kernel(
-                                          number(value(primes[i]))),
-                                      value( (under == 1) ? -times_of[i]
-                                                          : times_of[i] )));
-                }
-            }
-
-            return sum;
-        }
-
-        // circular_known
-        //   the sine or the cosine of _a where it is a multiple of pi over 6
-        // or over 4, written to _out.
-        bool
-        circular_known(
-            const expr_form& _a,
-            bool             _cosine,
-            expr_form&       _out
-        )
-        {
-            dj_rational q = { 0, 1 };
-
-            // a rational number times pi
-            if ( (_a.products.size() != 1)                      ||
-                 (_a.products[0].exponent)                      ||
-                 (_a.products[0].factors.size() != 1)           ||
-                 (_a.products[0].factors[0].power != value(1))  ||
-                 (kernel(_a.products[0].factors[0].kernel).kind !=
-                      expr_form_kind::pi)                       ||
-                 (!_a.products[0].coefficient.to(q))            ||
-                 (12 % q.den != 0)                              ||
-                 (q.den == 12) )
-            {
-                return false;
-            }
-
-            // in twelfths of pi, a sine's: cos(u) is sin(u + pi/2)
-            const dj_math_imax turn =
-                ( ((q.num % (2 * q.den)) * (12 / q.den)) +
-                  ( (_cosine) ? 6 : 0 ) ) % 24;
-            const bool         down = (turn > 12);
-            const dj_math_imax half = ( (down) ? turn - 12 : turn );
-            const dj_math_imax at   = ( (half > 6) ? 12 - half : half );
-            expr_form          size;
-
-            // 0, pi/6, pi/4, pi/3 and pi/2
-            switch (at)
-            {
-                case 0:
-                    break;
-                case 2:
-                    size = ratio(1, 2);
-                    break;
-                case 3:
-                    size = number_power(value(2), value::ratio(-1, 2));
-                    break;
-                case 4:
-                    size = scaled(number_power(value(3),
-                                               value::ratio(1, 2)),
-                                  value::ratio(1, 2));
-                    break;
-                case 6:
-                    size = number(value(1));
-                    break;
-                default:
-                    return false;
-            }
-
-            _out = ( (down) ? scaled(size, value(-1)) : size );
-
-            return true;
-        }
+        // ---- a logarithm's, and a circular function's ------------------
 
         // product_power
         //   the product _a to the power _q; where that is not whole it is
@@ -960,10 +776,7 @@ NS_INTERNAL
                 whole.real     = real(whole.form);
                 whole.positive = true;
 
-                if ( (!whole.varies) && (!whole.open) )
-                {
-                    function_value(whole);
-                }
+                function_value(whole);
 
                 made = times(made, of_kernel(place(whole), _q));
             }
@@ -1055,11 +868,12 @@ NS_INTERNAL
                 return expr_form();
             }
 
+            const expr_form taken = product_power(factors, _q, _whole);
+
             // a sum no more: its factors made it one product
             if (rest.products.size() < 2)
             {
-                return times(product_power(factors, _q, _whole),
-                             power(rest, _q, !_whole));
+                return times(taken, power(rest, _q, !_whole));
             }
 
             expr_form_kernel made(expr_form_kind::sum);
@@ -1071,15 +885,9 @@ NS_INTERNAL
             made.real     = real(rest);
             made.positive = ( (!_whole) || (plain_sign(rest) == 1) );
 
-            if ( (!made.varies) && (!made.open) )
-            {
-                function_value(made);
-            }
+            function_value(made);
 
-            const std::size_t at = place(made);
-
-            return times(product_power(factors, _q, _whole),
-                         of_kernel(at, _q));
+            return times(taken, of_kernel(place(made), _q));
         }
 
         // ---- signs -----------------------------------------------------
@@ -3340,8 +3148,9 @@ NS_INTERNAL
 
             if (_name == "tan")
             {
-                return m_solver.over(m_solver.circular(_a, false),
-                                     m_solver.circular(_a, true));
+                const expr_form sine = m_solver.circular(_a, false);
+
+                return m_solver.over(sine, m_solver.circular(_a, true));
             }
 
             if (_name == "atan")
@@ -3476,10 +3285,12 @@ NS_INTERNAL
 
             if (_name == "atanh")
             {
+                const expr_form above =
+                    m_solver.logarithm(m_solver.plus(one, _a));
+
                 return m_solver.scaled(
-                    m_solver.minus(
-                        m_solver.logarithm(m_solver.plus(one, _a)),
-                        m_solver.logarithm(m_solver.minus(one, _a))),
+                    m_solver.minus(above, m_solver.logarithm(
+                                              m_solver.minus(one, _a))),
                     half);
             }
 
@@ -3660,8 +3471,9 @@ NS_INTERNAL
                 return 2;
             }
 
-            const expr_form gap = m_solver.minus(read(_x[0]), read(_x[1]));
-            const int       way = ( (m_solver.lost()) ? 2
+            const expr_form left = read(_x[0]);
+            const expr_form gap  = m_solver.minus(left, read(_x[1]));
+            const int       way  = ( (m_solver.lost()) ? 2
                                                       : m_solver.sign(gap) );
 
             if (way == 2)

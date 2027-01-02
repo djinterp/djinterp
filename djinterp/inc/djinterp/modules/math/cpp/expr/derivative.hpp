@@ -8,14 +8,26 @@
 * hold the variable has derivative 0, and no rule is asked of it. A sum's is
 * the sum of its terms', and -t's -dt; a product's is the sum, for each
 * factor, of the product with that factor's derivative in its place, the
-* factors in their order, so that matrices and quaternions keep it; a
-* quotient a / b's is (da * b - a * db) / b ^ 2, or, where b holds a matrix
-* or a quaternion, da / b - a / b * db / b; a power a ^ b's is
+* factors in their order, so that matrices and quaternions keep it; a quotient
+* a / b's is the next paragraph's, or, where a or b holds a matrix or a
+* quaternion, (da * b - a * db) / b ^ 2 for a b of numbers and
+* da / b - a / b * db / b for any other; a power a ^ b's is
 * b * a ^ (b - 1) * da where b does not hold the variable, a ^ b * log(a) * db
 * where a does not (a ^ b * db of e ^ b), and a ^ b * (db * log(a) +
 * b * da / a) where both do. A literal's is the literal of its elements', a
-* literal's zeros in its shape, and a matrix's 0 times it; an
-* index's A[i]'s dA[i], the index not holding the variable; A''s (dA)'.
+* literal's zeros in its shape, and a matrix's 0 times it; an index's A[i]'s
+* dA[i], the index not holding the variable; A''s (dA)'.
+*   A QUOTIENT a / b's is da / b less a * df / (f * b) for each factor f of b:
+* a * n * dv / (v * b) of a power v ^ n or a root of v, a * dv / b of exp(v).
+* What is beneath so goes up by one power, where the rule of b ^ 2 squares it,
+* and each derivative after the first adds a term or two, where that rule's
+* makes the text several times as long: the sixth of 1 / (1 + x ^ 2) has 126
+* characters, and had 13,020. It is written as those quotients, or as one over
+* b by every v where the terms above it then come to one, or are a sum with no
+* sum among its factors, as (1 - log(x)) / x ^ 2 and
+* exp(x) / (1 + exp(x)) ^ 2; the shorter of the two. No product of two sums is
+* multiplied out for it, whose terms would cancel near a number where both
+* sums are small, and the digits of the value with them.
 *   A CALL's derivative is, by the chain rule, the sum of each argument's
 * derivative times its partial derivative, the partials the function
 * table's (partial.hpp). piecewise's is piecewise of its branches'
@@ -57,7 +69,8 @@
 *   STEPS. Step 25 (4a), its third part, filled every entry; until then each
 * answered expr_status::not_yet. Step 27 (4c), its second part, added the
 * calls that bind a variable, and its fourth the limits the rules know; S708's
-* chunk, 108, the integrals.
+* chunk, 108, the integrals. Step 28 (4d) wrote the quotient's rule by its
+* factors (S806).
 *
 * HOW TO USE
 * ----------
@@ -81,7 +94,7 @@
 * path:      /inc/djinterp/modules/math/cpp/expr/derivative.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 
 /*
@@ -108,8 +121,22 @@ TABLE OF CONTENTS
              expr_derivative_product
     2.  The operators
          1.  expr_differentiate
-         2.  expr_differentiate_quotient
-         3.  expr_differentiate_power
+         2.  expr_divides
+         3.  expr_quotient_parts
+             expr_quotient_over
+             expr_is_quotient
+         4.  expr_divisor
+             expr_divisor_of
+         5.  expr_is_sum
+             expr_sum_terms
+             expr_unsigned
+             expr_ordered_sum
+         6.  expr_spread
+         7.  expr_settled
+         8.  expr_shortest
+         9.  expr_differentiate_quotient
+         10. expr_differentiate_sum
+         11. expr_differentiate_power
     3.  The calls
          1.  expr_differentiate_extreme
          2.  expr_differentiate_algebra
@@ -290,6 +317,7 @@ NS_END  // djinterp
 #include "./limit_exact.hpp"      // expr_limit_term
 #include "./operator.hpp"         // expr_op_kind
 #include "./partial.hpp"          // expr_partial_rule
+#include "./render.hpp"           // expr_render
 #include "./simplify.hpp"         // expr_simplify, expr_holds_matrix
 #include "./substitute.hpp"       // expr_substitute
 
@@ -584,9 +612,772 @@ NS_INTERNAL
     );
 
     // 3.2.2
+    // expr_divides
+    //   function: whether _term divides, by itself or through sums, products,
+    // minus signs and powers.
+    inline bool
+    expr_divides(
+        const expr_term& _term
+    )
+    {
+        if (!expr_is_application(_term))
+        {
+            return false;
+        }
+
+        const expr_op_kind            kind     = expr_op_of(_term).kind;
+        const std::vector<expr_term>& operands = expr_operands_of(_term);
+
+        if (kind == expr_op_kind::div)
+        {
+            return true;
+        }
+
+        if ( (kind != expr_op_kind::add)  &&
+             (kind != expr_op_kind::sub)  &&
+             (kind != expr_op_kind::mul)  &&
+             (kind != expr_op_kind::neg)  &&
+             (kind != expr_op_kind::pow) )
+        {
+            return false;
+        }
+
+        for (std::size_t i = 0; i < operands.size(); ++i)
+        {
+            if (expr_divides(operands[i]))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    // 3.2.3
+    // expr_quotient_parts, expr_quotient_over, expr_is_quotient
+    //   functions: _term's factors, through products, quotients and minus
+    // signs, to _above, and those it divides by to _beneath, in their order;
+    // and _top over _beneath as one quotient, x / a over b as x / (b * a).
+    inline void
+    expr_quotient_parts(
+        const expr_term&        _term,
+        std::vector<expr_term>& _above,
+        std::vector<expr_term>& _beneath
+    )
+    {
+        const bool         applied = expr_is_application(_term);
+        const expr_op_kind kind    = ( (applied) ? expr_op_of(_term).kind
+                                                 : expr_op_kind::call );
+
+        switch (kind)
+        {
+            case expr_op_kind::mul:
+                for (std::size_t i = 0;
+                     i < expr_operands_of(_term).size();
+                     ++i)
+                {
+                    expr_quotient_parts(expr_operands_of(_term)[i],
+                                        _above,
+                                        _beneath);
+                }
+                return;
+            case expr_op_kind::div:
+                expr_quotient_parts(expr_operands_of(_term)[0],
+                                    _above,
+                                    _beneath);
+                expr_quotient_parts(expr_operands_of(_term)[1],
+                                    _beneath,
+                                    _above);
+                return;
+            case expr_op_kind::neg:
+                _above.push_back(expr_number(value(-1)));
+                expr_quotient_parts(expr_operands_of(_term)[0],
+                                    _above,
+                                    _beneath);
+                return;
+            default:
+                _above.push_back(_term);
+                return;
+        }
+    }
+
+    inline expr_term
+    expr_quotient_over(
+        const expr_term& _top,
+        const expr_term& _beneath
+    )
+    {
+        std::vector<expr_term> above;
+        std::vector<expr_term> beneath;
+
+        expr_quotient_parts(_beneath, beneath, above);
+        expr_quotient_parts(_top, above, beneath);
+
+        return expr_application(expr_op(expr_op_kind::div),
+                                expr_derivative_product(above),
+                                expr_derivative_product(beneath));
+    }
+
+    //   function, expr_is_quotient: whether _term is a quotient, or a product
+    // with one among its factors, that holds no matrix or quaternion.
+    inline bool
+    expr_is_quotient(
+        const expr_term&         _term,
+        const expr_declarations& _declared
+    )
+    {
+        std::vector<expr_term> above;
+        std::vector<expr_term> beneath;
+
+        if ( (!expr_is_application(_term))  ||
+             ( (expr_op_of(_term).kind != expr_op_kind::div) &&
+               (expr_op_of(_term).kind != expr_op_kind::mul) ) )
+        {
+            return false;
+        }
+
+        expr_quotient_parts(_term, above, beneath);
+
+        return ( (!beneath.empty())                      &&
+                 (!expr_holds_matrix(_term, _declared))  &&
+                 (!expr_holds_quaternion(_term, _declared)) );
+    }
+
+    // 3.2.4
+    // expr_divisor, expr_divisor_of
+    //   struct: a factor f beneath a quotient, by what its derivative is of
+    // it: f * n * v' / v of a power v ^ n, n without the variable, a square
+    // root's n the half and a cubic one's the third; f * n * v' of exp(v) ^ n;
+    // and of any other f, v is f and n 1.
+    struct expr_divisor
+    {
+        expr_term base;         // v
+        expr_term slope;        // v'
+        expr_term power;        // n
+        bool      exponential;  // of exp(v)
+
+        expr_divisor()
+            : base(),
+              slope(),
+              power(expr_number(value(1))),
+              exponential(false)
+        {}
+    };
+
+    //   function, expr_divisor_of: that of _factor, which holds _name; or the
+    // error v's derivative gives.
+    inline expr_result<expr_divisor>
+    expr_divisor_of(
+        const expr_term&         _factor,
+        const std::string&       _name,
+        const expr_declarations& _declared
+    )
+    {
+        expr_divisor divisor;
+        bool         found = true;
+
+        divisor.base = _factor;
+
+        // a power of a root, a root of a power: down to v
+        while ( (found)                 &&
+                (!divisor.exponential)  &&
+                (expr_is_application(divisor.base)) )
+        {
+            const expr_term              term     = divisor.base;
+            const expr_op                op       = expr_op_of(term);
+            const std::vector<expr_term> operands = expr_operands_of(term);
+            const bool                   power    =
+                ( (op.kind == expr_op_kind::pow) &&
+                  (operands.size() == 2) );
+            const bool                   call     =
+                ( (op.kind == expr_op_kind::call) &&
+                  (operands.size() == 1) );
+            expr_term                    times;
+
+            found = false;
+
+            // v ^ n
+            if ( (power) &&
+                 (!expr_holds_variable(operands[1], _name)) )
+            {
+                divisor.base = operands[0];
+                times        = operands[1];
+                found        = true;
+            }
+            // e ^ v, exp(v)
+            else if ( ( (power)                          &&
+                        (expr_is_constant(operands[0]))  &&
+                        (expr_atom_of(operands[0]).text == "e") ) ||
+                      ( (call) &&
+                        (op.function == "exp") ) )
+            {
+                divisor.base        = operands.back();
+                divisor.exponential = true;
+            }
+            // a root
+            else if ( (call) &&
+                      ( (op.function == "sqrt") ||
+                        (op.function == "cbrt") ) )
+            {
+                divisor.base = operands[0];
+                times        =
+                    expr_number(value::ratio(
+                        1, (op.function == "sqrt") ? 2 : 3));
+                found        = true;
+            }
+
+            if (found)
+            {
+                divisor.power = expr_application(expr_op(expr_op_kind::mul),
+                                                 divisor.power,
+                                                 times);
+            }
+        }
+
+        const expr_differential_result slope =
+            expr_differentiate(divisor.base, _name, _declared);
+
+        if (slope.is_err())
+        {
+            return err<expr_divisor, expr_error>(slope.error());
+        }
+
+        divisor.slope = expr_simplify(slope.value().or_zero(), _declared);
+
+        return ok<expr_divisor, expr_error>(divisor);
+    }
+
+    // 3.2.5
+    // expr_is_sum, expr_sum_terms, expr_unsigned, expr_ordered_sum
+    //   functions: whether _term is a sum or a difference; and the terms of
+    // _term, in their order, to _terms, whether each is taken off to
+    // _negative.
+    inline bool
+    expr_is_sum(
+        const expr_term& _term
+    )
+    {
+        return ( (expr_is_application(_term)) &&
+                 ( (expr_op_of(_term).kind == expr_op_kind::add) ||
+                   (expr_op_of(_term).kind == expr_op_kind::sub) ) );
+    }
+
+    inline void
+    expr_sum_terms(
+        const expr_term&        _term,
+        bool                    _taken,
+        std::vector<expr_term>& _terms,
+        std::vector<bool>&      _negative
+    )
+    {
+        const bool neg = ( (expr_is_application(_term)) &&
+                           (expr_op_of(_term).kind == expr_op_kind::neg) );
+
+        if ( (!neg) &&
+             (!expr_is_sum(_term)) )
+        {
+            _terms.push_back(_term);
+            _negative.push_back(_taken);
+
+            return;
+        }
+
+        const std::vector<expr_term>& operands = expr_operands_of(_term);
+
+        for (std::size_t i = 0; i < operands.size(); ++i)
+        {
+            const bool turned =
+                ( (neg) ||
+                  ( (expr_op_of(_term).kind == expr_op_kind::sub) &&
+                    (i > 0) ) );
+
+            expr_sum_terms(operands[i],
+                           (_taken != turned),
+                           _terms,
+                           _negative);
+        }
+    }
+
+    //   functions, expr_unsigned and expr_ordered_sum: _term simplified, a
+    // number below 0 among the factors above it made its opposite, and
+    // _negative turned; and the sum of _terms, one that is added before those
+    // that are taken off.
+    inline expr_term
+    expr_unsigned(
+        const expr_term&         _term,
+        bool&                    _negative,
+        const expr_declarations& _declared
+    )
+    {
+        const value            zero(0);
+        const expr_term        term = expr_simplify(_term, _declared);
+        std::vector<expr_term> above;
+        std::vector<expr_term> beneath;
+
+        expr_quotient_parts(term, above, beneath);
+
+        for (std::size_t i = 0; i < above.size(); ++i)
+        {
+            if ( (expr_is_number(above[i]))                  &&
+                 (expr_atom_of(above[i]).number.is_exact())  &&
+                 (expr_atom_of(above[i]).number < zero) )
+            {
+                _negative = !_negative;
+
+                return expr_simplify(
+                    expr_application(expr_op(expr_op_kind::neg), term),
+                    _declared);
+            }
+        }
+
+        return term;
+    }
+
+    inline expr_term
+    expr_ordered_sum(
+        const std::vector<expr_term>& _terms,
+        const expr_declarations&      _declared
+    )
+    {
+        std::vector<expr_term> terms;
+        std::vector<bool>      negative(_terms.size(), false);
+        std::size_t            first = 0;
+        expr_differential      sum;
+
+        for (std::size_t i = 0; i < _terms.size(); ++i)
+        {
+            bool taken = false;
+
+            terms.push_back(expr_unsigned(_terms[i], taken, _declared));
+            negative[i] = taken;
+        }
+
+        // the first that is added
+        while ( (first < terms.size()) &&
+                (negative[first]) )
+        {
+            ++first;
+        }
+
+        if (first == terms.size())
+        {
+            first = 0;
+        }
+
+        sum = expr_derivative_sum(sum, terms[first], negative[first]);
+
+        for (std::size_t i = 0; i < terms.size(); ++i)
+        {
+            if (i != first)
+            {
+                sum = expr_derivative_sum(sum, terms[i], negative[i]);
+            }
+        }
+
+        return sum.term;
+    }
+
+    // 3.2.6
+    // expr_spread
+    //   function: _term's terms, _negative of each taken, to _terms: a product
+    // over the terms of the sum among its factors, where one of them is a sum;
+    // or, _numbers, where every other is a number.
+    //   One of two sums stays: multiplied out, near a number where both are
+    // small, its terms cancel, and the digits of its value with them.
+    inline void
+    expr_spread(
+        const expr_term&        _term,
+        bool                    _negative,
+        bool                    _numbers,
+        std::vector<expr_term>& _terms
+    )
+    {
+        std::vector<expr_term> terms;
+        std::vector<bool>      negative;
+
+        expr_sum_terms(_term, _negative, terms, negative);
+
+        for (std::size_t i = 0; i < terms.size(); ++i)
+        {
+            std::vector<expr_term> factors;
+            std::vector<expr_term> beneath;
+            std::vector<expr_term> parts;
+            std::size_t            sum    = 0;
+            std::size_t            sums   = 0;
+            std::size_t            others = 0;
+
+            expr_quotient_parts(terms[i], factors, beneath);
+
+            for (std::size_t j = 0; j < factors.size(); ++j)
+            {
+                if (expr_is_sum(factors[j]))
+                {
+                    sum = j;
+                    ++sums;
+                }
+                else if (!expr_is_number(factors[j]))
+                {
+                    ++others;
+                }
+            }
+
+            // no sum, or more than one
+            if ( (sums != 1)         ||
+                 (!beneath.empty())  ||
+                 ( (_numbers) && (others > 0) ) )
+            {
+                _terms.push_back( (negative[i])
+                                      ? expr_application(
+                                            expr_op(expr_op_kind::neg),
+                                            terms[i])
+                                      : terms[i] );
+
+                continue;
+            }
+
+            expr_spread(factors[sum], negative[i], _numbers, parts);
+
+            for (std::size_t j = 0; j < parts.size(); ++j)
+            {
+                factors[sum] = parts[j];
+                expr_spread(expr_derivative_product(factors),
+                            false,
+                            _numbers,
+                            _terms);
+            }
+        }
+    }
+
+    // 3.2.7
+    // expr_settled
+    //   function: whether _top, above one quotient, is as good as a sum of
+    // quotients to go on from: one term, or no term with _name in it; or, but
+    // where _single, terms with no sum of _name's among their factors, whose
+    // next derivatives would be written one inside the other.
+    inline bool
+    expr_settled(
+        const expr_term&   _top,
+        const std::string& _name,
+        bool               _single
+    )
+    {
+        std::vector<expr_term> terms;
+        std::vector<bool>      negative;
+
+        expr_sum_terms(_top, false, terms, negative);
+
+        if ( (terms.size() == 1) ||
+             (!expr_holds_variable(_top, _name)) )
+        {
+            return true;
+        }
+
+        for (std::size_t i = 0; ( (!_single) && (i < terms.size()) ); ++i)
+        {
+            std::vector<expr_term> factors;
+            std::vector<expr_term> beneath;
+
+            expr_quotient_parts(terms[i], factors, beneath);
+
+            for (std::size_t j = 0; j < factors.size(); ++j)
+            {
+                const bool power =
+                    ( (expr_is_application(factors[j])) &&
+                      (expr_op_of(factors[j]).kind == expr_op_kind::pow) );
+                const expr_term base = ( (power)
+                                             ? expr_operands_of(factors[j])[0]
+                                             : factors[j] );
+
+                if ( (expr_is_sum(base)) &&
+                     (expr_holds_variable(base, _name)) )
+                {
+                    return false;
+                }
+            }
+        }
+
+        return (!_single);
+    }
+
+    // 3.2.8
+    // expr_shortest
+    //   function: the one of _terms, each simplified, with the shortest text,
+    // the first of those with as short a one.
+    inline expr_term
+    expr_shortest(
+        const std::vector<expr_term>& _terms,
+        const expr_declarations&      _declared
+    )
+    {
+        expr_term   best;
+        std::size_t least = 0;
+
+        for (std::size_t i = 0; i < _terms.size(); ++i)
+        {
+            const expr_term   term   = expr_simplify(_terms[i], _declared);
+            const std::size_t length = expr_render(term).size();
+
+            if ( (least == 0) ||
+                 (length < least) )
+            {
+                best  = term;
+                least = length;
+            }
+        }
+
+        return best;
+    }
+
+    // 3.2.9
     // expr_differentiate_quotient
-    //   function: the derivative of _a / _b, of derivatives _da and _db
-    // (the banner's rule), b's matrix or quaternion keeping its side.
+    //   function: the derivative of _term, a quotient or a product with one
+    // among its factors, a / b, that holds no matrix or quaternion: with b of
+    // the factors f of 3.2.4, a' / b less a * f' / (f * b) for each; the same,
+    // each term of a' and of a by itself, to _apart too; or that sum over b by
+    // every v, where what is above is settled (3.2.7): the shortest.
+    inline expr_differential_result
+    expr_differentiate_quotient(
+        const expr_term&         _term,
+        const std::string&       _name,
+        const expr_declarations& _declared,
+        expr_differential&       _apart
+    )
+    {
+        const expr_op             mul(expr_op_kind::mul);
+        std::vector<expr_term>    above(1, expr_number(value(1)));
+        std::vector<expr_term>    beneath(above);
+        std::vector<expr_divisor> divisors;
+
+        expr_quotient_parts(_term, above, beneath);
+
+        const expr_term                a     = expr_derivative_product(above);
+        const expr_term                b     = expr_derivative_product(beneath);
+        const expr_differential_result slope = expr_differentiate(a, _name,
+                                                                  _declared);
+
+        if (slope.is_err())
+        {
+            return slope;
+        }
+
+        // what each factor beneath gives, those of one v together
+        for (std::size_t i = 0; i < beneath.size(); ++i)
+        {
+            if (!expr_holds_variable(beneath[i], _name))
+            {
+                continue;
+            }
+
+            const expr_result<expr_divisor> made =
+                expr_divisor_of(beneath[i], _name, _declared);
+
+            if (made.is_err())
+            {
+                return err<expr_differential, expr_error>(made.error());
+            }
+
+            const expr_divisor divisor = made.value();
+            std::size_t        at      = 0;
+
+            while ( (at < divisors.size()) &&
+                    ( (divisors[at].exponential != divisor.exponential) ||
+                      (!expr_same_term(divisors[at].base,
+                                       divisor.base)) ) )
+            {
+                ++at;
+            }
+
+            if (at < divisors.size())
+            {
+                divisors[at].power =
+                    expr_application(expr_op(expr_op_kind::add),
+                                     divisors[at].power,
+                                     divisor.power);
+            }
+            else
+            {
+                divisors.push_back(divisor);
+            }
+        }
+
+        // a' simplified; b by every v; how many a v is a sum, and whether one
+        // is there to another power than 1
+        const expr_differential da  =
+            ( (slope.value().zero)
+                  ? expr_differential()
+                  : expr_differential(expr_simplify(slope.value().term,
+                                                    _declared)) );
+        expr_term               all      = b;
+        std::size_t             sums     = 0;
+        bool                    of_power = false;
+
+        for (std::size_t i = 0; i < divisors.size(); ++i)
+        {
+            const bool sum = ( (!divisors[i].exponential) &&
+                               (expr_is_sum(divisors[i].base)) );
+
+            if (!divisors[i].exponential)
+            {
+                all = expr_application(mul, all, divisors[i].base);
+            }
+
+            sums    += ( (sum) ? 1u : 0u );
+            of_power = ( (of_power) ||
+                         ( (sum) &&
+                           (!expr_same_term(
+                               expr_simplify(divisors[i].power, _declared),
+                               expr_number(value(1)))) ) );
+        }
+
+        // a' / b less each factor's part: over what it is over, whole and by
+        // its terms; and by the other factors' v, over all: spread by numbers
+        // alone, and spread
+        expr_differential      whole;
+        std::vector<expr_term> numbered;
+        std::vector<expr_term> spread;
+        std::size_t            parts  = 0;
+        std::size_t            pieces = 0;
+
+        _apart = expr_differential();
+
+        for (std::size_t i = ( (da.zero) ? 1u : 0u );
+             i <= divisors.size();
+             ++i)
+        {
+            const bool             first = (i == 0);
+            expr_term              line  = ( (first) ? da.term : a );
+            expr_term              by    = expr_number(value(1));
+            expr_term              under = b;
+            std::vector<expr_term> terms;
+            std::vector<bool>      negative;
+
+            expr_sum_terms(line, (!first), terms, negative);
+
+            if (!first)
+            {
+                const expr_divisor& divisor = divisors[i - 1];
+
+                by   = expr_application(mul, divisor.power, divisor.slope);
+                line = expr_application(mul, line, by);
+
+                if (!divisor.exponential)
+                {
+                    under = expr_application(mul, b, divisor.base);
+                }
+            }
+
+            bool            taken = (!first);
+            const expr_term part  = expr_unsigned(
+                expr_quotient_over(line, under), taken, _declared);
+
+            whole = expr_derivative_sum(whole, part, taken);
+            ++parts;
+            pieces += terms.size();
+
+            // one term, or minus one: the whole again
+            if (terms.size() == 1)
+            {
+                _apart = expr_derivative_sum(_apart, part, taken);
+            }
+
+            for (std::size_t j = 0;
+                 ( (terms.size() > 1) && (j < terms.size()) );
+                 ++j)
+            {
+                bool            off   = negative[j];
+                const expr_term piece = expr_unsigned(
+                    expr_quotient_over(expr_application(mul, terms[j], by),
+                                       under),
+                    off,
+                    _declared);
+
+                _apart = expr_derivative_sum(_apart, piece, off);
+            }
+
+            // by every other factor's v
+            for (std::size_t j = 0; j < divisors.size(); ++j)
+            {
+                if ( (j + 1 != i) &&
+                     (!divisors[j].exponential) )
+                {
+                    line = expr_application(mul, line, divisors[j].base);
+                }
+            }
+
+            expr_spread(line, (!first), true, numbered);
+            expr_spread(line, (!first), false, spread);
+        }
+
+        // one part: itself
+        if (parts < 2)
+        {
+            return expr_differential_ok(whole);
+        }
+
+        // over all, spread by numbers, and spread where that is another; none
+        // where a line has two sums or more among its factors, not settled
+        std::vector<expr_term> forms;
+        const bool             lines = ( sums < ( (da.zero) ? 3u : 2u ) );
+
+        for (int i = ( (lines) ? 0 : 2 );
+             i < ( (spread.size() > numbered.size()) ? 2 : 1 );
+             ++i)
+        {
+            const expr_term        sum = expr_simplify(
+                expr_ordered_sum(( (i == 0) ? numbered : spread ),
+                                 _declared),
+                _declared);
+            std::vector<expr_term> terms;
+            std::vector<bool>      negative;
+
+            // collected, one that is added first
+            expr_sum_terms(sum, false, terms, negative);
+
+            for (std::size_t j = 0; j < terms.size(); ++j)
+            {
+                if (negative[j])
+                {
+                    terms[j] = expr_application(expr_op(expr_op_kind::neg),
+                                                terms[j]);
+                }
+            }
+
+            const expr_term top = ( (terms.size() > 1)
+                                        ? expr_ordered_sum(terms, _declared)
+                                        : sum );
+
+            if ( (!expr_divides(top)) &&
+                 (expr_settled(top,
+                               _name,
+                               ( (of_power) ||
+                                 ( (sums > 0) && (i == 1) ) ))) )
+            {
+                forms.push_back(expr_quotient_over(top, all));
+            }
+        }
+
+        // the parts alone, in the one form there is
+        if ( (forms.empty()) &&
+             (pieces == parts) )
+        {
+            return expr_differential_ok(whole);
+        }
+
+        forms.push_back(whole.term);
+
+        if (pieces > parts)
+        {
+            forms.push_back(_apart.term);
+        }
+
+        return expr_differential_ok(
+            expr_differential(expr_shortest(forms, _declared)));
+    }
+
+    // expr_differentiate_quotient
+    //   function: the derivative of _a / _b, of derivatives _da and _db, where
+    // one holds a matrix or a quaternion (the banner's rule), b's keeping its
+    // side.
     inline expr_differential_result
     expr_differentiate_quotient(
         const expr_term&         _a,
@@ -650,7 +1441,86 @@ NS_INTERNAL
                                               expr_number(value(2))))));
     }
 
-    // 3.2.3
+    // 3.2.10
+    // expr_differentiate_sum
+    //   function: the derivative of _term, a sum: its terms' derivatives', a
+    // quotient's as a sum of quotients where like ones then make it shorter.
+    inline expr_differential_result
+    expr_differentiate_sum(
+        const expr_term&         _term,
+        const std::string&       _name,
+        const expr_declarations& _declared
+    )
+    {
+        std::vector<expr_term> terms;
+        std::vector<bool>      negative;
+        expr_differential      whole;
+        expr_differential      parted;
+        bool                   other = false;
+
+        expr_sum_terms(_term, false, terms, negative);
+
+        for (std::size_t i = 0; i < terms.size(); ++i)
+        {
+            const bool quotient = ( (terms.size() > 1) &&
+                                    (expr_is_quotient(terms[i], _declared)) );
+            expr_differential              apart;
+            const expr_differential_result slope =
+                ( (quotient)
+                      ? expr_differentiate_quotient(terms[i], _name,
+                                                    _declared, apart)
+                      : expr_differentiate(terms[i], _name, _declared) );
+
+            if (slope.is_err())
+            {
+                return slope;
+            }
+
+            if (slope.value().zero)
+            {
+                continue;
+            }
+
+            other = ( (other) ||
+                      ( (quotient) &&
+                        (!expr_same_term(apart.term, slope.value().term)) ) );
+
+            // whole, then each quotient's as a sum: side by side
+            for (int j = 0; j < 2; ++j)
+            {
+                expr_differential&     sum = ( (j == 0) ? whole : parted );
+                std::vector<expr_term> parts;
+                std::vector<bool>      taken;
+
+                expr_sum_terms(( ( (j == 1) && (quotient) )
+                                     ? apart.term
+                                     : slope.value().term ),
+                               negative[i],
+                               parts,
+                               taken);
+
+                for (std::size_t k = 0; k < parts.size(); ++k)
+                {
+                    sum = expr_derivative_sum(sum, parts[k], taken[k]);
+                }
+            }
+        }
+
+        if ( (!other) ||
+             (whole.zero) )
+        {
+            return expr_differential_ok(whole);
+        }
+
+        std::vector<expr_term> forms(1, whole.term);
+
+        forms.push_back(parted.term);
+
+        return expr_differential_ok(
+            expr_differential(expr_shortest(forms, _declared)));
+    }
+
+    // 3.2.11
     // expr_differentiate_power
     //   function: the derivative of _a ^ _b, of derivatives _da and _db
     // (the banner's rule); not_differentiable where a or b holds a matrix
@@ -1390,6 +2260,22 @@ NS_INTERNAL
             }
         }
 
+        // a quotient of numbers
+        if (expr_is_quotient(_term, _declared))
+        {
+            expr_differential apart;
+
+            return expr_differentiate_quotient(_term, _name, _declared, apart);
+        }
+
+        // a sum
+        if ( (kind == expr_op_kind::add)  ||
+             (kind == expr_op_kind::sub)  ||
+             (kind == expr_op_kind::neg) )
+        {
+            return expr_differentiate_sum(_term, _name, _declared);
+        }
+
         // each operand's derivative
         for (std::size_t i = 0; i < operands.size(); ++i)
         {
@@ -1413,25 +2299,6 @@ NS_INTERNAL
 
         switch (kind)
         {
-            case expr_op_kind::add:
-            case expr_op_kind::sub:
-            {
-                expr_differential sum;
-
-                for (std::size_t i = 0; i < operands.size(); ++i)
-                {
-                    if (!derivatives[i].zero)
-                    {
-                        sum = expr_derivative_sum(
-                            sum,
-                            derivatives[i].term,
-                            ( (kind == expr_op_kind::sub) && (i > 0) ));
-                    }
-                }
-
-                return expr_differential_ok(sum);
-            }
-            case expr_op_kind::neg:
             case expr_op_kind::pos:
                 return expr_differential_ok(
                     expr_differential(expr_application(expr_op(kind),
@@ -1667,6 +2534,12 @@ expr_gradient(
 
 NS_END  // math
 NS_END  // djinterp
+
+// read whole: integral_exact.hpp may be, once what else it needs is
+#define D_INTERNAL_MATH_EXPR_READ_DERIVATIVE 1
+
+// djinterp
+#include "./integral_exact.hpp"  // expr_integral_exact, which reads this whole
 
 #endif  // D_INTERNAL_MATH_EXPR_DEFINED
 

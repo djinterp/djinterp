@@ -35,7 +35,7 @@
 * path:      /tests/djinterp/modules/math/cpp/expr/t_expr_compiled_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 // the knob
@@ -285,11 +285,13 @@ namespace
                              &m::expr_render)),
                         "the renderer's three defined");
         D_TESTS_EXPECT( (d_tests_defined<m::expr_term(term, declared)>(
-                             &m::expr_simplify))        &&
+                             &m::expr_simplify))           &&
                         (d_tests_defined<bool(term, declared)>(
-                             &m::expr_known_real))      &&
+                             &m::expr_known_real))         &&
                         (d_tests_defined<bool(term, declared)>(
-                             &m::expr_known_positive))  &&
+                             &m::expr_known_nonnegative))  &&
+                        (d_tests_defined<bool(term, declared)>(
+                             &m::expr_known_positive))     &&
                         (d_tests_defined<bool(term, declared)>(
                              &m::expr_known_integer)),
                         "simplification, and what a term is known to be, "
@@ -309,6 +311,23 @@ namespace
                                              declared)>(
                              &m::expr_gradient)),
                         "the derivative's and the gradient's defined");
+        D_TESTS_EXPECT( (d_tests_defined<made(
+                                             term,
+                                             text,
+                                             declared,
+                                             const
+                                             m::expr_antiderivative_options&)>(
+                             &m::expr_antiderivative))  &&
+                        (d_tests_defined<made(
+                                             term,
+                                             text,
+                                             term,
+                                             term,
+                                             declared,
+                                             const
+                                             m::expr_antiderivative_options&)>(
+                             &m::expr_integral)),
+                        "the antiderivative's and the integral's defined");
         D_TESTS_EXPECT( (d_tests_defined<made(term,
                                               text,
                                               term,

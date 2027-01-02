@@ -165,8 +165,8 @@
   </style>
 </head>
 <body>
-<h1 id="djinterp-math-the-lanes-decisions-s1-to-s791">djinterp math: the
-lane's decisions, S1 to S791</h1>
+<h1 id="djinterp-math-the-lanes-decisions-s1-to-s806">djinterp math: the
+lane's decisions, S1 to S806</h1>
 <p>Every decision the math lane has taken, in the words of the record
 that took it, with the alternative it set aside. The numbers run across
 the lane's records from S1 (slice 3, 2026.10.08); each record's section
@@ -358,10 +358,13 @@ done in chunk 107, and S774 as B, a compensated sum in
 does. S775 to S783 are chunk 107's, those two, and the language's entry
 for C and its djin, which stand by his rulings of the same day at 18:24,
 each as recommended. S784 to S791 are chunk 108's, an adaptive rule and
-infinite ranges for integrals, open. His word of 2026.11.14 on the
-language's names, which kept them flat in <code>djinterp::math</code>,
-is S397's. Where a later decision changes an earlier one, the later one
-says so; the earlier one stays here as it was taken.</p>
+infinite ranges for integrals, and S792 to S806 chunks 109's and 110's,
+the module where <code>long double</code> is <code>double</code>, and
+antiderivatives, step 28 (4d); both are open. His word of 2026.11.14 on
+the language's names, which kept them flat in
+<code>djinterp::math</code>, is S397's. Where a later decision changes
+an earlier one, the later one says so; the earlier one stays here as it
+was taken.</p>
 <p>A decision names files and functions as they were when it was taken.
 Chunk 79 put the C core's headers in nine submodules' folders and gave
 the family files <code>_dbl</code> and <code>_ldbl</code> (S591, S594):
@@ -416,14 +419,14 @@ the notes that followed it; his rulings on them are the roadmap's
 principles and items (<code>roadmap.html</code>). From chunk 34 on, each
 chunk's delivery brings this file, its own decisions added at the end.
 This file is made by
-<code>_handoffs/math98_chunk108_2026.12.23/tools/decisions_c108.py</code>.</p>
+<code>_handoffs/math98_chunk110_2026.12.24/tools/decisions_c110.py</code>.</p>
 <h2 id="1-outstanding-decisions">1. Outstanding decisions</h2>
 <p>The 31 flagged decisions: those whose review recommends what is not
 yet done, or names a significant drawback of what was. Each gives when
 it is due, by the roadmap's steps, its flag and its review's
 recommendation; the decision itself and its whole review are in its
 record's part of section 2. The groups and the steps are
-<code>decisions_outstanding_c108.md</code>'s, in chunk 108's record.</p>
+<code>decisions_outstanding_c110.md</code>'s, in chunk 110's record.</p>
 <h3 id="11-the-releases-gates">1.1 The release's gates</h3>
 <ul>
 <li>S726. When: ruled A: the window's to add, before the next candidate.
@@ -433,11 +436,10 @@ Ruled 2026.12.22 (10:05): A, as recommended.</li>
 </ul>
 <h3 id="12-the-expression-language">1.2 The expression language</h3>
 <ul>
-<li>S652. When: a plan under way: 4a done in chunks 92, 94, 95 and 96,
-4b in chunk 99, 4c in chunks 100, 102, 103 and 104, the language's
-compiled form in chunk 106, its entry for C and its djin in chunk 107,
-the integral's rules that adapt in chunk 108; what else the rulings of
-2026.12.22 add next, then 4d (S752). A plan under way: 4a done, its
+<li>S652. When: with S729's node, all that is left of the plan: 4a done
+in chunks 92, 94, 95 and 96, 4b in chunks 99 and 108, 4c in chunks 100,
+102, 103 and 104, 4d in chunk 110, the compiled form in chunk 106, the
+entry for C and the djin in chunk 107. A plan under way: 4a done, its
 first part in chunk 92 (S654 to S658), its second, declared domains, in
 chunk 94 (S661 to S667), its third, the symbolic derivative, in chunk 95
 (S668 to S677), and its fourth, the declarations in the text the owner
@@ -448,15 +450,10 @@ series' accuracy and exact sums in chunk 103 (S741 to S751); limits by
 rules and coefficients as numbers in chunk 104 (S753 to S763); the
 language's compiled form in chunk 106 (S768 to S772), its entry for C
 and its djin in chunk 107 (S777 to S781); the rules that adapt, infinite
-ranges and a text's integral in chunk 108 (S784 to S790); what else the
-rulings of 2026.12.22 add, then 4d, next (S752). Recommended: the plan,
-Phase 4 next. Ruled 2026.12.19 (08:43): A, as recommended.</li>
-<li>S674. When: with 4d, whose rules read a power as one factor (chunk
-108's two rules of <code>simplify.hpp</code> left it). Minor; a high
-derivative of a quotient or a root grows until simplification collects
-like factors, x * x as x ^ 2 and (t ^ a) ^ n as t ^ (a * n). Ruled
-2026.12.20 (12:07): A, as recommended. Recommended: as taken.
-Taken.</li>
+ranges and a text's integral in chunk 108 (S784 to S790); 4d,
+antiderivatives, in chunk 110 (S795 to S806); left, a node for a binding
+call in parse's core (S729). Recommended: the plan, Phase 4 next. Ruled
+2026.12.19 (08:43): A, as recommended.</li>
 <li>S728. When: with S729's node (S752). A range written
 <code>k = 1..10</code>, and <code>inf</code> switched off, each by
 option and knob, with S729's node (S752). Recommended: as taken. Taken.
@@ -538,6 +535,11 @@ taken, the SSE advice kept prominent.</li>
 <li>S39. When: step 39 (6d), with the x87. Not the recommendation.
 Recommended: the alternative, as S38 does for the roots. Ruled
 2026.11.04: the alternative, as recommended, at step 39 (6d).</li>
+<li>S792. When: step 39 (6d), with MSVC: pairs for what computes in
+<code>long double</code> to round once. <code>double</code>'s functions
+of a quaternion that round once from <code>long double</code> are a few
+steps off where that is <code>double</code>. Recommended: pairs with
+step 39, whose subject MSVC is. Taken.</li>
 <li>S370. When: step 40 (6e): chunk 42's whole power, in the family's
 own type, a <code>_fast</code> form where measured demand asks for one.
 Significant drawback: the plain forms' whole powers cost 2.0 to 3.5
@@ -19840,8 +19842,9 @@ accuracy and exact sums in chunk 103 (S741 to S751); limits by rules and
 coefficients as numbers in chunk 104 (S753 to S763); the language's
 compiled form in chunk 106 (S768 to S772), its entry for C and its djin
 in chunk 107 (S777 to S781); the rules that adapt, infinite ranges and a
-text's integral in chunk 108 (S784 to S790); what else the rulings of
-2026.12.22 add, then 4d, next (S752).</p>
+text's integral in chunk 108 (S784 to S790); 4d, antiderivatives, in
+chunk 110 (S795 to S806); left, a node for a binding call in parse's
+core (S729).</p>
 </blockquote>
 <p><strong>S653. Chunk 91's zip holds the module's pages alone, with
 S652 and S653, over chunk 90's tip, for the first window after the
@@ -20443,10 +20446,10 @@ handle's diff beside simplify. Against: high derivatives of quotients
 and roots grow fast, 33,704 characters for 1 / (1 + x ^ 2)'s sixth,
 until simplification collects like factors. The alternatives: the
 gradient as one literal term; like factors collected now. Recommended:
-as taken. Taken. <strong>Flag:</strong> minor; a high derivative of a
-quotient or a root grows until simplification collects like factors, x *
-x as x ^ 2 and (t ^ a) ^ n as t ^ (a * n). Ruled 2026.12.20 (12:07): A,
-as recommended.</p>
+as taken. Taken. Ruled 2026.12.20 (12:07): A, as recommended. Like
+factors are collected since chunk 110 (S801), and a quotient's
+derivative has one more power beneath (S806): that sixth derivative is
+126 characters.</p>
 </blockquote>
 <p><strong>S675. The tests. <code>t_expr_face</code> gains section 15,
 <code>t_expr_face_derivative.hpp</code>: each operator's rule and each
@@ -23065,7 +23068,8 @@ choose, right where Romberg's was refused and where it was not. Against:
 a smooth integral takes some fifty times as long as Romberg's, a tenth
 of a millisecond, which a program that computes millions of them feels,
 and asks for Romberg's by name. The alternative: Romberg's the default
-still. Recommended: as taken. Taken.</p>
+still. Recommended: as taken. Taken. Ruled 2026.12.24 (19:00): A, as
+recommended.</p>
 </blockquote>
 <p><strong>S785. An integral is given to the last place of its type, or
 refused. The function is computed in pairs of doubles, 106 bits, and
@@ -23090,7 +23094,8 @@ refused.</li>
 printed, or none; and digits to spare for what a function loses near an
 end. Against: two to five times the time of the type's own arithmetic.
 The alternatives: the type itself; a tolerance of the answer's size.
-Recommended: as taken. Taken.</p>
+Recommended: as taken. Taken. Ruled 2026.12.24 (19:00): A, as
+recommended.</p>
 </blockquote>
 <p><strong>S786. A range may be infinite at either end, or at both, and
 the function's scale is looked for, not assumed. It is read at each
@@ -23112,7 +23117,8 @@ pieces.</li>
 <p><strong>Review.</strong> Taken: for, any scale a caller's units
 bring, and an end as good as the middle. Against: 45 points or more read
 before the first piece, and more to write and to test. The alternative:
-one change of variable. Recommended: as taken. Taken.</p>
+one change of variable. Recommended: as taken. Taken. Ruled 2026.12.24
+(19:00): A, as recommended.</p>
 </blockquote>
 <p><strong>S787. A function that swings without end, as sin(x) / x does
 out to infinity and sin(1 / x) down to 0, is integrated between its
@@ -23136,7 +23142,7 @@ Fresnel, right to the last place in a millisecond, in a text that names
 no period; and no answer that a second sum denies. Against: the longest
 part of the method; and periods with nothing in common are mostly
 refused. The alternatives: a frequency given; refused. Recommended: as
-taken. Taken.</p>
+taken. Taken. Ruled 2026.12.24 (19:00): A, as recommended.</p>
 </blockquote>
 <p><strong>S788. No rule sees what lies between the points it reads, and
 the pages say so. A range begins as 8 pieces of 31 points, and an
@@ -23157,7 +23163,7 @@ seen, and every smooth integral reads 2,000 points in place of 300.</li>
 integral. Against: a narrow peak far from an end is missed without a
 word, as every rule that reads points misses it. The alternative: 64
 pieces. Recommended: as taken, and said on the page and in the headers.
-Taken.</p>
+Taken. Ruled 2026.12.24 (19:00): A, as recommended.</p>
 </blockquote>
 <p><strong>S789. A text has an integral of its own,
 <code>integral(f, x, a, b)</code>, the language's 64th function, beside
@@ -23178,7 +23184,8 @@ word: one name for the two; but a text's other calls are nouns,
 <p><strong>Review.</strong> Taken: for, an integral wherever a text is
 taken, from C, from a script and in another call, a sum's or a limit's.
 Against: a name more that a text cannot give a function of its own. The
-alternative: <code>integrate</code>. Recommended: as taken. Taken.</p>
+alternative: <code>integrate</code>. Recommended: as taken. Taken. Ruled
+2026.12.24 (19:00): A, as recommended.</p>
 </blockquote>
 <p><strong>S790. C has the two calls that S777 left for this chunk,
 <code>d_math_expr_integrate</code> and
@@ -23199,7 +23206,7 @@ has not for <code>sum</code> or <code>limit</code>.</li>
 <p><strong>Review.</strong> Taken: for, all that C++ has of the numeric
 calculus, in the two calls that say what they do. Against: nine settings
 more to list. The alternative: a command of the djin's. Recommended: as
-taken. Taken.</p>
+taken. Taken. Ruled 2026.12.24 (19:00): A, as recommended.</p>
 </blockquote>
 <p><strong>S791. The tests. <code>t_expr_face</code> gains section 23:
 53 integrals whose values are known and 48 of functions drawn at random,
@@ -23218,7 +23225,364 @@ the whole language, a minute each time.</li>
 <p><strong>Review.</strong> Taken: for, each answer held to its last
 place, on every compiler and width. Against: some two seconds more to
 run, unoptimized. The alternative: a test of its own. Recommended: as
+taken. Taken. Ruled 2026.12.24 (19:00): A, as recommended.</p>
+</blockquote>
+<h3 id="s792-to-s806-chunk-110-20261224">S792 to S806: chunk 110,
+2026.12.24</h3>
+<p>The record:
+<code>_handoffs/math98_chunk110_2026.12.24/README.md</code>.</p>
+<p>Chunks 109's and 110's decisions, S792 to S806: math where
+<code>long double</code> is <code>double</code>, and antiderivatives,
+roadmap step 28 (4d), the last of the language's calculus. The owner's
+"continue" of 2026.12.24 at 19:00 takes chunk 108's, S784 to S791, each
+as recommended.</p>
+<p><strong>S792. Where <code>long double</code> is <code>double</code>,
+as with MSVC, math is right by the same rules, but what rests on digits
+to spare has none there. <code>double</code>'s functions of a quaternion
+that compute in <code>long double</code> and round once are good there
+to <code>long double</code>'s own bounds, a few steps, and not to the
+last place; <code>quaternion.h</code> says so. One fault was found and
+mended, the complex <code>expm1</code> of a tiny imaginary part, two
+steps off. The rest was the tests': eleven harnesses and six faces took
+<code>long double</code> for the x87's. Step 39 (6d), which is MSVC's,
+gives those functions pairs of doubles, and with them the last place
+there too.</strong></p>
+<ul>
+<li>Alternative: the pairs now, before anything else: the last place on
+Windows some weeks sooner, and a chunk or two of kernels that nobody has
+asked for yet.</li>
+<li>Alternative: the bounds as they are, for good: nothing more to
+write, and an answer that differs by platform.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, an honest bound where the last
+place cannot be had yet, and tests that pass on Windows as they do
+elsewhere. Against: one answer, the framework's principle, does not hold
+there for these functions. The alternatives: pairs now; the bounds for
+good. Recommended: pairs with step 39, whose subject MSVC is. Taken.
+<strong>Flag:</strong> <code>double</code>'s functions of a quaternion
+that round once from <code>long double</code> are a few steps off where
+that is <code>double</code>.</p>
+</blockquote>
+<p><strong>S793. Each chunk's tests are run in a model of MSVC before it
+is sent. The lane has no MSVC. The model is MinGW with a
+<code>long double</code> of 53 bits and the Universal CRT's functions,
+and clang reading C as <code>cl</code> does, both run under wine; S792's
+faults were found by it. It is kept in the lane's record and not in the
+tree, since CI has MSVC itself, whose word is the last.</strong></p>
+<ul>
+<li>Alternative: a tier of <code>check_math_tests.sh</code>,
+<code>msvc</code>: any lane could run it, on a machine with MinGW and
+wine.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, what MSVC would refuse is found
+on the day it is written. Against: a model is not the compiler: what
+<code>cl</code> itself does not take may pass here. The alternative: a
+tier in the tree. Recommended: as taken, while CI's own MSVC has the
+last word. Taken.</p>
+</blockquote>
+<p><strong>S794. The language compiles with exceptions off
+(<code>-fno-exceptions</code>), as main's new gate asks of every header.
+Its parser and its entry for C caught a failed allocation and gave an
+error for it; they still do where there are exceptions, and where there
+are none a failed allocation ends the program, as the containers'
+does.</strong></p>
+<ul>
+<li>Alternative: an allocator that can say no, asked before each
+allocation: an error either way, and every container of the language
+another type.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, one source for both builds, and
+no gate to except it from. Against: without exceptions a program cannot
+go on after memory runs out in the parser. The alternative: an allocator
+that says no. Recommended: as taken; whoever turns exceptions off has
+chosen it. Taken.</p>
+</blockquote>
+<p><strong>S795. Antiderivatives are found by rules,
+<code>expr_antiderivative(term, name)</code> and the handle's
+<code>antiderivative("x")</code>: rational functions, their numbers
+other variables too; roots of lines and of quadratics; exponentials,
+circular and hyperbolic functions of polynomials, and their products;
+rational functions of the sine and cosine of an angle; logarithms and
+inverse functions by parts, and functions of those, as
+<code>sin(log(x))</code>; and what a substitution makes of these. Of 130
+integrals such as the textbooks' tables have, 128 are found, of 152 with
+letters for their numbers all, and of the derivatives of functions drawn
+at random more than 99 in 100; half of 583 integrands, the tests', the
+textbooks' and those with letters, take under 0.3 ms each, and nine
+tenths under 1. An answer is a term of the language, so exp(-x^2),
+sin(x) / x and log(x) / (x + 1) have none, and one that the rules do not
+find is refused in the same words, <code>no_closed_form</code>: which of
+the two it is, is not said. Coefficients are fractions of 64 bits; past
+them it is refused.</strong></p>
+<ul>
+<li>Alternative: a table of elementary forms, as the roadmap had it: far
+less code, and <code>x * exp(x)</code> found where
+<code>x ^ 2 * exp(x) * cos(x)</code> is not.</li>
+<li>Alternative: Risch's procedure, which also proves that there is
+none: complete for exponentials and logarithms, far harder for roots,
+and a great deal of work.</li>
+<li>Alternative: <code>erf</code>, <code>Si</code> and the dilogarithm
+in the language, so that those three have answers: each a kernel of its
+own first, of which step 36 brings <code>erf</code> (S203).</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, what textbooks integrate, found
+in a fraction of a millisecond, and nothing given that is not right.
+Against: a refusal does not say whether there is an antiderivative at
+all. The alternatives: a table; Risch's procedure; new functions.
+Recommended: as taken, the new functions as their kernels come.
+Taken.</p>
+</blockquote>
+<p><strong>S796. Each answer is proved before it is given: read back as
+it is written, its derivative is the integrand, by the rules of the
+forms it was found in, or where those do not say, in
+<code>long double</code> at numbers for every variable, below 0 and
+complex ones among them. One that fails is refused. Of 122,627
+integrands, drawn at random, every function of one number in every
+other, and the derivative of every three in each other, 91,331 had an
+answer that could be compared at real or at complex numbers, and none
+was wrong. At first the form alone was proved, before it was written,
+and <code>x * sqrt(a) * sqrt(b)</code> came back with
+<code>sqrt(a * b)</code>, which is another number where a and b are both
+below 0; so the proof is of the text now. It takes two fifths of the
+time, and an option leaves it out, <code>proved</code>, with a knob for
+its default, 1. In 10,000 of those integrands it refused nothing:
+today's rules are right there, and it guards what nobody has drawn
+yet.</strong></p>
+<ul>
+<li>Alternative: <code>proved</code> false by default: two fifths less
+time, and a rule's fault would be a wrong answer.</li>
+<li>Alternative: always proved, with no option: one choice less to
+explain.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, a fault in some 13,000 lines of
+forms and rules is a refusal and not a wrong answer. Against: its time,
+spent on what has refused nothing lately. The alternatives: off by
+default; no option. Recommended: as taken. Taken.</p>
+</blockquote>
+<p><strong>S797. What the rules take for granted is the caller's choice,
+<code>expr_antiderivative_options</code>, each with a knob for its
+default. A logarithm that an integral makes is <code>log(u)</code>, a
+complex number's, or <code>log(abs(u))</code> where u is known real by
+the declarations (<code>declared</code>, the default), or always one or
+the other (<code>plain</code>, <code>magnitude</code>). Another variable
+is taken not to be where a rule has no answer, so that
+<code>x ^ n</code> is <code>x ^ (n + 1) / (n + 1)</code>; with
+<code>generic</code> false it is refused unless the declarations say so.
+And the work is bounded, <code>steps</code>, a million products, some
+half a second.</strong></p>
+<ul>
+<li>Alternative: <code>log(abs(x))</code> always, as school books write
+it: wrong for complex numbers, which an undeclared variable is.</li>
+<li>Alternative: <code>generic</code> false by default: no answer for
+<code>x ^ n</code> or <code>exp(a * x)</code> until n and a are
+declared.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, both ways of each, as the owner
+asked of options, and defaults that suit a text without declarations.
+Against: <code>x ^ (n + 1) / (n + 1)</code> is no answer at n = -1, and
+nothing says so there. The alternatives: magnitudes always; nothing for
+granted. Recommended: as taken. Taken.</p>
+</blockquote>
+<p><strong>S798. <code>cbrt(x)</code> is the real cube root, also below
+0, and <code>x ^ (1/3)</code> the principal one, which below 0 is a
+complex number. An integrand that multiplies both of one number is
+refused, unless that is known above 0, since no single power stands for
+them; so is a root of <code>cbrt(x)</code>. A square root goes with
+either, and beside <code>cbrt(x)</code> the answer is written by both:
+the antiderivative of <code>1 / (sqrt(x) + cbrt(x))</code> has
+<code>sqrt(x) / cbrt(x)</code> where <code>x: positive</code> has
+<code>x ^ (1/6)</code>.</strong></p>
+<ul>
+<li>Alternative: x taken to be above 0 in such an integrand: always an
+answer, and a wrong one below 0.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, an answer that is right wherever
+the integrand has a value. Against: <code>sqrt(cbrt(x))</code> has an
+antiderivative only once x is declared positive. The alternative: x
+taken above 0. Recommended: as taken. Taken.</p>
+</blockquote>
+<p><strong>S799. An integral from one term to another is a term too,
+<code>expr_integral(term, name, a, b)</code> and the handle's
+<code>integral("x", a, b)</code>: 1 / (2 + cos(x)) from 0 to 2 pi is
+<code>(2/3) * pi * sqrt(3)</code>. An antiderivative may jump where the
+integrand does not, as that one's does at pi: the jumps are found, and
+the integral is the sum of the pieces between them, by limits at their
+ends, so that a bound may be infinite and an end a pole. Across a jump
+between numbers the integral as it is computed has to agree, or there is
+no answer; between other terms the antiderivative has to be continuous
+by its form. One without a value is
+<code>no_convergence</code>.</strong></p>
+<ul>
+<li>Alternative: F(b) less F(a), as most small programs have it: 0 for
+that integral, whose integrand is above 0 throughout.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, the right integral where the
+plain difference is wrong without a word, and infinite ranges with it.
+Against: with a bound that is no number many a jump is not placed, and
+the integral is refused. The alternative: the plain difference.
+Recommended: as taken. Taken.</p>
+</blockquote>
+<p><strong>S800. <code>integral(f, x, a, b)</code> in a text is exact
+where it can be. As a value it is the rational number it is, 1/3 for x^2
+from 0 to 1, where every variable's value is exact; simplified, it is
+what S799 finds, where that is no longer than the call and takes nothing
+for granted, so that <code>integral(1 / x, x, 1, 2)</code> becomes
+<code>log(2)</code>. In a type it is computed as before. An option of
+the integral's, <code>exact</code>, and a knob, turn it off, and a
+second bounds its work to 20,000 products, some 10 ms. With the knob 0 a
+program that keeps the language in its headers compiles in a seventh
+less time at -O2.</strong></p>
+<ul>
+<li>Alternative: off by default: such integrals 1/3 to 19 digits, as
+they were, and the build as fast as it was.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, 1/3 where the text says 1/3, in
+a sum or a matrix too. Against: each integral simplified costs up to 10
+ms, and a build of the headers a sixth more. The alternative: off by
+default. Recommended: as taken, with the knob for who counts either.
+Taken.</p>
+</blockquote>
+<p><strong>S801. Simplification collects like factors, which S674 left
+for this step: <code>x * x</code> is <code>x ^ 2</code>,
+<code>x / x ^ 3</code> is <code>1 / x ^ 2</code> and
+<code>(x ^ 2) ^ 3</code> is <code>x ^ 6</code>, of exponents that are
+numbers. A quotient stays one, <code>1 / (4 * a * b)</code>, which was
+<code>(1/4) / a / b</code>. A sine or a cosine of a rational part of pi
+is its number where that is rational, <code>sin(5 * pi / 6)</code> 1/2,
+and of a whole number n of turns <code>cos(2 * pi * n)</code> is 1.
+<code>0 ^ x</code> of an x declared positive is 0.</strong></p>
+<ul>
+<li>Alternative: every exact sine, <code>sin(pi / 5)</code> with its
+nested roots: longer than what it replaces.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, shorter terms, and shorter
+derivatives of them. Against: a text written <code>x * x</code> comes
+back as <code>x ^ 2</code>. The alternative: every exact sine.
+Recommended: as taken. Taken.</p>
+</blockquote>
+<p><strong>S802. C has the two calls,
+<code>d_math_expr_antiderivative</code> and
+<code>d_math_expr_integral</code>, thirteen in all, and a struct for the
+options; the module's settings six rows more, 43. The djin has a
+command, <code>math integrate</code>, beside <code>math diff</code>:
+<code>math integrate "x * sin(x)"</code> writes the antiderivative, and
+with <code>--from 0 --to pi</code> the integral as a term;
+<code>math eval</code> still has a text's own integral for a
+number.</strong></p>
+<ul>
+<li>Alternative: no command, C's calls and a text's own integral alone:
+one command less to learn, and no antiderivative from a script.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, all of it from C and from a
+script, as with <code>math diff</code>. Against: a command more, and six
+settings more to list. The alternative: no command. Recommended: as
 taken. Taken.</p>
+</blockquote>
+<p><strong>S803. The rules are seven headers, within the owner's 4,000
+lines each: the options, the forms and their calculus, rational
+functions, waves, what writes a form as a term, the rest, and
+<code>integral_exact.hpp</code>, which both simplification and
+evaluation call and which itself needs them. So that any header of the
+language can still be read first, that one waits: each header it needs
+includes it at its end, and the last to be read opens it.</strong></p>
+<ul>
+<li>Alternative: what simplification and evaluation declare in one
+header each and define in another: the plain cure for such a circle, and
+more files to open for one function.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, one place for each rule, and any
+header read first, which a test of each alone holds. Against: a header
+whose guard waits is read twice before it is understood once. The
+alternative: declarations apart. Recommended: as taken; its banner
+explains it. Taken.</p>
+</blockquote>
+<p><strong>S804. The tests. <code>t_expr_face</code> gains section 24:
+297 integrands, each answer as it is written and its derivative compared
+at numbers, below 0 and complex ones too, for x and for every other
+variable; 500 functions drawn at random, and every function of one
+number of every other, differentiated and integrated back; 96 integrals
+between bounds; and what is refused. The first run by clang wrote one
+answer in another order: the forms number their parts as they are made,
+and C++ leaves the order of a call's arguments to the compiler. Each
+call that can number two parts now has an order of its own, and GCC and
+clang agree on 8,186 answers to the letter.</strong></p>
+<ul>
+<li>Alternative: the answers compared as numbers alone: no order to
+keep, and a page's examples that one compiler does not write.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, answers held to the letter, by
+both compilers, and to their numbers where a letter may change. Against:
+a better rule changes a row of the table. The alternative: numbers
+alone. Recommended: as taken. Taken.</p>
+</blockquote>
+<p><strong>S805. What a term is known to be by its form (S663, S664)
+reaches further. It may be known not to be below 0,
+<code>expr_known_nonnegative</code>: an even power or a modulus of a
+real term, the sums, products and quotients of such, their roots, and a
+function of one that keeps a sign, as <code>cbrt</code> and
+<code>tanh</code>. A sum of such terms is above 0 where one of them is,
+so that of a real x <code>x ^ 2 + 1</code> is positive,
+<code>log(x ^ 2 + 1)</code> real and <code>abs(x ^ 2 + 1)</code> that
+itself; and a term of numbers alone is above 0 where its value, computed
+in <code>long double</code> with a bound on its error, says so, as
+<code>sqrt(2) - 1</code>. Without it some answers could not be
+differentiated again, as <code>abs</code> has a derivative of a real
+argument alone, <code>atan(x ^ 2 + 1)</code>'s of a real x among them;
+and <code>integral(2 * x / (x ^ 2 + 1), x, a, b)</code> had no answer,
+now <code>log(b ^ 2 + 1) - log(a ^ 2 + 1)</code>.</strong></p>
+<ul>
+<li>Alternative: S663's rules as they were: less to know, and those
+answers as they were.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, what a declaration says is used
+where it bears, in the rewrites, in derivatives and in integrals alike;
+found in one pass over a term, where a question asked its parts again.
+Against: a sign read from a value computed rests on the bound of its
+error, a wide one. The alternative: S663's rules as they were.
+Recommended: as taken. Taken.</p>
+</blockquote>
+<p><strong>S806. The derivative of a quotient has one more power
+beneath, where the rule of the square beneath made each derivative
+several times as long as the one before. With this and S801 the sixth of
+<code>1 / (1 + x ^ 2)</code> is 126 characters; it was 33,704. A first
+derivative gains by it too: that of <code>exp(x) / (1 + exp(x))</code>
+is <code>exp(x) / (1 + exp(x)) ^ 2</code>. The parts of one stay
+quotients of their own, as <code>cos(x) / x - sin(x) / x ^ 2</code>, but
+where over one denominator they come to one term, or to a sum the next
+derivative does not nest: <code>(1 - log(x)) / x ^ 2</code>. No product
+of two sums is multiplied out, so that near a pole the value keeps its
+digits. The first derivative takes three times as long to find, 0.15 ms
+in the mean; all six, one after another, a hundredth of the time. 27,101
+derivatives of functions drawn at random, first, second and third, were
+each compared with the slope of the function before it: 0
+wrong.</strong></p>
+<ul>
+<li>Alternative: the square beneath,
+<code>(b * a' - a * b') / b ^ 2</code>, as it was: the rule as a
+textbook has it, and high derivatives of many thousand characters.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, a high derivative of a quotient
+or a root that grows by a term or two, not several times over, and a
+value beside a pole with its digits; both rules measured on 590
+integrands and on functions drawn at random. Against: a first derivative
+takes longer to find, since its forms are written and the shortest is
+kept. The alternative: the square beneath. Recommended: as taken.
+Taken.</p>
 </blockquote>
 </body>
 </html>

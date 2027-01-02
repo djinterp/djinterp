@@ -20,7 +20,7 @@
 * path:      /tests/djinterp/modules/math/cpp/expr/t_expr_face_integral.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_CPP_MATH_EXPR_T_EXPR_FACE_INTEGRAL_HPP
@@ -987,9 +987,9 @@ namespace
                         (m::parse("integral(x * y, x, 0, x)")
                              .subs("x", m::parse("7")).str() ==
                              "integral(x * y, x, 0, 7)")                &&
-                        (m::parse("integral(x ^ 2 + 0 * x, x, 0, 1 + 1)")
-                             .simplify().str() ==
-                             "integral(x ^ 2, x, 0, 2)")                &&
+                        (m::parse("integral(exp(-x ^ 2) + 0 * x, x, 0, "
+                                  "1 + 1)").simplify().str() ==
+                             "integral(exp(-x ^ 2), x, 0, 2)")          &&
                         (m::parse("sqrt(integral(cos(t * x), x, 0, 1) ^ 2); "
                                   "t: real").simplify().str() ==
                              "abs(integral(cos(t * x), x, 0, 1)); t: real"),
@@ -1011,7 +1011,7 @@ namespace
         D_TESTS_EXPECT( (m::parse("integral(cos(t * x), x, 0, t)").diff("t")
                              .str() ==
                              "integral(-(x * sin(t * x)), x, 0, t) + "
-                             "cos(t * t)")                           &&
+                             "cos(t ^ 2)")                           &&
                         (m::parse("integral(1 / (1 + x ^ 2), x, -inf, t)")
                              .diff("t").str() == "1 / (1 + t ^ 2)")  &&
                         (m::parse("integral(t, t, 0, x)").diff("x").str() ==

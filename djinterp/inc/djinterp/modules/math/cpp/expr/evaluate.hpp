@@ -158,7 +158,10 @@
 * each index, exact where each term is, of any kind + or * takes, a product's
 * factors in their order; a series, or a sum to inf, whose sum is a rational
 * number series_exact.hpp knows is exact; and any other is a long double, or a
-* complex number of them. A limit is by the rules where they know it
+* complex number of them. An integral that an antiderivative shows to be a
+* rational number (integral_exact.hpp) is that number, where the context's exact
+* asks for it and what is computed is near one; the other variables' values are
+* exact then. A limit is by the rules where they know it
 * (limit_exact.hpp), the other variables their values', exact where its term
 * is; else numeric, a long double. The body's error comes first, even where no
 * index reaches it, then the bounds'. One that has no value - a series, a limit
@@ -193,7 +196,8 @@
 * operands where they lie, with no vector, which a compiled term runs
 * (expr/program.hpp, S395). Step 27 (4c), its second part, added the calls
 * that bind a variable, and the fold that meets them whole (binder.hpp); its
-* fourth, limits by the rules, and piecewise's branch taken alone.
+* fourth, limits by the rules, and piecewise's branch taken alone. Step 28 (4d)
+* made an integral that is rational exact.
 *
 * HOW TO USE
 * ----------
@@ -212,7 +216,8 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no knob of its own changes it. With D_CFG_MATH_EXPR_COMPILED 1
+*   D_CFG_MATH_EXPR_QUADRATURE_EXACT (cfg_expr.h) 0 leaves the antiderivatives
+* out of it, whatever a context asks. With D_CFG_MATH_EXPR_COMPILED 1
 * (cfg_expr.h) sections 2 and 3 are the language's own source's alone. It
 * compiles from C++11, as the run-time language does, and is empty below it.
 *
@@ -221,7 +226,7 @@
 * path:      /inc/djinterp/modules/math/cpp/expr/evaluate.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 
 /*
@@ -264,6 +269,7 @@ TABLE OF CONTENTS
          3.  expr_running_value
          4.  expr_no_value
          5.  expr_series_exact
+             expr_integral_exact
          6.  expr_value_branches
          7.  expr_bound_value
 3.  THE FOLDS
@@ -519,9 +525,11 @@ NS_END  // djinterp
 #include <limits>  // std::numeric_limits
 // djinterp
 #include "../../c/core/math_common.h"  // dj_math_imax, dj_math_umax
+#include "./antiderivative_options.hpp"  // expr_antiderivative_options
 #include "./arithmetic.hpp"            // ^, mod and !
 #include "./binder.hpp"                // expr_fold, expr_bound
 #include "./complex_kind.hpp"          // expr_complex_of
+#include "./domain.hpp"                // expr_declarations
 #include "./function_table.hpp"        // the tables
 #include "./limit_exact.hpp"           // expr_limit_exact
 #include "./logic.hpp"                 // the relations, logic
@@ -1900,6 +1908,20 @@ NS_INTERNAL
         value&               _out
     );
 
+    // expr_integral_exact
+    //   function: an integral from one term to another by an antiderivative, or
+    // why there is none: antiderivative.hpp's, which this header includes at
+    // its end.
+    inline expr_result<expr_term>
+    expr_integral_exact(
+        const expr_term&                   _term,
+        const std::string&                 _variable,
+        const expr_term&                   _from,
+        const expr_term&                   _to,
+        const expr_declarations&           _declared,
+        const expr_antiderivative_options& _options
+    );
+
     // 2.5.6
     // expr_value_branches
     //   function: piecewise's arguments _x as a value, as expr_typed_branches
@@ -2702,11 +2724,126 @@ NS_INTERNAL
         return true;
     }
 
+    // expr_is_near_ratio
+    //   function: whether _x is a fraction whose denominator is 10000 at most,
+    // to within 1e-13 of the greater of it and 1/100: by its continued
+    // fraction.
+    inline bool
+    expr_is_near_ratio(
+        long double _x
+    )
+    {
+        const long double size   = std::fabs(_x);
+        const long double near_by =
+            1.0e-13L * ( (size > 0.01L) ? size : 0.01L );
+        long double       num[2] = { 1.0L, std::floor(size) };
+        long double       den[2] = { 0.0L, 1.0L };
+        long double       rest   = size - num[1];
+
+        if (!(size < 1.0e15L))
+        {
+            return false;
+        }
+
+        while ( (std::fabs(size - (num[1] / den[1])) > near_by) &&
+                (rest > 0.0L) )
+        {
+            const long double next     = 1.0L / rest;
+            const long double whole    = std::floor(next);
+            const long double above[2] = { (whole * num[1]) + num[0],
+                                           (whole * den[1]) + den[0] };
+
+            if (above[1] > 10000.0L)
+            {
+                return false;
+            }
+
+            num[0] = num[1];
+            num[1] = above[0];
+            den[0] = den[1];
+            den[1] = above[1];
+            rest   = next - whole;
+        }
+
+        return (std::fabs(size - (num[1] / den[1])) <= near_by);
+    }
+
+    // expr_exact_integral_value
+    //   function: whether the integral _bound, _x where it is computed, is a
+    // rational number by an antiderivative, its other variables the exact
+    // values _bindings give them; and it, to _out.
+    inline bool
+    expr_exact_integral_value(
+        const expr_bound&    _bound,
+        const expr_bindings& _bindings,
+        const expr_context&  _context,
+        long double          _x,
+        value&               _out
+    )
+    {
+        std::vector<std::string>    read;
+        expr_term                   parts[3] = { _bound.body, _bound.bounds[0],
+                                                 _bound.bounds[1] };
+        expr_antiderivative_options rules;
+
+        rules.generic = false;
+        rules.steps   = _context.integrals.exact_steps;
+
+        if (!expr_is_near_ratio(_x))
+        {
+            return false;
+        }
+
+        // each variable's value in its place
+        for (int i = 0; i < 3; ++i)
+        {
+            read.clear();
+            expr_read_variables(parts[i], read);
+
+            for (std::size_t j = 0; j < read.size(); ++j)
+            {
+                const value* given = _bindings.find(read[j]);
+
+                if ( (i == 0) && (read[j] == _bound.variable) )
+                {
+                    continue;
+                }
+
+                if ( (given == D_NULLPTR) || (!given->is_exact()) )
+                {
+                    return false;
+                }
+
+                parts[i] = expr_substitute(parts[i], read[j],
+                                           expr_number(*given));
+            }
+        }
+
+        const expr_result<expr_term> found = expr_integral_exact(
+            parts[0], _bound.variable, parts[1], parts[2],
+            expr_declarations(), rules);
+        long double                  x     = 0.0L;
+
+        if ( (found.is_err()) || (!expr_is_number(found.value())) ||
+             (!expr_atom_of(found.value()).number.is_exact()) )
+        {
+            return false;
+        }
+
+        _out = expr_atom_of(found.value()).number;
+
+        return ( (_out.to(x)) &&
+                 (std::fabs(x - _x) <=
+                      1.0e-9L * ( (std::fabs(x) > 1.0L) ? std::fabs(x)
+                                                        : 1.0L )) );
+    }
+
     // expr_infinite_value
     //   function: a series, a limit or an integral, or a sum to infinity, as a
-    // value: a series' rational sum, where _context asks for it and it is
-    // known; a limit by the rules, where _context asks them and they know; and
-    // otherwise a long double, or a complex number of them, computed there.
+    // value: a series' rational sum, or an integral's rational value, where
+    // _context asks for it and it is known; a limit by the rules, where
+    // _context asks them and they know; and otherwise a long double, or a
+    // complex number of them, computed there.
     inline expr_result<value>
     expr_infinite_value(
         const expr_result<expr_bound>& _bound,
@@ -2756,6 +2893,20 @@ NS_INTERNAL
         }
 
         const number z = found.value().z;
+
+#if D_CFG_MATH_EXPR_QUADRATURE_EXACT
+        // an integral that is a rational number
+        if ( (_context.integrals.exact)                          &&
+             (_bound.is_ok())                                    &&
+             (_bound.value().binding == expr_binding::integral)  &&
+             (found.value().real)                                &&
+             (std::isfinite(z.real()))                           &&
+             (expr_exact_integral_value(_bound.value(), _bindings, _context,
+                                        z.real(), exact)) )
+        {
+            return ok<value, expr_error>(exact);
+        }
+#endif  // D_CFG_MATH_EXPR_QUADRATURE_EXACT
 
         return ok<value, expr_error>(
             (expr_is_nan_of(z))
@@ -2928,9 +3079,13 @@ NS_END  // internal
 NS_END  // math
 NS_END  // djinterp
 
+// read whole: integral_exact.hpp may be, once what else it needs is
+#define D_INTERNAL_MATH_EXPR_READ_EVALUATE 1
+
 // djinterp
-#include "./program.hpp"       // expr_bound_in, and
-#include "./series_exact.hpp"  // expr_series_exact, which read this whole
+#include "./program.hpp"         // expr_bound_in,
+#include "./series_exact.hpp"    // expr_series_exact, and
+#include "./integral_exact.hpp"  // expr_integral_exact, which read this whole
 
 #endif  // D_INTERNAL_MATH_EXPR_DEFINED
 

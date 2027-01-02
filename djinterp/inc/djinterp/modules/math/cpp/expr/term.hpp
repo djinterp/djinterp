@@ -38,7 +38,7 @@
 * path:      /inc/djinterp/modules/math/cpp/expr/term.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 
 /*
@@ -57,6 +57,8 @@ TABLE OF CONTENTS
          1.  Leaves
          2.  Applications
     3.  Observers
+    4.  Comparison
+         1.  expr_same_term
 */
 
 #ifndef DJINTERP_MATH_EXPR_TERM_HPP
@@ -68,8 +70,9 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <string>  // std::string
-#include <vector>  // std::vector
+#include <cstddef>  // std::size_t
+#include <string>   // std::string
+#include <vector>   // std::vector
 // djinterp
 // expression, expr_leaf,
 #include "../../../parse/cpp/expression/expression.hpp"
@@ -376,6 +379,66 @@ expr_operands_of(
 {
     return children_of<expr_op, expr_atom>(_term);
 }
+
+// 2.4    Comparison
+//------------------------------------------------------------------------------
+NS_INTERNAL
+
+    // 2.4.1
+    // expr_same_term
+    //   function: whether two terms are one term, however their exact numbers
+    // were written: as parse/expression's structural_equal, but that two exact
+    // numbers of one value are one, whatever their literals, as the 2 a rule
+    // made and the 2 of a text are, and 1/2 and 0.5.
+    inline bool
+    expr_same_term(
+        const expr_term& _a,
+        const expr_term& _b
+    )
+    {
+        const bool leaf = !expr_is_application(_a);
+
+        if (leaf != (!expr_is_application(_b)))
+        {
+            return false;
+        }
+
+        // two leaves
+        if (leaf)
+        {
+            const expr_atom& a = expr_atom_of(_a);
+            const expr_atom& b = expr_atom_of(_b);
+
+            return ( ( (a.kind == expr_atom_kind::number)  &&
+                       (b.kind == expr_atom_kind::number)  &&
+                       (a.number.is_exact())               &&
+                       (b.number.is_exact()) )
+                         ? expr_same_number(a.number, b.number)
+                         : (a == b) );
+        }
+
+        const std::vector<expr_term>& operands_a = expr_operands_of(_a);
+        const std::vector<expr_term>& operands_b = expr_operands_of(_b);
+
+        if ( (!(expr_op_of(_a) == expr_op_of(_b)))  ||
+             (operands_a.size() != operands_b.size()) )
+        {
+            return false;
+        }
+
+        // each operand
+        for (std::size_t i = 0; i < operands_a.size(); ++i)
+        {
+            if (!expr_same_term(operands_a[i], operands_b[i]))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+NS_END  // internal
 
 NS_END  // math
 NS_END  // djinterp

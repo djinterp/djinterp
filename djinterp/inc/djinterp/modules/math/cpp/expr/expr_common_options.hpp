@@ -61,7 +61,7 @@
 * path:      /inc/djinterp/modules/math/cpp/expr/expr_common_options.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.21
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 
 /*
@@ -92,11 +92,12 @@ TABLE OF CONTENTS
 // std
 #include <cstddef>  // std::size_t
 // djinterp
-#include "../../config/cpp/expr/cfg_expr.h"  // D_CFG_MATH_EXPR_DECLARE_*,
-                                             // D_CFG_MATH_EXPR_REDECLARE
-#include "../math_common.hpp"                // NS_MATH
-#include "./numeric_options.hpp"             // expr_quadrature_options
-#include "./summation_options.hpp"           // expr_sum_options, ...
+#include "../../c/expr/expr_options_codes.h"  // D_MATH_EXPR_DECLARE_*_V
+#include "../../config/cpp/expr/cfg_expr.h"   // D_CFG_MATH_EXPR_DECLARE_*,
+                                              // D_CFG_MATH_EXPR_REDECLARE
+#include "../math_common.hpp"                 // NS_MATH
+#include "./numeric_options.hpp"              // expr_quadrature_options
+#include "./summation_options.hpp"            // expr_sum_options, ...
 
 
 NS_DJINTERP
@@ -122,15 +123,16 @@ NS_MATH
 // term and the syntax's word in no bracket, x ^ 2 where x: real; before its
 // term, each declaration before a semicolon in no bracket, x: real; x ^ 2;
 // and at a variable's place, the declaration a bracket's whole item,
-// (x: real) ^ 2 or sin(x: real). None, a text of its term alone.
+// (x: real) ^ 2 or sin(x: real). None, a text of its term alone. Values: C's
+// dj_math_expr_declare_place's (expr_options_codes.h, 1).
 enum expr_declare_place : unsigned
 {
-    expr_declare_none   = 0u,  // the term alone
-    expr_declare_after  = 1u,  // x ^ 2; x: real
-    expr_declare_where  = 2u,  // x ^ 2 where x: real
-    expr_declare_before = 4u,  // x: real; x ^ 2
-    expr_declare_inline = 8u,  // (x: real) ^ 2
-    expr_declare_every  = 15u  // each of the four
+    expr_declare_none   = D_MATH_EXPR_DECLARE_NONE_V,
+    expr_declare_after  = D_MATH_EXPR_DECLARE_AFTER_V,
+    expr_declare_where  = D_MATH_EXPR_DECLARE_WHERE_V,
+    expr_declare_before = D_MATH_EXPR_DECLARE_BEFORE_V,
+    expr_declare_inline = D_MATH_EXPR_DECLARE_INLINE_V,
+    expr_declare_every  = D_MATH_EXPR_DECLARE_EVERY_V
 };
 
 // 1.1.2

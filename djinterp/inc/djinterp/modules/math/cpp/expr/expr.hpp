@@ -29,16 +29,17 @@
 * so that parse with that syntax reads it back (S696).
 *   ENTRIES. Each member is a term-level entry's: str() expr_render's, eval
 * expr_evaluate's, compile expr_compile's, subs expr_substitute's, simplify
-* expr_simplify's, diff expr_derivative's, integrate expr_integrate's,
+* expr_simplify's, diff expr_derivative's, antiderivative expr_antiderivative's,
+* integral, a term, expr_integral's, and integrate, a number, expr_integrate's,
 * derivative_at expr_derivative_at's, sum expr_sum's, product expr_product's,
-* series expr_series's, limit expr_limit's, of a number a number and of a term
-* a handle, taylor expr_taylor's, taylor_coefficients
-* expr_taylor_coefficients's and expand expr_expand's; parse and try_parse are
-* expr_parse_declared's. A text's own calls of sum, product, series, limit,
-* taylor and integral (binder.hpp) are parts of its term: a member that
-* computes, simplifies or differentiates writes taylor's out first, and str()
-* writes each as the text did. Each answers as its entry does, so that a step
-* that fills an entry fills its member too.
+* series expr_series's, limit expr_limit's, of a number a number and of a term a
+* handle, taylor expr_taylor's, taylor_coefficients expr_taylor_coefficients's
+* and expand expr_expand's; parse and try_parse are expr_parse_declared's. A
+* text's own calls of sum, product, series, limit, taylor and integral
+* (binder.hpp) are parts of its term: a member that computes, simplifies or
+* differentiates writes taylor's out first, and str() writes each as the text
+* did. Each answers as its entry does, so that a step that fills an entry fills
+* its member too.
 *   STEPS. Step 17 (2e) filled the handle and the entries, and step 18 (2f) the
 * entries subs and simplify are: subs("x", t) puts t in place of x, and
 * simplify() folds constants, applies identities and collects like terms
@@ -56,7 +57,8 @@
 * limits by rules (limit_exact.hpp, limit_form.hpp), limit with a term for its
 * point, and taylor_coefficients (taylor_method.hpp). S708's chunk, 108, gave
 * integrate rules that adapt, infinite ranges and a report
-* (quadrature_method.hpp), and a text its own integral. Step 24 (3f), its
+* (quadrature_method.hpp), and a text its own integral. Step 28 (4d) added
+* antiderivative and integral (antiderivative.hpp). Step 24 (3f), its
 * second part, named complex.hpp and quaternion.hpp among the headers this one
 * includes, which it had read only through the others. Chunk 47 added compile,
 * a term compiled once for a type, and program.hpp among the headers (S395).
@@ -71,10 +73,11 @@
 * ----------
 *   Include it, or math.hpp, from C++11, for the whole run-time language:
 * math::parse(text) gives a handle, math::expr, whose members chain, diff,
-* simplify, subs, taylor, str and eval<T>, integrate<T>, derivative_at<T>,
-* sum<T>, product<T>, series<T>, limit<T>, limit and taylor_coefficients<T>;
-* math::try_parse gives a result to branch on. A text may sum, take a series
-* or a limit, or integrate, itself:
+* antiderivative, integral, simplify, subs, taylor, str and eval<T>,
+* integrate<T>, derivative_at<T>, sum<T>, product<T>, series<T>, limit<T>, limit
+* and taylor_coefficients<T>; math::try_parse gives a result to branch on:
+*     m::parse("x * exp(x)").antiderivative("x").str();  // (x - 1) * exp(x)
+* A text may sum, take a series or a limit, or integrate, itself:
 *     m::parse("sum(x ^ k / k!, k, 0, n)").eval<double>(
 *         m::at("x", 1).at("n", 20));                            // e
 *     m::parse("limit(sin(x) / x, x, 0)").eval<double>();         // 1
@@ -94,9 +97,9 @@
 * off by default; eval takes an expr_context, its real_results off by default,
 * and the options of a text's sums, series, limits and integrals, and of one
 * that has no value (expr_common_options.hpp); integrate and derivative_at take
-* their options (numeric_options.hpp), and sum, product, series, limit and
-* taylor theirs, and compile when its bodies are compiled
-* (summation_options.hpp).
+* their options (numeric_options.hpp), antiderivative and integral theirs
+* (antiderivative_options.hpp), and sum, product, series, limit and taylor
+* theirs, and compile when its bodies are compiled (summation_options.hpp).
 *
 * CONFIGURATION
 * -------------
@@ -110,7 +113,7 @@
 * path:      /inc/djinterp/modules/math/cpp/expr/expr.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 
 /*
@@ -138,7 +141,13 @@ TABLE OF CONTENTS
 // djinterp: math/expr/, every header
 #include "../math_common.hpp"     // NS_MATH
 #include "../value.hpp"           // value
-#include "./antiderivative.hpp"   // expr_antiderivative
+#include "./antiderivative.hpp"   // expr_antiderivative, expr_integral
+#include "./antiderivative_form.hpp"      // the forms it is found in
+#include "./antiderivative_options.hpp"   // expr_antiderivative_options
+#include "./antiderivative_rational.hpp"  // rational functions
+#include "./antiderivative_rule.hpp"      // its rules
+#include "./antiderivative_wave.hpp"      // exponentials, waves and angles
+#include "./antiderivative_writer.hpp"    // a form written as a term
 #include "./arithmetic.hpp"       // the arithmetic: ^, mod, the functions
 #include "./binder.hpp"           // the calls that bind: expr_fold, ...
 #include "./complex_kind.hpp"     // complex numbers
@@ -149,6 +158,7 @@ TABLE OF CONTENTS
 #include "./function_table.hpp"   // the function and constant tables
 #include "./limit_exact.hpp"      // a limit by rules
 #include "./limit_form.hpp"       // the forms it computes in
+#include "./integral_exact.hpp"   // an integral by an antiderivative
 #include "./logic.hpp"            // the relations and logic
 #include "./matrix_function.hpp"  // det, inv, eig, solve, ...
 #include "./matrix_kind.hpp"      // matrix values, which includes its parts:
@@ -1017,6 +1027,117 @@ public:
         return diff(_variable,
                     _order,
                     expr_declarations());
+    }
+
+    /**
+     * @brief An antiderivative of the expression in a variable, its variables
+     *        of the domains it declares and _declared declares, _declared's
+     *        where both declare a name (step 28, 4d).
+     *
+     * @param[in] _variable  the variable of integration.
+     * @param[in] _declared  the variables' domains (domain.hpp); a variable
+     *                       declared by neither is a complex number.
+     * @param[in] _options   how a logarithm it makes is written, and the rest
+     *                       (antiderivative_options.hpp).
+     * @return a handle of expr_antiderivative's term and of the declarations
+     *         it read, or of its error, or of the error held.
+     */
+    D_NODISCARD expr
+    antiderivative(
+        const std::string&                 _variable,
+        const expr_declarations&           _declared,
+        const expr_antiderivative_options& _options =
+            expr_antiderivative_options()
+    ) const
+    {
+        // an error: passed on
+        if (!m_ok)
+        {
+            return *this;
+        }
+
+        const expr_declarations      declared = joined(_declared);
+        const expr_result<expr_term> source   = written(declared);
+
+        // a call of taylor that cannot be written out
+        if (source.is_err())
+        {
+            return expr(source.error());
+        }
+
+        const expr_result<expr_term> found =
+            expr_antiderivative(source.value(),
+                                _variable,
+                                declared,
+                                _options);
+
+        return ( (found.is_ok()) ? expr(found.value(), declared)
+                                 : expr(found.error()) );
+    }
+
+    /**
+     * @brief An antiderivative of the expression in a variable, its variables
+     *        of the domains it declares, each other a complex number.
+     *
+     * @param[in] _variable  the variable of integration.
+     * @return antiderivative(_variable, expr_declarations()).
+     */
+    D_NODISCARD expr
+    antiderivative(
+        const std::string& _variable
+    ) const
+    {
+        return antiderivative(_variable,
+                              expr_declarations());
+    }
+
+    /**
+     * @brief The expression's integral from one bound to another, a term, its
+     *        variables of the domains it declares and _declared declares
+     *        (step 28, 4d); integrate gives a number, by rules of points.
+     *
+     * @param[in] _variable  the variable of integration.
+     * @param[in] _from      the lower bound, a term, an infinity too.
+     * @param[in] _to        the upper bound, likewise.
+     * @param[in] _declared  the variables' domains (domain.hpp).
+     * @param[in] _options   as antiderivative takes them.
+     * @return a handle of expr_integral's term and of the declarations it
+     *         read, or of its error, or of the error held.
+     */
+    D_NODISCARD expr
+    integral(
+        const std::string&                 _variable,
+        const expr_term&                   _from,
+        const expr_term&                   _to,
+        const expr_declarations&           _declared = expr_declarations(),
+        const expr_antiderivative_options& _options  =
+            expr_antiderivative_options()
+    ) const
+    {
+        // an error: passed on
+        if (!m_ok)
+        {
+            return *this;
+        }
+
+        const expr_declarations      declared = joined(_declared);
+        const expr_result<expr_term> source   = written(declared);
+
+        // a call of taylor that cannot be written out
+        if (source.is_err())
+        {
+            return expr(source.error());
+        }
+
+        const expr_result<expr_term> found = expr_integral(source.value(),
+                                                           _variable,
+                                                           _from,
+                                                           _to,
+                                                           declared,
+                                                           _options);
+
+        return ( (found.is_ok()) ? expr(found.value(), declared)
+                                 : expr(found.error()) );
     }
 
     /**

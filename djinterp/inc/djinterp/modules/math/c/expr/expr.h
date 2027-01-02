@@ -2,8 +2,8 @@
 * djinterp [math]                                                         expr.h
 *
 * The run-time expression language for C: a text read as an expression, written
-* back as text, simplified, differentiated, and evaluated with its variables'
-* values, exactly or in a floating-point type.
+* back as text, simplified, differentiated, integrated, and evaluated with its
+* variables' values, exactly or in a floating-point type.
 *   The language is C++ (math/cpp/expr/expr.hpp), and this is its entry for a
 * caller that is not: a C program, or the module's djin (math_djin.h), whose
 * commands are these calls. An expression is a handle, dj_math_expr, which one
@@ -11,10 +11,10 @@
 * (number/value.h), so that 1/3 is a third, and a complex number, a quaternion
 * or a matrix is one value too.
 *   What each call does is C++'s own, the handle's member of that name
-* (expr.hpp): parse, str, simplify, diff, eval, integrate and derivative_at. A
-* sum, a product, a series, a limit, a Taylor polynomial and an integral are
-* calls of the text itself too, as sum(k ^ 2, k, 1, 10) and
-* integral(exp(-x ^ 2), x, -inf, inf) are.
+* (expr.hpp): parse, str, simplify, diff, antiderivative, integral, eval,
+* integrate and derivative_at. A sum, a product, a series, a limit, a Taylor
+* polynomial and an integral are calls of the text itself too, as
+* sum(k ^ 2, k, 1, 10) and integral(exp(-x ^ 2), x, -inf, inf) are.
 *   No call throws, or ends the program: each says what it came to by its
 * status, OK or why not, and where it is given a dj_math_expr_error fills it
 * with the status, the place in the text and a message in words.
@@ -51,9 +51,10 @@
 * OPTIONS
 * -------
 *   A text is read and written by a dj_math_expr_syntax, a value computed under
-* a dj_math_expr_context, an integral by a dj_math_expr_quadrature_options and a
-* derivative at a point by a dj_math_expr_difference_options (expr_options.h);
-* each call takes NULL for the one made by default.
+* a dj_math_expr_context, an integral by a dj_math_expr_quadrature_options, a
+* derivative at a point by a dj_math_expr_difference_options and an
+* antiderivative by a dj_math_expr_antiderivative_options (expr_options.h); each
+* call takes NULL for the one made by default.
 *
 * CONFIGURATION
 * -------------
@@ -70,7 +71,7 @@
 * path:      /inc/djinterp/modules/math/c/expr/expr.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 
 /*
@@ -104,6 +105,8 @@ TABLE OF CONTENTS
     1.  Another expression
          1.  d_math_expr_simplify
          2.  d_math_expr_derivative
+         3.  d_math_expr_antiderivative
+         4.  d_math_expr_integral
     2.  A value
          1.  d_math_expr_evaluate
          2.  d_math_expr_integrate
@@ -402,6 +405,66 @@ d_math_expr_derivative(
     unsigned                   _order,
     struct dj_math_expr**      _derivative,
     struct dj_math_expr_error* _error
+);
+
+// 3.1.3
+/**
+ * @brief Finds an antiderivative of an expression in a variable, an expression
+ *        whose derivative by it is that one: C++'s antiderivative.
+ *
+ * @param[in]  _expr            the integrand, its variables of the domains it
+ *                              declares, each other one a complex number.
+ * @param[in]  _variable        the variable's name.
+ * @param[in]  _options         how it is found; NULL for the options made by
+ *                              default.
+ * @param[out] _antiderivative  receives the antiderivative, with no constant of
+ *                              integration, for the caller to free; NULL where
+ *                              there is none.
+ * @param[out] _error           receives what went wrong; may be NULL.
+ * @return D_MATH_EXPR_STATUS_OK; NO_CLOSED_FORM where the rules find none, or
+ *         another of the language's errors; or INVALID_ARGUMENT or NO_MEMORY.
+ */
+D_NODISCARD
+enum dj_math_expr_status
+d_math_expr_antiderivative(
+    const struct dj_math_expr*                        _expr,
+    const char*                                       _variable,
+    const struct dj_math_expr_antiderivative_options* _options,
+    struct dj_math_expr**                             _antiderivative,
+    struct dj_math_expr_error*                        _error
+);
+
+// 3.1.4
+/**
+ * @brief Integrates an expression over a range of a variable, a real number,
+ *        by an antiderivative, as an expression: C++'s integral.
+ *        d_math_expr_integrate gives a number, from the integrand's values.
+ *
+ * @param[in]  _expr      the integrand.
+ * @param[in]  _variable  the variable's name.
+ * @param[in]  _from      the lower bound, an expression that does not hold the
+ *                        variable, inf among them.
+ * @param[in]  _to        the upper bound, likewise.
+ * @param[in]  _options   how it is found, as d_math_expr_antiderivative takes
+ *                        them.
+ * @param[out] _integral  receives the integral, for the caller to free; NULL
+ *                        where there is none.
+ * @param[out] _error     receives what went wrong; may be NULL.
+ * @return D_MATH_EXPR_STATUS_OK; NO_CLOSED_FORM where the rules find none, or
+ *         none known to be continuous over the range; NO_CONVERGENCE where it
+ *         has no finite limit at a bound; or another of the language's errors;
+ *         or INVALID_ARGUMENT or NO_MEMORY.
+ */
+D_NODISCARD
+enum dj_math_expr_status
+d_math_expr_integral(
+    const struct dj_math_expr*                        _expr,
+    const char*                                       _variable,
+    const struct dj_math_expr*                        _from,
+    const struct dj_math_expr*                        _to,
+    const struct dj_math_expr_antiderivative_options* _options,
+    struct dj_math_expr**                             _integral,
+    struct dj_math_expr_error*                        _error
 );
 
 // 3.2    A value

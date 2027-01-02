@@ -1,9 +1,10 @@
 /*******************************************************************************
 * djinterp [math]                                                 limit_form.hpp
 *
-* The forms a symbolic limit computes in (limit_exact.hpp): sums of products,
-* each with an exact rational coefficient, in one order, so that two equal
-* ones are the same and a sum that cancels is nothing.
+* The forms a symbolic limit computes in (limit_exact.hpp), and an
+* antiderivative is found in (antiderivative_form.hpp): sums of products, each
+* with an exact rational coefficient, in one order, so that two equal ones are
+* the same and a sum that cancels is nothing.
 *   A FORM is a sum of products q exp(a) K1^p1 K2^p2 ...: q a rational number
 * not 0; exp(a) the product's one exponential, a a form, so that exp(u)
 * exp(-u) is 1; and each K one of the kernels, to a rational power. No product
@@ -15,18 +16,21 @@
 * sine, a cosine or an arctangent of a form; a sum, to a power that is no
 * whole number from 1, its common factors taken out; what x! has beyond x^x
 * e^-x sqrt(2 pi x), Stirling's series; and a part that swings without end but
-* is bounded, as sin(x) does.
+* is bounded, as sin(x) does. An antiderivative's have besides the hyperbolic
+* sine and cosine of a form, the sign of one, and an inverse function's call.
 *   WHAT IS KNOWN. A form of numbers alone has a value, in pairs of doubles
 * (pair.hpp) or where they do not hold in long double, and an estimate of its
 * error: it is not 0 where the value is well above that. One that is 0 by a
 * rule no form knows is neither, and what asks gets no answer rather than a
 * wrong one.
 *   STEPS. Step 27 (4c), its fourth part, by the owner's rulings of
-* 2026.12.22 on S714, made this header.
+* 2026.12.22 on S714, made this header; step 28 (4d) had an antiderivative's
+* forms share it.
 *
 * HOW TO USE
 * ----------
-*   Reached through expr.hpp: limit_exact.hpp computes in it.
+*   Reached through expr.hpp: limit_exact.hpp computes in it, and
+* antiderivative_form.hpp.
 *
 * OPTIONS
 * -------
@@ -44,7 +48,7 @@
 * path:      /inc/djinterp/modules/math/cpp/expr/limit_form.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 
 /*
@@ -57,6 +61,8 @@ TABLE OF CONTENTS
              expr_form_factor
              expr_form_product
          2.  expr_form_order
+             expr_form_before
+         3.  expr_form_mark
     2.  A kernel
          1.  expr_form_number
          2.  expr_form_kernel
@@ -75,11 +81,13 @@ TABLE OF CONTENTS
 #if ( (D_ENV_LANG_IS_CPP11_OR_HIGHER) && (D_INTERNAL_MATH_EXPR_DEFINED) )
 
 // std
-#include <cmath>    // std::exp, std::ldexp, std::log, ...
-#include <cstddef>  // std::size_t, std::ptrdiff_t
-#include <deque>    // std::deque
-#include <memory>   // std::shared_ptr, std::make_shared
-#include <vector>   // std::vector
+#include <cmath>          // std::exp, std::ldexp, std::log, ...
+#include <cstddef>        // std::size_t, std::ptrdiff_t
+#include <deque>          // std::deque
+#include <memory>         // std::shared_ptr, std::make_shared
+#include <unordered_map>  // std::unordered_multimap
+#include <utility>        // std::make_pair, std::pair
+#include <vector>         // std::vector
 // djinterp
 #include "../../c/core/math_common.h"  // dj_math_imax, dj_rational
 #include "../math_common.hpp"          // NS_MATH
@@ -270,6 +278,69 @@ NS_INTERNAL
         }
     };
 
+    // 1.1.3
+    // expr_form_mark
+    //   functions: _seed with a number mixed into it, a rational one, or a
+    // form: alike of those alike, and seldom so of others, so that one is found
+    // among many without comparing each.
+    inline std::size_t
+    expr_form_mark(
+        std::size_t  _seed,
+        dj_math_umax _x
+    )
+    {
+        // 2^64 over the golden ratio, whose multiples lie far apart
+        const dj_math_umax mixed =
+            (static_cast<dj_math_umax>(_seed) ^ _x) * 0x9E3779B97F4A7C15u;
+
+        return static_cast<std::size_t>(mixed ^ (mixed >> 29));
+    }
+
+    inline std::size_t
+    expr_form_mark(
+        std::size_t  _seed,
+        const value& _x
+    )
+    {
+        dj_rational q = { 0, 1 };
+
+        // one a word does not hold is as any other such
+        static_cast<void>(_x.to(q));
+
+        return expr_form_mark(
+            expr_form_mark(_seed, static_cast<dj_math_umax>(q.num)),
+            static_cast<dj_math_umax>(q.den));
+    }
+
+    inline std::size_t
+    expr_form_mark(
+        std::size_t      _seed,
+        const expr_form& _x
+    )
+    {
+        for (std::size_t i = 0; i < _x.products.size(); ++i)
+        {
+            const expr_form_product& product = _x.products[i];
+
+            _seed = expr_form_mark(_seed, product.coefficient);
+
+            if (product.exponent)
+            {
+                _seed = expr_form_mark(_seed, *product.exponent);
+            }
+
+            for (std::size_t j = 0; j < product.factors.size(); ++j)
+            {
+                _seed = expr_form_mark(
+                    expr_form_mark(_seed, static_cast<dj_math_umax>(
+                                              product.factors[j].kernel)),
+                    product.factors[j].power);
+            }
+        }
+
+        return _seed;
+    }
+
 // 1.2    A kernel
 //------------------------------------------------------------------------------
     // 1.2.1
@@ -405,12 +476,14 @@ NS_INTERNAL
 
     // 1.2.2
     // expr_form_kind, expr_form_kernel
-    //   enum and struct: which kernel one is; and one: its form, a logarithm's
-    // argument or a sum; its prime, or its place among the parts given; the
-    // term it is written as, where no rule writes it; whether it varies with
-    // the limit's variable; whether it holds a part whose value is not known;
-    // whether it swings, bounded; whether it is a real number, and one above
-    // 0, near the limit; and its value, where it has one.
+    //   enum and struct: which kernel one is; and one: its form, a function's
+    // argument or a sum; its prime, its place among the parts given, or which
+    // function it is; the term it is written as, where no rule writes it;
+    // whether it varies with the limit's variable; whether it holds a part
+    // whose value is not known; whether it swings, bounded; whether it is a
+    // real number, and one above 0, near the limit; which variable it is of;
+    // and its value, where it has one. The hyperbolic functions, a sign and a
+    // call are an antiderivative's alone (antiderivative_form.hpp).
     enum class expr_form_kind
     {
         variable,  // the limit's own, growing without bound
@@ -422,6 +495,10 @@ NS_INTERNAL
         sine,      // sin(form)
         cosine,    // cos(form)
         atan,      // atan(form)
+        sinh,      // sinh(form)
+        cosh,      // cosh(form)
+        sign,      // sign(form), of a real number
+        call,      // another function of form, by its number
         sum,       // form, of more products than one, or that is no
                    // product of parts above 0
         packed,    // form, a number of many products, taken as one
@@ -440,6 +517,7 @@ NS_INTERNAL
         bool             swings;
         bool             real;
         bool             positive;
+        std::size_t      scope;
         expr_form_number value;
         long double      slack;
 
@@ -455,6 +533,7 @@ NS_INTERNAL
               swings(false),
               real(true),
               positive(false),
+              scope(0),
               value(),
               slack(1.0L)
         {}
@@ -480,9 +559,12 @@ NS_INTERNAL
             std::size_t _steps
         )
             : m_kernels(),
+              m_places(),
               m_most(_steps),
               m_steps(0),
-              m_refused(false)
+              m_refused(false),
+              m_roots(false),
+              m_scope(0)
         {
             expr_form_kernel variable(expr_form_kind::variable);
             expr_form_kernel pi(expr_form_kind::pi);
@@ -500,6 +582,24 @@ NS_INTERNAL
             unit.open = true;
             unit.real = false;
             m_kernels.push_back(unit);
+        }
+
+        // variable_is
+        //   the variable as an antiderivative takes it, in place of a limit's,
+        // which grows without bound: the term it is written as, and whether
+        // it is a real number, and one above 0.
+        void
+        variable_is(
+            const expr_term& _term,
+            bool             _real,
+            bool             _positive
+        )
+        {
+            m_kernels[0].term     = _term;
+            m_kernels[0].real     = _real;
+            m_kernels[0].positive = _positive;
+
+            return;
         }
 
         // refused, refuse, steps
@@ -636,12 +736,21 @@ NS_INTERNAL
             const expr_form_kernel& _made
         )
         {
-            for (std::size_t i = 0; i < m_kernels.size(); ++i)
+            const std::size_t mark = expr_form_mark(
+                expr_form_mark(static_cast<std::size_t>(_made.kind),
+                               static_cast<dj_math_umax>(_made.number)),
+                _made.form);
+            const std::pair<place_of_mark, place_of_mark> alike =
+                m_places.equal_range(mark);
+
+            for (place_of_mark at = alike.first; at != alike.second; ++at)
             {
+                const std::size_t i    = at->second;
                 expr_form_kernel& kept = m_kernels[i];
 
-                if ( (kept.kind == _made.kind)      &&
-                     (kept.number == _made.number)  &&
+                if ( (kept.kind == _made.kind)                       &&
+                     (kept.number == _made.number)                   &&
+                     ( (!_made.varies) || (kept.scope == m_scope) )  &&
                      (expr_form_order(kept.form, _made.form) == 0) )
                 {
                     kept.positive = ( (kept.positive) || (_made.positive) );
@@ -651,6 +760,8 @@ NS_INTERNAL
             }
 
             m_kernels.push_back(_made);
+            m_kernels.back().scope = m_scope;
+            m_places.insert(std::make_pair(mark, m_kernels.size() - 1));
 
             return (m_kernels.size() - 1);
         }
@@ -781,6 +892,54 @@ NS_INTERNAL
             }
 
             return product;
+        }
+
+        // times_kernel
+        //   _a times the kernel _i to the power _q, added to the power each
+        // product has of it: a sum beneath is there no more, where one
+        // multiplied out would not be known for it.
+        expr_form
+        times_kernel(
+            const expr_form& _a,
+            std::size_t      _i,
+            const value&     _q
+        )
+        {
+            expr_form made;
+
+            for (std::size_t i = 0; ( (!m_refused) &&
+                                      (i < _a.products.size()) ); ++i)
+            {
+                expr_form_product product = _a.products[i];
+                std::size_t       at      = 0;
+
+                while ( (at < product.factors.size()) &&
+                        (product.factors[at].kernel < _i) )
+                {
+                    ++at;
+                }
+
+                if ( (at == product.factors.size()) ||
+                     (product.factors[at].kernel != _i) )
+                {
+                    const expr_form_factor factor = { _i, value(0) };
+
+                    product.factors.insert(product.factors.begin() +
+                                               static_cast<std::ptrdiff_t>(at),
+                                           factor);
+                }
+
+                product.factors[at].power = product.factors[at].power + _q;
+
+                if (!product.factors[at].power.is_exact())
+                {
+                    return refuse();
+                }
+
+                made = plus(made, normal(product));
+            }
+
+            return made;
         }
 
         // whole_power
@@ -1101,12 +1260,7 @@ NS_INTERNAL
                     continue;
                 }
 
-                const expr_form by = of_kernel(at, value(1));
-
-                for (dj_math_imax i = 0; ( (!m_refused) && (i < n) ); ++i)
-                {
-                    _a = times(_a, by);
-                }
+                _a = times_kernel(_a, at, value(n));
             }
 
             return _a;
@@ -1136,14 +1290,21 @@ NS_INTERNAL
             }
 
             // the products above 0 first, so that none begins with a minus
-            // where one need not
-            for (int below = 0; below < 2; ++below)
+            // where one need not; an antiderivative's plain number after the
+            // others of its sign
+            for (int round = 0; round < 4; ++round)
             {
+                const int below = round / 2;
+
                 for (std::size_t i = 0; i < _a.products.size(); ++i)
                 {
                     expr_form_product product = _a.products[i];
+                    const bool        last    =
+                        ( (m_roots) && (product.factors.empty()) &&
+                          (!product.exponent) );
 
-                    if ( (product.coefficient < value(0)) != (below == 1) )
+                    if ( ( (product.coefficient < value(0)) != (below == 1) ) ||
+                         (last != (round % 2 == 1)) )
                     {
                         continue;
                     }
@@ -1169,7 +1330,271 @@ NS_INTERNAL
             return sum;
         }
 
-    private:
+    protected:
+        // ---- a function's kernel ---------------------------------------
+
+        // function
+        //   the kernel _kind of _a, _number its own number, to the first
+        // power; its value where _a has one, and the kernel a rule for it.
+        expr_form
+        function(
+            expr_form_kind   _kind,
+            const expr_form& _a,
+            dj_math_imax     _number
+        )
+        {
+            expr_form_kernel made(_kind);
+
+            made.form   = _a;
+            made.number = _number;
+            made.varies = varies(_a);
+            made.open   = open(_a);
+            made.swings = ( (swings(_a)) ||
+                            (_kind == expr_form_kind::swinging) );
+            made.real   = real(_a);
+
+            function_value(made);
+
+            return of_kernel(place(made), value(1));
+        }
+
+        // function_value
+        //   the value of the kernel _made, of its form's, and its slack: the
+        // argument's error times the function's slope, over its value; none
+        // where the form varies or is open, and a call then open too.
+        void
+        function_value(
+            expr_form_kernel& _made
+        )
+        {
+            typedef expr_work<expr_form_number> work;
+
+            if ( (_made.varies) || (_made.open) ||
+                 (_made.kind == expr_form_kind::call) )
+            {
+                _made.open = ( (_made.open) || (!_made.varies) );
+
+                return;
+            }
+
+            long double            size = 0.0L;
+            const expr_form_number x    = value_of(_made.form, size);
+            const expr_form_number half = expr_form_value(value::ratio(1, 2));
+
+            // by kind
+            switch (_made.kind)
+            {
+                case expr_form_kind::log:
+                    _made.value = expr_form_log(x);
+                    size        = size / work::size(x);
+                    break;
+                case expr_form_kind::atan:
+                    _made.value = expr_form_atan(x);
+                    break;
+                case expr_form_kind::sine:
+                case expr_form_kind::cosine:
+                    _made.value = expr_form_circular(
+                        x, _made.kind == expr_form_kind::cosine);
+                    break;
+                case expr_form_kind::sinh:
+                    _made.value = (expr_form_exp(x) - expr_form_exp(-x)) *
+                                  half;
+                    size        = size * (1.0L + work::size(_made.value));
+                    break;
+                case expr_form_kind::cosh:
+                    _made.value = (expr_form_exp(x) + expr_form_exp(-x)) *
+                                  half;
+                    size        = size * work::size(_made.value);
+                    break;
+                default:
+                    _made.value = x;
+                    break;
+            }
+
+            _made.slack    = 1.0L + (size / work::size(_made.value));
+            _made.positive = ( (_made.real) &&
+                               (_made.value > expr_form_value(value(0))) );
+
+            return;
+        }
+
+        // logarithm_kernel
+        //   the logarithm of _a, one kernel or a sum with no common factor.
+        expr_form
+        logarithm_kernel(
+            const expr_form& _a
+        )
+        {
+            return function(expr_form_kind::log, _a, 0);
+        }
+
+        // number_logarithm
+        //   the logarithm of the rational number _x above 0: its primes'.
+        expr_form
+        number_logarithm(
+            const value& _x
+        )
+        {
+            dj_rational x = { 1, 1 };
+            expr_form   sum;
+
+            static_cast<void>(_x.to(x));
+
+            for (int under = 0; under < 2; ++under)
+            {
+                std::vector<dj_math_imax> primes;
+                std::vector<dj_math_imax> times_of;
+
+                primes_of( (under == 1) ? x.den : x.num, primes, times_of);
+
+                for (std::size_t i = 0; i < primes.size(); ++i)
+                {
+                    sum = plus(sum,
+                               scaled(logarithm_kernel(
+                                          number(value(primes[i]))),
+                                      value( (under == 1) ? -times_of[i]
+                                                          : times_of[i] )));
+                }
+            }
+
+            return sum;
+        }
+
+        // circular_known
+        //   the sine or the cosine of _a where it is a multiple of pi over 6
+        // or over 4, written to _out.
+        bool
+        circular_known(
+            const expr_form& _a,
+            bool             _cosine,
+            expr_form&       _out
+        )
+        {
+            dj_rational q = { 0, 1 };
+
+            // a rational number times pi
+            if ( (_a.products.size() != 1)                      ||
+                 (_a.products[0].exponent)                      ||
+                 (_a.products[0].factors.size() != 1)           ||
+                 (_a.products[0].factors[0].power != value(1))  ||
+                 (kernel(_a.products[0].factors[0].kernel).kind !=
+                      expr_form_kind::pi)                       ||
+                 (!_a.products[0].coefficient.to(q))            ||
+                 (12 % q.den != 0)                              ||
+                 (q.den == 12) )
+            {
+                return false;
+            }
+
+            // in twelfths of pi, a sine's: cos(u) is sin(u + pi/2)
+            const dj_math_imax turn =
+                ( ((q.num % (2 * q.den)) * (12 / q.den)) +
+                  ( (_cosine) ? 6 : 0 ) ) % 24;
+            const bool         down = (turn > 12);
+            const dj_math_imax half = ( (down) ? turn - 12 : turn );
+            const dj_math_imax at   = ( (half > 6) ? 12 - half : half );
+            expr_form          size;
+
+            // 0, pi/6, pi/4, pi/3 and pi/2
+            switch (at)
+            {
+                case 0:
+                    break;
+                case 2:
+                    size = ratio(1, 2);
+                    break;
+                case 3:
+                    size = number_power(value(2), value::ratio(-1, 2));
+                    break;
+                case 4:
+                    size = scaled(number_power(value(3),
+                                               value::ratio(1, 2)),
+                                  value::ratio(1, 2));
+                    break;
+                case 6:
+                    size = number(value(1));
+                    break;
+                default:
+                    return false;
+            }
+
+            _out = ( (down) ? scaled(size, value(-1)) : size );
+
+            return true;
+        }
+
+        // inverse_known
+        //   whether _a, a number above 0, is the tangent of a multiple of pi
+        // over 12 or over 8, or with _sine the sine of one over 12; and that
+        // multiple, to _out.
+        bool
+        inverse_known(
+            const expr_form& _a,
+            bool             _sine,
+            expr_form&       _out
+        )
+        {
+            // the angle over pi, and a root and another, over a number
+            static const struct
+            {
+                bool         sine;
+                dj_math_imax num;
+                dj_math_imax den;
+                dj_math_imax roots[2];
+                dj_math_imax times;  // the second's
+                dj_math_imax over;
+            } known[] = { { false, 1, 12, { 4, 3 }, -1, 1 },
+                          { false, 1, 8,  { 2, 1 }, -1, 1 },
+                          { false, 1, 6,  { 3, 1 }, 0,  3 },
+                          { false, 1, 4,  { 1, 1 }, 0,  1 },
+                          { false, 1, 3,  { 3, 1 }, 0,  1 },
+                          { false, 3, 8,  { 2, 1 }, 1,  1 },
+                          { false, 5, 12, { 4, 3 }, 1,  1 },
+                          { true,  1, 12, { 6, 2 }, -1, 4 },
+                          { true,  1, 6,  { 1, 1 }, 0,  2 },
+                          { true,  1, 4,  { 2, 1 }, 0,  2 },
+                          { true,  1, 3,  { 3, 1 }, 0,  2 },
+                          { true,  5, 12, { 6, 2 }, 1,  4 },
+                          { true,  1, 2,  { 1, 1 }, 0,  1 } };
+
+            if ( (varies(_a)) || (open(_a)) || (_a.products.size() > 4) )
+            {
+                return false;
+            }
+
+            for (std::size_t i = 0; i < sizeof(known) / sizeof(known[0]); ++i)
+            {
+                if (known[i].sine != _sine)
+                {
+                    continue;
+                }
+
+                const value     half  = value::ratio(1, 2);
+                const expr_form first =
+                    number_power(value(known[i].roots[0]), half);
+                const expr_form gap   = minus(
+                    _a,
+                    scaled(plus(first,
+                                scaled(number_power(value(known[i].roots[1]),
+                                                    half),
+                                       value(known[i].times))),
+                           value::ratio(1, known[i].over)));
+
+                // 0 by its form, or by the rules of fractions
+                if ( (gap.empty()) ||
+                     ( (sign_of_number(gap) == 0) &&
+                       (cleared(gap).empty()) ) )
+                {
+                    _out = scaled(pi(), value::ratio(known[i].num,
+                                                     known[i].den));
+
+                    return !m_refused;
+                }
+            }
+
+            return false;
+        }
+
         // is_sum, unpacked
         //   whether a kernel is a sum's; and _a with each number packed in it
         // to a whole power from 1 multiplied out.
@@ -1339,8 +1764,8 @@ NS_INTERNAL
 
         // normal
         //   _product in the one form: a prime's whole powers in the
-        // coefficient, and im's but the first; a sum's powers from 1, and a
-        // cosine's from 2, multiplied out.
+        // coefficient, and im's and a sign's but the first; a sum's powers
+        // from 1, and a cosine's from 2, multiplied out.
         expr_form
         normal(
             expr_form_product _product
@@ -1386,6 +1811,33 @@ NS_INTERNAL
 
                     factor.power = factor.power - value(1);
                 }
+                else if ( (m_roots)                             &&
+                          (kernel.kind == expr_form_kind::sum)  &&
+                          (kernel.form.products.size() == 1)    &&
+                          (whole < 0) )
+                {
+                    // one product beneath: its own powers there
+                    expr_form_product opposite = kernel.form.products[0];
+
+                    opposite.coefficient = value(1) / opposite.coefficient;
+
+                    if (opposite.exponent)
+                    {
+                        opposite.exponent =
+                            std::make_shared<const expr_form>(
+                                scaled(*opposite.exponent, value(-1)));
+                    }
+
+                    for (std::size_t j = 0; j < opposite.factors.size(); ++j)
+                    {
+                        opposite.factors[j].power =
+                            -opposite.factors[j].power;
+                    }
+
+                    by           = normal(opposite);
+                    factor.power = factor.power + value(1);
+                    more         = true;
+                }
                 else if ( (kernel.kind == expr_form_kind::cosine) &&
                           (whole > 1) )
                 {
@@ -1394,11 +1846,32 @@ NS_INTERNAL
 
                     sine.kind     = expr_form_kind::sine;
                     sine.positive = false;
-                    sine_value(kernel, sine);
+                    function_value(sine);
                     factor.power  = factor.power - value(2);
                     by            = minus(number(value(1)),
                                           of_kernel(place(sine), value(2)));
                     more          = true;
+                }
+
+                else if ( (kernel.kind == expr_form_kind::cosh) &&
+                          (whole > 1) )
+                {
+                    // cosh(u)^2 is 1 + sinh(u)^2
+                    expr_form_kernel sinh = kernel;
+
+                    sinh.kind     = expr_form_kind::sinh;
+                    sinh.positive = false;
+                    function_value(sinh);
+                    factor.power  = factor.power - value(2);
+                    by            = plus(number(value(1)),
+                                         of_kernel(place(sinh), value(2)));
+                    more          = true;
+                }
+                else if ( (kernel.kind == expr_form_kind::sign) &&
+                          ( (whole < 0) || (whole > 1) ) )
+                {
+                    // its square is 1, but where form is 0
+                    factor.power = value(((whole % 2) + 2) % 2);
                 }
 
                 if (_product.factors[i].power == value(0))
@@ -1415,29 +1888,6 @@ NS_INTERNAL
             }
 
             return of_product(_product);
-        }
-
-        // sine_value
-        //   the value and the slack of the sine of a cosine's argument, where
-        // that has a value, to _sine.
-        void
-        sine_value(
-            const expr_form_kernel& _cosine,
-            expr_form_kernel&       _sine
-        ) const
-        {
-            typedef expr_work<expr_form_number> work;
-
-            long double size = 0.0L;
-
-            if ( (!_cosine.varies) && (!_cosine.open) )
-            {
-                _sine.value = expr_form_circular(value_of(_cosine.form, size),
-                                                 false);
-                _sine.slack = 1.0L + (size / work::size(_sine.value));
-            }
-
-            return;
         }
 
         // floor_of
@@ -1688,7 +2138,17 @@ NS_INTERNAL
                 case expr_form_kind::atan:
                     name = "atan";
                     break;
+                case expr_form_kind::sinh:
+                    name = "sinh";
+                    break;
+                case expr_form_kind::cosh:
+                    name = "cosh";
+                    break;
+                case expr_form_kind::sign:
+                    name = "sign";
+                    break;
                 case expr_form_kind::given:
+                case expr_form_kind::call:
                 case expr_form_kind::variable:
                 case expr_form_kind::stirling:
                 case expr_form_kind::swinging:
@@ -1705,7 +2165,8 @@ NS_INTERNAL
         //   the factors _factors as terms, those of powers from 0 to _parts[0]
         // and of others, by their opposites, to _parts[1]: those of one power
         // that is not whole under one, as sqrt(2 * pi), a prime number of them
-        // in the number.
+        // in the number, and of those not known above 0 one alone: sqrt(a) *
+        // sqrt(b) is not sqrt(a * b) where both are below 0.
         void
         factor_terms(
             const std::vector<expr_form_factor>& _factors,
@@ -1722,6 +2183,7 @@ NS_INTERNAL
                 const bool   whole = power.to(n);
                 value        by(1);
                 expr_term    x;
+                bool         other = false;
 
                 for (std::size_t j = i; j < factors.size(); )
                 {
@@ -1732,13 +2194,16 @@ NS_INTERNAL
                               : by );
 
                     if ( ( (j != i) &&
-                           ( (whole) || (factors[j].power != power) ) )  ||
+                           ( (whole) || (factors[j].power != power) ||
+                             ( (other) && (!of.positive) ) ) )  ||
                          (!both.is_exact()) )
                     {
                         ++j;
 
                         continue;
                     }
+
+                    other = ( (other) || (!of.positive) );
 
                     if (of.kind != expr_form_kind::prime)
                     {
@@ -1854,11 +2319,23 @@ NS_INTERNAL
                          : whole );
         }
 
-        // a list whose places stay where they are as it grows
-        std::deque<expr_form_kernel> m_kernels;
-        std::size_t                  m_most;
-        std::size_t                  m_steps;
-        bool                         m_refused;
+        // a list whose places stay where they are as it grows, and each one's
+        // place by its mark
+        typedef std::unordered_multimap<std::size_t, std::size_t>::iterator
+            place_of_mark;
+
+        std::deque<expr_form_kernel>                      m_kernels;
+        std::unordered_multimap<std::size_t, std::size_t> m_places;
+        std::size_t                                       m_most;
+        std::size_t                                       m_steps;
+        bool                                              m_refused;
+        // whether these are an antiderivative's: a root of one product then to
+        // a power from 0 to 1, what is whole of it taken out, and a sum's plain
+        // number written last
+        bool                                              m_roots;
+        // which variable the kernels made now are of, where one takes another's
+        // place: a limit has one alone
+        std::size_t                                       m_scope;
     };
 
 NS_END  // internal

@@ -90,9 +90,9 @@
 *   - 4a's third part: the symbolic derivative, each operator's rule and
 *     each function's partials, the functions of the reals where their
 *     arguments are known real, the errors, the n-th derivative, the
-*     gradient and diff; 216 references of SymPy's, 60 terms at real and
-*     complex points; and 4,000 random terms, each derivative's value the
-*     difference quotient's;
+*     gradient and diff; quotients', as they are written and six times over;
+*     216 references of SymPy's, 60 terms at real and complex points; and
+*     4,000 random terms, each derivative's value the difference quotient's;
 *   - 4a's fourth part: the declarations a text gives after its term, as
 *     the owner ruled for S661: the colon, the grammar, each error at its
 *     token, expr_parse reading a term alone, the declarations' members,
@@ -129,17 +129,21 @@
 *     to each type's last place; those with no value refused; what an integral
 *     tells of itself; its options; and an integral in a text, as a value, in
 *     each type and compiled, its errors, rewritten and differentiated;
+*   - step 28 (4d): antiderivatives of some 300 integrands, as they are
+*     written, and of the derivatives of 500 random functions; integrals by
+*     them between numbers and terms, as terms, as values and simplified; what
+*     has none; and their options;
 *   - every stub of a later step: the answer its contract names until its
 *     step, the error not_yet with its message;
 *   - each entry's type, by static assertion.
 * Each later step of Phases 2 to 4 turns its stubs' checks into checks of
 * what it fills.
-*   Its text is in seventeen parts, t_expr_face_*.hpp beside it, included
+*   Its text is in eighteen parts, t_expr_face_*.hpp beside it, included
 * below in order (S438): the helpers, the types, parsing, the rewrites,
 * three of matrices, the handle, the derivative, the declarations, their
 * places, the numeric calculus, sums, series, limits and Taylor
-* polynomials, the same as calls, a series' accuracy, limits by rules, and
-* integrals; this file holds the module's driver and main.
+* polynomials, the same as calls, a series' accuracy, limits by rules,
+* integrals, and antiderivatives; this file holds the module's driver and main.
 *   Build (from the repo root), at any level from C++98, with expression core
 * v2's C units, which the language's parser calls, compiled first as C99, as
 * scripts/ci/check_math_tests.sh builds them:
@@ -161,11 +165,23 @@
 * path:      /tests/djinterp/modules/math/cpp/expr/t_expr_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 
-// expr_antiderivative
+// expr_antiderivative, expr_integral
 #include "../../../../../../inc/djinterp/modules/math/cpp/expr/antiderivative.hpp"
+// the forms an antiderivative is found in
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/antiderivative_form.hpp"
+// expr_antiderivative_options
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/antiderivative_options.hpp"
+// rational functions
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/antiderivative_rational.hpp"
+// the rules
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/antiderivative_rule.hpp"
+// exponentials, waves and angles
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/antiderivative_wave.hpp"
+// a form written as a term
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/antiderivative_writer.hpp"
 // ^, mod, the functions' evaluators
 #include "../../../../../../inc/djinterp/modules/math/cpp/expr/arithmetic.hpp"
 // expr_bound_of, expr_bound_term, expr_binding_of
@@ -186,6 +202,8 @@
 #include "../../../../../../inc/djinterp/modules/math/cpp/expr/expr_common_options.hpp"
 // the function and constant tables
 #include "../../../../../../inc/djinterp/modules/math/cpp/expr/function_table.hpp"
+// an integral by an antiderivative
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/integral_exact.hpp"
 // expr_limit_exact
 #include "../../../../../../inc/djinterp/modules/math/cpp/expr/limit_exact.hpp"
 // expr_forms
@@ -266,53 +284,60 @@
 #include "./t_expr_face_series.hpp"           // section 21
 #include "./t_expr_face_limits.hpp"           // section 22
 #include "./t_expr_face_integral.hpp"         // section 23
+#include "./t_expr_face_antiderive.hpp"       // section 24
 
 
 // D_TESTS_MODULE_READ
-//   1 where each of math/expr/'s 42 headers this test reads was read, every one
+//   1 where each of math/expr/'s 48 headers this test reads was read, every one
 // but reify.hpp, t_reify_face's: at every level, as each defines its guard
 // before its floor.
-#if ( defined(DJINTERP_MATH_EXPR_ANTIDERIVATIVE_HPP)          &&               \
-      defined(DJINTERP_MATH_EXPR_ARITHMETIC_HPP)              &&               \
-      defined(DJINTERP_MATH_EXPR_BINDER_HPP)                  &&               \
-      defined(DJINTERP_MATH_EXPR_COMPLEX_KIND_HPP)            &&               \
-      defined(DJINTERP_MATH_EXPR_DERIVATIVE_HPP)              &&               \
-      defined(DJINTERP_MATH_EXPR_DOMAIN_HPP)                  &&               \
-      defined(DJINTERP_MATH_EXPR_PARTIAL_HPP)                 &&               \
-      defined(DJINTERP_MATH_EXPR_EVALUATE_HPP)                &&               \
-      defined(DJINTERP_MATH_EXPR_EXPR_HPP)                    &&               \
-      defined(DJINTERP_MATH_EXPR_EXPR_COMMON_HPP)             &&               \
-      defined(DJINTERP_MATH_EXPR_COMMON_OPTIONS_HPP)          &&               \
-      defined(DJINTERP_MATH_EXPR_FUNCTION_TABLE_HPP)          &&               \
-      defined(DJINTERP_MATH_EXPR_LIMIT_EXACT_HPP)             &&               \
-      defined(DJINTERP_MATH_EXPR_LIMIT_FORM_HPP)              &&               \
-      defined(DJINTERP_MATH_EXPR_LOGIC_HPP)                   &&               \
-      defined(DJINTERP_MATH_EXPR_MATRIX_FUNCTION_HPP)         &&               \
-      defined(DJINTERP_MATH_EXPR_MATRIX_KIND_HPP)             &&               \
-      defined(DJINTERP_MATH_EXPR_MATRIX_KIND_STORAGE_HPP)     &&               \
-      defined(DJINTERP_MATH_EXPR_MATRIX_KIND_ARITHMETIC_HPP)  &&               \
-      defined(DJINTERP_MATH_EXPR_MATRIX_KIND_TRANSPOSE_HPP)   &&               \
-      defined(DJINTERP_MATH_EXPR_NUMERIC_HPP)                 &&               \
-      defined(DJINTERP_MATH_EXPR_NUMERIC_OPTIONS_HPP)         &&               \
-      defined(DJINTERP_MATH_EXPR_OPERATOR_HPP)                &&               \
-      defined(DJINTERP_MATH_EXPR_PAIR_HPP)                    &&               \
-      defined(DJINTERP_MATH_EXPR_PAIR_FUNCTION_HPP)           &&               \
-      defined(DJINTERP_MATH_EXPR_PARSE_HPP)                   &&               \
-      defined(DJINTERP_MATH_EXPR_PROGRAM_HPP)                 &&               \
-      defined(DJINTERP_MATH_EXPR_QUADRATURE_METHOD_HPP)       &&               \
-      defined(DJINTERP_MATH_EXPR_QUADRATURE_RULE_HPP)         &&               \
-      defined(DJINTERP_MATH_EXPR_QUATERNION_KIND_HPP)         &&               \
-      defined(DJINTERP_MATH_EXPR_RENDER_HPP)                  &&               \
-      defined(DJINTERP_MATH_EXPR_ROTATION_HPP)                &&               \
-      defined(DJINTERP_MATH_EXPR_SERIES_EXACT_HPP)            &&               \
-      defined(DJINTERP_MATH_EXPR_SERIES_METHOD_HPP)           &&               \
-      defined(DJINTERP_MATH_EXPR_SIMPLIFY_HPP)                &&               \
-      defined(DJINTERP_MATH_EXPR_SUBSTITUTE_HPP)              &&               \
-      defined(DJINTERP_MATH_EXPR_SUMMATION_HPP)               &&               \
-      defined(DJINTERP_MATH_EXPR_SUMMATION_METHOD_HPP)        &&               \
-      defined(DJINTERP_MATH_EXPR_SUMMATION_OPTIONS_HPP)       &&               \
-      defined(DJINTERP_MATH_EXPR_TAYLOR_METHOD_HPP)           &&               \
-      defined(DJINTERP_MATH_EXPR_TERM_HPP)                    &&               \
+#if ( defined(DJINTERP_MATH_EXPR_ANTIDERIVATIVE_HPP)           &&              \
+      defined(DJINTERP_MATH_EXPR_ANTIDERIVATIVE_FORM_HPP)      &&              \
+      defined(DJINTERP_MATH_EXPR_ANTIDERIVATIVE_OPTIONS_HPP)   &&              \
+      defined(DJINTERP_MATH_EXPR_ANTIDERIVATIVE_RATIONAL_HPP)  &&              \
+      defined(DJINTERP_MATH_EXPR_ANTIDERIVATIVE_RULE_HPP)      &&              \
+      defined(DJINTERP_MATH_EXPR_ANTIDERIVATIVE_WAVE_HPP)      &&              \
+      defined(DJINTERP_MATH_EXPR_ARITHMETIC_HPP)               &&              \
+      defined(DJINTERP_MATH_EXPR_BINDER_HPP)                   &&              \
+      defined(DJINTERP_MATH_EXPR_COMPLEX_KIND_HPP)             &&              \
+      defined(DJINTERP_MATH_EXPR_DERIVATIVE_HPP)               &&              \
+      defined(DJINTERP_MATH_EXPR_DOMAIN_HPP)                   &&              \
+      defined(DJINTERP_MATH_EXPR_PARTIAL_HPP)                  &&              \
+      defined(DJINTERP_MATH_EXPR_EVALUATE_HPP)                 &&              \
+      defined(DJINTERP_MATH_EXPR_EXPR_HPP)                     &&              \
+      defined(DJINTERP_MATH_EXPR_EXPR_COMMON_HPP)              &&              \
+      defined(DJINTERP_MATH_EXPR_COMMON_OPTIONS_HPP)           &&              \
+      defined(DJINTERP_MATH_EXPR_FUNCTION_TABLE_HPP)           &&              \
+      defined(DJINTERP_MATH_EXPR_INTEGRAL_EXACT_HPP)           &&              \
+      defined(DJINTERP_MATH_EXPR_LIMIT_EXACT_HPP)              &&              \
+      defined(DJINTERP_MATH_EXPR_LIMIT_FORM_HPP)               &&              \
+      defined(DJINTERP_MATH_EXPR_LOGIC_HPP)                    &&              \
+      defined(DJINTERP_MATH_EXPR_MATRIX_FUNCTION_HPP)          &&              \
+      defined(DJINTERP_MATH_EXPR_MATRIX_KIND_HPP)              &&              \
+      defined(DJINTERP_MATH_EXPR_MATRIX_KIND_STORAGE_HPP)      &&              \
+      defined(DJINTERP_MATH_EXPR_MATRIX_KIND_ARITHMETIC_HPP)   &&              \
+      defined(DJINTERP_MATH_EXPR_MATRIX_KIND_TRANSPOSE_HPP)    &&              \
+      defined(DJINTERP_MATH_EXPR_NUMERIC_HPP)                  &&              \
+      defined(DJINTERP_MATH_EXPR_NUMERIC_OPTIONS_HPP)          &&              \
+      defined(DJINTERP_MATH_EXPR_OPERATOR_HPP)                 &&              \
+      defined(DJINTERP_MATH_EXPR_PAIR_HPP)                     &&              \
+      defined(DJINTERP_MATH_EXPR_PAIR_FUNCTION_HPP)            &&              \
+      defined(DJINTERP_MATH_EXPR_PARSE_HPP)                    &&              \
+      defined(DJINTERP_MATH_EXPR_PROGRAM_HPP)                  &&              \
+      defined(DJINTERP_MATH_EXPR_QUADRATURE_METHOD_HPP)        &&              \
+      defined(DJINTERP_MATH_EXPR_QUADRATURE_RULE_HPP)          &&              \
+      defined(DJINTERP_MATH_EXPR_QUATERNION_KIND_HPP)          &&              \
+      defined(DJINTERP_MATH_EXPR_RENDER_HPP)                   &&              \
+      defined(DJINTERP_MATH_EXPR_ROTATION_HPP)                 &&              \
+      defined(DJINTERP_MATH_EXPR_SERIES_EXACT_HPP)             &&              \
+      defined(DJINTERP_MATH_EXPR_SERIES_METHOD_HPP)            &&              \
+      defined(DJINTERP_MATH_EXPR_SIMPLIFY_HPP)                 &&              \
+      defined(DJINTERP_MATH_EXPR_SUBSTITUTE_HPP)               &&              \
+      defined(DJINTERP_MATH_EXPR_SUMMATION_HPP)                &&              \
+      defined(DJINTERP_MATH_EXPR_SUMMATION_METHOD_HPP)         &&              \
+      defined(DJINTERP_MATH_EXPR_SUMMATION_OPTIONS_HPP)        &&              \
+      defined(DJINTERP_MATH_EXPR_TAYLOR_METHOD_HPP)            &&              \
+      defined(DJINTERP_MATH_EXPR_TERM_HPP)                     &&              \
       defined(DJINTERP_MATH_EXPR_TOKEN_HPP) )
     #define D_TESTS_MODULE_READ 1
 #else
@@ -324,7 +349,7 @@
 namespace
 {
     //==========================================================================
-    // 24. THE MODULE
+    // 25. THE MODULE
     //==========================================================================
 
     // d_tests_module
@@ -333,7 +358,7 @@ namespace
     d_tests_module()
     {
         D_TESTS_EXPECT( (D_TESTS_MODULE_READ == 1),
-                        "the module's 42 headers read");
+                        "the module's 48 headers read");
 
         d_tests_errors();
         d_tests_tokens();
@@ -378,12 +403,14 @@ namespace
         d_tests_simplify_random();
         d_tests_declarations();
         d_tests_known_terms();
+        d_tests_known_signs();
         d_tests_simplify_declared();
         d_tests_simplify_declared_random();
         d_tests_rewrites();
         d_tests_derivative_rules();
         d_tests_derivative_errors();
         d_tests_derivative_entries();
+        d_tests_derivative_quotients();
         d_tests_derivative_sympy();
         d_tests_derivative_random();
         d_tests_declarations_tokens();
@@ -453,6 +480,19 @@ namespace
         d_tests_integral_texts();
         d_tests_integral_rewrites();
         d_tests_integral_types();
+        d_tests_antiderivative_knobs();
+        d_tests_antiderivative_tables();
+        d_tests_antiderivative_refused();
+        d_tests_antiderivative_options();
+        d_tests_antiderivative_steps();
+        d_tests_antiderivative_parts();
+        d_tests_antiderivative_random();
+        d_tests_antiderivative_chains();
+        d_tests_definite_integrals();
+        d_tests_definite_refused();
+        d_tests_integral_as_value();
+        d_tests_integral_simplified();
+        d_tests_antiderivative_types();
 #if D_INTERNAL_MATH_EXPR_DEFINED
         d_tests_matrices();
         d_tests_parse_literals();
@@ -492,7 +532,7 @@ namespace
 namespace
 {
     //==========================================================================
-    // 24. THE MODULE
+    // 25. THE MODULE
     //==========================================================================
 
     // d_tests_module
@@ -502,7 +542,7 @@ namespace
     d_tests_module()
     {
         D_TESTS_EXPECT( (D_TESTS_MODULE_READ == 1),
-                        "the module's 42 headers read");
+                        "the module's 48 headers read");
 
         return;
     }

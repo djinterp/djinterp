@@ -4,19 +4,19 @@
 * One part of t_expr_face.cpp, the expression language's face test (S438), its
 * section 15: the symbolic derivative. The test includes the parts in order,
 * one program; each part includes the one before it.
-*   The derivative of each operator and function, as SymPy writes it or as
-* the rules build it, simplified; its errors; the n-th derivative, the
-* gradient and the handle's diff; its values at SymPy's references, 216 of
-* them, made by the record's sympy_refs_c95.py; and on random terms, at
-* random complex bindings and at random real ones of declared variables,
-* its value the difference quotient's.
+*   The derivative of each operator and function, as SymPy writes it or as the
+* rules build it, simplified; its errors; the n-th derivative, the gradient
+* and the handle's diff; a quotient's, as it is written, and taken again and
+* again; its values at SymPy's references, 216 of them, made by the record's
+* sympy_refs_c95.py; and on random terms, at random complex bindings and at
+* random real ones of declared variables, its value the difference quotient's.
 *
 *
 * requires:  C++11 <--> C++26
 * path:      /tests/djinterp/modules/math/cpp/expr/t_expr_face_derivative.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.20
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_CPP_MATH_EXPR_T_EXPR_FACE_DERIVATIVE_HPP
@@ -100,7 +100,7 @@ namespace
                         (d_tests_derived("-x + 1 - (2 * x)", none) ==
                              "(-3)")                             &&
                         (d_tests_derived("x ^ x", none) ==
-                             "x ^ x * (log(x) + x / x)")         &&
+                             "x ^ x * (log(x) + 1)")             &&
                         (d_tests_derived("2 ^ x", none) ==
                              "2 ^ x * log(2)")                   &&
                         (d_tests_derived("e ^ x", none) == "e ^ x"),
@@ -315,6 +315,109 @@ namespace
                              .str() == "'(' is never closed"),
                         "the handle's diff: a handle of the derivative, "
                         "or of its error, or the error held");
+
+        return;
+    }
+
+    // d_tests_derivative_quotients
+    //   a quotient's derivative as it is written; and taken again and again,
+    // its length, and its value beside two poles.
+    void
+    d_tests_derivative_quotients()
+    {
+        static const char* const texts[][2] =
+        {
+            { "x / (x + 1)",             "1 / (x + 1) ^ 2" },
+            { "x / (x ^ 2 + 1)",         "(1 - x ^ 2) / (x ^ 2 + 1) ^ 2" },
+            { "(x ^ 2 + 1) / (x ^ 2 - 1)",
+              "(-4) * x / (x ^ 2 - 1) ^ 2" },
+            { "(a * x + b) / (c * x + 5)",
+              "(5 * a - b * c) / (c * x + 5) ^ 2" },
+            { "exp(x) / (1 + exp(x))",   "exp(x) / (1 + exp(x)) ^ 2" },
+            { "log(x) / x",              "(1 - log(x)) / x ^ 2" },
+            { "sin(x) / x",              "cos(x) / x - sin(x) / x ^ 2" },
+            { "x / exp(x)",              "(1 - x) / exp(x)" },
+            { "x / sqrt(1 + x ^ 2)",
+              "1 / (sqrt(1 + x ^ 2) * (1 + x ^ 2))" },
+            { "3 / (2 * x + 1) ^ (5/2)", "(-15) / (2 * x + 1) ^ (7/2)" },
+            { "1 / cbrt(x)",             "(-1/3) / (cbrt(x) * x)" },
+            { "1 / x ^ n",               "-(n / (x ^ n * x))" },
+            { "x / (y + 1)",             "1 / (y + 1)" },
+            { "[1, x] / x",              "([0, 1] * x - [1, x]) / x ^ 2" }
+        };
+
+        // the longest text the sixth derivative may have; that of the rule of
+        // the square beneath had 13,020, 19,257, 51,675 and 25,009 characters
+        static const struct
+        {
+            const char* text;
+            std::size_t most;
+        } sixths[] =
+        {
+            { "1 / (1 + x ^ 2)",       140 },
+            { "sqrt(1 + x ^ 2)",       160 },
+            { "exp(x) / (1 + exp(x))", 240 },
+            { "log(1 + sqrt(x))",      300 }
+        };
+
+        const m::expr_declarations complex_x;
+        std::string                wrong;
+
+        for (std::size_t i = 0; i < sizeof(texts) / sizeof(texts[0]); ++i)
+        {
+            const std::string text = d_tests_derived(texts[i][0], complex_x);
+
+            if (text != texts[i][1])
+            {
+                wrong += std::string(texts[i][0]) + ": " + text + "; ";
+            }
+        }
+
+        D_TESTS_EXPECT( (wrong.empty()),
+                        ("a quotient's derivative, over one more power: " +
+                         wrong).c_str());
+        wrong.clear();
+
+        for (std::size_t i = 0; i < sizeof(sixths) / sizeof(sixths[0]); ++i)
+        {
+            const std::string text =
+                m::parse(sixths[i].text).diff("x", 6).str();
+
+            if (text.size() > sixths[i].most)
+            {
+                wrong += std::string(sixths[i].text) + ": " +
+                         std::to_string(text.size()) + "; ";
+            }
+        }
+
+        D_TESTS_EXPECT( (wrong.empty()),
+                        ("a sixth derivative's text, no longer than its "
+                         "terms: " + wrong).c_str());
+
+        // 1 / (x - 1001) - 1 / (x - 1000)'s sixth derivative at 1000 + 1/4
+        const m::expr_result<double> beside =
+            m::parse("1 / ((x - 1000) * (x - 1001))").diff("x", 6)
+                .eval<double>(m::at("x", 1000.25));
+        const double                 is     =
+            720 / std::pow(-0.75, 7) - 720 / std::pow(0.25, 7);
+
+        D_TESTS_EXPECT( (beside.is_ok()) &&
+                        (std::fabs(beside.value() / is - 1) < 1e-13),
+                        "beside two poles a sixth derivative keeps the "
+                        "digits of its value");
+        D_TESTS_EXPECT( (d_tests_derived_status(
+                             "abs(x) / x",
+                             complex_x,
+                             m::expr_status::not_differentiable))  &&
+                        (d_tests_derived_status(
+                             "x / abs(x)",
+                             complex_x,
+                             m::expr_status::not_differentiable))  &&
+                        (d_tests_derived_status(
+                             "1 / f(x)",
+                             complex_x,
+                             m::expr_status::unknown_name)),
+                        "a quotient's error: the one above, or beneath");
 
         return;
     }

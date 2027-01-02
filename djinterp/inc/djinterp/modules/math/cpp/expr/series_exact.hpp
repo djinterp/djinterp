@@ -39,7 +39,7 @@
 * path:      /inc/djinterp/modules/math/cpp/expr/series_exact.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 
 /*
@@ -1023,6 +1023,12 @@ NS_END  // internal
 
 NS_END  // math
 NS_END  // djinterp
+
+// read whole: integral_exact.hpp may be, once what else it needs is
+#define D_INTERNAL_MATH_EXPR_READ_SERIES_EXACT 1
+
+// djinterp
+#include "./integral_exact.hpp"  // expr_integral_exact, which reads this whole
 
 #endif  // C++11, where the language is defined
 
