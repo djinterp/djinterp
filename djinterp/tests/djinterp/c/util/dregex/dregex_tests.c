@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/c/util/dregex/dregex_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "./dregex_tests.h"  // corresponding header
 // std
@@ -900,7 +900,7 @@ d_tests_preferences(void)
                           2);
 
     // a bounded repetition is written out as GNU writes it, copies of the
-    // group with the optional ones nested, and only the first optional copy
+    // group with the optional ones nested, and of those only the first copy
     // marked optional.  So in /(b{0,0}[^c]?){1,2}b*/ on "accacc" that copy's
     // empty match puts the first copy's (0,1) back, while in
     // /[^c](b|a?){1,3}c/ on "abbccb" the last copy, unmarked, keeps its own
@@ -916,6 +916,22 @@ d_tests_preferences(void)
                           "abbccb",
                           bounded_take,
                           2);
+
+    // the last of two or more copies that every match takes is marked too, and
+    // no copy before it: in /((b|)|[ab]){2,3}/ on "ba" the second copy matches
+    // empty by (b|), which is undone, and in /((b|)|[ab]){3,4}/ on "baa" it
+    // does the same and is not
+    static const size_t last_needed[]   = { 0, 2,  1, 1,  0, 1 };
+    static const size_t before_needed[] = { 0, 3,  2, 1,  1, 0 };
+
+    d_tests_expect_groups("((b|)|[ab]){2,3}",
+                          "ba",
+                          last_needed,
+                          3);
+    d_tests_expect_groups("((b|)|[ab]){3,4}",
+                          "baa",
+                          before_needed,
+                          3);
 
     return;
 }

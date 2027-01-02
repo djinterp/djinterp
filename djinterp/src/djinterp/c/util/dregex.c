@@ -25,7 +25,7 @@
 * path:      /src/djinterp/c/util/dregex.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.31
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/util/dregex.h"  // corresponding header
 // std
@@ -3178,8 +3178,11 @@ d_internal_walk_mark(
  * @note x{n,m} becomes n copies of x, then an optional part: x* for an
  *       unbounded maximum, else ((x?)x)?, one copy deeper for each copy past
  *       n + 1.  The first copy is x itself; every other is marked copied, and
- *       the optional copies' group, when x is one, optional.  x{0} is
- *       nothing at all.
+ *       the first optional copy's group, when x is one, optional.  So is that
+ *       of the last copy every match takes, when there is an optional part
+ *       and n is 2 or more, as GNU's marking climbs from the copy it is given
+ *       to the one beside it: ((b|)|[ab]){2,3} against "ba" reports (0,1) for
+ *       group 2.  x{0} is nothing at all.
  *
  * @param[in,out] _builder  the builder.
  * @param[in]     _element  the repeated subtree, or -1 for nothing.
@@ -3228,11 +3231,24 @@ d_internal_walk_repeat(
             return mandated;
         }
 
+        const int last = element;
+
         element = d_internal_walk_copy(_builder,
                                        element);
+
+        // the last of two or more mandated copies is marked beside the first
+        // optional one
+        if ( (_minimum >= 2)  &&
+             (element >= 0)   &&
+             (_builder->tree[last].kind == D_INTERNAL_WALK_GROUP) )
+        {
+            d_internal_walk_mark(_builder,
+                                 last,
+                                 _builder->tree[last].value);
+        }
     }
 
-    // the optional copies' group may be skipped
+    // the first optional copy's group may be skipped
     if ( (element >= 0) &&
          (_builder->tree[element].kind == D_INTERNAL_WALK_GROUP) )
     {
