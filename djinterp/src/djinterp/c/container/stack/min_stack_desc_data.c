@@ -14,6 +14,9 @@
 *                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "./min_stack_desc_data.h"  // corresponding header
+// std
+#include <stddef.h>  // NULL
+// djinterp
 #include "../../../../../inc/djinterp/config/c/desc/cfg_desc_session.h"  // D_CFG_DESC_*
 
 #if D_CFG_DESC_ENGLISH

@@ -14,6 +14,9 @@
 *                                                            revised: 2026.12.11
 *******************************************************************************/
 
+// std
+#include <stddef.h>  // NULL
+// djinterp
 #include "../../../../inc/djinterp/c/desc/desc_en.h"  // dj_desc_en_elicit
 
 #if D_CFG_DESC_ENGLISH

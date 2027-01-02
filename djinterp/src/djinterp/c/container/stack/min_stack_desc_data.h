@@ -17,10 +17,6 @@
 #ifndef DJINTERP_C_CONTAINER_STACK_MIN_STACK_DESC_DATA_H
 #define DJINTERP_C_CONTAINER_STACK_MIN_STACK_DESC_DATA_H 1
 
-// std
-#include <stddef.h>  // size_t
-
-
 // D_INTERNAL_MIN_STACK_SAY_PUSH_WHAT
 //   constants: what the module says besides what desc writes from terms, in
 // container.stack's order: each the index of its key.

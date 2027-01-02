@@ -12,7 +12,7 @@
 * path:      /src/djinterp/tools/desc_gen/desc_gen_module.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.11
-*                                                            revised: 2026.12.28
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/desc_gen/desc_gen.h"  // corresponding header
 
@@ -257,8 +257,7 @@ d_internal_desc_gen_module_h(
                 ? d_desc_gen_line(_gen,
                                   &out,
                                   "\n#ifndef DJINTERP_%s\n#define "
-                                  "DJINTERP_%s 1\n\n// std\n#include "
-                                  "<stddef.h>  // size_t\n",
+                                  "DJINTERP_%s 1\n",
                                   guard,
                                   guard)
                 : -1;
@@ -1154,9 +1153,10 @@ d_internal_desc_gen_module_c(
                ? d_desc_gen_line(_gen,
                                  &out,
                                  "#include \"./%s.h\"  // corresponding "
-                                 "header\n#include \"%sinc/djinterp/config/"
-                                 "c/desc/cfg_desc_session.h\"  // "
-                                 "D_CFG_DESC_*\n",
+                                 "header\n// std\n#include <stddef.h>  // "
+                                 "NULL\n// djinterp\n#include \"%sinc/"
+                                 "djinterp/config/c/desc/"
+                                 "cfg_desc_session.h\"  // D_CFG_DESC_*\n",
                                  strrchr(_mod->c,
                                          '/') + 1,
                                  up.data)
@@ -1353,8 +1353,7 @@ d_internal_desc_gen_specs_h(
                                           "\n#ifndef DJINTERP_C_DESC_DESC_"
                                           "SPECS_DATA_H\n#define DJINTERP_C_"
                                           "DESC_DESC_SPECS_DATA_H 1\n\n// "
-                                          "std\n#include <stddef.h>  // NULL"
-                                          "\n\n// dj_internal_desc_spec\n//"
+                                          "dj_internal_desc_spec\n//"
                                           "   struct: a spec: the format it "
                                           "is of, the rule a file of it is, "
                                           "and its\n// lines, NULL-ended.\n"
@@ -1504,7 +1503,8 @@ d_desc_gen_write_specs(
     held = (held == 0) ? d_desc_gen_line(_gen,
                                          &out,
                                          "#include \"./desc_specs_data.h\"  "
-                                         "// corresponding header\n")
+                                         "// corresponding header\n// std\n"
+                                         "#include <stddef.h>  // NULL\n")
                        : -1;
 
     // each spec's lines

@@ -14,6 +14,8 @@
 *                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "./desc_specs_data.h"  // corresponding header
+// std
+#include <stddef.h>  // NULL
 
 
 // desc_pack.abnf

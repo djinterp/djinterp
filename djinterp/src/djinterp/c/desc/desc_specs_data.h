@@ -19,10 +19,6 @@
 #ifndef DJINTERP_C_DESC_DESC_SPECS_DATA_H
 #define DJINTERP_C_DESC_DESC_SPECS_DATA_H 1
 
-// std
-#include <stddef.h>  // NULL
-
-
 // dj_internal_desc_spec
 //   struct: a spec: the format it is of, the rule a file of it is, and its
 // lines, NULL-ended.

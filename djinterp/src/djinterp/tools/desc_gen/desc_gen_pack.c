@@ -13,7 +13,7 @@
 * path:      /src/djinterp/tools/desc_gen/desc_gen_pack.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.11
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/desc_gen/desc_gen.h"  // corresponding header
 
@@ -3307,9 +3307,11 @@ d_desc_gen_write_elicit_c(
     held = (held == 0)
                ? d_desc_gen_line(_gen,
                                  &out,
-                                 "\n#include \"../../../../inc/djinterp/c/"
-                                 "desc/desc_%s.h\"  // dj_desc_%s_elicit\n\n"
-                                 "\n#if D_CFG_DESC_%s\n\n// dj_desc_%s_elicit"
+                                 "\n// std\n#include <stddef.h>  // NULL\n"
+                                 "// djinterp\n#include \"../../../../inc/"
+                                 "djinterp/c/desc/desc_%s.h\"  // "
+                                 "dj_desc_%s_elicit\n\n\n"
+                                 "#if D_CFG_DESC_%s\n\n// dj_desc_%s_elicit"
                                  "\n//   constant: elicit.def's lines, "
                                  "NULL-ended.\nconst char* const "
                                  "dj_desc_%s_elicit[] =\n{",

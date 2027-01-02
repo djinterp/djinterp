@@ -17,10 +17,6 @@
 #ifndef DJINTERP_TOOLS_DAWK_DSS_DESC_DATA_H
 #define DJINTERP_TOOLS_DAWK_DSS_DESC_DATA_H 1
 
-// std
-#include <stddef.h>  // size_t
-
-
 // D_INTERNAL_DSS_SAY_NOT_RULE
 //   constants: what the module says besides what desc writes from terms, in
 // dawk.c-style's order: each the index of its key.
