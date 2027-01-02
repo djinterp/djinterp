@@ -171,8 +171,10 @@ function(dtest_fakes TARGET)
     # the calls wrapped: an ELF system's linkers only
     if(arg_WRAP)
         if(CMAKE_EXECUTABLE_FORMAT STREQUAL "ELF")
+            # -Wl, and not LINKER:, which is -Xlinker for Clang, whose driver
+            # would then read the file as options of its own
             target_link_options(${TARGET} PRIVATE
-                "LINKER:@${dir}/${name}_fakes.wrap")
+                "-Wl,@${dir}/${name}_fakes.wrap")
             set_property(TARGET ${TARGET} APPEND PROPERTY
                 LINK_DEPENDS "${dir}/${name}_fakes.wrap")
             target_compile_definitions(${TARGET} PRIVATE
