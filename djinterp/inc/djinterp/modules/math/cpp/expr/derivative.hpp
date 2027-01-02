@@ -69,28 +69,34 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no knob of its own changes it. It compiles from C++11, as the run-time
-* language does, and is empty below it.
+*   None: no knob of its own changes it. With D_CFG_MATH_EXPR_COMPILED 1
+* (cfg_expr.h) sections 2 to 4 are the language's own source's alone. It
+* compiles from C++11, as the run-time language does, and is empty below it.
 *
 *
 * requires:  C++11 <--> C++26
 * path:      /inc/djinterp/modules/math/cpp/expr/derivative.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  WHAT THE DERIVATIVE ASKS OF A TERM
+1.  THE ENTRIES
+    -----------
+    1.  A derivative, and a gradient
+         1.  expr_derivative
+         2.  expr_gradient
+2.  WHAT THE DERIVATIVE ASKS OF A TERM
     ----------------------------------
     1.  Its parts
          1.  expr_real_entries
          2.  expr_calls_checked
     2.  Its errors
          1.  expr_not_differentiable
-2.  THE RULES
+3.  THE RULES
     ---------
     1.  A derivative or none
          1.  expr_differential
@@ -107,9 +113,9 @@ TABLE OF CONTENTS
          3.  expr_differentiate_product
          4.  expr_differentiate_bound
          5.  expr_differentiate_call
-3.  DERIVATIVES
+4.  DERIVATIVES
     -----------
-    1.  The entries
+    1.  The entries, defined
          1.  expr_derivative
          2.  expr_gradient
 */
@@ -123,23 +129,16 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>  // std::size_t
-#include <string>   // std::string
-#include <vector>   // std::vector
+#include <string>  // std::string
+#include <vector>  // std::vector
 // djinterp
-#include "../math_common.hpp"     // NS_MATH
-#include "../value.hpp"           // value
-#include "./binder.hpp"           // expr_bound_of, expr_fresh_name
-#include "./domain.hpp"           // expr_declarations, expr_known_real
-#include "./evaluate.hpp"         // expr_function_of
-#include "./expr_common.hpp"      // expr_result
-#include "./function_table.hpp"   // expr_function, expr_partial
-#include "./limit_exact.hpp"      // expr_limit_term
-#include "./operator.hpp"         // expr_op_kind
-#include "./partial.hpp"          // expr_partial_rule
-#include "./simplify.hpp"         // expr_simplify, expr_holds_matrix
-#include "./substitute.hpp"       // expr_substitute
-#include "./term.hpp"             // expr_term
+#include "../../config/cpp/expr/cfg_expr.h"  // D_MATH_EXPR_FN,
+                                             // D_INTERNAL_MATH_EXPR_DEFINED
+#include "../math_common.hpp"                // NS_MATH
+#include "./domain.hpp"                      // expr_declarations,
+                                             // expr_known_real
+#include "./expr_common.hpp"                 // expr_result
+#include "./term.hpp"                        // expr_term
 
 
 NS_DJINTERP
@@ -147,14 +146,162 @@ NS_MATH
 
 
 //==============================================================================
-// 1.  WHAT THE DERIVATIVE ASKS OF A TERM
+// 1.  THE ENTRIES
 //==============================================================================
 
-// 1.1    Its parts
+// 1.1    A derivative, and a gradient
+//------------------------------------------------------------------------------
+// 1.1.1
+// expr_derivative
+/**
+ * @brief The derivative of a term by a variable, its variables of the
+ *        domains declared.
+ *
+ * @param[in] _term      the term.
+ * @param[in] _variable  the variable's name.
+ * @param[in] _declared  its variables' domains (domain.hpp); a variable not
+ *                       declared is a complex number (S274).
+ * @return the derivative, simplified with _declared: 0 where _term does not
+ *         hold the variable, 0 * _term where it holds a matrix; or the
+ *         error unknown_name or wrong_arity of a call a fold refuses,
+ *         missing_operand of a term made by default, or
+ *         not_differentiable (the banner's).
+ */
+D_NODISCARD D_MATH_EXPR_FN expr_result<expr_term>
+expr_derivative(
+    const expr_term&         _term,
+    const std::string&       _variable,
+    const expr_declarations& _declared
+);
+
+/**
+ * @brief The derivative of a term by a variable, each variable a complex
+ *        number.
+ *
+ * @param[in] _term      the term.
+ * @param[in] _variable  the variable's name.
+ * @return expr_derivative(_term, _variable, expr_declarations()).
+ */
+D_NODISCARD inline expr_result<expr_term>
+expr_derivative(
+    const expr_term&   _term,
+    const std::string& _variable
+)
+{
+    return expr_derivative(_term,
+                           _variable,
+                           expr_declarations());
+}
+
+/**
+ * @brief The derivative of a term by a variable, _order times, its
+ *        variables of the domains declared.
+ *
+ * @param[in] _term      the term.
+ * @param[in] _variable  the variable's name.
+ * @param[in] _order     how many times; 0 gives the term itself.
+ * @param[in] _declared  its variables' domains (domain.hpp).
+ * @return the first derivative of the one before, each simplified, _order
+ *         times; or the first error one gives.
+ */
+D_NODISCARD D_MATH_EXPR_FN expr_result<expr_term>
+expr_derivative(
+    const expr_term&         _term,
+    const std::string&       _variable,
+    unsigned                 _order,
+    const expr_declarations& _declared
+);
+
+/**
+ * @brief The derivative of a term by a variable, _order times, each
+ *        variable a complex number.
+ *
+ * @param[in] _term      the term.
+ * @param[in] _variable  the variable's name.
+ * @param[in] _order     how many times; 0 gives the term itself.
+ * @return expr_derivative(_term, _variable, _order, expr_declarations()).
+ */
+D_NODISCARD inline expr_result<expr_term>
+expr_derivative(
+    const expr_term&   _term,
+    const std::string& _variable,
+    unsigned           _order
+)
+{
+    return expr_derivative(_term,
+                           _variable,
+                           _order,
+                           expr_declarations());
+}
+
+// 1.1.2
+// expr_gradient
+/**
+ * @brief The gradient of a term: its derivative by each variable named, its
+ *        variables of the domains declared.
+ *
+ * @param[in] _term       the term.
+ * @param[in] _variables  the variables' names, in the gradient's order.
+ * @param[in] _declared   its variables' domains (domain.hpp).
+ * @return the derivatives, one for each name, in its order; or the first
+ *         error a derivative gives.
+ */
+D_NODISCARD D_MATH_EXPR_FN expr_result<std::vector<expr_term> >
+expr_gradient(
+    const expr_term&                _term,
+    const std::vector<std::string>& _variables,
+    const expr_declarations&        _declared
+);
+
+/**
+ * @brief The gradient of a term, each variable a complex number.
+ *
+ * @param[in] _term       the term.
+ * @param[in] _variables  the variables' names, in the gradient's order.
+ * @return expr_gradient(_term, _variables, expr_declarations()).
+ */
+D_NODISCARD inline expr_result<std::vector<expr_term> >
+expr_gradient(
+    const expr_term&                _term,
+    const std::vector<std::string>& _variables
+)
+{
+    return expr_gradient(_term,
+                         _variables,
+                         expr_declarations());
+}
+
+NS_END  // math
+NS_END  // djinterp
+
+#if D_INTERNAL_MATH_EXPR_DEFINED
+
+// std
+#include <cstddef>  // std::size_t
+// djinterp
+#include "../value.hpp"           // value
+#include "./binder.hpp"           // expr_bound_of, expr_fresh_name
+#include "./evaluate.hpp"         // expr_function_of
+#include "./function_table.hpp"   // expr_function, expr_partial
+#include "./limit_exact.hpp"      // expr_limit_term
+#include "./operator.hpp"         // expr_op_kind
+#include "./partial.hpp"          // expr_partial_rule
+#include "./simplify.hpp"         // expr_simplify, expr_holds_matrix
+#include "./substitute.hpp"       // expr_substitute
+
+NS_DJINTERP
+NS_MATH
+
+
+//==============================================================================
+// 2.  WHAT THE DERIVATIVE ASKS OF A TERM
+//==============================================================================
+
+// 2.1    Its parts
 //------------------------------------------------------------------------------
 NS_INTERNAL
 
-    // 1.1.1
+    // 2.1.1
     // expr_real_entries
     //   function: whether _term is known real (domain.hpp), or is a literal
     // vector or matrix each element of which is, or such a literal's
@@ -200,7 +347,7 @@ NS_INTERNAL
         return real;
     }
 
-    // 1.1.2
+    // 2.1.2
     // expr_calls_checked
     //   function: the first error a fold would give _term for its calls: a
     // function the standard table has not (unknown_name), or a number of
@@ -258,11 +405,11 @@ NS_INTERNAL
 
 NS_END  // internal
 
-// 1.2    Its errors
+// 2.2    Its errors
 //------------------------------------------------------------------------------
 NS_INTERNAL
 
-    // 1.2.1
+    // 2.2.1
     // expr_not_differentiable
     //   function: the error not_differentiable, with no place, its message
     // "expr_derivative: " and _what.
@@ -282,14 +429,14 @@ NS_END  // internal
 
 
 //==============================================================================
-// 2.  THE RULES
+// 3.  THE RULES
 //==============================================================================
 
-// 2.1    A derivative or none
+// 3.1    A derivative or none
 //------------------------------------------------------------------------------
 NS_INTERNAL
 
-    // 2.1.1
+    // 3.1.1
     // expr_differential, expr_zero_like
     //   struct: the derivative of a part: none, where the part does not hold
     // the variable, its derivative 0; or the term.
@@ -368,7 +515,7 @@ NS_INTERNAL
         return ok<expr_differential, expr_error>(_differential);
     }
 
-    // 2.1.2
+    // 3.1.2
     // expr_derivative_sum, expr_derivative_product
     //   functions: _sum plus _part, where _sum may be none, and _negative
     // made -_part where it starts the sum, _sum - _part after; and the
@@ -416,14 +563,14 @@ NS_INTERNAL
 
 NS_END  // internal
 
-// 2.2    The operators
+// 3.2    The operators
 //------------------------------------------------------------------------------
 NS_INTERNAL
 
-    // 2.2.1
+    // 3.2.1
     // expr_differentiate
     //   function: the derivative of _term by _name, its variables of the
-    // domains _declared: section 2's rules, simplified by no one; or the
+    // domains _declared: section 3's rules, simplified by no one; or the
     // first error a part gives (the banner's).
     inline expr_differential_result
     expr_differentiate(
@@ -432,7 +579,7 @@ NS_INTERNAL
         const expr_declarations& _declared
     );
 
-    // 2.2.2
+    // 3.2.2
     // expr_differentiate_quotient
     //   function: the derivative of _a / _b, of derivatives _da and _db
     // (the banner's rule), b's matrix or quaternion keeping its side.
@@ -499,7 +646,7 @@ NS_INTERNAL
                                               expr_number(value(2))))));
     }
 
-    // 2.2.3
+    // 3.2.3
     // expr_differentiate_power
     //   function: the derivative of _a ^ _b, of derivatives _da and _db
     // (the banner's rule); not_differentiable where a or b holds a matrix
@@ -577,11 +724,11 @@ NS_INTERNAL
 
 NS_END  // internal
 
-// 2.3    The calls
+// 3.3    The calls
 //------------------------------------------------------------------------------
 NS_INTERNAL
 
-    // 2.3.1
+    // 3.3.1
     // expr_differentiate_extreme
     //   function: the derivative of max (_greatest) or min of _arguments, of
     // derivatives _derivatives: the one argument's, or piecewise of each
@@ -632,7 +779,7 @@ NS_INTERNAL
                                            branches));
     }
 
-    // 2.3.2
+    // 3.3.2
     // expr_differentiate_algebra
     //   function: the derivative of a call of linear algebra's _function,
     // or of quat, on _arguments of derivatives _derivatives (the banner's
@@ -769,7 +916,7 @@ NS_INTERNAL
             _function + " has no rule for its derivative");
     }
 
-    // 2.3.3
+    // 3.3.3
     // expr_differentiate_product
     //   function: the derivative by _name of _bound, a finite product whose
     // body's is _derivative: of a body known positive in _inside, the
@@ -835,7 +982,7 @@ NS_INTERNAL
         return expr_bound_term(sum);
     }
 
-    // 2.3.4
+    // 3.3.4
     // expr_differentiate_bound
     //   function: the derivative of _term, a call that binds a variable, by
     // _name, which it reads outside what it binds: a finite sum's, the sum of
@@ -941,7 +1088,7 @@ NS_INTERNAL
                                            inside)));
     }
 
-    // 2.3.5
+    // 3.3.5
     // expr_differentiate_call
     //   function: the derivative of _term, a call, by _name: piecewise's,
     // max's and min's, linear algebra's, or the chain rule's of the
@@ -1329,28 +1476,15 @@ NS_END  // internal
 
 
 //==============================================================================
-// 3.  DERIVATIVES
+// 4.  DERIVATIVES
 //==============================================================================
 
-// 3.1    The entries
+// 4.1    The entries, defined
 //------------------------------------------------------------------------------
-// 3.1.1
+// 4.1.1
 // expr_derivative
-/**
- * @brief The derivative of a term by a variable, its variables of the
- *        domains declared.
- *
- * @param[in] _term      the term.
- * @param[in] _variable  the variable's name.
- * @param[in] _declared  its variables' domains (domain.hpp); a variable not
- *                       declared is a complex number (S274).
- * @return the derivative, simplified with _declared: 0 where _term does not
- *         hold the variable, 0 * _term where it holds a matrix; or the
- *         error unknown_name or wrong_arity of a call a fold refuses,
- *         missing_operand of a term made by default, or
- *         not_differentiable (the banner's).
- */
-D_NODISCARD inline expr_result<expr_term>
+//   functions: 1.1.1's, defined.
+D_NODISCARD D_MATH_EXPR_FN expr_result<expr_term>
 expr_derivative(
     const expr_term&         _term,
     const std::string&       _variable,
@@ -1407,37 +1541,7 @@ expr_derivative(
                       _declared));
 }
 
-/**
- * @brief The derivative of a term by a variable, each variable a complex
- *        number.
- *
- * @param[in] _term      the term.
- * @param[in] _variable  the variable's name.
- * @return expr_derivative(_term, _variable, expr_declarations()).
- */
-D_NODISCARD inline expr_result<expr_term>
-expr_derivative(
-    const expr_term&   _term,
-    const std::string& _variable
-)
-{
-    return expr_derivative(_term,
-                           _variable,
-                           expr_declarations());
-}
-
-/**
- * @brief The derivative of a term by a variable, _order times, its
- *        variables of the domains declared.
- *
- * @param[in] _term      the term.
- * @param[in] _variable  the variable's name.
- * @param[in] _order     how many times; 0 gives the term itself.
- * @param[in] _declared  its variables' domains (domain.hpp).
- * @return the first derivative of the one before, each simplified, _order
- *         times; or the first error one gives.
- */
-D_NODISCARD inline expr_result<expr_term>
+D_NODISCARD D_MATH_EXPR_FN expr_result<expr_term>
 expr_derivative(
     const expr_term&         _term,
     const std::string&       _variable,
@@ -1458,41 +1562,10 @@ expr_derivative(
     return current;
 }
 
-/**
- * @brief The derivative of a term by a variable, _order times, each
- *        variable a complex number.
- *
- * @param[in] _term      the term.
- * @param[in] _variable  the variable's name.
- * @param[in] _order     how many times; 0 gives the term itself.
- * @return expr_derivative(_term, _variable, _order, expr_declarations()).
- */
-D_NODISCARD inline expr_result<expr_term>
-expr_derivative(
-    const expr_term&   _term,
-    const std::string& _variable,
-    unsigned           _order
-)
-{
-    return expr_derivative(_term,
-                           _variable,
-                           _order,
-                           expr_declarations());
-}
-
-// 3.1.2
+// 4.1.2
 // expr_gradient
-/**
- * @brief The gradient of a term: its derivative by each variable named, its
- *        variables of the domains declared.
- *
- * @param[in] _term       the term.
- * @param[in] _variables  the variables' names, in the gradient's order.
- * @param[in] _declared   its variables' domains (domain.hpp).
- * @return the derivatives, one for each name, in its order; or the first
- *         error a derivative gives.
- */
-D_NODISCARD inline expr_result<std::vector<expr_term> >
+//   function: 1.1.2's, defined.
+D_NODISCARD D_MATH_EXPR_FN expr_result<std::vector<expr_term> >
 expr_gradient(
     const expr_term&                _term,
     const std::vector<std::string>& _variables,
@@ -1519,26 +1592,10 @@ expr_gradient(
     return ok<std::vector<expr_term>, expr_error>(gradient);
 }
 
-/**
- * @brief The gradient of a term, each variable a complex number.
- *
- * @param[in] _term       the term.
- * @param[in] _variables  the variables' names, in the gradient's order.
- * @return expr_gradient(_term, _variables, expr_declarations()).
- */
-D_NODISCARD inline expr_result<std::vector<expr_term> >
-expr_gradient(
-    const expr_term&                _term,
-    const std::vector<std::string>& _variables
-)
-{
-    return expr_gradient(_term,
-                         _variables,
-                         expr_declarations());
-}
-
 NS_END  // math
 NS_END  // djinterp
+
+#endif  // D_INTERNAL_MATH_EXPR_DEFINED
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 

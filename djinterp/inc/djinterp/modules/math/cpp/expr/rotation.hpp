@@ -49,25 +49,34 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no knob of its own changes it. It compiles from C++11, as the run-time
-* language does, and is empty below it.
+*   None: no knob of its own changes it. With D_CFG_MATH_EXPR_COMPILED 1
+* (cfg_expr.h) sections 2 to 4 are the language's own source's alone. It
+* compiles from C++11, as the run-time language does, and is empty below it.
 *
 *
 * requires:  C++11 <--> C++26
 * path:      /inc/djinterp/modules/math/cpp/expr/rotation.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.07
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  THE PARTS
+1.  PARTS AND ROTATIONS
+    -------------------
+    1.  A quaternion's functions of vectors and matrices
+         1.  expr_quaternion_parts
+         2.  expr_quaternion_rotate
+         3.  expr_quaternion_matrix
+         4.  expr_quaternion_of_rotation
+         5.  expr_quaternion_slerp
+2.  THE PARTS
     ---------
     1.  As a vector
          1.  expr_quaternion_parts
-2.  ROTATIONS
+3.  ROTATIONS
     ---------
     1.  Reading the operands
     2.  The rotation of a vector
@@ -76,7 +85,7 @@ TABLE OF CONTENTS
          1.  expr_quaternion_matrix
     4.  The quaternion of a rotation's matrix
          1.  expr_quaternion_of_rotation
-3.  INTERPOLATION
+4.  INTERPOLATION
     -------------
     1.  slerp
          1.  expr_quaternion_slerp
@@ -90,22 +99,11 @@ TABLE OF CONTENTS
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
-// std
-#include <cstddef>  // std::size_t
-#include <limits>   // std::numeric_limits
-#include <vector>   // std::vector
 // djinterp
-#include "../../c/linear_algebra/decomp/decomp.h"   // d_decomp_sym_eigensystem
-#include "../../c/real/elementary.h"                // d_math_sqrt
-#include "../../c/number/value.h"                   // d_math_value_cmp
-#include "../linear_algebra/matrix.hpp"             // linalg::matrix
-#include "../math_common.hpp"                       // NS_MATH
-#include "../quaternion.hpp"                        // to_matrix3, from_matrix, slerp
-#include "../value.hpp"                             // value, value_root_of
-#include "./complex_kind.hpp"                       // expr_complex_flagged
-#include "./expr_common.hpp"                        // expr_result
-#include "./matrix_kind.hpp"                        // expr_vector, expr_matrix
-#include "./quaternion_kind.hpp"                    // the kind, its parts
+#include "../../config/cpp/expr/cfg_expr.h"  // D_MATH_EXPR_FN,
+                                             // D_INTERNAL_MATH_EXPR_DEFINED
+#include "../math_common.hpp"                // NS_MATH
+#include "../value.hpp"                      // value
 
 
 NS_DJINTERP
@@ -113,10 +111,10 @@ NS_MATH
 
 
 //==============================================================================
-// 1.  THE PARTS
+// 1.  PARTS AND ROTATIONS
 //==============================================================================
 
-// 1.1    As a vector
+// 1.1    A quaternion's functions of vectors and matrices
 //------------------------------------------------------------------------------
 // 1.1.1
 // expr_quaternion_parts
@@ -129,9 +127,145 @@ NS_MATH
  *         them, a dense part a value of its type; a complex number's two and
  *         a real number's one, each other part a 0 of the parts' kind, as a
  *         real number's imaginary part is (complex_kind.hpp's expr_imag); an
- *         error, or a domain error, as section 2.2 says.
+ *         error, or a domain error, as quaternion_kind.hpp's section 1.2
+ *         says.
  */
-D_NODISCARD inline value
+D_NODISCARD D_MATH_EXPR_FN value
+expr_quaternion_parts(
+    const value& _value
+);
+
+// 1.1.2
+// expr_quaternion_rotate
+/**
+ * @brief A 3-vector rotated by a number, q v q^-1, the language's rotate(q,
+ *        v) (S275): any q not 0 names the rotation of q / |q|, R v as
+ *        expr_quaternion_matrix gives R.
+ *
+ * @param[in] _q  the quaternion, or a real or complex number, taken as one.
+ * @param[in] _v  the vector: a matrix of 1 by 3 or 3 by 1 of real numbers.
+ * @return the rotated vector, of _v's shape: exactly where q's parts and v's
+ *         elements are exact; otherwise in the widest of their
+ *         floating-point types, a long double for exact ones, by quaternion.h's
+ *         accurate rotation, each element within a step of the correctly
+ *         rounded one (S360); carrying q's flags and v's. An error passes,
+ *         q's first; a domain error where q is no number or an exact 0, or
+ *         v no such vector.
+ */
+D_NODISCARD D_MATH_EXPR_FN value
+expr_quaternion_rotate(
+    const value& _q,
+    const value& _v
+);
+
+// 1.1.3
+// expr_quaternion_matrix
+/**
+ * @brief The matrix of the rotation a number names, the language's
+ *        rotmat(q) (S391): of any q not 0, the 3 by 3 R of the rotation of
+ *        q / |q|, R v = q v q^-1, as MATLAB's rotmat(q, 'point') gives it.
+ *
+ * @param[in] _q  the quaternion, or a real or complex number, taken as one.
+ * @return the matrix: exactly where q's parts are exact, each element a sum
+ *         of their products over |q|^2; otherwise in their floating-point
+ *         type by quaternion.h's to_matrix3, each element within a step of the
+ *         correctly rounded one (S360), and NaNs for a dense 0; carrying q's
+ *         flags. An error passes; a domain error where q is no number or an
+ *         exact 0.
+ */
+D_NODISCARD D_MATH_EXPR_FN value
+expr_quaternion_matrix(
+    const value& _q
+);
+
+// 1.1.4
+// expr_quaternion_of_rotation
+/**
+ * @brief The unit quaternion of a rotation's matrix, the language's
+ *        rotquat(R) (S391, S429): rotmat's inverse, q or -q, w >= 0; of
+ *        the matrix nearest R that is a rotation's, Bar-Itzhack's; of a 4 by
+ *        4 matrix, its upper-left 3 by 3.
+ *
+ * @param[in] _m  the matrix, 3 by 3 or 4 by 4, of real numbers.
+ * @return the quaternion: where R's elements are exact and R is exactly a
+ *         rotation's matrix, R^T R = I and det(R) = 1, Shepperd's, exact
+ *         where the root of his largest candidate is rational, rotquat of
+ *         the identity being 1, and otherwise quaternion.h's
+ *         from_matrix3 in long double, each part rounded once; otherwise
+ *         the nearest rotation's, in the elements' widest floating-point
+ *         type, a long double for exact ones, by Bar-Itzhack's method, NaNs
+ *         for a NaN or infinite element. Carrying R's flags. An error
+ *         passes; a domain error where R is no such matrix, where det(R) is
+ *         not above 0, a reflection or no rotation, and where R lies farther
+ *         than 1/2 from the nearest rotation's matrix, in the Frobenius
+ *         norm.
+ */
+D_NODISCARD D_MATH_EXPR_FN value
+expr_quaternion_of_rotation(
+    const value& _m
+);
+
+// 1.1.5
+// expr_quaternion_slerp
+/**
+ * @brief Spherical linear interpolation between the rotations two numbers
+ *        name, the language's slerp(p, q, t) (S391): p / |p| at t = 0, and
+ *        q / |q| or its negative at t = 1, along the shorter arc at a
+ *        constant speed.
+ *
+ * @param[in] _p  the first rotation's quaternion, or a real or complex
+ *                number, taken as one.
+ * @param[in] _q  the second's.
+ * @param[in] _t  the parameter, a real number, any, 0 at p and 1 at q.
+ * @return the quaternion, dense, in the widest of the three's floating-point
+ *         types, a long double where all are exact: p and q each normalized
+ *         by quaternion.h's scaled normalization (S361), then quaternion.h's
+ *         accurate slerp (S276); NaNs for a dense 0; carrying every argument's
+ *         flags. An error passes, the first; a domain error where p or q is no
+ *         number or an exact 0, or t no real number.
+ */
+D_NODISCARD D_MATH_EXPR_FN value
+expr_quaternion_slerp(
+    const value& _p,
+    const value& _q,
+    const value& _t
+);
+
+NS_END  // math
+NS_END  // djinterp
+
+#if D_INTERNAL_MATH_EXPR_DEFINED
+
+// std
+#include <cstddef>  // std::size_t
+#include <limits>   // std::numeric_limits
+#include <vector>   // std::vector
+// djinterp
+#include "../../c/linear_algebra/decomp/decomp.h"   // d_decomp_sym_eigensystem
+#include "../../c/real/elementary.h"                // d_math_sqrt
+#include "../../c/number/value.h"                   // d_math_value_cmp
+#include "../linear_algebra/matrix.hpp"             // linalg::matrix
+#include "../quaternion.hpp"                        // to_matrix3, slerp,
+                                                    // from_matrix
+#include "./complex_kind.hpp"                       // expr_complex_flagged
+#include "./expr_common.hpp"                        // expr_result
+#include "./matrix_kind.hpp"                        // expr_vector, expr_matrix
+#include "./quaternion_kind.hpp"                    // the kind, its parts
+
+NS_DJINTERP
+NS_MATH
+
+
+//==============================================================================
+// 2.  THE PARTS
+//==============================================================================
+
+// 2.1    As a vector
+//------------------------------------------------------------------------------
+// 2.1.1
+// expr_quaternion_parts
+//   function: 1.1.1's, defined.
+D_NODISCARD D_MATH_EXPR_FN value
 expr_quaternion_parts(
     const value& _value
 )
@@ -167,10 +301,10 @@ expr_quaternion_parts(
 
 
 //==============================================================================
-// 2.  ROTATIONS
+// 3.  ROTATIONS
 //==============================================================================
 
-// 2.1    Reading the operands
+// 3.1    Reading the operands
 //------------------------------------------------------------------------------
 // A vector or a matrix of real numbers, its elements as values, and the
 // matrix of a rotation an exact q names, from which both rotate and rotmat
@@ -387,26 +521,12 @@ NS_INTERNAL
 
 NS_END  // internal
 
-// 2.2    The rotation of a vector
+// 3.2    The rotation of a vector
 //------------------------------------------------------------------------------
-// 2.2.1
+// 3.2.1
 // expr_quaternion_rotate
-/**
- * @brief A 3-vector rotated by a number, q v q^-1, the language's rotate(q,
- *        v) (S275): any q not 0 names the rotation of q / |q|, R v as
- *        expr_quaternion_matrix gives R.
- *
- * @param[in] _q  the quaternion, or a real or complex number, taken as one.
- * @param[in] _v  the vector: a matrix of 1 by 3 or 3 by 1 of real numbers.
- * @return the rotated vector, of _v's shape: exactly where q's parts and v's
- *         elements are exact; otherwise in the widest of their
- *         floating-point types, a long double for exact ones, by quaternion.h's
- *         accurate rotation, each element within a step of the correctly
- *         rounded one (S360); carrying q's flags and v's. An error passes,
- *         q's first; a domain error where q is no number or an exact 0, or
- *         v no such vector.
- */
-D_NODISCARD inline value
+//   function: 1.1.2's, defined.
+D_NODISCARD D_MATH_EXPR_FN value
 expr_quaternion_rotate(
     const value& _q,
     const value& _v
@@ -490,7 +610,7 @@ expr_quaternion_rotate(
     return ( (out.is_ok()) ? out.value() : value(D_MATH_VALUE_ERROR_DOMAIN) );
 }
 
-// 2.3    The rotation's matrix
+// 3.3    The rotation's matrix
 //------------------------------------------------------------------------------
 NS_INTERNAL
 
@@ -522,22 +642,10 @@ NS_INTERNAL
 
 NS_END  // internal
 
-// 2.3.1
+// 3.3.1
 // expr_quaternion_matrix
-/**
- * @brief The matrix of the rotation a number names, the language's
- *        rotmat(q) (S391): of any q not 0, the 3 by 3 R of the rotation of
- *        q / |q|, R v = q v q^-1, as MATLAB's rotmat(q, 'point') gives it.
- *
- * @param[in] _q  the quaternion, or a real or complex number, taken as one.
- * @return the matrix: exactly where q's parts are exact, each element a sum
- *         of their products over |q|^2; otherwise in their floating-point
- *         type by quaternion.h's to_matrix3, each element within a step of the
- *         correctly rounded one (S360), and NaNs for a dense 0; carrying q's
- *         flags. An error passes; a domain error where q is no number or an
- *         exact 0.
- */
-D_NODISCARD inline value
+//   function: 1.1.3's, defined.
+D_NODISCARD D_MATH_EXPR_FN value
 expr_quaternion_matrix(
     const value& _q
 )
@@ -595,7 +703,7 @@ expr_quaternion_matrix(
     return ( (out.is_ok()) ? out.value() : value(D_MATH_VALUE_ERROR_DOMAIN) );
 }
 
-// 2.4    The quaternion of a rotation's matrix
+// 3.4    The quaternion of a rotation's matrix
 //------------------------------------------------------------------------------
 NS_INTERNAL
 
@@ -892,29 +1000,10 @@ NS_INTERNAL
 
 NS_END  // internal
 
-// 2.4.1
+// 3.4.1
 // expr_quaternion_of_rotation
-/**
- * @brief The unit quaternion of a rotation's matrix, the language's
- *        rotquat(R) (S391, S429): rotmat's inverse, q or -q, w >= 0; of
- *        the matrix nearest R that is a rotation's, Bar-Itzhack's; of a 4 by
- *        4 matrix, its upper-left 3 by 3.
- *
- * @param[in] _m  the matrix, 3 by 3 or 4 by 4, of real numbers.
- * @return the quaternion: where R's elements are exact and R is exactly a
- *         rotation's matrix, R^T R = I and det(R) = 1, Shepperd's, exact
- *         where the root of his largest candidate is rational, rotquat of
- *         the identity being 1, and otherwise quaternion.h's
- *         from_matrix3 in long double, each part rounded once; otherwise
- *         the nearest rotation's, in the elements' widest floating-point
- *         type, a long double for exact ones, by Bar-Itzhack's method, NaNs
- *         for a NaN or infinite element. Carrying R's flags. An error
- *         passes; a domain error where R is no such matrix, where det(R) is
- *         not above 0, a reflection or no rotation, and where R lies farther
- *         than 1/2 from the nearest rotation's matrix, in the Frobenius
- *         norm.
- */
-D_NODISCARD inline value
+//   function: 1.1.4's, defined.
+D_NODISCARD D_MATH_EXPR_FN value
 expr_quaternion_of_rotation(
     const value& _m
 )
@@ -973,10 +1062,10 @@ expr_quaternion_of_rotation(
 
 
 //==============================================================================
-// 3.  INTERPOLATION
+// 4.  INTERPOLATION
 //==============================================================================
 
-// 3.1    slerp
+// 4.1    slerp
 //------------------------------------------------------------------------------
 NS_INTERNAL
 
@@ -1019,26 +1108,10 @@ NS_INTERNAL
 
 NS_END  // internal
 
-// 3.1.1
+// 4.1.1
 // expr_quaternion_slerp
-/**
- * @brief Spherical linear interpolation between the rotations two numbers
- *        name, the language's slerp(p, q, t) (S391): p / |p| at t = 0, and
- *        q / |q| or its negative at t = 1, along the shorter arc at a
- *        constant speed.
- *
- * @param[in] _p  the first rotation's quaternion, or a real or complex
- *                number, taken as one.
- * @param[in] _q  the second's.
- * @param[in] _t  the parameter, a real number, any, 0 at p and 1 at q.
- * @return the quaternion, dense, in the widest of the three's floating-point
- *         types, a long double where all are exact: p and q each normalized
- *         by quaternion.h's scaled normalization (S361), then quaternion.h's
- *         accurate slerp (S276); NaNs for a dense 0; carrying every argument's
- *         flags. An error passes, the first; a domain error where p or q is no
- *         number or an exact 0, or t no real number.
- */
-D_NODISCARD inline value
+//   function: 1.1.5's, defined.
+D_NODISCARD D_MATH_EXPR_FN value
 expr_quaternion_slerp(
     const value& _p,
     const value& _q,
@@ -1088,6 +1161,8 @@ expr_quaternion_slerp(
 
 NS_END  // math
 NS_END  // djinterp
+
+#endif  // D_INTERNAL_MATH_EXPR_DEFINED
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 

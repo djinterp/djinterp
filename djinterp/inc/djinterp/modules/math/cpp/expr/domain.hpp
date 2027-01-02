@@ -61,15 +61,16 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no knob of its own changes it. It compiles from C++11, as the run-time
-* language does, and is empty below it.
+*   None: no knob of its own changes it. With D_CFG_MATH_EXPR_COMPILED 1
+* (cfg_expr.h) section 3 is the language's own source's alone. It compiles from
+* C++11, as the run-time language does, and is empty below it.
 *
 *
 * requires:  C++11 <--> C++26
 * path:      /inc/djinterp/modules/math/cpp/expr/domain.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.19
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -89,6 +90,12 @@ TABLE OF CONTENTS
          2.  expr_domain_named
 2.  WHAT A TERM IS KNOWN TO BE
     --------------------------
+    1.  Of a term
+         1.  expr_known_real
+         2.  expr_known_positive
+         3.  expr_known_integer
+3.  WHAT A TERM IS KNOWN TO BE, DEFINED
+    -----------------------------------
     1.  Of its leaves and calls
          1.  expr_call_of_count
              expr_call_of_one
@@ -118,12 +125,10 @@ TABLE OF CONTENTS
 #include <utility>  // std::pair
 #include <vector>   // std::vector
 // djinterp
-#include "../math_common.hpp"    // NS_MATH
-#include "../value.hpp"          // value
-#include "./binder.hpp"          // expr_binding_of, expr_bound_of
-#include "./complex_kind.hpp"    // expr_complex_real_number
-#include "./operator.hpp"        // expr_op_kind
-#include "./term.hpp"            // expr_term
+#include "../../config/cpp/expr/cfg_expr.h"  // D_MATH_EXPR_FN,
+                                             // D_INTERNAL_MATH_EXPR_DEFINED
+#include "../math_common.hpp"                // NS_MATH
+#include "./term.hpp"                        // expr_term
 
 
 NS_DJINTERP
@@ -492,11 +497,62 @@ expr_domain_named(
 // By its form and the declarations alone: each true only where the term's
 // value, wherever it has one, is so; false of a term that may be so.
 
-// 2.1    Of its leaves and calls
+// 2.1    Of a term
+//------------------------------------------------------------------------------
+// 2.1.1
+// expr_known_real
+//   function: whether _term is known to be a real number, by its form and
+// _declared (the banner's list).
+D_NODISCARD D_MATH_EXPR_FN bool
+expr_known_real(
+    const expr_term&         _term,
+    const expr_declarations& _declared
+);
+
+// 2.1.2
+// expr_known_positive
+//   function: whether _term is known to be a real number above 0, by its
+// form and _declared (the banner's list).
+D_NODISCARD D_MATH_EXPR_FN bool
+expr_known_positive(
+    const expr_term&         _term,
+    const expr_declarations& _declared
+);
+
+// 2.1.3
+// expr_known_integer
+//   function: whether _term is known to be an integer, by its form and
+// _declared (the banner's list).
+D_NODISCARD D_MATH_EXPR_FN bool
+expr_known_integer(
+    const expr_term&         _term,
+    const expr_declarations& _declared
+);
+
+NS_END  // math
+NS_END  // djinterp
+
+#if D_INTERNAL_MATH_EXPR_DEFINED
+
+// djinterp
+#include "../value.hpp"        // value
+#include "./binder.hpp"        // expr_binding_of, expr_bound_of
+#include "./complex_kind.hpp"  // expr_complex_real_number
+#include "./operator.hpp"      // expr_op_kind
+
+NS_DJINTERP
+NS_MATH
+
+
+//==============================================================================
+// 3.  WHAT A TERM IS KNOWN TO BE, DEFINED
+//==============================================================================
+
+// 3.1    Of its leaves and calls
 //------------------------------------------------------------------------------
 NS_INTERNAL
 
-    // 2.1.1
+    // 3.1.1
     // expr_call_of_count, expr_call_of_one, expr_call_of_two
     //   functions: whether _term is a call of one of _names with _count
     // arguments, with one, or with two.
@@ -549,7 +605,7 @@ NS_INTERNAL
                                   2);
     }
 
-    // 2.1.2
+    // 3.1.2
     // expr_exact_whole, expr_whole_at_least
     //   functions: whether _term is an exact integer; and whether it is one
     // of _least or more.
@@ -578,7 +634,7 @@ NS_INTERNAL
                  (whole >= _least) );
     }
 
-    // 2.1.3
+    // 3.1.3
     // expr_real_leaf
     //   function: whether _term is a real number, or the constant pi or e.
     inline bool
@@ -593,7 +649,7 @@ NS_INTERNAL
                      (expr_atom_of(_term).text == "e") ) ) );
     }
 
-    // 2.1.4
+    // 3.1.4
     // expr_declared_inside
     //   function: the domains of the variables of a binding call's body: the
     // term's, _declared, but the call's own variable's: an integer, a sum's,
@@ -663,27 +719,12 @@ NS_INTERNAL
 
 NS_END  // internal
 
-// 2.2    Of a term
+// 3.2    Of a term
 //------------------------------------------------------------------------------
-// Each asks the others of its operands, and so is declared before any is
-// defined.
-D_NODISCARD inline bool
-expr_known_positive(
-    const expr_term&         _term,
-    const expr_declarations& _declared
-);
-
-D_NODISCARD inline bool
-expr_known_integer(
-    const expr_term&         _term,
-    const expr_declarations& _declared
-);
-
-// 2.2.1
+// 3.2.1
 // expr_known_real
-//   function: whether _term is known to be a real number, by its form and
-// _declared (the banner's list).
-D_NODISCARD inline bool
+//   function: 2.1.1's, defined.
+D_NODISCARD D_MATH_EXPR_FN bool
 expr_known_real(
     const expr_term&         _term,
     const expr_declarations& _declared
@@ -764,11 +805,10 @@ expr_known_real(
                                       &expr_known_real);
 }
 
-// 2.2.2
+// 3.2.2
 // expr_known_positive
-//   function: whether _term is known to be a real number above 0, by its
-// form and _declared (the banner's list).
-D_NODISCARD inline bool
+//   function: 2.1.2's, defined.
+D_NODISCARD D_MATH_EXPR_FN bool
 expr_known_positive(
     const expr_term&         _term,
     const expr_declarations& _declared
@@ -843,11 +883,10 @@ expr_known_positive(
                                       &expr_known_positive);
 }
 
-// 2.2.3
+// 3.2.3
 // expr_known_integer
-//   function: whether _term is known to be an integer, by its form and
-// _declared (the banner's list).
-D_NODISCARD inline bool
+//   function: 2.1.3's, defined.
+D_NODISCARD D_MATH_EXPR_FN bool
 expr_known_integer(
     const expr_term&         _term,
     const expr_declarations& _declared
@@ -915,6 +954,8 @@ expr_known_integer(
 
 NS_END  // math
 NS_END  // djinterp
+
+#endif  // D_INTERNAL_MATH_EXPR_DEFINED
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 

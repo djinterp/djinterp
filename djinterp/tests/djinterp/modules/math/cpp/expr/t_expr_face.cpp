@@ -145,13 +145,18 @@
 *     c++ -std=c++11 -Wall -Wextra -Werror -Wshadow -pedantic-errors -Iinc    \
 *         tests/djinterp/modules/math/cpp/expr/t_expr_face.cpp                \
 *         *.o -o t_expr_face
+*   With -DD_CFG_MATH_EXPR_COMPILED=1, and
+* src/djinterp/modules/math/cpp/expr/expr.cpp among its sources, it tests the
+* language's compiled form (S768), as that script's compiled tier builds it: all
+* but the matrices' three parts and the pairs' functions, which name what a
+* program's headers do not define there.
 *
 *
 * requires:  C++98 <--> C++26
 * path:      /tests/djinterp/modules/math/cpp/expr/t_expr_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 // expr_antiderivative
@@ -406,9 +411,9 @@ namespace
         d_tests_calls_rewrites();
         d_tests_calls_random();
         d_tests_calls_types();
-#if D_INTERNAL_MATH_EXPR_PAIRS
+#if ( (D_INTERNAL_MATH_EXPR_PAIRS) && (D_INTERNAL_MATH_EXPR_DEFINED) )
         d_tests_series_pairs();
-#endif  // D_INTERNAL_MATH_EXPR_PAIRS
+#endif  // pairs, whose functions are defined here
         d_tests_series_knobs();
         d_tests_series_accuracy();
         d_tests_series_methods();
@@ -425,6 +430,7 @@ namespace
         d_tests_branches();
         d_tests_folds_in_pairs();
         d_tests_taylor_numbers();
+#if D_INTERNAL_MATH_EXPR_DEFINED
         d_tests_matrices();
         d_tests_parse_literals();
         d_tests_render_literals();
@@ -444,6 +450,7 @@ namespace
         d_tests_blocks();
         d_tests_fold_algebra();
         d_tests_algebra_random();
+#endif  // D_INTERNAL_MATH_EXPR_DEFINED
         d_tests_units();
         d_tests_calculus();
         d_tests_handle();

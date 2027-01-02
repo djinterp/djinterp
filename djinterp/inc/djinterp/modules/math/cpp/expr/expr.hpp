@@ -78,6 +78,11 @@
 *     m::parse("limit(sin(x) / x, x, 0)").eval<double>();         // 1
 * A text declares its variables' domains after the term, "...; x: real";
 * math::declare gives them to simplify and diff in code.
+*   A file that computes a term compiles the language whole, a minute or more
+* at -O2. To build in seconds, give every file -DD_CFG_MATH_EXPR_COMPILED=1,
+* compile src/djinterp/modules/math/cpp/expr/expr.cpp with them once, and link
+* it (S768): the headers then declare the language, and that source defines it,
+* with the same names, options and answers.
 *
 * OPTIONS
 * -------
@@ -91,16 +96,17 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no knob of its own changes it. It compiles from C++11, as the run-time
-* language does, and is empty below it. D_CFG_MATH_EXPR_PROGRAM_STACK
-* (cfg_expr.h) sizes compiled terms' frames.
+*   D_CFG_MATH_EXPR_COMPILED (cfg_expr.h): 0, the default, for headers that
+* define the language; 1 for headers that declare it and leave it to its own
+* source. D_CFG_MATH_EXPR_PROGRAM_STACK there sizes compiled terms' frames. It
+* compiles from C++11, as the run-time language does, and is empty below it.
 *
 *
 * requires:  C++11 <--> C++26
 * path:      /inc/djinterp/modules/math/cpp/expr/expr.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*

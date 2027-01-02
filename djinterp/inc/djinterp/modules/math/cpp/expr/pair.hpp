@@ -81,7 +81,7 @@ TABLE OF CONTENTS
 #include "../../c/precision/dd.h"       // d_math_dd_add, d_math_dd_mul, ...
 #include "../math_common.hpp"           // NS_MATH
 #include "../value.hpp"                 // value
-#include "./arithmetic.hpp"             // expr_nan_of
+#include "./expr_common.hpp"            // expr_nan_of, expr_is_nan_of
 
 
 // D_INTERNAL_MATH_EXPR_PAIRS
@@ -136,8 +136,9 @@ struct expr_pair
 NS_INTERNAL
 
     // expr_nan_of<expr_pair>, expr_is_nan_of, expr_pair_finite
-    //   struct and functions: a NaN, and whether a pair is one, as logic.hpp's
-    // templates ask of a type; and whether a double is finite.
+    //   struct and functions: a NaN, and whether a pair is one, as the folds'
+    // templates ask of a type (expr_common.hpp); and whether a double is
+    // finite.
     template<>
     struct expr_nan_of<expr_pair>
     {

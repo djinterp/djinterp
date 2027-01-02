@@ -88,21 +88,28 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no knob of its own changes it. It compiles from C++11, as the run-time
-* language does, and is empty below it.
+*   None: no knob of its own changes it. With D_CFG_MATH_EXPR_COMPILED 1
+* (cfg_expr.h) section 2 is the language's own source's alone. It compiles from
+* C++11, as the run-time language does, and is empty below it.
 *
 *
 * requires:  C++11 <--> C++26
 * path:      /inc/djinterp/modules/math/cpp/expr/render.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  RENDERING
+1.  THE ENTRIES
+    -----------
+    1.  A term and its declarations as text
+         1.  expr_render
+         2.  expr_render, of declarations
+         3.  expr_render, of a term and its declarations, for a syntax
+2.  RENDERING
     ---------
     1.  Atoms
          1.  Whole numbers
@@ -113,7 +120,7 @@ TABLE OF CONTENTS
          1.  expr_render_signature
          2.  expr_branches
          3.  expr_literals
-    3.  The entries
+    3.  The entries, defined
          1.  expr_render
          2.  expr_render, of declarations
          3.  expr_render, of a term and its declarations, for a syntax
@@ -128,27 +135,14 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cmath>    // std::isnan, std::isinf, std::signbit
-#include <cstddef>  // std::size_t
-#include <ios>      // std::ios_base
-#include <iomanip>  // std::setprecision
-#include <limits>   // std::numeric_limits
-#include <locale>   // std::locale
-#include <sstream>  // std::ostringstream
-#include <string>   // std::string
-#include <vector>   // std::vector
+#include <string>  // std::string
 // djinterp
-#include "../../../parse/cpp/expression/expression_ops.hpp" // evaluate
-#include "../../../parse/cpp/expression/expression_render.hpp" // render
-#include "../math_common.hpp"                             // NS_MATH
-#include "../value.hpp"                                   // value
-#include "./complex_kind.hpp"                             // expr_is_complex
-#include "./domain.hpp"                                   // expr_declarations
-#include "./quaternion_kind.hpp"                          // the quaternions
-#include "./matrix_kind.hpp"                              // expr_is_matrix
-#include "./operator.hpp"                                 // expr_signature
-#include "./term.hpp"                                     // expr_term
-#include "./token.hpp"                                    // expr_read_decimal
+#include "../../config/cpp/expr/cfg_expr.h"  // D_MATH_EXPR_FN,
+                                             // D_INTERNAL_MATH_EXPR_DEFINED
+#include "../math_common.hpp"                // NS_MATH
+#include "./domain.hpp"                      // expr_declarations
+#include "./expr_common.hpp"                 // expr_syntax
+#include "./term.hpp"                        // expr_term
 
 
 NS_DJINTERP
@@ -156,14 +150,104 @@ NS_MATH
 
 
 //==============================================================================
-// 1.  RENDERING
+// 1.  THE ENTRIES
 //==============================================================================
 
-// 1.1    Atoms
+// 1.1    A term and its declarations as text
+//------------------------------------------------------------------------------
+// 1.1.1
+// expr_render
+/**
+ * @brief A term as math text.
+ *
+ * @param[in] _term  the term.
+ * @return the text, which expr_parse reads back as _term where expr_parse
+ *         made _term; the empty string for a term made by default.
+ */
+D_NODISCARD D_MATH_EXPR_FN std::string
+expr_render(
+    const expr_term& _term
+);
+
+// 1.1.2
+// expr_render, of declarations
+/**
+ * @brief Declarations as the text after a term's semicolon gives them.
+ *
+ * @param[in] _declared  the declarations.
+ * @return each declaration in the order its name was first declared, its
+ *         name, a colon and its domain's word, a matrix's shape after it
+ *         where declared, each parted from the next by "; ":
+ *         "x: real; A: matrix(2, 2)"; the empty string for none. A matrix
+ *         of one part of its shape declared and not the other is written
+ *         of none.
+ */
+D_NODISCARD D_MATH_EXPR_FN std::string
+expr_render(
+    const expr_declarations& _declared
+);
+
+// 1.1.3
+// expr_render, of a term and its declarations, for a syntax
+/**
+ * @brief A term and its declarations as a text of _syntax's places gives
+ *        them, so that expr_parse_declared reads it back with _syntax.
+ *
+ * @param[in] _term      the term.
+ * @param[in] _declared  its declarations.
+ * @param[in] _syntax    the syntax whose places the text is to use.
+ * @return the term, then the declarations as expr_render gives them, at
+ *         the first of _syntax's places of these: after a semicolon,
+ *         "x ^ 2; x: real"; after its word, "x ^ 2 where x: real"; before
+ *         the term, "x: real; x ^ 2"; at each variable's first place,
+ *         "(x: real) ^ 2", a declaration of a name the term does not hold
+ *         left out there. The term alone where there are no declarations,
+ *         or the syntax has no place for them.
+ */
+D_NODISCARD D_MATH_EXPR_FN std::string
+expr_render(
+    const expr_term&         _term,
+    const expr_declarations& _declared,
+    const expr_syntax&       _syntax
+);
+
+NS_END  // math
+NS_END  // djinterp
+
+#if D_INTERNAL_MATH_EXPR_DEFINED
+
+// std
+#include <cmath>    // std::isnan, std::isinf, std::signbit
+#include <cstddef>  // std::size_t
+#include <ios>      // std::ios_base
+#include <iomanip>  // std::setprecision
+#include <limits>   // std::numeric_limits
+#include <locale>   // std::locale
+#include <sstream>  // std::ostringstream
+#include <vector>   // std::vector
+// djinterp
+#include "../../../parse/cpp/expression/expression_ops.hpp" // evaluate
+#include "../../../parse/cpp/expression/expression_render.hpp" // render
+#include "../value.hpp"                                   // value
+#include "./complex_kind.hpp"                             // expr_is_complex
+#include "./quaternion_kind.hpp"                          // the quaternions
+#include "./matrix_kind.hpp"                              // expr_is_matrix
+#include "./operator.hpp"                                 // expr_signature
+#include "./token.hpp"                                    // expr_read_decimal
+
+NS_DJINTERP
+NS_MATH
+
+
+//==============================================================================
+// 2.  RENDERING
+//==============================================================================
+
+// 2.1    Atoms
 //------------------------------------------------------------------------------
 NS_INTERNAL
 
-    // 1.1.1
+    // 2.1.1
     // Whole numbers
     //   function: a whole number's decimal digits, a - before a negative
     // one's, by the ASCII digits, so that no locale changes them.
@@ -207,7 +291,7 @@ NS_INTERNAL
         return expr_digits(_n);
     }
 
-    // 1.1.2
+    // 2.1.2
     // Floating-point numbers
     //   function: the shortest decimal text of a number in Type, finite and
     // not negative, that decimal.h reads back to it: at most max_digits10
@@ -273,7 +357,7 @@ NS_INTERNAL
         return expr_shortest(_x);
     }
 
-    // 1.1.3
+    // 2.1.3
     // Numbers a fold made
     //   function: a number with no literal as text, as the banner says.
 
@@ -607,7 +691,7 @@ NS_INTERNAL
                ")";
     }
 
-    // 1.1.4
+    // 2.1.4
     // expr_atom_text
     //   function: an atom as text: a variable's or a constant's name; a
     // number's literal, bare where it is one unsigned decimal number and in
@@ -636,11 +720,11 @@ NS_INTERNAL
 
 NS_END  // internal
 
-// 1.2    Calls and literals
+// 2.2    Calls and literals
 //------------------------------------------------------------------------------
 NS_INTERNAL
 
-    // 1.2.1
+    // 2.2.1
     // expr_render_signature
     //   class: the Signature expr_render gives parse/expression's renderer:
     // the operator table's, and for a call a descriptor of its own, whose
@@ -686,7 +770,7 @@ NS_INTERNAL
         mutable DOperatorDescriptor m_call;
     };
 
-    // 1.2.2
+    // 2.2.2
     // expr_branches
     //   function: _term with each call of piecewise written in its
     // branches: its arguments two by two, each pair the arguments of a call
@@ -742,7 +826,7 @@ NS_INTERNAL
             });
     }
 
-    // 1.2.3
+    // 2.2.3
     // expr_literals
     //   function: _term with each literal and each index written as an atom
     // of its text, which the renderer writes as it is: a vector's elements,
@@ -897,18 +981,12 @@ NS_INTERNAL
 
 NS_END  // internal
 
-// 1.3    The entries
+// 2.3    The entries, defined
 //------------------------------------------------------------------------------
-// 1.3.1
+// 2.3.1
 // expr_render
-/**
- * @brief A term as math text.
- *
- * @param[in] _term  the term.
- * @return the text, which expr_parse reads back as _term where expr_parse
- *         made _term; the empty string for a term made by default.
- */
-D_NODISCARD inline std::string
+//   function: 1.1.1's, defined.
+D_NODISCARD D_MATH_EXPR_FN std::string
 expr_render(
     const expr_term& _term
 )
@@ -929,20 +1007,10 @@ expr_render(
         &internal::expr_atom_text);
 }
 
-// 1.3.2
+// 2.3.2
 // expr_render, of declarations
-/**
- * @brief Declarations as the text after a term's semicolon gives them.
- *
- * @param[in] _declared  the declarations.
- * @return each declaration in the order its name was first declared, its
- *         name, a colon and its domain's word, a matrix's shape after it
- *         where declared, each parted from the next by "; ":
- *         "x: real; A: matrix(2, 2)"; the empty string for none. A matrix
- *         of one part of its shape declared and not the other is written
- *         of none.
- */
-D_NODISCARD inline std::string
+//   function: 1.1.2's, defined.
+D_NODISCARD D_MATH_EXPR_FN std::string
 expr_render(
     const expr_declarations& _declared
 )
@@ -971,24 +1039,10 @@ expr_render(
     return text;
 }
 
-// 1.3.3
+// 2.3.3
 // expr_render, of a term and its declarations, for a syntax
-/**
- * @brief A term and its declarations as a text of _syntax's places gives
- *        them, so that expr_parse_declared reads it back with _syntax.
- *
- * @param[in] _term      the term.
- * @param[in] _declared  its declarations.
- * @param[in] _syntax    the syntax whose places the text is to use.
- * @return the term, then the declarations as expr_render gives them, at
- *         the first of _syntax's places of these: after a semicolon,
- *         "x ^ 2; x: real"; after its word, "x ^ 2 where x: real"; before
- *         the term, "x: real; x ^ 2"; at each variable's first place,
- *         "(x: real) ^ 2", a declaration of a name the term does not hold
- *         left out there. The term alone where there are no declarations,
- *         or the syntax has no place for them.
- */
-D_NODISCARD inline std::string
+//   function: 1.1.3's, defined.
+D_NODISCARD D_MATH_EXPR_FN std::string
 expr_render(
     const expr_term&         _term,
     const expr_declarations& _declared,
@@ -1092,6 +1146,8 @@ expr_render(
 
 NS_END  // math
 NS_END  // djinterp
+
+#endif  // D_INTERNAL_MATH_EXPR_DEFINED
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 

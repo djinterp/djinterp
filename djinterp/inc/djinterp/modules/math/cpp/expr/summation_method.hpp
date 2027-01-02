@@ -19,7 +19,9 @@
 *   STEPS. Step 27 (4c), its first part, wrote the methods, in
 * summation.hpp; its second part moved them here, below the folds; its
 * third the series' to a header of their own, and made a compensated sum
-* one of two numbers; its fourth gave a limit a working precision.
+* one of two numbers; its fourth gave a limit a working precision. Chunk 106
+* has a compensated sum's steps rounded to their type on an x87, where an
+* optimized build had kept its registers' digits and lost the error (S774).
 *
 * HOW TO USE
 * ----------
@@ -31,15 +33,16 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no knob of its own changes it. It compiles from C++11, as the run-time
-* language does, and is empty below it.
+*   None: no knob of its own changes it. With D_CFG_MATH_EXPR_COMPILED 1
+* (cfg_expr.h) it is the language's own source's alone, and empty for a program.
+* It compiles from C++11, as the run-time language does, and is empty below it.
 *
 *
 * requires:  C++11 <--> C++26
 * path:      /inc/djinterp/modules/math/cpp/expr/summation_method.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -47,8 +50,9 @@ TABLE OF CONTENTS
 =================
 1.  SUMS
     ----
-    1.  expr_compensated
-    2.  expr_index_in
+    1.  expr_stored
+    2.  expr_compensated
+    3.  expr_index_in
 2.  LIMITS
     ------
     1.  expr_limit_state
@@ -63,9 +67,10 @@ TABLE OF CONTENTS
 #define DJINTERP_MATH_EXPR_SUMMATION_METHOD_HPP 1
 
 // djinterp
-#include "../../../../cpp/djinterp.hpp" // framework root
+#include "../../../../cpp/djinterp.hpp"      // framework root
+#include "../../config/cpp/expr/cfg_expr.h"  // D_INTERNAL_MATH_EXPR_DEFINED
 
-#if D_ENV_LANG_IS_CPP11_OR_HIGHER
+#if ( (D_ENV_LANG_IS_CPP11_OR_HIGHER) && (D_INTERNAL_MATH_EXPR_DEFINED) )
 
 // std
 #include <cmath>    // std::fabs, std::floor, std::ldexp
@@ -73,7 +78,9 @@ TABLE OF CONTENTS
 #include <limits>   // std::numeric_limits
 #include <vector>   // std::vector
 // djinterp
-#include "../../c/core/math_common.h"     // dj_math_imax
+#include "../../c/core/math_common.h"     // dj_math_imax,
+                                          // D_MATH_FLT_EVAL_WIDE,
+                                          // D_MATH_DBL_EVAL_WIDE
 #include "../math_common.hpp"             // NS_MATH
 #include "./pair.hpp"                     // expr_pair, expr_work
 #include "./pair_function.hpp"            // expr_pair_whole
@@ -90,6 +97,51 @@ NS_INTERNAL
 //==============================================================================
 
     // 1.1
+    // expr_stored
+    //   function: _x rounded to its type: stored, where the target evaluates
+    // that type wider (math_common.h), as an x87 does float and double, whose
+    // registers an optimized build may read again after an assignment; and as
+    // it comes elsewhere, and of any other type.
+    template<typename Type>
+    Type
+    expr_stored(
+        const Type& _x
+    )
+    {
+        return _x;
+    }
+
+    inline float
+    expr_stored(
+        float _x
+    )
+    {
+        if (D_MATH_FLT_EVAL_WIDE)
+        {
+            volatile float stored = _x;
+
+            return stored;
+        }
+
+        return _x;
+    }
+
+    inline double
+    expr_stored(
+        double _x
+    )
+    {
+        if (D_MATH_DBL_EVAL_WIDE)
+        {
+            volatile double stored = _x;
+
+            return stored;
+        }
+
+        return _x;
+    }
+
+    // 1.2
     // expr_compensated
     //   struct: a running sum in Type, plain or compensated: the sum and its
     // error, two numbers of Type normalized at each term, so that the error
@@ -116,7 +168,7 @@ NS_INTERNAL
             Type _term
         )
         {
-            const Type next = sum + _term;
+            const Type next = expr_stored(sum + _term);
 
             // plainly, or past the type's range
             if ( (!compensated) ||
@@ -133,7 +185,7 @@ NS_INTERNAL
             const Type lost = ((sum - (next - part)) + (_term - part)) +
                               error;
 
-            sum   = next + lost;
+            sum   = expr_stored(next + lost);
             error = lost - (sum - next);
 
             return;
@@ -146,7 +198,7 @@ NS_INTERNAL
         }
     };
 
-    // 1.2
+    // 1.3
     // expr_index_in
     //   function: whether _x is a whole number a dj_math_imax holds, written
     // to _index: a bound of a sum's, of a type's own numbers.
@@ -513,7 +565,7 @@ NS_END  // internal
 NS_END  // math
 NS_END  // djinterp
 
-#endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
+#endif  // C++11, where the language is defined
 
 
 #endif  // DJINTERP_MATH_EXPR_SUMMATION_METHOD_HPP

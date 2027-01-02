@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/math/cpp/expr/t_expr_face_helpers.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_CPP_MATH_EXPR_T_EXPR_FACE_HELPERS_HPP
@@ -521,6 +521,28 @@ namespace
         boxed.box  = const_cast<long double*>(_x);
 
         return m::value::adopt(boxed);
+    }
+
+    // d_tests_near
+    //   whether a value is a number within _tolerance of _want: a long
+    // double's, given for the x87's digits, 2^11 times as wide where long
+    // double is double, as with MSVC.
+    bool
+    d_tests_near(
+        const m::value& _x,
+        long double     _want,
+        long double     _tolerance
+    )
+    {
+        const bool  narrow = ( (_x.kind() == D_MATH_VALUE_LONG_DOUBLE) &&
+                               (std::numeric_limits<long double>::digits <=
+                                    std::numeric_limits<double>::digits) );
+        long double x      = 0.0L;
+
+        return ( (_x.is_number())  &&
+                 (_x.to(x))        &&
+                 (std::fabs(x - _want) <=
+                      (narrow ? (2048.0L * _tolerance) : _tolerance)) );
     }
 
     // d_tests_tokens_are

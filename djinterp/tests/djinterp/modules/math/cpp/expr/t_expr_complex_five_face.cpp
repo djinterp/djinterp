@@ -32,6 +32,9 @@
 *     c++ -std=c++11 -Wall -Wextra -Werror -Wshadow -pedantic-errors -Iinc    \
 *         tests/djinterp/modules/math/cpp/expr/t_expr_complex_five_face.cpp   \
 *         *.o -o t_c5
+*   With -DD_CFG_MATH_EXPR_COMPILED=1, and
+* src/djinterp/modules/math/cpp/expr/expr.cpp among its sources, it tests the
+* language's compiled form (S768), as that script's compiled tier builds it.
 *
 *
 * requires:  C++98 <--> C++26

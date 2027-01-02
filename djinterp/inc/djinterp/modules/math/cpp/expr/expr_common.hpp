@@ -49,6 +49,16 @@
 *   OPTIONS FILE. expr_syntax and expr_context are expr_common_options.hpp's,
 * a header of their own, as the guides' rule of 2026.12.20 has options
 * another header reads; this header includes it.
+*   WHERE IT IS DEFINED (S768, S769). By default each unit that includes the
+* language compiles what it uses of it, which is nearly all: the function table
+* names every function in every type. With D_CFG_MATH_EXPR_COMPILED 1
+* (cfg_expr.h) one source, src/djinterp/modules/math/cpp/expr/expr.cpp, defines
+* it, a program links that, and the headers declare what a program calls: a
+* header's first section, which holds its entries and their contracts, and no
+* more; those of the language's own work, arithmetic.hpp, logic.hpp,
+* limit_exact.hpp and the like, are empty. Each public name is there in both
+* forms, with the same defaults and the same answers; what is internal may be
+* the source's alone.
 *   LEVELS. C++11 and up, by the owner's ruling N1: below C++11 every header
 * of math/expr/ is empty.
 *
@@ -56,8 +66,9 @@
 * ----------
 *   Included by every header of the language; a caller reaches it through
 * expr.hpp. It holds expr_error and its statuses, the result type every
-* fallible step returns and the floating-point types' trait, and includes
-* expr_common_options.hpp, the syntax switches and the fold's context.
+* fallible step returns, the floating-point types' trait and their NaNs, and
+* includes expr_common_options.hpp, the syntax switches and the fold's
+* context.
 *
 * OPTIONS
 * -------
@@ -81,7 +92,7 @@
 * path:      /inc/djinterp/modules/math/cpp/expr/expr_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -100,6 +111,8 @@ TABLE OF CONTENTS
     -----
     1.  The floating-point types
          1.  expr_floating
+         2.  expr_nan_of
+             expr_is_nan_of
 */
 
 #ifndef DJINTERP_MATH_EXPR_EXPR_COMMON_HPP
@@ -111,7 +124,9 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
+#include <cmath>        // std::isnan
 #include <cstddef>      // std::size_t
+#include <limits>       // std::numeric_limits
 #include <string>       // std::string
 #include <type_traits>  // std::is_same
 // djinterp
@@ -298,6 +313,29 @@ NS_INTERNAL
               (std::is_same<Type, double>::value)  ||
               (std::is_same<Type, long double>::value) );
     };
+
+    // 2.1.2
+    // expr_nan_of, expr_is_nan_of
+    //   struct and function: a NaN of Type, and whether a number of Type is
+    // one; a complex number's are arithmetic.hpp's, a pair's pair.hpp's.
+    template<typename Type>
+    struct expr_nan_of
+    {
+        static Type
+        make() D_NOEXCEPT
+        {
+            return std::numeric_limits<Type>::quiet_NaN();
+        }
+    };
+
+    template<typename Type>
+    bool
+    expr_is_nan_of(
+        Type _x
+    )
+    {
+        return std::isnan(_x);
+    }
 
 NS_END  // internal
 

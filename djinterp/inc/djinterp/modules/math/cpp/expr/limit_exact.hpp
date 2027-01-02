@@ -48,8 +48,9 @@
 * CONFIGURATION
 * -------------
 *   D_CFG_MATH_EXPR_LIMIT, _LIMIT_STEPS and _LIMIT_GENERIC (cfg_expr.h) give
-* those options' defaults. It compiles from C++11, as the run-time language
-* does, and is empty below it.
+* those options' defaults. With D_CFG_MATH_EXPR_COMPILED 1 (cfg_expr.h) it is
+* the language's own source's alone, and empty for a program. It compiles from
+* C++11, as the run-time language does, and is empty below it.
 *
 *
 * requires:  C++11 <--> C++26
@@ -81,9 +82,10 @@ TABLE OF CONTENTS
 #define DJINTERP_MATH_EXPR_LIMIT_EXACT_HPP 1
 
 // djinterp
-#include "../../../../cpp/djinterp.hpp" // framework root
+#include "../../../../cpp/djinterp.hpp"      // framework root
+#include "../../config/cpp/expr/cfg_expr.h"  // D_INTERNAL_MATH_EXPR_DEFINED
 
-#if D_ENV_LANG_IS_CPP11_OR_HIGHER
+#if ( (D_ENV_LANG_IS_CPP11_OR_HIGHER) && (D_INTERNAL_MATH_EXPR_DEFINED) )
 
 // std
 #include <cmath>    // std::fabs, std::floor, std::isinf, std::ldexp
@@ -3933,7 +3935,7 @@ NS_END  // internal
 NS_END  // math
 NS_END  // djinterp
 
-#endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
+#endif  // C++11, where the language is defined
 
 
 #endif  // DJINTERP_MATH_EXPR_LIMIT_EXACT_HPP

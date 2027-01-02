@@ -16,18 +16,19 @@
 * precision, tolerance and its scale, and a limit's method, side, working
 * precision and tolerance; a Taylor polynomial's coefficients; and what a
 * text's own calls of sum, product and taylor may ask for, and give where they
-* have no value (expr/binder.hpp, S728).
+* have no value (expr/binder.hpp, S728); and whether each unit that includes
+* the language compiles it, or one source of its own does (S768).
 *   The stack's, the subintervals', the levels', the terms', the epsilons' and
 * the steps' knobs are of the value model, numbers validated as such; the
-* tolerances are floating-point literals, which summation_options.hpp
-* validates; the places', the exact series' and the limits' generic are each 0
-* or 1; the word is a string literal; the redeclaration's, the rule's, the
-* difference's, the summation's, the methods', the precisions', the scale's,
-* the side's, the coefficients', the compiling's and the failure's are
-* enumerated, each naming one of its values, and are refused otherwise. Each
-* is #ifndef-guarded, so a definition made before the language is first
-* included - with -D, in cfg_custom.h, or in the including file - wins over
-* the default here.
+* tolerances are floating-point literals, which summation_options.hpp validates;
+* the places', the exact series', the limits' generic and the compiled form's
+* are each 0 or 1; the word is a string literal; the redeclaration's, the
+* rule's, the difference's, the summation's, the methods', the precisions', the
+* scale's, the side's, the coefficients', the compiling's and the failure's are
+* enumerated, each naming one of its values, and are refused otherwise. Each is
+* #ifndef-guarded, so a definition made before the language is first included -
+* with -D, in cfg_custom.h, or in the including file - wins over the default
+* here.
 *
 *   targets:  modules/math/cpp/expr/program.hpp -> D_CFG_MATH_EXPR_PROGRAM_STACK
 *             modules/math/cpp/expr/expr_common_options.hpp ->
@@ -44,6 +45,8 @@
 *             D_CFG_MATH_EXPR_SUM_FOLD_TERMS
 *             modules/math/cpp/expr/summation.hpp ->
 *             D_CFG_MATH_EXPR_TAYLOR_ORDER
+*             each of modules/math/cpp/expr/'s headers that defines what a
+*             program calls -> D_CFG_MATH_EXPR_COMPILED
 *   requires: cfg_common.h (user overrides, the testing preset,
 *             D_CFG_IS_INT_LITERAL, D_CFG_IS_BOOL)
 *
@@ -55,19 +58,22 @@
 * -D, in cfg_custom.h or in the including file:
 * -DD_CFG_MATH_EXPR_DECLARE_BEFORE=1 lets every text declare before its term
 * too; -DD_CFG_MATH_EXPR_REDECLARE=D_CFG_MATH_EXPR_REDECLARE_KEEP_LAST keeps
-* a name's last declaration, as declare does.
+* a name's last declaration, as declare does. -DD_CFG_MATH_EXPR_COMPILED=1,
+* for every unit, builds a program that uses the language in seconds: compile
+* src/djinterp/modules/math/cpp/expr/expr.cpp once, with the same compiler
+* and knobs, and link it.
 *
 * OPTIONS
 * -------
-*   Every knob but the stack's is the default of an option taken at run time,
-* its values the option's, each described in its options header: the
-* declarations' places, word and redeclaration an expr_syntax's
-* (expr/expr_common_options.hpp); the integral's rule, subintervals and
-* levels, and the difference (expr/numeric_options.hpp); the summation, the
-* series' method, terms, precision, tolerance, scale and exactness, the
-* limit's method, side, precision, tolerance, steps and generic, the Taylor
-* polynomial's coefficients, and what a compiled term compiles with it
-* (expr/summation_options.hpp); and a call's failure an expr_context's
+*   Every knob but the stack's, the two of what is written out, and the compiled
+* form's is the default of an option taken at run time, its values the option's,
+* each described in its options header: the declarations' places, word and
+* redeclaration an expr_syntax's (expr/expr_common_options.hpp); the integral's
+* rule, subintervals and levels, and the difference (expr/numeric_options.hpp);
+* the summation, the series' method, terms, precision, tolerance, scale and
+* exactness, the limit's method, side, precision, tolerance, steps and generic,
+* the Taylor polynomial's coefficients, and what a compiled term compiles with
+* it (expr/summation_options.hpp); and a call's failure an expr_context's
 * (expr/expr_common_options.hpp).
 *
 * CONFIGURATION
@@ -106,6 +112,7 @@
 *     D_CFG_MATH_EXPR_TAYLOR_ORDER             64, 0 for no limit
 *     D_CFG_MATH_EXPR_TAYLOR_COEFFICIENTS      symbolic
 *     D_CFG_MATH_EXPR_FAILURE                  a value, a NaN or an error's
+*     D_CFG_MATH_EXPR_COMPILED                 0, each unit compiles it
 *
 *
 * requires:  C99   <--> C23, or
@@ -113,7 +120,7 @@
 * path:      /inc/djinterp/modules/math/config/cpp/expr/cfg_expr.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -211,6 +218,13 @@ TABLE OF CONTENTS
          3.  D_CFG_MATH_EXPR_TAYLOR_ORDER
          4.  D_CFG_MATH_EXPR_TAYLOR_COEFFICIENTS
          5.  D_CFG_MATH_EXPR_FAILURE
+    6.  The language itself
+         1.  D_CFG_MATH_EXPR_COMPILED
+3.  DERIVED
+    -------
+    1.  Where the language is defined
+         1.  D_INTERNAL_MATH_EXPR_DEFINED
+         2.  D_MATH_EXPR_FN
 */
 
 #ifndef DJINTERP_CONFIG_CPP_MATH_EXPR_CFG_EXPR_H
@@ -984,6 +998,61 @@ TABLE OF CONTENTS
       (D_CFG_MATH_EXPR_FAILURE < 1)                     ||                    \
       (D_CFG_MATH_EXPR_FAILURE > 2) )
     #error "cfg_expr.h: D_CFG_MATH_EXPR_FAILURE must name one of its values"
+#endif
+
+// 2.6    The language itself
+//------------------------------------------------------------------------------
+// Where the language is compiled: in each unit that includes it, or once, in a
+// source of its own (S768). Its table names every function in every type, so
+// that a unit which evaluates one text compiles nearly all of it, a minute or
+// more at -O2; one that reads its declarations alone takes a second or two.
+
+// 2.6.1
+// D_CFG_MATH_EXPR_COMPILED
+//   knob: 0, the default, the headers define the language, and a program links
+// nothing for it but the parser's C units. 1, they declare it, and
+// src/djinterp/modules/math/cpp/expr/expr.cpp defines it, in float, double and
+// long double and the math::complex of each: compile that source once, with
+// the program's compiler and knobs, and link it. Each unit of a program takes
+// the same value, from -D or cfg_custom.h. (D_CFG_MATH_EXPR_COMPILE is
+// another: when a term's bodies are compiled.)
+#ifndef D_CFG_MATH_EXPR_COMPILED
+    #define D_CFG_MATH_EXPR_COMPILED 0
+#endif  // D_CFG_MATH_EXPR_COMPILED
+
+#if (!D_CFG_IS_BOOL(D_CFG_MATH_EXPR_COMPILED))
+    #error "cfg_expr.h: D_CFG_MATH_EXPR_COMPILED must be 0 or 1"
+#endif
+
+
+//==============================================================================
+// 3.  DERIVED
+//==============================================================================
+// What the language's headers make of the knobs; a caller sets none of it.
+
+// 3.1    Where the language is defined
+//------------------------------------------------------------------------------
+// 3.1.1
+// D_INTERNAL_MATH_EXPR_DEFINED
+//   constant (internal): 1 where this unit holds the language's definitions: a
+// program's every unit, or with D_CFG_MATH_EXPR_COMPILED the language's own
+// source alone, which defines D_INTERNAL_MATH_EXPR_SOURCE before it includes
+// the language; 0 where the headers declare it and no more.
+#ifdef D_INTERNAL_MATH_EXPR_SOURCE
+    #define D_INTERNAL_MATH_EXPR_DEFINED (D_CFG_MATH_EXPR_COMPILED)
+#else
+    #define D_INTERNAL_MATH_EXPR_DEFINED (!(D_CFG_MATH_EXPR_COMPILED))
+#endif
+
+// 3.1.2
+// D_MATH_EXPR_FN
+//   macro: the qualifier of a function of the language's a program may call:
+// `inline` where each unit of a program defines it, nothing where the
+// language's own source does.
+#if ( (D_INTERNAL_MATH_EXPR_DEFINED) && !(D_CFG_MATH_EXPR_COMPILED) )
+    #define D_MATH_EXPR_FN inline
+#else
+    #define D_MATH_EXPR_FN
 #endif
 
 

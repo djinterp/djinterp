@@ -30,9 +30,10 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no knob of its own changes it. It compiles from C++11, as the run-time
-* language does, and is empty below it, and where double is not evaluated in
-* double.
+*   None: no knob of its own changes it. With D_CFG_MATH_EXPR_COMPILED 1
+* (cfg_expr.h) it is the language's own source's alone, and empty for a program.
+* It compiles from C++11, as the run-time language does, and is empty below it,
+* and where double is not evaluated in double.
 *
 *
 * requires:  C++11 <--> C++26
@@ -89,9 +90,10 @@ TABLE OF CONTENTS
 #define DJINTERP_MATH_EXPR_PAIR_FUNCTION_HPP 1
 
 // djinterp
-#include "../../../../cpp/djinterp.hpp" // framework root
+#include "../../../../cpp/djinterp.hpp"      // framework root
+#include "../../config/cpp/expr/cfg_expr.h"  // D_INTERNAL_MATH_EXPR_DEFINED
 
-#if D_ENV_LANG_IS_CPP11_OR_HIGHER
+#if ( (D_ENV_LANG_IS_CPP11_OR_HIGHER) && (D_INTERNAL_MATH_EXPR_DEFINED) )
 
 // std
 #include <cfloat>   // DBL_MIN
@@ -1082,7 +1084,7 @@ NS_END  // djinterp
 
 #endif  // D_INTERNAL_MATH_EXPR_PAIRS
 
-#endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
+#endif  // C++11, where the language is defined
 
 
 #endif  // DJINTERP_MATH_EXPR_PAIR_FUNCTION_HPP

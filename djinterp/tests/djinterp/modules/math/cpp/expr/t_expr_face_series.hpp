@@ -21,7 +21,7 @@
 * path:      /tests/djinterp/modules/math/cpp/expr/t_expr_face_series.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_CPP_MATH_EXPR_T_EXPR_FACE_SERIES_HPP
@@ -43,7 +43,7 @@ namespace
     // 21. A SERIES' ACCURACY
     //==========================================================================
 
-#if D_INTERNAL_MATH_EXPR_PAIRS
+#if ( (D_INTERNAL_MATH_EXPR_PAIRS) && (D_INTERNAL_MATH_EXPR_DEFINED) )
     // d_tests_pair_near
     //   whether _x is within 2^-_bits of the pair _high + _low, relatively.
     bool
@@ -237,7 +237,7 @@ namespace
 
         return;
     }
-#endif  // D_INTERNAL_MATH_EXPR_PAIRS
+#endif  // pairs, whose functions are defined here
 
     // d_tests_series_knobs
     //   the options made by default are the knobs'; each enum's values

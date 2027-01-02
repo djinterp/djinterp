@@ -119,15 +119,16 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no knob of its own changes it. It compiles from C++11, as the run-time
-* language does, and is empty below it.
+*   None: no knob of its own changes it. With D_CFG_MATH_EXPR_COMPILED 1
+* (cfg_expr.h) sections 4 and 5 are the language's own source's alone. It
+* compiles from C++11, as the run-time language does, and is empty below it.
 *
 *
 * requires:  C++11 <--> C++26
 * path:      /inc/djinterp/modules/math/cpp/expr/function_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -148,7 +149,12 @@ TABLE OF CONTENTS
          1.  expr_table
          2.  expr_function_table
              expr_constant_table
-3.  LINEAR ALGEBRA
+3.  THE STANDARD TABLES
+    -------------------
+    1.  The language's own
+         1.  expr_standard_functions
+         2.  expr_standard_constants
+4.  LINEAR ALGEBRA
     --------------
     1.  In a floating-point type
          1.  expr_itself_in, expr_reciprocal_in, expr_magnitude_in,
@@ -166,8 +172,8 @@ TABLE OF CONTENTS
          3.  expr_rotmat_value
              expr_rotquat_value
              expr_slerp_value
-4.  THE STANDARD TABLES
-    -------------------
+5.  THE STANDARD TABLES, DEFINED
+    ----------------------------
     1.  The functions
          1.  expr_standard_functions
     2.  The constants
@@ -183,27 +189,18 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cmath>    // std::fabs
 #include <cstddef>  // std::size_t
-#include <limits>   // std::numeric_limits
 #include <string>   // std::string
 #include <vector>   // std::vector
 // djinterp
-#include "../math_common.hpp"        // NS_MATH
-#include "../value.hpp"              // value
-#include "./arithmetic.hpp"          // expr_fn, expr_fn_in, expr_value_fn
-#include "./binder.hpp"              // expr_binding, expr_binding_arity
-#include "./complex_kind.hpp"        // expr_complex
-#include "./expr_common.hpp"         // expr_result, expr_context
-#include "./logic.hpp"               // expr_all_of_in, expr_piecewise_in, ...
-#include "./matrix_function.hpp"     // expr_matrix_det, _inv, _eig, ...
-#include "./matrix_kind.hpp"         // expr_transpose_value
-#include "./pair.hpp"                // expr_pair
-#include "./pair_function.hpp"       // expr_pair_fn, expr_pair_extreme
-#include "./partial.hpp"             // expr_partial_rule
-#include "./quaternion_kind.hpp"     // expr_quaternion, _inverse
-#include "./rotation.hpp"            // parts, rotate, rotmat, rotquat, slerp
-#include "./term.hpp"                // expr_term
+#include "../../config/cpp/expr/cfg_expr.h"  // D_MATH_EXPR_FN,
+                                             // D_INTERNAL_MATH_EXPR_DEFINED
+#include "../complex.hpp"                    // math::complex<T>
+#include "../math_common.hpp"                // NS_MATH
+#include "../value.hpp"                      // value
+#include "./expr_common.hpp"                 // expr_result, expr_context
+#include "./pair.hpp"                        // expr_pair
+#include "./term.hpp"                        // expr_term
 
 
 NS_DJINTERP
@@ -488,7 +485,53 @@ typedef expr_table<expr_named_constant> expr_constant_table;
 
 
 //==============================================================================
-// 3.  LINEAR ALGEBRA
+// 3.  THE STANDARD TABLES
+//==============================================================================
+
+// 3.1    The language's own
+//------------------------------------------------------------------------------
+// 3.1.1
+// expr_standard_functions
+//   function: the language's functions, the banner's 63, built once.
+D_MATH_EXPR_FN const expr_function_table&
+expr_standard_functions();
+
+// 3.1.2
+// expr_standard_constants
+//   function: the language's named constants: pi and e, from the literals
+// of constants::of<T>; inf, infinity; true and false; im, the imaginary
+// unit, exact, and a NaN in each floating-point type (S271); and jm and km,
+// the quaternions' units, exact, and a NaN in each floating-point type, real
+// or complex (S275). Built once.
+D_MATH_EXPR_FN const expr_constant_table&
+expr_standard_constants();
+
+NS_END  // math
+NS_END  // djinterp
+
+#if D_INTERNAL_MATH_EXPR_DEFINED
+
+// std
+#include <cmath>   // std::fabs
+#include <limits>  // std::numeric_limits
+// djinterp
+#include "./arithmetic.hpp"       // expr_fn, expr_fn_in, expr_value_fn
+#include "./binder.hpp"           // expr_binding, expr_binding_arity
+#include "./complex_kind.hpp"     // expr_complex
+#include "./logic.hpp"            // expr_all_of_in, expr_piecewise_in, ...
+#include "./matrix_function.hpp"  // expr_matrix_det, _inv, _eig, ...
+#include "./matrix_kind.hpp"      // expr_transpose_value
+#include "./pair_function.hpp"    // expr_pair_fn, expr_pair_extreme
+#include "./partial.hpp"          // expr_partial_rule
+#include "./quaternion_kind.hpp"  // expr_quaternion, _inverse
+#include "./rotation.hpp"         // parts, rotate, rotmat, rotquat, slerp
+
+NS_DJINTERP
+NS_MATH
+
+
+//==============================================================================
+// 4.  LINEAR ALGEBRA
 //==============================================================================
 // The functions of linear algebra (S256): in a type, where every value is a
 // number, a scalar's, as in Julia: transpose, det, trace and eig of x are
@@ -496,11 +539,11 @@ typedef expr_table<expr_named_constant> expr_constant_table;
 // b) b / a, and cross a NaN, as it takes no number; as a value,
 // matrix_function.hpp's, of complex elements too (S350, S351).
 
-// 3.1    In a floating-point type
+// 4.1    In a floating-point type
 //------------------------------------------------------------------------------
 NS_INTERNAL
 
-    // 3.1.1
+    // 4.1.1
     // expr_itself_in, expr_reciprocal_in, expr_magnitude_in,
     // expr_product_in, expr_quotient_in, expr_no_scalar_in
     //   functions: x; 1 / x; |x|; conj(x) y; the second over the first; a
@@ -648,11 +691,11 @@ NS_INTERNAL
 
 NS_END  // internal
 
-// 3.2    As a value
+// 4.2    As a value
 //------------------------------------------------------------------------------
 NS_INTERNAL
 
-    // 3.2.1
+    // 4.2.1
     // expr_transpose_fn_value, expr_det_value, expr_inv_value,
     // expr_trace_value, expr_norm_value, expr_eig_value, expr_dot_value,
     // expr_cross_value, expr_solve_value
@@ -796,11 +839,11 @@ NS_INTERNAL
 
 NS_END  // internal
 
-// 3.3    The quaternions' own
+// 4.3    The quaternions' own
 //------------------------------------------------------------------------------
 NS_INTERNAL
 
-    // 3.3.1
+    // 4.3.1
     // expr_quat_in, expr_quat_complex, expr_quat_value
     //   functions: quat(w, x, y, z), the quaternion of four real parts
     // (S275): in a real type w where x, y and z are 0, of either sign, and a
@@ -876,7 +919,7 @@ NS_INTERNAL
                                _arguments[3]);
     }
 
-    // 3.3.2
+    // 4.3.2
     // expr_parts_value, expr_rotate_value
     //   functions: parts(q), a number's four parts, the vector [w, x, y, z],
     // and rotate(q, v), a 3-vector rotated by q, q v q^-1 (S275), as values:
@@ -910,7 +953,7 @@ NS_INTERNAL
                                       _arguments[1]);
     }
 
-    // 3.3.3
+    // 4.3.3
     // expr_rotmat_value, expr_rotquat_value, expr_slerp_value
     //   functions: rotmat(q), the 3 by 3 matrix of the rotation q names;
     // rotquat(R), the unit quaternion of a rotation's matrix, w >= 0, the
@@ -964,11 +1007,11 @@ NS_END  // internal
 
 
 //==============================================================================
-// 4.  THE STANDARD TABLES
+// 5.  THE STANDARD TABLES, DEFINED
 //==============================================================================
 // The language's own tables, each built once.
 
-// 4.1    The functions
+// 5.1    The functions
 //------------------------------------------------------------------------------
 NS_INTERNAL
 
@@ -1525,10 +1568,10 @@ NS_INTERNAL
 
 NS_END  // internal
 
-// 4.1.1
+// 5.1.1
 // expr_standard_functions
-//   function: the language's functions, the banner's 63, built once.
-inline const expr_function_table&
+//   function: 3.1.1's, defined.
+D_MATH_EXPR_FN const expr_function_table&
 expr_standard_functions()
 {
     static const expr_function_table table = internal::expr_build_functions();
@@ -1536,7 +1579,7 @@ expr_standard_functions()
     return table;
 }
 
-// 4.2    The constants
+// 5.2    The constants
 //------------------------------------------------------------------------------
 NS_INTERNAL
 
@@ -1648,14 +1691,10 @@ NS_INTERNAL
 
 NS_END  // internal
 
-// 4.2.1
+// 5.2.1
 // expr_standard_constants
-//   function: the language's named constants: pi and e, from the literals
-// of constants::of<T>; inf, infinity; true and false; im, the imaginary
-// unit, exact, and a NaN in each floating-point type (S271); and jm and km,
-// the quaternions' units, exact, and a NaN in each floating-point type, real
-// or complex (S275). Built once.
-inline const expr_constant_table&
+//   function: 3.1.2's, defined.
+D_MATH_EXPR_FN const expr_constant_table&
 expr_standard_constants()
 {
     static const expr_constant_table table =
@@ -1682,6 +1721,8 @@ expr_standard_constants()
 
 NS_END  // math
 NS_END  // djinterp
+
+#endif  // D_INTERNAL_MATH_EXPR_DEFINED
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 

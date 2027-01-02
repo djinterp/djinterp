@@ -121,21 +121,26 @@
 * the most terms of a sum or a product it folds, 1024 by default, 0 for any
 * number; and D_CFG_MATH_EXPR_SERIES_EXACT, whether a series' rational sum is
 * written, 1 by default; and D_CFG_MATH_EXPR_LIMIT and its _SIDE, _STEPS and
-* _GENERIC, whether and how a limit is. It compiles from C++11, as the run-time
-* language does, and is empty below it.
+* _GENERIC, whether and how a limit is. With D_CFG_MATH_EXPR_COMPILED 1
+* (cfg_expr.h) sections 2 to 4 are the language's own source's alone. It
+* compiles from C++11, as the run-time language does, and is empty below it.
 *
 *
 * requires:  C++11 <--> C++26
 * path:      /inc/djinterp/modules/math/cpp/expr/simplify.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  WHAT THE RULES ASK
+1.  THE ENTRY
+    ---------
+    1.  A term simplified
+         1.  expr_simplify
+2.  WHAT THE RULES ASK
     ------------------
     1.  Of a leaf
          1.  expr_exact_number
@@ -146,8 +151,8 @@ TABLE OF CONTENTS
          2.  expr_holds_quaternion
          3.  expr_square_matrix
          4.  expr_well_formed
-2.  THE RULES
-    -------------
+3.  THE RULES
+    ---------
     1.  Constants
          1.  expr_fold_constants
     2.  Powers
@@ -164,14 +169,14 @@ TABLE OF CONTENTS
          7.  expr_collect_product
     4.  Declared domains
          1.  expr_domain_identities
-3.  SIMPLIFICATION
+4.  SIMPLIFICATION
     --------------
     1.  A pass
          1.  expr_chain
          2.  expr_fold_bound
          3.  expr_simplify_bound
          4.  expr_simplify_pass
-    2.  The entry
+    2.  The entry, defined
          1.  expr_simplify
 */
 
@@ -183,18 +188,79 @@ TABLE OF CONTENTS
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
+// djinterp
+#include "../../config/cpp/expr/cfg_expr.h"  // D_CFG_MATH_EXPR_SUM_FOLD_TERMS,
+                                             // D_MATH_EXPR_FN,
+                                             // D_INTERNAL_MATH_EXPR_DEFINED
+#include "../math_common.hpp"                // NS_MATH
+#include "./domain.hpp"                      // expr_declarations
+#include "./term.hpp"                        // expr_term
+
+
+NS_DJINTERP
+NS_MATH
+
+
+//==============================================================================
+// 1.  THE ENTRY
+//==============================================================================
+
+// 1.1    A term simplified
+//------------------------------------------------------------------------------
+// 1.1.1
+// expr_simplify
+/**
+ * @brief A term rewritten to a simpler one with the same value, its
+ *        variables of the domains declared.
+ *
+ * @param[in] _term      the term.
+ * @param[in] _declared  its variables' domains (domain.hpp); a variable
+ *                       not declared is a complex number (S274).
+ * @return _term with its constants folded, its powers' identities and its
+ *         declared domains' applied, and its sums' terms and its products'
+ *         factors collected, until none of these changes it (the banner's
+ *         rules); no larger than _term, and _term itself where nothing
+ *         simplifies, or where it is a term made by default. Its value is
+ *         _term's at every binding of its variables in their domains at
+ *         which each part of _term has a finite value: the same exact
+ *         number where that is exact, else the same number, rounded
+ *         perhaps otherwise.
+ */
+D_NODISCARD D_MATH_EXPR_FN expr_term
+expr_simplify(
+    const expr_term&         _term,
+    const expr_declarations& _declared
+);
+
+/**
+ * @brief A term rewritten to a simpler one with the same value, no
+ *        variable declared: each a complex number (S274).
+ *
+ * @param[in] _term  the term.
+ * @return expr_simplify(_term, expr_declarations()).
+ */
+D_NODISCARD inline expr_term
+expr_simplify(
+    const expr_term& _term
+)
+{
+    return expr_simplify(_term,
+                         expr_declarations());
+}
+
+NS_END  // math
+NS_END  // djinterp
+
+#if D_INTERNAL_MATH_EXPR_DEFINED
+
 // std
 #include <cstddef>  // std::size_t
 #include <vector>   // std::vector
 // djinterp
-// D_CFG_MATH_EXPR_SUM_FOLD_TERMS
-#include "../../config/cpp/expr/cfg_expr.h"
 #include "../../../parse/cpp/expression/expression_ops.hpp" // size,
                                                        // structural_equal
-#include "../math_common.hpp"                          // NS_MATH
 #include "../value.hpp"                                // value
 #include "./binder.hpp"                                // expr_bound_of
-#include "./domain.hpp"                                // expr_declarations
 #include "./evaluate.hpp"                              // expr_evaluate
 #include "./expr_common.hpp"                           // expr_result
 #include "./limit_exact.hpp"                           // expr_limit_term
@@ -202,21 +268,20 @@ TABLE OF CONTENTS
 #include "./quaternion_kind.hpp"                       // expr_is_quaternion
 #include "./operator.hpp"                              // expr_op_kind
 #include "./program.hpp"                               // expr_compile
-#include "./term.hpp"                                  // expr_term
 
 NS_DJINTERP
 NS_MATH
 
 
 //==============================================================================
-// 1.  WHAT THE RULES ASK
+// 2.  WHAT THE RULES ASK
 //==============================================================================
 
-// 1.1    Of a leaf
+// 2.1    Of a leaf
 //------------------------------------------------------------------------------
 NS_INTERNAL
 
-    // 1.1.1
+    // 2.1.1
     // expr_exact_number, expr_is_exactly
     //   functions: whether _term is a number of an exact value, an integer or
     // a rational, its value then written to _out; and whether _value is
@@ -252,7 +317,7 @@ NS_INTERNAL
                  (whole == _whole) );
     }
 
-    // 1.1.2
+    // 2.1.2
     // expr_is_truth
     //   function: whether _term is the constant true or the constant false.
     inline bool
@@ -267,11 +332,11 @@ NS_INTERNAL
 
 NS_END  // internal
 
-// 1.2    Of a term
+// 2.2    Of a term
 //------------------------------------------------------------------------------
 NS_INTERNAL
 
-    // 1.2.1
+    // 2.2.1
     // expr_holds_matrix
     //   function: whether _term holds a vector or a matrix: a literal, a
     // number a fold made that is a matrix, or a variable _declared one
@@ -310,7 +375,7 @@ NS_INTERNAL
             });
     }
 
-    // 1.2.2
+    // 2.2.2
     // expr_holds_quaternion
     //   function: whether _term holds a quaternion: jm or km, a call of
     // quat, a quaternion a fold made, or a variable _declared one (S277).
@@ -351,7 +416,7 @@ NS_INTERNAL
             });
     }
 
-    // 1.2.3
+    // 2.2.3
     // expr_square_matrix
     //   function: whether _term is a square matrix by its shape alone: a
     // literal of as many rows as each of its rows has elements, the vector
@@ -420,7 +485,7 @@ NS_INTERNAL
         return square;
     }
 
-    // 1.2.4
+    // 2.2.4
     // expr_well_formed
     //   function: whether _term's folds can fail only for want of a binding:
     // each call of a function the standard table has, with a number of
@@ -445,16 +510,16 @@ NS_END  // internal
 
 
 //==============================================================================
-// 2.  THE RULES
+// 3.  THE RULES
 //==============================================================================
 // Each takes a node whose operands are simplified, and gives the node it
 // rewrites it to, or the node itself where the rule does not apply.
 
-// 2.1    Constants
+// 3.1    Constants
 //------------------------------------------------------------------------------
 NS_INTERNAL
 
-    // 2.1.1
+    // 3.1.1
     // expr_fold_constants
     //   function: _term, an application, whose operands are each an exact
     // number, true or false, as its value as a value where that value is
@@ -504,11 +569,11 @@ NS_INTERNAL
 
 NS_END  // internal
 
-// 2.2    Powers
+// 3.2    Powers
 //------------------------------------------------------------------------------
 NS_INTERNAL
 
-    // 2.2.1
+    // 3.2.1
     // expr_power_identities
     //   function: _term, a power, by the identities x ^ 1 = x, where x holds
     // no matrix or is a square one, as A ^ 1 is an error of any other
@@ -563,11 +628,11 @@ NS_INTERNAL
 
 NS_END  // internal
 
-// 2.3    Sums and products
+// 3.3    Sums and products
 //------------------------------------------------------------------------------
 NS_INTERNAL
 
-    // 2.3.1
+    // 3.3.1
     // expr_factor, expr_monomial
     //   structs: a factor of a product, and whether it divides the product;
     // and a term of a sum, or a product, as its coefficient, an exact
@@ -600,7 +665,7 @@ NS_INTERNAL
         {}
     };
 
-    // 2.3.2
+    // 3.3.2
     // expr_factors_of
     //   function: the factors of _term, as a factor of a product, dividing
     // it where _divides, added to _monomial: through * and / and the unary -
@@ -704,7 +769,7 @@ NS_INTERNAL
         return true;
     }
 
-    // 2.3.3
+    // 3.3.3
     // expr_summands_of
     //   function: the terms of _term, as a term of a sum, negated where
     // _negative, added to _summands, each a monomial: through + and - and
@@ -770,7 +835,7 @@ NS_INTERNAL
         return true;
     }
 
-    // 2.3.4
+    // 3.3.4
     // expr_same_factors
     //   function: whether _a and _b are the same factors: as many, each the
     // same as one of the other's, by parse/expression's structural equality,
@@ -926,7 +991,7 @@ NS_INTERNAL
         return true;
     }
 
-    // 2.3.5
+    // 3.3.5
     // expr_monomial_term
     //   function: _coefficient times _factors, as a term: the coefficient
     // first where it is neither 1 nor -1, then each factor in its order,
@@ -986,7 +1051,7 @@ NS_INTERNAL
                              : product );
     }
 
-    // 2.3.6
+    // 3.3.6
     // expr_collect_sum
     //   function: _term, the root of a chain of + and -, with its terms
     // collected: grouped by their factors, in the order each group's first
@@ -1130,7 +1195,7 @@ NS_INTERNAL
                                                            : _term );
     }
 
-    // 2.3.7
+    // 3.3.7
     // expr_collect_product
     //   function: _term, the root of a chain of * and /, with the exact
     // numbers among its factors multiplied into one coefficient, written
@@ -1181,11 +1246,11 @@ NS_INTERNAL
 
 NS_END  // internal
 
-// 2.4    Declared domains
+// 3.4    Declared domains
 //------------------------------------------------------------------------------
 NS_INTERNAL
 
-    // 2.4.1
+    // 3.4.1
     // expr_domain_identities
     //   function: _term, a call of one argument t, by the identities that
     // hold where t is known real, positive or an integer, by its form and
@@ -1282,14 +1347,14 @@ NS_END  // internal
 
 
 //==============================================================================
-// 3.  SIMPLIFICATION
+// 4.  SIMPLIFICATION
 //==============================================================================
 
-// 3.1    A pass
+// 4.1    A pass
 //------------------------------------------------------------------------------
 NS_INTERNAL
 
-    // 3.1.1
+    // 4.1.1
     // expr_chain
     //   enum: the chain a node's operator is in: a sum's, of + and - and the
     // unary - and +; a product's, of * and /; or none.
@@ -1339,7 +1404,7 @@ NS_INTERNAL
         const expr_declarations& _declared
     );
 
-    // 3.1.2
+    // 4.1.2
     // expr_fold_bound
     //   function: the value of _bound, a sum or a product that reads no
     // variable, from one exact integer to another, of no more terms than
@@ -1406,7 +1471,7 @@ NS_INTERNAL
         return true;
     }
 
-    // 3.1.3
+    // 4.1.3
     // expr_simplify_bound
     //   function: one pass over _term, a binding call (binder.hpp): its body
     // in the domains inside it, its index an integer, then its bounds, each
@@ -1463,7 +1528,7 @@ NS_INTERNAL
                      : left );
     }
 
-    // 3.1.4
+    // 4.1.4
     // expr_simplify_pass
     //   function: one pass of the rules over _term, bottom up: its operands
     // first, then at its node the constants folded, the powers' identities
@@ -1535,28 +1600,12 @@ NS_INTERNAL
 
 NS_END  // internal
 
-// 3.2    The entry
+// 4.2    The entry, defined
 //------------------------------------------------------------------------------
-// 3.2.1
+// 4.2.1
 // expr_simplify
-/**
- * @brief A term rewritten to a simpler one with the same value, its
- *        variables of the domains declared.
- *
- * @param[in] _term      the term.
- * @param[in] _declared  its variables' domains (domain.hpp); a variable
- *                       not declared is a complex number (S274).
- * @return _term with its constants folded, its powers' identities and its
- *         declared domains' applied, and its sums' terms and its products'
- *         factors collected, until none of these changes it (the banner's
- *         rules); no larger than _term, and _term itself where nothing
- *         simplifies, or where it is a term made by default. Its value is
- *         _term's at every binding of its variables in their domains at
- *         which each part of _term has a finite value: the same exact
- *         number where that is exact, else the same number, rounded
- *         perhaps otherwise.
- */
-D_NODISCARD inline expr_term
+//   function: 1.1.1's, defined.
+D_NODISCARD D_MATH_EXPR_FN expr_term
 expr_simplify(
     const expr_term&         _term,
     const expr_declarations& _declared
@@ -1590,24 +1639,10 @@ expr_simplify(
     return next;
 }
 
-/**
- * @brief A term rewritten to a simpler one with the same value, no
- *        variable declared: each a complex number (S274).
- *
- * @param[in] _term  the term.
- * @return expr_simplify(_term, expr_declarations()).
- */
-D_NODISCARD inline expr_term
-expr_simplify(
-    const expr_term& _term
-)
-{
-    return expr_simplify(_term,
-                         expr_declarations());
-}
-
 NS_END  // math
 NS_END  // djinterp
+
+#endif  // D_INTERNAL_MATH_EXPR_DEFINED
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 

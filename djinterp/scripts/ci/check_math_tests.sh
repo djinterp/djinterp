@@ -8,7 +8,7 @@
 # found afresh on each run, so a new test is in the next run. Each test prints "<name>: <n> checks, <m>
 # failures" last. A build passes when it compiles (warnings are errors), exits
 # 0, and its last line ends in ", 0 failures".
-#   Three tiers:
+#   Four tiers:
 #     smoke  every harness once, by gcc at C99, and every face test by g++ at
 #            three rungs: ISO strict C++98, C++14 and C++20, at the host's
 #            width. Needs gcc and g++ only.
@@ -35,6 +35,14 @@
 #            has it). gcc fuses there by default; clang within an expression.
 #            The results must be every other tier's. Needs gcc, g++, clang and
 #            clang++, and a processor with the instruction.
+#     compiled
+#            the expression language's compiled form (D_CFG_MATH_EXPR_COMPILED
+#            1, math/config/cpp/expr/cfg_expr.h): its source,
+#            src/djinterp/modules/math/cpp/expr/expr.cpp, built once at C++17
+#            with -O2 by g++ and clang++, 64- and 32-bit, plain and testing;
+#            and each face test whose banner has the knob set to 1, linked
+#            with it 24 ways, at C++11, C++17 and C++23, so that one source
+#            serves programs of other levels. Needs what the full tier needs.
 #   ISO strict C++98 is -std=c++98 -DD_CFG_ENV_ISO_STRICT=1
 # -DRE_STD_CFG_ISO_STRICT=1; with -m32 it leaves no 64-bit integer at all.
 #   One tier more, msvc, is a model of Windows as MSVC has it, on x86-64
@@ -55,12 +63,12 @@
 # links only what it calls. A unit that does not build stops the run.
 #
 #   Each build gives one line, "<name> <build> ok|BUILD-FAIL|RUN-FAIL ...". A
-# build has the same label in both tiers, so a smoke run's lines are a subset
-# of a full run's. Failures are printed as they happen, progress once a
-# minute; then the builds and passes per test, and the time.
+# build has the same label in the smoke and the full tiers, so a smoke run's
+# lines are a subset of a full run's. Failures are printed as they happen,
+# progress once a minute; then the builds and passes per test, and the time.
 #
-#   usage:   scripts/ci/check_math_tests.sh [smoke|full|fused] [--save <file>]
-#                                   [--list]
+#   usage:   scripts/ci/check_math_tests.sh [smoke|full|fused|compiled]
+#                                   [--save <file>] [--list]
 #                                   [name ...]
 #              smoke   the default
 #              msvc    in a tier's place: the model of MSVC, above
@@ -71,8 +79,9 @@
 #            WINEPREFIX  wine's own folder, for msvc (default: a new one)
 #   exit:    0 when every build passes, 1 when one does not, 2 when the run
 #            cannot be made (an unknown tier, option or name, a missing
-#            compiler, no 32-bit support for the full tier, or no fused
-#            multiply-add for the fused tier)
+#            compiler, no 32-bit support for the full or the compiled tier, no
+#            fused multiply-add for the fused tier, or a unit the tests link
+#            that does not build)
 #
 # path:      /scripts/ci/check_math_tests.sh
 # link(s):   TBA
@@ -92,7 +101,7 @@ list=0
 names=()
 while [[ $# -gt 0 ]]; do
     case "$1" in
-        smoke|full|fused)
+        smoke|full|fused|compiled)
             tier="$1"
             ;;
         --save)
@@ -110,7 +119,8 @@ while [[ $# -gt 0 ]]; do
             tier="msvc"
             ;;
         -h|--help)
-            sed -n '/^#   usage/,/^#            compiler/p' "$0" | sed 's/^#//'
+            sed -n '/^#   usage/,/^#            that does/p' "$0" |
+                sed 's/^#//'
             exit 0
             ;;
         -*)
@@ -136,6 +146,9 @@ strict="-DD_CFG_ENV_ISO_STRICT=1 -DRE_STD_CFG_ISO_STRICT=1"
 # the fused tier's: the host's fused multiply-add
 fused=""
 [[ "$(uname -m)" == x86_64 ]] && fused="-march=x86-64-v3"
+# the compiled tier's: the language declared, and the source that defines it
+compiled="-DD_CFG_MATH_EXPR_COMPILED=1"
+language="src/djinterp/modules/math/cpp/expr/expr.cpp"
 
 # the tests, and the names asked for
 find tests/djinterp/modules/math/c -name 't_*.c' | sort > "$tmp/harnesses"
@@ -271,17 +284,36 @@ core_of() {
     [[ "$1" == clang++ ]] && cc="clang"
     echo "$tmp/core-$cc-$2-$3.a"
 }
+
+# language_of <c++ compiler> <bits> <mode>
+#   the expression language's source built by that compiler, at that width and
+# in that mode, which a face test of the compiled tier links.
+language_of() {
+    echo "$tmp/language-$1-$2-$3.o"
+}
+
+# language_build <object>
+#   the command that builds it, but where the object goes.
+language_build() {
+    local cxx bits mode arch="" flag=""
+    IFS='-' read -r _ cxx bits mode <<< "$(basename "$1" .o)"
+    [[ "$bits" == 32 ]] && arch=" -m32"
+    [[ "$mode" == testing ]] && flag=" -DD_TESTING=1"
+    echo "$cxx -std=c++17 -O2 $warn_cpp $compiled$arch$flag -Iinc -c $language"
+}
 core_units="$(ls src/djinterp/modules/parse/c/expr/*.c | sort)
 src/djinterp/modules/parse/c/diagnostic.c
 src/djinterp/modules/parse/c/storage.c"
 
 # the builds, one a line: "<name>|<label>|<source>|<compiler and flags>",
-# and for a face test "|<archive>", core v2's units it links (core_of)
+# for a face test "|<archive>", core v2's units it links (core_of), and in the
+# compiled tier "|<object>", the language's source it links (language_of)
 : > "$tmp/jobs"
 host_bits="$(getconf LONG_BIT 2>/dev/null || echo 64)"
 while read -r src; do
     t="$(basename "$src" .c)"
     wanted "$t" || continue
+    [[ "$tier" == compiled ]] && continue
     if [[ "$tier" == smoke ]]; then
         echo "$t|gcc-c99|$src|gcc -std=c99 $warn_c" >> "$tmp/jobs"
         continue
@@ -377,6 +409,26 @@ while read -r src; do
         done
         continue
     fi
+    if [[ "$tier" == compiled ]]; then
+        grep -q -F "D_CFG_MATH_EXPR_COMPILED=1" "$src" || continue
+        for cxx in g++ clang++; do
+            for bits in 64 32; do
+                arch=""
+                [[ "$bits" == 32 ]] && arch=" -m32"
+                for rung in c++11 c++17 c++23; do
+                    for mode in plain testing; do
+                        flag=""
+                        [[ "$mode" == testing ]] && flag=" -DD_TESTING=1"
+                        echo "$t|$cxx-$rung-$bits-$mode-compiled|$src|$cxx" \
+                             "$(rung_flags "$rung") $warn_cpp" \
+                             "$compiled$arch$flag|$(core_of "$cxx" "$bits" \
+                             "$mode")|$(language_of "$cxx" "$bits" "$mode")"
+                    done
+                done
+            done
+        done >> "$tmp/jobs"
+        continue
+    fi
     for cxx in g++ clang++; do
         for bits in 64 32; do
             arch=""
@@ -408,13 +460,20 @@ if [[ "$list" -eq 1 ]]; then
                  "-O2 -Wall -Wextra -Werror -pedantic-errors" \
                  "-D_XOPEN_SOURCE=700$arch$flag -Iinc -c, then ar rcs"
         done
+    awk -F'|' '$6 != "" { print $6 }' "$tmp/jobs" | sort -u |
+        while read -r object; do
+            echo "$(basename "$object"): $(language_build "$object")"
+        done
     awk -F'|' '{ print $1 " " $2 ": " $4 " -Iinc " $3 \
+                       ( ($6 != "") ? " " substr($6, index($6, "language-")) \
+                                    : "" ) \
                        ( ($5 != "") ? " " substr($5, index($5, "core-")) : "" ) \
                        " -lm" }' "$tmp/jobs"
     exit 0
 fi
 
-# what the tier needs: the compilers, and for full their 32-bit libraries
+# what the tier needs: the compilers, and for full and compiled their 32-bit
+# libraries
 if [[ "$tier" == smoke ]]; then
     compilers="gcc g++"
 else
@@ -445,7 +504,7 @@ if ! command -v ar > /dev/null 2>&1; then
     echo "ar not found: the face tests link an archive of core v2's units" >&2
     exit 2
 fi
-if [[ "$tier" == full ]]; then
+if [[ "$tier" == full || "$tier" == compiled ]]; then
     printf '#include <math.h>\nint main(void) { return (int)sqrt(0.0); }\n' \
         > "$tmp/probe.c"
     for cc in $compilers; do
@@ -453,7 +512,7 @@ if [[ "$tier" == full ]]; then
         [[ "$cc" == *++ ]] && lang="c++"
         if ! "$cc" -m32 -x "$lang" "$tmp/probe.c" -o "$tmp/probe" -lm \
                 > /dev/null 2>&1; then
-            echo "$cc -m32 cannot build and link a program: the full tier" \
+            echo "$cc -m32 cannot build and link a program: the $tier tier" \
                  "needs 32-bit libraries. On Ubuntu:" >&2
             echo "  sudo apt-get install gcc-multilib g++-multilib" \
                  "lib32stdc++-13-dev libc6-dev-i386" >&2
@@ -485,14 +544,37 @@ for archive in $(awk -F'|' '$5 != "" { print $5 }' "$tmp/jobs" | sort -u); do
     ar rcs "$archive" "$dir"/*.o
 done
 
-# one build: compile in the tree, link core v2's units for a face test,
-# run, report the run's last line
+# the expression language's source, each object the jobs name built once, as
+# many at a time as the tests: a minute or more, and up to 2 GB, each
+awk -F'|' '$6 != "" { print $6 }' "$tmp/jobs" | sort -u |
+    while read -r object; do
+        echo "$object|$(language_build "$object")"
+    done > "$tmp/objects"
+cat > "$tmp/object.sh" <<'EOF'
+#!/usr/bin/env bash
+IFS='|' read -r object cmd <<< "$1"
+# shellcheck disable=SC2086
+if ! log="$($cmd -o "$object" 2>&1)"; then
+    echo "it does not build: $cmd" >&2
+    grep -m1 'error' <<< "$log" >&2
+    exit 1
+fi
+EOF
+if [[ -s "$tmp/objects" ]]; then
+    echo "the expression language's source: $(wc -l < "$tmp/objects") builds"
+    tr '\n' '\0' < "$tmp/objects" |
+        xargs -0 -P "$jobs" -I{} bash "$tmp/object.sh" {} || exit 2
+fi
+
+# one build: compile in the tree, link core v2's units for a face test, and the
+# expression language's source in the compiled tier, run, report the run's last
+# line
 cat > "$tmp/one.sh" <<'EOF'
 #!/usr/bin/env bash
-IFS='|' read -r name label src cmd core <<< "$1"
+IFS='|' read -r name label src cmd core language <<< "$1"
 exe="$(mktemp "$2/t.XXXXXX")"
 # shellcheck disable=SC2086
-if ! log="$($cmd -Iinc "$src" -o "$exe" $core -lm 2>&1)"; then
+if ! log="$($cmd -Iinc "$src" -o "$exe" $language $core -lm 2>&1)"; then
     echo "$name $label BUILD-FAIL $(grep -m1 'error' <<< "$log" | cut -c1-200)"
     rm -f "$exe"
     exit 0

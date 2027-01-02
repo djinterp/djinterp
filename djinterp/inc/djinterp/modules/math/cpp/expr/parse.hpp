@@ -17,7 +17,7 @@
 * matched over the tokens, each close closing the innermost open of its
 * kind, a bar closing where an operand ends before it and a bar is the
 * innermost open. Core v2's parser (parse/cpp/expr/) then reads the tokens in
-* one pass over its two stacks, by the language's table (section 1): each
+* one pass over its two stacks, by the language's table (section 2): each
 * class has a role in operand position and one in operator position, so that
 * a - with no operand before it is the unary minus and one after an operand
 * the binary; a ( after a name is a call, a mixfix operator that takes its
@@ -144,13 +144,13 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no knob of its own changes it. cfg_expr.h's
-* D_CFG_MATH_EXPR_DECLARE_* and D_CFG_MATH_EXPR_REDECLARE give the
+*   None: no knob of its own changes it. With D_CFG_MATH_EXPR_COMPILED 1
+* (cfg_expr.h) sections 2 to 4 are the language's own source's alone.
+* cfg_expr.h's D_CFG_MATH_EXPR_DECLARE_* and D_CFG_MATH_EXPR_REDECLARE give the
 * declarations' options their defaults (expr_common_options.hpp). Core v2's
-* knobs leave it as it is: it sets the depth guard unbounded and the errors
-* to the first, whatever D_CFG_PARSE_EXPR_MAX_DEPTH and _MAX_ERRORS choose.
-* It compiles from C++11, as the run-time language does, and is empty below
-* it.
+* knobs leave it as it is: it sets the depth guard unbounded and the errors to
+* the first, whatever D_CFG_PARSE_EXPR_MAX_DEPTH and _MAX_ERRORS choose. It
+* compiles from C++11, as the run-time language does, and is empty below it.
 *
 *
 * requires:  C++11 <--> C++26
@@ -163,7 +163,13 @@
 /*
 TABLE OF CONTENTS
 =================
-1.  THE LANGUAGE
+1.  THE ENTRIES
+    -----------
+    1.  expr_parse_tokens
+    2.  expr_parse
+    3.  expr_declared_term
+    4.  expr_parse_declared
+2.  THE LANGUAGE
     ------------
     1.  Classes and operators
          1.  expr_class_*
@@ -174,7 +180,7 @@ TABLE OF CONTENTS
          2.  expr_define_operators
          3.  expr_define_groups
          4.  expr_language
-2.  PARSING
+3.  PARSING
     -------
     1.  The tokens
          1.  expr_class_of
@@ -203,12 +209,11 @@ TABLE OF CONTENTS
          4.  expr_text_parts_of
          5.  expr_cut_marks
          6.  expr_parse_text
-3.  THE ENTRIES
-    -----------
+4.  THE ENTRIES, DEFINED
+    --------------------
     1.  expr_parse_tokens
     2.  expr_parse
-    3.  expr_declared_term
-    4.  expr_parse_declared
+    3.  expr_parse_declared
 */
 
 #ifndef DJINTERP_MATH_EXPR_PARSE_HPP
@@ -220,24 +225,16 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>  // std::size_t
-#include <string>   // std::string
-#include <vector>   // std::vector
+#include <string>  // std::string
+#include <vector>  // std::vector
 // djinterp
-#include "../../../../cpp/container/container_failure.hpp"  // container_fail_alloc
-#include "../../c/number/literal.h"                  // literal_to_value
-#include "../../../parse/c/diagnostic.h"             // the sink, its hook
-#include "../../../parse/cpp/expr/parse.hpp"         // parse, DOptions
-#include "../../../parse/cpp/expr/signature.hpp"     // DSignature, DMixfix
-#include "../math_common.hpp"                        // NS_MATH
-#include "../value.hpp"                              // value
-#include "./binder.hpp"                              // expr_binding_of
-#include "./domain.hpp"                              // expr_declarations
-#include "./expr_common.hpp"                         // expr_result
-#include "./function_table.hpp"                      // the constants
-#include "./operator.hpp"                            // expr_op_kind
-#include "./term.hpp"                                // expr_term
-#include "./token.hpp"                               // expr_tokenize
+#include "../../config/cpp/expr/cfg_expr.h"  // D_MATH_EXPR_FN,
+                                             // D_INTERNAL_MATH_EXPR_DEFINED
+#include "../math_common.hpp"                // NS_MATH
+#include "./domain.hpp"                      // expr_declarations
+#include "./expr_common.hpp"                 // expr_result, expr_syntax
+#include "./term.hpp"                        // expr_term
+#include "./token.hpp"                       // expr_token, expr_tokenize
 
 
 NS_DJINTERP
@@ -245,14 +242,142 @@ NS_MATH
 
 
 //==============================================================================
-// 1.  THE LANGUAGE
+// 1.  THE ENTRIES
 //==============================================================================
 
-// 1.1    Classes and operators
+// 1.1
+// expr_parse_tokens
+/**
+ * @brief Tokens to a term.
+ *
+ * @param[in] _tokens  the tokens, as expr_tokenize cuts them; an end token
+ *                     ends them.
+ * @param[in] _syntax  the surface syntax's options.
+ * @return the term all the tokens mean; or the error unexpected_token,
+ *         missing_operand, unbalanced, wrong_arity or bad_shape, at the
+ *         offset of its token, the end being past the last token's text.
+ */
+D_NODISCARD D_MATH_EXPR_FN expr_result<expr_term>
+expr_parse_tokens(
+    const std::vector<expr_token>& _tokens,
+    const expr_syntax&             _syntax = expr_syntax()
+);
+
+// 1.2
+// expr_parse
+/**
+ * @brief Math text to a term.
+ *
+ * @param[in] _text    the text.
+ * @param[in] _syntax  the surface syntax's options.
+ * @return the term the whole text means, each number a literal of its text;
+ *         or the error bad_character, unexpected_token, missing_operand,
+ *         unbalanced, wrong_arity or bad_shape, at its place in _text, the
+ *         end being _text's length. A declaration at any of _syntax's
+ *         places (expr_parse_declared's) is unexpected at its first mark,
+ *         after any error of the term: a semicolon in no bracket after the
+ *         term, the word, or a colon before the term or at a variable's
+ *         place.
+ */
+D_NODISCARD D_MATH_EXPR_FN expr_result<expr_term>
+expr_parse(
+    const std::string& _text,
+    const expr_syntax& _syntax = expr_syntax()
+);
+
+// 1.3
+// expr_declared_term
+//   struct: a term, and the declarations its text gives after it: the
+// domains of its variables, as declare gives them (domain.hpp).
+struct expr_declared_term
+{
+    expr_term         term;
+    expr_declarations declarations;
+
+    // no term, and no declaration.
+    expr_declared_term()
+        : term(),
+          declarations()
+    {}
+
+    // _term, its variables of the domains _declarations gives.
+    expr_declared_term(
+        const expr_term&         _term,
+        const expr_declarations& _declarations
+    )
+        : term(_term),
+          declarations(_declarations)
+    {}
+};
+
+// 1.4
+// expr_parse_declared
+/**
+ * @brief Math text to a term, and the declarations of its variables'
+ *        domains written after it.
+ *
+ * A declaration is one variable's name, or several parted by commas, a
+ * colon, and its domain: complex, real, positive, integer, quaternion or
+ * matrix, and of a matrix its shape where known, matrix(rows, columns). By
+ * default the declarations follow the term, each after a semicolon in no
+ * bracket: "sqrt(x ^ 2) + A[1, 1]; x, y: real; A: matrix(2, 2)". _syntax's
+ * declarations may add or take the other places: after its word,
+ * "x ^ 2 where x: real"; before the term, "x: real; x ^ 2"; and at a
+ * variable's place, "sin(x: real)".
+ *
+ * @param[in] _text    the text.
+ * @param[in] _syntax  the surface syntax's options.
+ * @return the term, as expr_parse reads a text of it alone, an operand
+ *         missing before the semicolon or the word that ends it missing
+ *         before that; and the declarations at every place, in the text's
+ *         order, a name declared twice as _syntax's redeclaration says;
+ *         none where none is. Or the first error, in the text's order (the
+ *         declarations before the term; those at its variables' places;
+ *         the term's; those after it): unexpected_token, for a token out of
+ *         place, a word's or a constant's name, a name declared twice where
+ *         that is refused, or a semicolon no place reads; missing_operand
+ *         where a declaration ends early, at the end or before what ends
+ *         it; unknown_name for a domain the language has not; bad_shape
+ *         for a matrix's rows or columns not a whole number from 1. Each is
+ *         at its place in _text.
+ */
+D_NODISCARD D_MATH_EXPR_FN expr_result<expr_declared_term>
+expr_parse_declared(
+    const std::string& _text,
+    const expr_syntax& _syntax = expr_syntax()
+);
+
+NS_END  // math
+NS_END  // djinterp
+
+#if D_INTERNAL_MATH_EXPR_DEFINED
+
+// std
+#include <cstddef>  // std::size_t
+// djinterp
+#include "../../../../cpp/container/container_failure.hpp"  // container_fail_alloc
+#include "../../c/number/literal.h"                  // literal_to_value
+#include "../../../parse/c/diagnostic.h"             // the sink, its hook
+#include "../../../parse/cpp/expr/parse.hpp"         // parse, DOptions
+#include "../../../parse/cpp/expr/signature.hpp"     // DSignature, DMixfix
+#include "../value.hpp"                              // value
+#include "./binder.hpp"                              // expr_binding_of
+#include "./function_table.hpp"                      // the constants
+#include "./operator.hpp"                            // expr_op_kind
+
+NS_DJINTERP
+NS_MATH
+
+
+//==============================================================================
+// 2.  THE LANGUAGE
+//==============================================================================
+
+// 2.1    Classes and operators
 //------------------------------------------------------------------------------
 NS_INTERNAL
 
-    // 1.1.1
+    // 2.1.1
     // expr_class_*
     //   constants: the classes of the tokens core v2 reads: a number, a
     // name, each symbol, bracket and separator, the bar, and the four words.
@@ -284,7 +409,7 @@ NS_INTERNAL
     D_CONSTEXPR_VAR re_std::uint32_t expr_class_or           = 25u;
     D_CONSTEXPR_VAR re_std::uint32_t expr_class_not          = 26u;
 
-    // 1.1.2
+    // 2.1.2
     // expr_core_op_*
     //   constants: the two operators of core v2's table that are no kind of
     // the term's: a group, (a), which makes no node of its own, and a pair
@@ -293,7 +418,7 @@ NS_INTERNAL
     D_CONSTEXPR_VAR re_std::uint32_t expr_core_op_group = 25u;
     D_CONSTEXPR_VAR re_std::uint32_t expr_core_op_abs   = 26u;
 
-    // 1.1.3
+    // 2.1.3
     // expr_core_id
     //   function: the id of a kind's operator in core v2's table, its number.
     D_CONSTEXPR_INLINE re_std::uint32_t
@@ -306,11 +431,11 @@ NS_INTERNAL
 
 NS_END  // internal
 
-// 1.2    The table
+// 2.2    The table
 //------------------------------------------------------------------------------
 NS_INTERNAL
 
-    // 1.2.1
+    // 2.2.1
     // expr_two_numbers
     //   function: implied multiplication's hook: two operands side by side
     // are their product but where the one before is a number, a leaf not
@@ -333,7 +458,7 @@ NS_INTERNAL
                   (_token->cls == expr_class_number) );
     }
 
-    // 1.2.2
+    // 2.2.2
     // expr_define_operators
     //   function: the atoms, and the prefix, infix and postfix operators,
     // each with the token that begins it: operator.hpp's, at its
@@ -427,7 +552,7 @@ NS_INTERNAL
         return;
     }
 
-    // 1.2.3
+    // 2.2.3
     // expr_define_groups
     //   function: the mixfix operators, each with the bracket that begins
     // it: a group, ( in operand position, transparent; a call, ( in operator
@@ -498,7 +623,7 @@ NS_INTERNAL
         return;
     }
 
-    // 1.2.4
+    // 2.2.4
     // expr_build_language, expr_language
     //   functions: the language's table for a syntax, sealed: its operators,
     // its groups, and implied multiplication where the syntax asks for it;
@@ -549,14 +674,14 @@ NS_END  // internal
 
 
 //==============================================================================
-// 2.  PARSING
+// 3.  PARSING
 //==============================================================================
 
-// 2.1    The tokens
+// 3.1    The tokens
 //------------------------------------------------------------------------------
 NS_INTERNAL
 
-    // 2.1.1
+    // 3.1.1
     // expr_class_of_symbol, expr_class_of
     //   functions: a token's class, or 0 where none fits it: a number whose
     // text is one unsigned decimal number; a name, or the word it spells,
@@ -654,7 +779,7 @@ NS_INTERNAL
                           "unexpected '" + _text + "'");
     }
 
-    // 2.1.2
+    // 3.1.2
     // expr_core_tokens
     //   function: the tokens as core v2 reads them, into _out, up to an end
     // token, each its class, its offset and length, and its index among
@@ -714,7 +839,7 @@ NS_INTERNAL
         return true;
     }
 
-    // 2.1.3
+    // 3.1.3
     // expr_match_brackets
     //   what the brackets are, matched over the tokens before the parse.
 
@@ -908,11 +1033,11 @@ NS_INTERNAL
 
 NS_END  // internal
 
-// 2.2    What core v2 reports
+// 3.2    What core v2 reports
 //------------------------------------------------------------------------------
 NS_INTERNAL
 
-    // 2.2.1
+    // 3.2.1
     // expr_record
     //   struct: one diagnostic of core v2's parse, as the sink's hook is
     // given it: its code, whether it continues the one before (a note),
@@ -940,7 +1065,7 @@ NS_INTERNAL
         {}
     };
 
-    // 2.2.2
+    // 3.2.2
     // expr_keep_record
     //   function: the sink's hook: each record core v2 reports, kept whether
     // or not the sink has room to store it.
@@ -978,7 +1103,7 @@ NS_INTERNAL
 
 NS_END  // internal
 
-// 2.3    The language's checks
+// 3.3    The language's checks
 //------------------------------------------------------------------------------
 // What core v2's table cannot say: piecewise's branches, indexing's arity,
 // and a literal's rows' shapes, each a check over the tokens and their
@@ -990,7 +1115,7 @@ NS_END  // internal
 // error is kept in the order found.
 NS_INTERNAL
 
-    // 2.3.1
+    // 3.3.1
     // expr_reading
     //   struct: the tokens as the checks read them, the language's and core
     // v2's, with their structure; and the errors so far, core v2's places
@@ -1104,7 +1229,7 @@ NS_INTERNAL
         }
     };
 
-    // 2.3.2
+    // 3.3.2
     // Branches
     //   piecewise's branches (S216): a when or an otherwise stands only as a
     // whole argument of piecewise, the argument's tokens its own and no
@@ -1286,7 +1411,7 @@ NS_END  // internal
 
 NS_INTERNAL
 
-    // 2.3.3
+    // 3.3.3
     // Indices and shapes
     //   an index of one index or two, else a wrong arity at its [; and a
     // literal's rows of numbers alone, each of as many elements as its
@@ -1454,11 +1579,11 @@ NS_INTERNAL
 
 NS_END  // internal
 
-// 2.4    The term
+// 3.4    The term
 //------------------------------------------------------------------------------
 NS_INTERNAL
 
-    // 2.4.1
+    // 3.4.1
     // expr_arena
     //   struct: what the term reads of core v2's: the tokens, and the arena,
     // each node, its children, and its text where it is a leaf.
@@ -1560,7 +1685,7 @@ NS_INTERNAL
                          arguments);
     }
 
-    // 2.4.2
+    // 3.4.2
     // expr_term_of
     //   function: the term of a parse with no error, each node's from its
     // children's, children first, each node once, so that a chain's shared
@@ -1623,11 +1748,11 @@ NS_INTERNAL
 
 NS_END  // internal
 
-// 2.5    The error
+// 3.5    The error
 //------------------------------------------------------------------------------
 NS_INTERNAL
 
-    // 2.5.1
+    // 3.5.1
     // expr_bad_binding
     //   function: whether a call that binds a variable (binder.hpp), in a
     // parse with no other error, names none second, or a limit's side that
@@ -1703,7 +1828,7 @@ NS_INTERNAL
         return found;
     }
 
-    // 2.5.2
+    // 3.5.2
     // Messages
     //   each of core v2's errors as the language says it, at its place: a
     // token, by its text; a bracket, by the open one never closed or the
@@ -1775,7 +1900,7 @@ NS_INTERNAL
                                      record.offset);
     }
 
-    // 2.5.3
+    // 3.5.3
     // expr_first_error
     //   function: the parse's error, where it has one: the one further left
     // of core v2's and the language's; of two at one place, the language's,
@@ -1832,11 +1957,11 @@ NS_INTERNAL
 
 NS_END  // internal
 
-// 2.6    The parse
+// 3.6    The parse
 //------------------------------------------------------------------------------
 NS_INTERNAL
 
-    // 2.6.1
+    // 3.6.1
     // expr_parse_core
     //   function: the tokens, _end the offset of the text's end, as one term:
     // each given its class; core v2's parse over the language's table, each
@@ -1918,11 +2043,11 @@ NS_INTERNAL
 
 NS_END  // internal
 
-// 2.7    The declarations
+// 3.7    The declarations
 //------------------------------------------------------------------------------
 NS_INTERNAL
 
-    // 2.7.1
+    // 3.7.1
     // expr_mark_reader
     //   struct: declarations, read a token at a time: the tokens, the index
     // of the next, the index past which none is read, the offset and the
@@ -2358,7 +2483,7 @@ NS_INTERNAL
         }
     };
 
-    // 2.7.2
+    // 3.7.2
     // expr_declaration_shape
     //   function: the index among _tokens of the colon of a declaration
     // that stands from _begin to _stop as the whole part, its names parted
@@ -2395,7 +2520,7 @@ NS_INTERNAL
         return _stop;
     }
 
-    // 2.7.3
+    // 3.7.3
     // expr_text_parts
     //   struct: where a text's term and its declarations lie among its
     // tokens, as an expr_syntax's places find them: the token past the
@@ -2415,7 +2540,7 @@ NS_INTERNAL
         std::size_t              mark;
     };
 
-    // 2.7.4
+    // 3.7.4
     // expr_text_parts_of
     //   function: the parts of the text whose tokens are _tokens, as
     // _syntax's places find them. The declarations before the term are the
@@ -2548,7 +2673,7 @@ NS_INTERNAL
         return parts;
     }
 
-    // 2.7.5
+    // 3.7.5
     // expr_cut_marks
     //   function: the term's tokens, from _parts' begin to its follow, each
     // declaration at a variable's place read into _reader and cut to its
@@ -2632,7 +2757,7 @@ NS_INTERNAL
         return fine;
     }
 
-    // 2.7.6
+    // 3.7.6
     // expr_parse_text
     //   function: the term of the text whose tokens are _tokens, _end the
     // offset of its end, as _syntax's places find it; where _declaring, its
@@ -2775,25 +2900,16 @@ NS_END  // internal
 
 
 //==============================================================================
-// 3.  THE ENTRIES
+// 4.  THE ENTRIES, DEFINED
 //==============================================================================
 
-// 3.1
+// 4.1
 // expr_parse_tokens
-/**
- * @brief Tokens to a term.
- *
- * @param[in] _tokens  the tokens, as expr_tokenize cuts them; an end token
- *                     ends them.
- * @param[in] _syntax  the surface syntax's options.
- * @return the term all the tokens mean; or the error unexpected_token,
- *         missing_operand, unbalanced, wrong_arity or bad_shape, at the
- *         offset of its token, the end being past the last token's text.
- */
-D_NODISCARD inline expr_result<expr_term>
+//   function: 1.1's, defined.
+D_NODISCARD D_MATH_EXPR_FN expr_result<expr_term>
 expr_parse_tokens(
     const std::vector<expr_token>& _tokens,
-    const expr_syntax&             _syntax = expr_syntax()
+    const expr_syntax&             _syntax
 )
 {
     std::size_t end = 0;
@@ -2814,26 +2930,13 @@ expr_parse_tokens(
     return internal::expr_parse_core(_tokens, _syntax, end);
 }
 
-// 3.2
+// 4.2
 // expr_parse
-/**
- * @brief Math text to a term.
- *
- * @param[in] _text    the text.
- * @param[in] _syntax  the surface syntax's options.
- * @return the term the whole text means, each number a literal of its text;
- *         or the error bad_character, unexpected_token, missing_operand,
- *         unbalanced, wrong_arity or bad_shape, at its place in _text, the
- *         end being _text's length. A declaration at any of _syntax's
- *         places (expr_parse_declared's) is unexpected at its first mark,
- *         after any error of the term: a semicolon in no bracket after the
- *         term, the word, or a colon before the term or at a variable's
- *         place.
- */
-D_NODISCARD inline expr_result<expr_term>
+//   function: 1.2's, defined.
+D_NODISCARD D_MATH_EXPR_FN expr_result<expr_term>
 expr_parse(
     const std::string& _text,
-    const expr_syntax& _syntax = expr_syntax()
+    const expr_syntax& _syntax
 )
 {
     const expr_result<std::vector<expr_token> > tokens =
@@ -2855,66 +2958,13 @@ expr_parse(
                                      none);
 }
 
-// 3.3
-// expr_declared_term
-//   struct: a term, and the declarations its text gives after it: the
-// domains of its variables, as declare gives them (domain.hpp).
-struct expr_declared_term
-{
-    expr_term         term;
-    expr_declarations declarations;
-
-    // no term, and no declaration.
-    expr_declared_term()
-        : term(),
-          declarations()
-    {}
-
-    // _term, its variables of the domains _declarations gives.
-    expr_declared_term(
-        const expr_term&         _term,
-        const expr_declarations& _declarations
-    )
-        : term(_term),
-          declarations(_declarations)
-    {}
-};
-
-// 3.4
+// 4.3
 // expr_parse_declared
-/**
- * @brief Math text to a term, and the declarations of its variables'
- *        domains written after it.
- *
- * A declaration is one variable's name, or several parted by commas, a
- * colon, and its domain: complex, real, positive, integer, quaternion or
- * matrix, and of a matrix its shape where known, matrix(rows, columns). By
- * default the declarations follow the term, each after a semicolon in no
- * bracket: "sqrt(x ^ 2) + A[1, 1]; x, y: real; A: matrix(2, 2)". _syntax's
- * declarations may add or take the other places: after its word,
- * "x ^ 2 where x: real"; before the term, "x: real; x ^ 2"; and at a
- * variable's place, "sin(x: real)".
- *
- * @param[in] _text    the text.
- * @param[in] _syntax  the surface syntax's options.
- * @return the term, as expr_parse reads a text of it alone, an operand
- *         missing before the semicolon or the word that ends it missing
- *         before that; and the declarations at every place, in the text's
- *         order, a name declared twice as _syntax's redeclaration says;
- *         none where none is. Or the first error, in the text's order (the
- *         declarations before the term; those at its variables' places;
- *         the term's; those after it): unexpected_token, for a token out of
- *         place, a word's or a constant's name, a name declared twice where
- *         that is refused, or a semicolon no place reads; missing_operand
- *         where a declaration ends early, at the end or before what ends
- *         it; unknown_name for a domain the language has not; bad_shape
- *         for a matrix's rows or columns not a whole number from 1. Each is
- *         at its place in _text.
- */
-D_NODISCARD inline expr_result<expr_declared_term>
+//   function: 1.4's, defined.
+D_NODISCARD D_MATH_EXPR_FN expr_result<expr_declared_term>
 expr_parse_declared(
     const std::string& _text,
-    const expr_syntax& _syntax = expr_syntax()
+    const expr_syntax& _syntax
 )
 {
     const expr_result<std::vector<expr_token> > tokens =
@@ -2943,6 +2993,8 @@ expr_parse_declared(
 
 NS_END  // math
 NS_END  // djinterp
+
+#endif  // D_INTERNAL_MATH_EXPR_DEFINED
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 

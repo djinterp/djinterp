@@ -32,13 +32,16 @@
 *         src/djinterp/modules/parse/c/storage.c
 *     c++ -std=c++11 -Wall -Wextra -Werror -Wshadow -pedantic-errors -Iinc    \
 *         tests/djinterp/modules/math/cpp/t_reify_face.cpp *.o -o t_reify -lm
+*   With -DD_CFG_MATH_EXPR_COMPILED=1, and
+* src/djinterp/modules/math/cpp/expr/expr.cpp among its sources, it tests the
+* language's compiled form (S768), as that script's compiled tier builds it.
 *
 *
 * requires:  C++98 <--> C++26
 * path:      /tests/djinterp/modules/math/cpp/t_reify_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/math/cpp/expr/reify.hpp"  // the
                                                                 // tested

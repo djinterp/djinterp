@@ -210,8 +210,9 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no knob of its own changes it. It compiles from C++11, as the run-time
-* language does, and is empty below it.
+*   None: no knob of its own changes it. With D_CFG_MATH_EXPR_COMPILED 1
+* (cfg_expr.h) sections 2 and 3 are the language's own source's alone. It
+* compiles from C++11, as the run-time language does, and is empty below it.
 *
 *
 * requires:  C++11 <--> C++26
@@ -224,11 +225,18 @@
 /*
 TABLE OF CONTENTS
 =================
-1.  WHAT A FOLD IS GIVEN
-    --------------------
+1.  WHAT A FOLD IS GIVEN, AND ITS ENTRIES
+    -------------------------------------
     1.  Bindings
          1.  expr_bindings
          2.  at
+    2.  In a type
+         1.  expr_computed
+         2.  expr_complex_carrier
+         3.  expr_evaluate_as
+         4.  expr_evaluate<Type>
+    3.  As a value
+         1.  expr_evaluate
 2.  THE OPERATIONS
     --------------
     1.  What a fold cannot compute
@@ -244,10 +252,9 @@ TABLE OF CONTENTS
          1.  expr_typed
          2.  expr_complex_constant_in
              expr_complex_evaluator_in
-         3.  expr_complex_carrier
-         4.  expr_operands
-         5.  expr_typed<math::complex<Type> >
-         6.  expr_value_application
+         3.  expr_operands
+         4.  expr_typed<math::complex<Type> >
+         5.  expr_value_application
     5.  The calls that bind
          1.  expr_bound_in
              expr_call_error
@@ -260,7 +267,7 @@ TABLE OF CONTENTS
 3.  THE FOLDS
     ---------
     1.  In a floating-point type
-         1.  expr_evaluate<Type>
+         1.  expr_evaluate_as
     2.  As a value
          1.  expr_evaluate
 */
@@ -274,30 +281,19 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cmath>    // std::fabs, std::isfinite, std::isinf
 #include <cstddef>  // std::size_t
-#include <limits>   // std::numeric_limits
 #include <string>   // std::string
 #include <utility>  // std::pair
 #include <vector>   // std::vector
 // djinterp
-#include "../../c/core/math_common.h"  // dj_math_imax, dj_math_umax
-#include "../math_common.hpp"          // NS_MATH
-#include "../value.hpp"                // value
-#include "./arithmetic.hpp"            // ^, mod and !
-#include "./binder.hpp"                // expr_fold, expr_bound
-#include "./complex_kind.hpp"          // expr_complex_of
-#include "./expr_common.hpp"           // expr_result
-#include "./function_table.hpp"        // the tables
-#include "./limit_exact.hpp"           // expr_limit_exact
-#include "./logic.hpp"                 // the relations, logic
-#include "./matrix_kind.hpp"           // expr_matrix
-#include "./quaternion_kind.hpp"       // expr_is_quaternion
-#include "./operator.hpp"              // expr_signature
-#include "./substitute.hpp"            // expr_substitute
-#include "./summation_method.hpp"      // expr_index_in
-#include "./term.hpp"                  // expr_term
-#include "./token.hpp"                 // expr_read_decimal
+#include "../../config/cpp/expr/cfg_expr.h"  // D_MATH_EXPR_FN,
+                                             // D_INTERNAL_MATH_EXPR_DEFINED
+#include "../complex.hpp"                    // math::complex<T>
+#include "../math_common.hpp"                // NS_MATH
+#include "../value.hpp"                      // value
+#include "./expr_common.hpp"                 // expr_result, expr_context,
+                                             // expr_floating
+#include "./term.hpp"                        // expr_term
 
 
 NS_DJINTERP
@@ -305,7 +301,7 @@ NS_MATH
 
 
 //==============================================================================
-// 1.  WHAT A FOLD IS GIVEN
+// 1.  WHAT A FOLD IS GIVEN, AND ITS ENTRIES
 //==============================================================================
 
 // 1.1    Bindings
@@ -399,6 +395,143 @@ at(
 
     return bindings;
 }
+
+// 1.2    In a type
+//------------------------------------------------------------------------------
+NS_INTERNAL
+
+    // 1.2.1
+    // expr_computed
+    //   trait: whether a typed fold computes in Type: float, double or long
+    // double, or the math::complex of one. Its entry asserts it.
+    template<typename Type>
+    struct expr_computed
+    {
+        static const bool value = expr_floating<Type>::value;
+    };
+
+    template<typename Type>
+    struct expr_computed<math::complex<Type> >
+    {
+        static const bool value = expr_floating<Type>::value;
+    };
+
+    // 1.2.2
+    // expr_complex_carrier
+    //   struct: a number of the fold in math::complex<Type>, and whether it
+    // is real: a real number has no imaginary part, its z's +0, as a value's
+    // real number has none (S339).
+    template<typename Type>
+    struct expr_complex_carrier
+    {
+        math::complex<Type> z;
+        bool                real;
+    };
+
+    // 1.2.3
+    // expr_evaluate_as
+    //   function: the typed fold, 1.2.4's work, of a Type it computes in,
+    // which section 3 defines.
+    template<typename Type>
+    expr_result<Type>
+    expr_evaluate_as(
+        const expr_term&     _term,
+        const expr_bindings& _bindings,
+        const expr_context&  _context
+    );
+
+NS_END  // internal
+
+// 1.2.4
+// expr_evaluate<Type>
+/**
+ * @brief The value of a term in float, double or long double, or in the
+ *        math::complex of one.
+ *
+ * @param[in] _term      the term.
+ * @param[in] _bindings  the values of its variables.
+ * @param[in] _context   what the fold computes under, which it gives each
+ *                       function's evaluator (S340).
+ * @return the term's value in Type, each literal rounded once from its text
+ *         and each operation and function as the banner says; or the error
+ *         unbound_variable; unknown_name for a function or a constant the
+ *         standard tables have not, or an operator of no kind the language
+ *         has; wrong_arity for an operator or a function applied to a
+ *         number of operands it does not take; bad_shape for a vector or a
+ *         matrix, which has no value in a type; or missing_operand for a
+ *         term made by default.
+ */
+template<typename Type>
+D_NODISCARD expr_result<Type>
+expr_evaluate(
+    const expr_term&     _term,
+    const expr_bindings& _bindings = expr_bindings(),
+    const expr_context&  _context  = expr_context()
+)
+{
+    D_STATIC_ASSERT(internal::expr_computed<Type>::value,
+                    "expr_evaluate<Type>: Type is float, double or long "
+                    "double, or the math::complex of one; a math::value "
+                    "comes from expr_evaluate with an expr_context.");
+
+    return internal::expr_evaluate_as<Type>(_term,
+                                            _bindings,
+                                            _context);
+}
+
+// 1.3    As a value
+//------------------------------------------------------------------------------
+// 1.3.1
+// expr_evaluate
+/**
+ * @brief The value of a term as a math::value, exact where the value layer
+ *        is.
+ *
+ * @param[in] _term      the term.
+ * @param[in] _bindings  the values of its variables.
+ * @param[in] _context   what the fold computes under.
+ * @return the term's value: exact where every operation and function on
+ *         exact operands is, an error value where arithmetic fails; or the
+ *         error unbound_variable; unknown_name for a function or a constant
+ *         the standard tables have not, or an operator of no kind the
+ *         language has; wrong_arity for an operator or a function applied
+ *         to a number of operands it does not take; bad_shape for a vector
+ *         or a matrix of no element, or a matrix whose rows are not of as
+ *         many elements each; or missing_operand for a term made by
+ *         default.
+ */
+D_NODISCARD D_MATH_EXPR_FN expr_result<value>
+expr_evaluate(
+    const expr_term&     _term,
+    const expr_bindings& _bindings,
+    const expr_context&  _context
+);
+
+NS_END  // math
+NS_END  // djinterp
+
+#if D_INTERNAL_MATH_EXPR_DEFINED
+
+// std
+#include <cmath>   // std::fabs, std::isfinite, std::isinf
+#include <limits>  // std::numeric_limits
+// djinterp
+#include "../../c/core/math_common.h"  // dj_math_imax, dj_math_umax
+#include "./arithmetic.hpp"            // ^, mod and !
+#include "./binder.hpp"                // expr_fold, expr_bound
+#include "./complex_kind.hpp"          // expr_complex_of
+#include "./function_table.hpp"        // the tables
+#include "./limit_exact.hpp"           // expr_limit_exact
+#include "./logic.hpp"                 // the relations, logic
+#include "./matrix_kind.hpp"           // expr_matrix
+#include "./operator.hpp"              // expr_signature
+#include "./quaternion_kind.hpp"       // expr_is_quaternion
+#include "./substitute.hpp"            // expr_substitute
+#include "./summation_method.hpp"      // expr_index_in
+#include "./token.hpp"                 // expr_read_decimal
+
+NS_DJINTERP
+NS_MATH
 
 
 //==============================================================================
@@ -1066,18 +1199,6 @@ NS_INTERNAL
     }
 
     // 2.4.3
-    // expr_complex_carrier
-    //   struct: a number of the fold in math::complex<Type>, and whether it
-    // is real: a real number has no imaginary part, its z's +0, as a value's
-    // real number has none (S339).
-    template<typename Type>
-    struct expr_complex_carrier
-    {
-        math::complex<Type> z;
-        bool                real;
-    };
-
-    // 2.4.4
     // expr_operands
     //   class: a call's or an operator's operands in one type, as an array:
     // in the frame up to Frame, by default eight, which every operator and
@@ -1128,7 +1249,7 @@ NS_INTERNAL
         Number*             m_data;
     };
 
-    // 2.4.5
+    // 2.4.4
     // expr_typed<math::complex<Type> >
     //   struct: the same in math::complex<Type> (S339), where a real number
     // stays real, so that a term whose every number is real has there the
@@ -1548,7 +1669,7 @@ NS_INTERNAL
         }
     };
 
-    // 2.4.6
+    // 2.4.5
     // expr_value_application
     //   function: the value of _op of the operands _x, none an error, under
     // _context, as the fold to a value applies it: a literal's matrix
@@ -2156,51 +2277,26 @@ NS_INTERNAL
         return answer;
     }
 
-NS_END  // internal
-
-// 3.1.1
-// expr_evaluate<Type>
-/**
- * @brief The value of a term in float, double or long double, or in the
- *        math::complex of one.
- *
- * @param[in] _term      the term.
- * @param[in] _bindings  the values of its variables.
- * @param[in] _context   what the fold computes under, which it gives each
- *                       function's evaluator (S340).
- * @return the term's value in Type, each literal rounded once from its text
- *         and each operation and function as the banner says; or the error
- *         unbound_variable; unknown_name for a function or a constant the
- *         standard tables have not, or an operator of no kind the language
- *         has; wrong_arity for an operator or a function applied to a
- *         number of operands it does not take; bad_shape for a vector or a
- *         matrix, which has no value in a type; or missing_operand for a
- *         term made by default.
- */
-template<typename Type>
-D_NODISCARD expr_result<Type>
-expr_evaluate(
-    const expr_term&     _term,
-    const expr_bindings& _bindings = expr_bindings(),
-    const expr_context&  _context  = expr_context()
-)
-{
-    D_STATIC_ASSERT(internal::expr_typed<Type>::is_type,
-                    "expr_evaluate<Type>: Type is float, double or long "
-                    "double, or the math::complex of one; a math::value "
-                    "comes from expr_evaluate with an expr_context.");
-
-    // no term: a term made by default
-    if (_term.empty())
+    // 3.1.1
+    // expr_evaluate_as
+    //   function: 1.2.3's, defined.
+    template<typename Type>
+    expr_result<Type>
+    expr_evaluate_as(
+        const expr_term&     _term,
+        const expr_bindings& _bindings,
+        const expr_context&  _context
+    )
     {
-        return err<Type, expr_error>(internal::expr_no_term());
+        // no term: a term made by default
+        if (_term.empty())
+        {
+            return err<Type, expr_error>(expr_no_term());
+        }
+
+        return expr_typed<Type>::result(
+            expr_carried_in<Type>(_term, _bindings, _context));
     }
-
-    return internal::expr_typed<Type>::result(
-        internal::expr_carried_in<Type>(_term, _bindings, _context));
-}
-
-NS_INTERNAL
 
     // expr_carried_in
     //   function: 3.1's, defined once what it calls is.
@@ -2257,24 +2353,8 @@ NS_END  // internal
 //------------------------------------------------------------------------------
 // 3.2.1
 // expr_evaluate
-/**
- * @brief The value of a term as a math::value, exact where the value layer
- *        is.
- *
- * @param[in] _term      the term.
- * @param[in] _bindings  the values of its variables.
- * @param[in] _context   what the fold computes under.
- * @return the term's value: exact where every operation and function on
- *         exact operands is, an error value where arithmetic fails; or the
- *         error unbound_variable; unknown_name for a function or a constant
- *         the standard tables have not, or an operator of no kind the
- *         language has; wrong_arity for an operator or a function applied
- *         to a number of operands it does not take; bad_shape for a vector
- *         or a matrix of no element, or a matrix whose rows are not of as
- *         many elements each; or missing_operand for a term made by
- *         default.
- */
-D_NODISCARD inline expr_result<value>
+//   function: 1.3.1's, defined.
+D_NODISCARD D_MATH_EXPR_FN expr_result<value>
 expr_evaluate(
     const expr_term&     _term,
     const expr_bindings& _bindings,
@@ -2848,6 +2928,8 @@ NS_END  // djinterp
 // djinterp
 #include "./program.hpp"       // expr_bound_in, and
 #include "./series_exact.hpp"  // expr_series_exact, which read this whole
+
+#endif  // D_INTERNAL_MATH_EXPR_DEFINED
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 

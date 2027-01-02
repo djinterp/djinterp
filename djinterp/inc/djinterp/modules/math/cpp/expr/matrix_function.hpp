@@ -58,30 +58,44 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no knob of its own changes it. It compiles from C++11, as the run-time
-* language does, and is empty below it. The dense solves refine as matrix.h's
-* do, by D_CFG_MATH_MATRIX_REFINE_STEPS (cfg_mat.h).
+*   None: no knob of its own changes it. With D_CFG_MATH_EXPR_COMPILED 1
+* (cfg_expr.h) sections 2 and 3 are the language's own source's alone. It
+* compiles from C++11, as the run-time language does, and is empty below it. The
+* dense solves refine as matrix.h's do, by D_CFG_MATH_MATRIX_REFINE_STEPS
+* (cfg_mat.h).
 *
 *
 * requires:  C++11 <--> C++26
 * path:      /inc/djinterp/modules/math/cpp/expr/matrix_function.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.14
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  THE PARTS
+1.  THE FUNCTIONS
+    -------------
+    1.  Of one matrix
+         1.  expr_det
+             expr_inv
+             expr_trace
+             expr_norm
+             expr_eig
+    2.  Of two
+         1.  expr_dot
+             expr_cross
+             expr_solve
+2.  THE PARTS
     ---------
     1.  Operands
     2.  The square algebra
     3.  Norms and products
     4.  Eigenvalues
     5.  expr_function_shape
-2.  THE FUNCTIONS
-    -------------
+3.  THE FUNCTIONS, DEFINED
+    ----------------------
     1.  Of one matrix
          1.  expr_det
              expr_inv
@@ -102,6 +116,124 @@ TABLE OF CONTENTS
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
+// djinterp
+#include "../../config/cpp/expr/cfg_expr.h"  // D_MATH_EXPR_FN,
+                                             // D_INTERNAL_MATH_EXPR_DEFINED
+#include "../math_common.hpp"                // NS_MATH
+#include "../value.hpp"                      // value
+#include "./expr_common.hpp"                 // expr_result
+
+
+NS_DJINTERP
+NS_MATH
+
+
+//==============================================================================
+// 1.  THE FUNCTIONS
+//==============================================================================
+// The language's functions of linear algebra as C++ calls: each a
+// function's shape checked first, then its part of section 2.
+
+// 1.1    Of one matrix
+//------------------------------------------------------------------------------
+// 1.1.1
+// expr_det, expr_inv, expr_trace, expr_norm, expr_eig
+/**
+ * @brief det, inv, trace, norm and eig of a matrix value, or of a number,
+ *        a scalar (S256).
+ *
+ * @param[in] _matrix  the matrix, or a number.
+ * @return expr_det: the determinant; expr_inv: the inverse, a pole where
+ *         the matrix is singular; expr_trace: the sum of the diagonal;
+ *         expr_norm: a vector's Euclidean norm, a matrix's Frobenius norm,
+ *         of the elements' moduli; expr_eig: every eigenvalue, a vector
+ *         of one row, ascending by real part, then by imaginary part,
+ *         complex where any is, a Hermitian matrix's real, a domain error
+ *         where they are not each found, or are complex for a real matrix
+ *         under real_results (S352), a matrix of quaternions' Zhang's
+ *         standard ones (S389). Exact for an exact matrix, each
+ *         eigenvalue where it is a Gaussian rational; in a dense one's
+ *         type otherwise, complex where any element is (S257, S258,
+ *         S351). Of a number: itself, its reciprocal, itself, its
+ *         magnitude, itself; of a quaternion, or a matrix holding one,
+ *         det a domain error (S277), and of a quaternion eig its standard
+ *         eigenvalue, w + |v|i (S390). An error passes; a boolean or none
+ *         is a domain error. bad_shape, where the matrix is not square,
+ *         for each but expr_norm.
+ */
+D_NODISCARD D_MATH_EXPR_FN expr_result<value>
+expr_det(
+    const value& _matrix
+);
+
+D_NODISCARD D_MATH_EXPR_FN expr_result<value>
+expr_inv(
+    const value& _matrix
+);
+
+D_NODISCARD D_MATH_EXPR_FN expr_result<value>
+expr_trace(
+    const value& _matrix
+);
+
+D_NODISCARD D_MATH_EXPR_FN expr_result<value>
+expr_norm(
+    const value& _matrix
+);
+
+D_NODISCARD D_MATH_EXPR_FN expr_result<value>
+expr_eig(
+    const value& _matrix
+);
+
+// 1.2    Of two
+//------------------------------------------------------------------------------
+// 1.2.1
+// expr_dot, expr_cross, expr_solve
+/**
+ * @brief dot, cross and solve of two matrix values, or of numbers (S256).
+ *
+ * @param[in] _a  the first: a vector, a matrix, or a number.
+ * @param[in] _b  the second.
+ * @return expr_dot: the sum of conj(a_i) b_i over two vectors of one
+ *         length, each a row or a column, a real a_i itself (S273, S351),
+ *         or conj(a) b of two numbers; expr_cross: two vectors of 3
+ *         elements' vector product, of _a's shape, conjugating nothing,
+ *         each product in its order; expr_solve: the X for which _a X =
+ *         _b, _a square and _b of its rows, or a vector of as many
+ *         elements, X then of _b's shape, a pole where _a is singular; of a
+ *         number _a, _b / _a, or _a^-1 _b on the left where _a is no real
+ *         number and either holds a quaternion (S390). Exact for exact
+ *         operands, otherwise in their wider dense type, of quaternions
+ *         where either holds one, else complex where either holds a
+ *         complex number (S257, S351, S388). An error
+ *         passes, the first; a boolean or none is a domain error; bad_shape
+ *         for shapes the function does not take, a vector and a number
+ *         among them.
+ */
+D_NODISCARD D_MATH_EXPR_FN expr_result<value>
+expr_dot(
+    const value& _a,
+    const value& _b
+);
+
+D_NODISCARD D_MATH_EXPR_FN expr_result<value>
+expr_cross(
+    const value& _a,
+    const value& _b
+);
+
+D_NODISCARD D_MATH_EXPR_FN expr_result<value>
+expr_solve(
+    const value& _matrix,
+    const value& _right
+);
+
+NS_END  // math
+NS_END  // djinterp
+
+#if D_INTERNAL_MATH_EXPR_DEFINED
+
 // std
 #include <algorithm>  // std::stable_sort
 #include <cmath>      // std::fabs, std::floor, std::frexp, std::ldexp, ...
@@ -118,11 +250,8 @@ TABLE OF CONTENTS
 #include "../../c/real/elementary.h"                // d_math_sqrt
 #include "../../c/linear_algebra/matrix/matrix.h"   // d_matrix_solve
 #include "../linear_algebra/linalg_common.hpp"      // linalg_kernel
-#include "../math_common.hpp"                       // NS_MATH
-#include "../value.hpp"                             // value
 // expr_is_complex, expr_conj
 #include "./complex_kind.hpp"
-#include "./expr_common.hpp"                        // expr_result
 // the matrix kind, its arithmetic
 #include "./matrix_kind.hpp"
 // the quaternion kind, its operands
@@ -133,7 +262,7 @@ NS_MATH
 
 
 //==============================================================================
-// 1.  THE PARTS
+// 2.  THE PARTS
 //==============================================================================
 // Linear algebra's functions of matrix values (S256), which the function
 // table (function_table.hpp) calls by name: det, the determinant of a square
@@ -160,7 +289,7 @@ NS_MATH
 // domain error.
 NS_INTERNAL
 
-    // 1.1
+    // 2.1
     // Operands
     //   functions: whether an operand passes as it is: an error, the first,
     // or what is no number and no matrix, a domain error, into _out; a
@@ -242,7 +371,7 @@ NS_INTERNAL
                             _flags);
     }
 
-    // 1.2
+    // 2.2
     // The square algebra
     //   functions: det(A), trace(A) and solve(A, B), A square; B of A's
     // rows, or a vector, a row or a column, of as many elements, solved as
@@ -897,7 +1026,7 @@ NS_INTERNAL
                                                               _b));
     }
 
-    // 1.3
+    // 2.3
     // Norms and products
     //   functions: a value's square root as the tower takes it, exact
     // where its value is a rational square (value.hpp) and otherwise in its
@@ -1716,7 +1845,7 @@ NS_INTERNAL
                                      product);
     }
 
-    // 1.4
+    // 2.4
     // Eigenvalues
     //   functions: eig(A), A square: every eigenvalue, as a vector of one
     // row (S258, S352). In A's algebra type: a real symmetric A's by the
@@ -3002,7 +3131,7 @@ NS_INTERNAL
                                                                n) ) );
     }
 
-    // 1.5
+    // 2.5
     // expr_function_shape
     //   function: where an operand's shape is one the function _name does
     // not take, the message of its bad_shape; else an empty one.
@@ -3106,37 +3235,15 @@ NS_END  // internal
 
 
 //==============================================================================
-// 2.  THE FUNCTIONS
+// 3.  THE FUNCTIONS, DEFINED
 //==============================================================================
-// The language's functions of linear algebra as C++ calls: each a
-// function's shape checked first, then its part of section 1.
 
-// 2.1
-// Of one matrix
-/**
- * @brief det, inv, trace, norm and eig of a matrix value, or of a number,
- *        a scalar (S256).
- *
- * @param[in] _matrix  the matrix, or a number.
- * @return expr_det: the determinant; expr_inv: the inverse, a pole where
- *         the matrix is singular; expr_trace: the sum of the diagonal;
- *         expr_norm: a vector's Euclidean norm, a matrix's Frobenius norm,
- *         of the elements' moduli; expr_eig: every eigenvalue, a vector
- *         of one row, ascending by real part, then by imaginary part,
- *         complex where any is, a Hermitian matrix's real, a domain error
- *         where they are not each found, or are complex for a real matrix
- *         under real_results (S352), a matrix of quaternions' Zhang's
- *         standard ones (S389). Exact for an exact matrix, each
- *         eigenvalue where it is a Gaussian rational; in a dense one's
- *         type otherwise, complex where any element is (S257, S258,
- *         S351). Of a number: itself, its reciprocal, itself, its
- *         magnitude, itself; of a quaternion, or a matrix holding one,
- *         det a domain error (S277), and of a quaternion eig its standard
- *         eigenvalue, w + |v|i (S390). An error passes; a boolean or none
- *         is a domain error. bad_shape, where the matrix is not square,
- *         for each but expr_norm.
- */
-D_NODISCARD inline expr_result<value>
+// 3.1    Of one matrix
+//------------------------------------------------------------------------------
+// 3.1.1
+// expr_det, expr_inv, expr_trace, expr_norm, expr_eig
+//   functions: 1.1.1's, defined.
+D_NODISCARD D_MATH_EXPR_FN expr_result<value>
 expr_det(
     const value& _matrix
 )
@@ -3148,7 +3255,7 @@ expr_det(
         internal::expr_matrix_det(_matrix));
 }
 
-D_NODISCARD inline expr_result<value>
+D_NODISCARD D_MATH_EXPR_FN expr_result<value>
 expr_inv(
     const value& _matrix
 )
@@ -3160,7 +3267,7 @@ expr_inv(
         internal::expr_matrix_inv(_matrix));
 }
 
-D_NODISCARD inline expr_result<value>
+D_NODISCARD D_MATH_EXPR_FN expr_result<value>
 expr_trace(
     const value& _matrix
 )
@@ -3172,7 +3279,7 @@ expr_trace(
         internal::expr_matrix_trace(_matrix));
 }
 
-D_NODISCARD inline expr_result<value>
+D_NODISCARD D_MATH_EXPR_FN expr_result<value>
 expr_norm(
     const value& _matrix
 )
@@ -3180,7 +3287,7 @@ expr_norm(
     return ok<value, expr_error>(internal::expr_matrix_norm(_matrix));
 }
 
-D_NODISCARD inline expr_result<value>
+D_NODISCARD D_MATH_EXPR_FN expr_result<value>
 expr_eig(
     const value& _matrix
 )
@@ -3192,30 +3299,12 @@ expr_eig(
         internal::expr_matrix_eig(_matrix));
 }
 
-// 2.2
-// Of two
-/**
- * @brief dot, cross and solve of two matrix values, or of numbers (S256).
- *
- * @param[in] _a  the first: a vector, a matrix, or a number.
- * @param[in] _b  the second.
- * @return expr_dot: the sum of conj(a_i) b_i over two vectors of one
- *         length, each a row or a column, a real a_i itself (S273, S351),
- *         or conj(a) b of two numbers; expr_cross: two vectors of 3
- *         elements' vector product, of _a's shape, conjugating nothing,
- *         each product in its order; expr_solve: the X for which _a X =
- *         _b, _a square and _b of its rows, or a vector of as many
- *         elements, X then of _b's shape, a pole where _a is singular; of a
- *         number _a, _b / _a, or _a^-1 _b on the left where _a is no real
- *         number and either holds a quaternion (S390). Exact for exact
- *         operands, otherwise in their wider dense type, of quaternions
- *         where either holds one, else complex where either holds a
- *         complex number (S257, S351, S388). An error
- *         passes, the first; a boolean or none is a domain error; bad_shape
- *         for shapes the function does not take, a vector and a number
- *         among them.
- */
-D_NODISCARD inline expr_result<value>
+// 3.2    Of two
+//------------------------------------------------------------------------------
+// 3.2.1
+// expr_dot, expr_cross, expr_solve
+//   functions: 1.2.1's, defined.
+D_NODISCARD D_MATH_EXPR_FN expr_result<value>
 expr_dot(
     const value& _a,
     const value& _b
@@ -3229,7 +3318,7 @@ expr_dot(
                                   _b));
 }
 
-D_NODISCARD inline expr_result<value>
+D_NODISCARD D_MATH_EXPR_FN expr_result<value>
 expr_cross(
     const value& _a,
     const value& _b
@@ -3243,7 +3332,7 @@ expr_cross(
                                     _b));
 }
 
-D_NODISCARD inline expr_result<value>
+D_NODISCARD D_MATH_EXPR_FN expr_result<value>
 expr_solve(
     const value& _matrix,
     const value& _right
@@ -3259,6 +3348,8 @@ expr_solve(
 
 NS_END  // math
 NS_END  // djinterp
+
+#endif  // D_INTERNAL_MATH_EXPR_DEFINED
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 
