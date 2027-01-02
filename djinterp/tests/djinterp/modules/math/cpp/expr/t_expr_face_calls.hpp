@@ -23,7 +23,7 @@
 * path:      /tests/djinterp/modules/math/cpp/expr/t_expr_face_calls.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_CPP_MATH_EXPR_T_EXPR_FACE_CALLS_HPP
@@ -116,7 +116,7 @@ namespace
     }
 
     // d_tests_calls_table
-    //   the five calls in the standard table, each of its arity and no
+    //   the six calls in the standard table, each of its arity and no
     // evaluator; and inf, infinity in each type.
     void
     d_tests_calls_table()
@@ -128,11 +128,11 @@ namespace
             std::size_t  greatest;
         } calls[] = { { "sum", 4, 4 }, { "product", 4, 4 },
                       { "series", 3, 3 }, { "limit", 3, 4 },
-                      { "taylor", 4, 5 } };
+                      { "taylor", 4, 5 }, { "integral", 4, 4 } };
 
         bool fine = true;
 
-        for (std::size_t i = 0; i < 5; ++i)
+        for (std::size_t i = 0; i < 6; ++i)
         {
             const m::expr_function* const entry =
                 m::expr_standard_functions().find(calls[i].name);
@@ -151,8 +151,8 @@ namespace
         double                              as_value = 0.0;
 
         D_TESTS_EXPECT( fine,
-                        "sum, product, series, limit and taylor in the "
-                        "table, each of its arity, and no evaluator");
+                        "sum, product, series, limit, taylor and integral in "
+                        "the table, each of its arity, and no evaluator");
         D_TESTS_EXPECT( (inf != D_NULLPTR)                 &&
                         (std::isinf(inf->as_float))        &&
                         (std::isinf(inf->as_double))       &&

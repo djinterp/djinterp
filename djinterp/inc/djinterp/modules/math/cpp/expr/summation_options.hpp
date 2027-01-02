@@ -58,7 +58,7 @@
 * path:      /inc/djinterp/modules/math/cpp/expr/summation_options.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.21
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -434,10 +434,10 @@ struct expr_taylor_options
 
 // 5.1
 // expr_compiling
-//   enum: when a compiled term compiles the body of a series, a limit or a sum
-// in its working precision, and finds a limit by the rules: with the term, so
-// that a run compiles nothing; at the first run that asks for it, kept for the
-// others; or at each that does. cfg_expr.h's values are these.
+//   enum: when a compiled term compiles the body of a series, a limit, an
+// integral or a sum in its working precision, and finds a limit by the rules:
+// with the term, so that a run compiles nothing; at the first run that asks for
+// it, kept for the others; or at each that does. cfg_expr.h's values are these.
 enum class expr_compiling
 {
     with_term    = D_CFG_MATH_EXPR_BODIES_WITH_TERM,     // 1

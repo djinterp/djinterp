@@ -124,17 +124,22 @@
 *     the derivative take; a compiled term's bodies made at each time; a
 *     branch of piecewise not taken not computed; finite sums in pairs of
 *     doubles; and a Taylor polynomial's coefficients as numbers;
+*   - S708's chunk, 108: integrals by rules that adapt, over finite ranges and
+*     infinite ones, 53 of known value and 48 of derivatives of random terms,
+*     to each type's last place; those with no value refused; what an integral
+*     tells of itself; its options; and an integral in a text, as a value, in
+*     each type and compiled, its errors, rewritten and differentiated;
 *   - every stub of a later step: the answer its contract names until its
 *     step, the error not_yet with its message;
 *   - each entry's type, by static assertion.
 * Each later step of Phases 2 to 4 turns its stubs' checks into checks of
 * what it fills.
-*   Its text is in sixteen parts, t_expr_face_*.hpp beside it, included
+*   Its text is in seventeen parts, t_expr_face_*.hpp beside it, included
 * below in order (S438): the helpers, the types, parsing, the rewrites,
 * three of matrices, the handle, the derivative, the declarations, their
 * places, the numeric calculus, sums, series, limits and Taylor
-* polynomials, the same as calls, a series' accuracy, and limits by rules;
-* this file holds the module's driver and main.
+* polynomials, the same as calls, a series' accuracy, limits by rules, and
+* integrals; this file holds the module's driver and main.
 *   Build (from the repo root), at any level from C++98, with expression core
 * v2's C units, which the language's parser calls, compiled first as C99, as
 * scripts/ci/check_math_tests.sh builds them:
@@ -213,6 +218,10 @@
 #include "../../../../../../inc/djinterp/modules/math/cpp/expr/partial.hpp"
 // expr_compile, expr_program
 #include "../../../../../../inc/djinterp/modules/math/cpp/expr/program.hpp"
+// expr_quadrature_solver
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/quadrature_method.hpp"
+// expr_rule_in, expr_kronrod_places
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/quadrature_rule.hpp"
 // the quaternion kind
 #include "../../../../../../inc/djinterp/modules/math/cpp/expr/quaternion_kind.hpp"
 // expr_render
@@ -256,11 +265,12 @@
 #include "./t_expr_face_calls.hpp"            // section 20
 #include "./t_expr_face_series.hpp"           // section 21
 #include "./t_expr_face_limits.hpp"           // section 22
+#include "./t_expr_face_integral.hpp"         // section 23
 
 
 // D_TESTS_MODULE_READ
-//   1 where each of math/expr/'s forty headers this test reads was read, every
-// one but reify.hpp, t_reify_face's: at every level, as each defines its guard
+//   1 where each of math/expr/'s 42 headers this test reads was read, every one
+// but reify.hpp, t_reify_face's: at every level, as each defines its guard
 // before its floor.
 #if ( defined(DJINTERP_MATH_EXPR_ANTIDERIVATIVE_HPP)          &&               \
       defined(DJINTERP_MATH_EXPR_ARITHMETIC_HPP)              &&               \
@@ -289,6 +299,8 @@
       defined(DJINTERP_MATH_EXPR_PAIR_FUNCTION_HPP)           &&               \
       defined(DJINTERP_MATH_EXPR_PARSE_HPP)                   &&               \
       defined(DJINTERP_MATH_EXPR_PROGRAM_HPP)                 &&               \
+      defined(DJINTERP_MATH_EXPR_QUADRATURE_METHOD_HPP)       &&               \
+      defined(DJINTERP_MATH_EXPR_QUADRATURE_RULE_HPP)         &&               \
       defined(DJINTERP_MATH_EXPR_QUATERNION_KIND_HPP)         &&               \
       defined(DJINTERP_MATH_EXPR_RENDER_HPP)                  &&               \
       defined(DJINTERP_MATH_EXPR_ROTATION_HPP)                &&               \
@@ -312,7 +324,7 @@
 namespace
 {
     //==========================================================================
-    // 23. THE MODULE
+    // 24. THE MODULE
     //==========================================================================
 
     // d_tests_module
@@ -321,7 +333,7 @@ namespace
     d_tests_module()
     {
         D_TESTS_EXPECT( (D_TESTS_MODULE_READ == 1),
-                        "the module's forty headers read");
+                        "the module's 42 headers read");
 
         d_tests_errors();
         d_tests_tokens();
@@ -430,6 +442,17 @@ namespace
         d_tests_branches();
         d_tests_folds_in_pairs();
         d_tests_taylor_numbers();
+        d_tests_integral_options();
+        d_tests_integral_values();
+        d_tests_integral_rules();
+        d_tests_integral_refused();
+        d_tests_integral_reports();
+        d_tests_integral_tolerances();
+        d_tests_integral_ranges();
+        d_tests_integral_scales();
+        d_tests_integral_texts();
+        d_tests_integral_rewrites();
+        d_tests_integral_types();
 #if D_INTERNAL_MATH_EXPR_DEFINED
         d_tests_matrices();
         d_tests_parse_literals();
@@ -469,7 +492,7 @@ namespace
 namespace
 {
     //==========================================================================
-    // 23. THE MODULE
+    // 24. THE MODULE
     //==========================================================================
 
     // d_tests_module
@@ -479,7 +502,7 @@ namespace
     d_tests_module()
     {
         D_TESTS_EXPECT( (D_TESTS_MODULE_READ == 1),
-                        "the module's forty headers read");
+                        "the module's 42 headers read");
 
         return;
     }

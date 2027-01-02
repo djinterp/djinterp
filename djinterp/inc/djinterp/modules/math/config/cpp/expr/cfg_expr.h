@@ -3,33 +3,35 @@
 *
 *   Build-time configuration of the run-time expression language
 * (modules/math/cpp/expr/): how many operands a compiled term keeps in the
-* caller's frame before it asks the heap for them (expr/program.hpp, S395);
-* and the defaults of a text's declarations, which an expr_syntax takes at
-* run time (expr/expr_common_options.hpp, S691 to S694): the places a text
-* may declare its variables' domains, the word before them in one place,
-* and what a name declared twice does; and the defaults of the numeric
-* calculus's options (expr/numeric_options.hpp, chunk 99): a definite
-* integral's rule, its subintervals and Romberg's levels, and the
-* derivative at a point's difference; and the defaults of the sums',
-* series' and limits' options (expr/summation_options.hpp, chunk 100): a
-* finite sum's summation, an infinite series' method, most terms, working
-* precision, tolerance and its scale, and a limit's method, side, working
-* precision and tolerance; a Taylor polynomial's coefficients; and what a
-* text's own calls of sum, product and taylor may ask for, and give where they
-* have no value (expr/binder.hpp, S728); whether each unit that includes the
-* language compiles it, or one source of its own does (S768); and whether the
-* source of its calls for C defines them (S778).
-*   The stack's, the subintervals', the levels', the terms', the epsilons' and
-* the steps' knobs are of the value model, numbers validated as such; the
-* tolerances are floating-point literals, which summation_options.hpp validates;
-* the places', the exact series', the limits' generic, the compiled form's and
-* the entry's are each 0 or 1; the word is a string literal; the
-* redeclaration's, the rule's, the difference's, the summation's, the methods',
-* the precisions', the scale's, the side's, the coefficients', the compiling's
-* and the failure's are enumerated, each naming one of its values, and are
-* refused otherwise. Each is #ifndef-guarded, so a definition made before the
-* language is first included - with -D, in cfg_custom.h, or in the including
-* file - wins over the default here.
+* caller's frame before it asks the heap for them (expr/program.hpp, S395); and
+* the defaults of a text's declarations, which an expr_syntax takes at run time
+* (expr/expr_common_options.hpp, S691 to S694): the places a text may declare
+* its variables' domains, the word before them in one place, and what a name
+* declared twice does; and the defaults of the numeric calculus's options
+* (expr/numeric_options.hpp, chunks 99 and 108): a definite integral's rule,
+* its subintervals and Romberg's levels, the first pieces and the most points
+* of a rule that adapts, its working precision, tolerance and its scale, and
+* the derivative at a point's difference; and the defaults of the sums',
+* series' and limits' options (expr/summation_options.hpp, chunk 100): a finite
+* sum's summation, an infinite series' method, most terms, working precision,
+* tolerance and its scale, and a limit's method, side, working precision and
+* tolerance; a Taylor polynomial's coefficients; and what a text's own calls of
+* sum, product and taylor may ask for, and give where they have no value
+* (expr/binder.hpp, S728); whether each unit that includes the language
+* compiles it, or one source of its own does (S768); and whether the source of
+* its calls for C defines them (S778).
+*   The stack's, the subintervals', the levels', the pieces', the points', the
+* terms', the epsilons' and the steps' knobs are of the value model, numbers
+* validated as such; the tolerances are floating-point literals, which
+* numeric_options.hpp and summation_options.hpp validate; the places', the
+* exact series', the limits' generic, the compiled form's and the entry's are
+* each 0 or 1; the word is a string literal; the redeclaration's, the rule's,
+* the difference's, the summation's, the methods', the precisions', the
+* scale's, the side's, the coefficients', the compiling's and the failure's are
+* enumerated, each naming one of its values, and are refused otherwise. Each is
+* #ifndef-guarded, so a definition made before the language is first included -
+* with -D, in cfg_custom.h, or in the including file - wins over the default
+* here.
 *
 *   targets:  modules/math/cpp/expr/program.hpp -> D_CFG_MATH_EXPR_PROGRAM_STACK
 *             modules/math/cpp/expr/expr_common_options.hpp ->
@@ -72,10 +74,11 @@
 * form's and the entry's is the default of an option taken at run time, its
 * values the option's, each described in its options header: the declarations'
 * places, word and redeclaration an expr_syntax's
-* (expr/expr_common_options.hpp); the integral's rule, subintervals and levels,
-* and the difference (expr/numeric_options.hpp); the summation, the series'
-* method, terms, precision, tolerance, scale and exactness, the limit's method,
-* side, precision, tolerance, steps and generic, the Taylor polynomial's
+* (expr/expr_common_options.hpp); the integral's rule, subintervals, levels,
+* pieces, points, precision, tolerance and scale, and the difference
+* (expr/numeric_options.hpp); the summation, the series' method, terms,
+* precision, tolerance, scale and exactness, the limit's method, side,
+* precision, tolerance, steps and generic, the Taylor polynomial's
 * coefficients, and what a compiled term compiles with it
 * (expr/summation_options.hpp); and a call's failure an expr_context's
 * (expr/expr_common_options.hpp).
@@ -91,9 +94,15 @@
 *     D_CFG_MATH_EXPR_DECLARE_INLINE           0, at a variable's place
 *     D_CFG_MATH_EXPR_DECLARE_WORD             "where"
 *     D_CFG_MATH_EXPR_REDECLARE                refused
-*     D_CFG_MATH_EXPR_QUADRATURE               Romberg's
+*     D_CFG_MATH_EXPR_QUADRATURE               automatic
 *     D_CFG_MATH_EXPR_QUADRATURE_SUBINTERVALS  128
 *     D_CFG_MATH_EXPR_QUADRATURE_LEVELS        20
+*     D_CFG_MATH_EXPR_QUADRATURE_PIECES        8
+*     D_CFG_MATH_EXPR_QUADRATURE_POINTS        2^17
+*     D_CFG_MATH_EXPR_QUADRATURE_PRECISION     pairs of doubles
+*     D_CFG_MATH_EXPR_QUADRATURE_TOLERANCE     0.0L, by the type's epsilon
+*     D_CFG_MATH_EXPR_QUADRATURE_EPSILONS      16 of them
+*     D_CFG_MATH_EXPR_QUADRATURE_SCALE         the integrand's magnitude
 *     D_CFG_MATH_EXPR_DIFFERENCE               Ridders'
 *     D_CFG_MATH_EXPR_SUMMATION                compensated
 *     D_CFG_MATH_EXPR_SERIES                   automatic
@@ -143,6 +152,10 @@ TABLE OF CONTENTS
          2.  D_CFG_MATH_EXPR_QUADRATURE_SIMPSON
          3.  D_CFG_MATH_EXPR_QUADRATURE_GAUSS_LEGENDRE5
          4.  D_CFG_MATH_EXPR_QUADRATURE_ROMBERG
+         5.  D_CFG_MATH_EXPR_QUADRATURE_GAUSS_KRONROD
+         6.  D_CFG_MATH_EXPR_QUADRATURE_DOUBLE_EXPONENTIAL
+         7.  D_CFG_MATH_EXPR_QUADRATURE_OSCILLATING
+         8.  D_CFG_MATH_EXPR_QUADRATURE_AUTOMATIC
     3.  A derivative at a point's difference
          1.  D_CFG_MATH_EXPR_DIFFERENCE_CENTRAL
          2.  D_CFG_MATH_EXPR_DIFFERENCE_FORWARD
@@ -163,11 +176,11 @@ TABLE OF CONTENTS
          1.  D_CFG_MATH_EXPR_LIMIT_BOTH
          2.  D_CFG_MATH_EXPR_LIMIT_LEFT
          3.  D_CFG_MATH_EXPR_LIMIT_RIGHT
-    7.  A series' and a limit's working precision
+    7.  A series', a limit's and an integral's working precision
          1.  D_CFG_MATH_EXPR_PRECISION_OWN
          2.  D_CFG_MATH_EXPR_PRECISION_WIDE
          3.  D_CFG_MATH_EXPR_PRECISION_PAIRS
-    8.  What an infinite series' tolerance is relative to
+    8.  What a series' and an integral's tolerance is relative to
          1.  D_CFG_MATH_EXPR_SCALE_ANSWER
          2.  D_CFG_MATH_EXPR_SCALE_TERMS
     9.  What a call with no value gives
@@ -199,7 +212,13 @@ TABLE OF CONTENTS
          1.  D_CFG_MATH_EXPR_QUADRATURE
          2.  D_CFG_MATH_EXPR_QUADRATURE_SUBINTERVALS
          3.  D_CFG_MATH_EXPR_QUADRATURE_LEVELS
-         4.  D_CFG_MATH_EXPR_DIFFERENCE
+         4.  D_CFG_MATH_EXPR_QUADRATURE_PIECES
+         5.  D_CFG_MATH_EXPR_QUADRATURE_POINTS
+         6.  D_CFG_MATH_EXPR_QUADRATURE_PRECISION
+         7.  D_CFG_MATH_EXPR_QUADRATURE_TOLERANCE
+         8.  D_CFG_MATH_EXPR_QUADRATURE_EPSILONS
+         9.  D_CFG_MATH_EXPR_QUADRATURE_SCALE
+         10. D_CFG_MATH_EXPR_DIFFERENCE
     4.  Sums, series and limits
          1.  D_CFG_MATH_EXPR_SUMMATION
          2.  D_CFG_MATH_EXPR_SERIES
@@ -275,8 +294,10 @@ TABLE OF CONTENTS
 
 // 1.2    A definite integral's rule
 //------------------------------------------------------------------------------
-// The rules of calculus/integration.hpp, computed in the integral's type
-// (expr/numeric.hpp, chunk 99).
+// The first four are the rules of calculus/integration.hpp, computed in the
+// integral's type (chunk 99); the others put their points where the integrand
+// needs them, in the working precision, and take an infinite range too
+// (expr/quadrature_method.hpp, chunk 108).
 
 // 1.2.1
 // D_CFG_MATH_EXPR_QUADRATURE_TRAPEZOID
@@ -299,6 +320,31 @@ TABLE OF CONTENTS
 //   constant: Romberg's extrapolation, level by level, until two agree
 // within the tolerance, or the levels are spent.
 #define D_CFG_MATH_EXPR_QUADRATURE_ROMBERG          4
+
+// 1.2.5
+// D_CFG_MATH_EXPR_QUADRATURE_GAUSS_KRONROD
+//   constant: Gauss and Kronrod's rule of 15 and 31 points on pieces of the
+// range, the one of the greatest error halved until their sum is small enough.
+#define D_CFG_MATH_EXPR_QUADRATURE_GAUSS_KRONROD    5
+
+// 1.2.6
+// D_CFG_MATH_EXPR_QUADRATURE_DOUBLE_EXPONENTIAL
+//   constant: the double exponential rule of each half of the range, whose
+// points crowd to its ends.
+#define D_CFG_MATH_EXPR_QUADRATURE_DOUBLE_EXPONENTIAL 6
+
+// 1.2.7
+// D_CFG_MATH_EXPR_QUADRATURE_OSCILLATING
+//   constant: Gauss and Kronrod's, and an infinite range's far part as the
+// series of the integrals between the integrand's changes of sign.
+#define D_CFG_MATH_EXPR_QUADRATURE_OSCILLATING      7
+
+// 1.2.8
+// D_CFG_MATH_EXPR_QUADRATURE_AUTOMATIC
+//   constant: Gauss and Kronrod's, and the double exponential rule at an end,
+// the series, or a place within found and made an end, where the integrand asks
+// for them.
+#define D_CFG_MATH_EXPR_QUADRATURE_AUTOMATIC        8
 
 // 1.3    A derivative at a point's difference
 //------------------------------------------------------------------------------
@@ -409,12 +455,12 @@ TABLE OF CONTENTS
 //   constant: from above the point.
 #define D_CFG_MATH_EXPR_LIMIT_RIGHT                 3
 
-// 1.7    A series' and a limit's working precision
+// 1.7    A series', a limit's and an integral's working precision
 //------------------------------------------------------------------------------
-// What an infinite series, or a limit found numerically, in float, double or
-// long double computes its body and its methods in, and one found by the rules
-// its value (chunks 103 and 104). A body that has no value there is computed
-// in the next one down.
+// What an infinite series, a limit found numerically, or an integral by a rule
+// that adapts, in float, double or long double computes its body and its
+// methods in, and a limit found by the rules its value (chunks 103, 104 and
+// 108). A body that has no value there is computed in the next one down.
 
 // 1.7.1
 // D_CFG_MATH_EXPR_PRECISION_OWN
@@ -432,25 +478,28 @@ TABLE OF CONTENTS
 // double (expr/pair.hpp).
 #define D_CFG_MATH_EXPR_PRECISION_PAIRS             3
 
-// 1.8    What an infinite series' tolerance is relative to
+// 1.8    What a series' and an integral's tolerance is relative to
 //------------------------------------------------------------------------------
 
 // 1.8.1
 // D_CFG_MATH_EXPR_SCALE_ANSWER
-//   constant: the answer, so that a series whose sum is 0 is refused.
+//   constant: the answer, so that a series whose sum is 0 is refused, and an
+// integral that is 0.
 #define D_CFG_MATH_EXPR_SCALE_ANSWER                1
 
 // 1.8.2
 // D_CFG_MATH_EXPR_SCALE_TERMS
-//   constant: the sum of the terms' magnitudes, of those read, so that a sum
-// of 0 is given, with an error of so many of its terms' places.
+//   constant: the sum of the terms' magnitudes, of those read, or the
+// integral of the integrand's magnitude, so that a sum or an integral of 0 is
+// given, with an error of so many of its terms' places.
 #define D_CFG_MATH_EXPR_SCALE_TERMS                 2
 
 // 1.9    What a call with no value gives
 //------------------------------------------------------------------------------
-// What a text's sum, product, series or limit gives a fold where it has no
-// value: a bound that is no whole number, more terms than a sum may have, or
-// a series or a limit that does not converge (chunk 103).
+// What a text's sum, product, series, limit or integral gives a fold where it
+// has no value: a bound that is no whole number, more terms than a sum may
+// have, or a series, a limit or an integral that does not converge (chunks
+// 103 and 108).
 
 // 1.9.1
 // D_CFG_MATH_EXPR_FAILURE_VALUE
@@ -501,9 +550,9 @@ TABLE OF CONTENTS
 
 // 1.12   When a body is compiled in its working precision
 //------------------------------------------------------------------------------
-// A compiled term compiles the body of a series, a limit or a sum in its own
-// type; and in its working precision, and a limit by the rules, at one of
-// these times (chunk 104).
+// A compiled term compiles the body of a series, a limit, an integral or a sum
+// in its own type; and in its working precision, and a limit by the rules, at
+// one of these times (chunk 104).
 
 // 1.12.1
 // D_CFG_MATH_EXPR_BODIES_WITH_TERM
@@ -633,23 +682,22 @@ TABLE OF CONTENTS
 // 2.3    The numeric calculus
 //------------------------------------------------------------------------------
 // The defaults of the options a definite integral and a derivative at a
-// point are given (expr/numeric_options.hpp, chunk 99). A caller's options
-// set each at run time, whatever these say; a rule's tolerance and a
-// difference's step are run-time options alone, chosen for the type by
-// default.
+// point are given (expr/numeric_options.hpp, chunks 99 and 108). A caller's
+// options set each at run time, whatever these say; a difference's step is a
+// run-time option alone, chosen for the type by default.
 
 // 2.3.1
 // D_CFG_MATH_EXPR_QUADRATURE
 //   knob: a definite integral's rule, one of section 1.2's values;
-// D_CFG_MATH_EXPR_QUADRATURE_ROMBERG by default.
+// D_CFG_MATH_EXPR_QUADRATURE_AUTOMATIC by default, _ROMBERG until chunk 108.
 #ifndef D_CFG_MATH_EXPR_QUADRATURE
-    #define D_CFG_MATH_EXPR_QUADRATURE D_CFG_MATH_EXPR_QUADRATURE_ROMBERG
+    #define D_CFG_MATH_EXPR_QUADRATURE D_CFG_MATH_EXPR_QUADRATURE_AUTOMATIC
 #endif  // D_CFG_MATH_EXPR_QUADRATURE
 
-// validated: one of section 1.2's values, 1 to 4, named
+// validated: one of section 1.2's values, 1 to 8, named
 #if ( (!D_CFG_IS_INT_LITERAL(D_CFG_MATH_EXPR_QUADRATURE))  ||                 \
       (D_CFG_MATH_EXPR_QUADRATURE < 1)                     ||                 \
-      (D_CFG_MATH_EXPR_QUADRATURE > 4) )
+      (D_CFG_MATH_EXPR_QUADRATURE > 8) )
     #error "cfg_expr.h: D_CFG_MATH_EXPR_QUADRATURE must name one of its values"
 #endif
 
@@ -682,6 +730,91 @@ TABLE OF CONTENTS
 #endif
 
 // 2.3.4
+// D_CFG_MATH_EXPR_QUADRATURE_PIECES
+//   knob: the pieces of 31 points a rule that adapts begins with, from 1 to
+// 65536, 8 by default. A peak narrower than the points of a piece lie apart, a
+// twentieth of it in its middle, may be passed over: more pieces find it.
+#ifndef D_CFG_MATH_EXPR_QUADRATURE_PIECES
+    #define D_CFG_MATH_EXPR_QUADRATURE_PIECES 8
+#endif  // D_CFG_MATH_EXPR_QUADRATURE_PIECES
+
+// validated: a number from 1 to 65536
+#if ( ( (D_CFG_MATH_EXPR_QUADRATURE_PIECES) < 1 ) ||                          \
+      ( (D_CFG_MATH_EXPR_QUADRATURE_PIECES) > 65536 ) )
+    #error "cfg_expr.h: D_CFG_MATH_EXPR_QUADRATURE_PIECES must be 1 to 65536"
+#endif
+
+// 2.3.5
+// D_CFG_MATH_EXPR_QUADRATURE_POINTS
+//   knob: the points a rule that adapts may read the integrand at before it
+// gives an integral up, from 1, 131072 (2^17) by default; a smooth one takes
+// some 300.
+#ifndef D_CFG_MATH_EXPR_QUADRATURE_POINTS
+    #define D_CFG_MATH_EXPR_QUADRATURE_POINTS 131072
+#endif  // D_CFG_MATH_EXPR_QUADRATURE_POINTS
+
+// validated: a number from 1
+#if ( (D_CFG_MATH_EXPR_QUADRATURE_POINTS) < 1 )
+    #error "cfg_expr.h: D_CFG_MATH_EXPR_QUADRATURE_POINTS must be from 1"
+#endif
+
+// 2.3.6
+// D_CFG_MATH_EXPR_QUADRATURE_PRECISION
+//   knob: the working precision of a rule that adapts, one of section 1.7's
+// values; D_CFG_MATH_EXPR_PRECISION_PAIRS by default.
+#ifndef D_CFG_MATH_EXPR_QUADRATURE_PRECISION
+    #define D_CFG_MATH_EXPR_QUADRATURE_PRECISION                              \
+        D_CFG_MATH_EXPR_PRECISION_PAIRS
+#endif  // D_CFG_MATH_EXPR_QUADRATURE_PRECISION
+
+// validated: one of section 1.7's values, 1 to 3, named
+#if ( (!D_CFG_IS_INT_LITERAL(D_CFG_MATH_EXPR_QUADRATURE_PRECISION))  ||       \
+      (D_CFG_MATH_EXPR_QUADRATURE_PRECISION < 1)                     ||       \
+      (D_CFG_MATH_EXPR_QUADRATURE_PRECISION > 3) )
+    #error "cfg_expr.h: D_CFG_MATH_EXPR_QUADRATURE_PRECISION must name a value"
+#endif
+
+// 2.3.7
+// D_CFG_MATH_EXPR_QUADRATURE_TOLERANCE
+//   knob: the most an integral may be off by, relatively, by its error's
+// estimate, a floating-point literal from 0 to below 1; past it the integral
+// has no value. At 0.0L, the default, it is
+// D_CFG_MATH_EXPR_QUADRATURE_EPSILONS' for the answer's type, and Romberg's
+// 2^(-3 digits / 4) of it.
+#ifndef D_CFG_MATH_EXPR_QUADRATURE_TOLERANCE
+    #define D_CFG_MATH_EXPR_QUADRATURE_TOLERANCE 0.0L
+#endif  // D_CFG_MATH_EXPR_QUADRATURE_TOLERANCE
+
+// 2.3.8
+// D_CFG_MATH_EXPR_QUADRATURE_EPSILONS
+//   knob: that tolerance as a number of the answer's type's epsilon, from 1,
+// 16 by default; or 0, 2^(-digits / 2) of the type, half its digits.
+#ifndef D_CFG_MATH_EXPR_QUADRATURE_EPSILONS
+    #define D_CFG_MATH_EXPR_QUADRATURE_EPSILONS 16
+#endif  // D_CFG_MATH_EXPR_QUADRATURE_EPSILONS
+
+// validated: a number from 0
+#if ( (D_CFG_MATH_EXPR_QUADRATURE_EPSILONS) < 0 )
+    #error "cfg_expr.h: D_CFG_MATH_EXPR_QUADRATURE_EPSILONS must be from 0"
+#endif
+
+// 2.3.9
+// D_CFG_MATH_EXPR_QUADRATURE_SCALE
+//   knob: what an integral's tolerance is relative to, one of section 1.8's
+// values; D_CFG_MATH_EXPR_SCALE_TERMS, the integral of the integrand's
+// magnitude, by default, as many an integral is 0.
+#ifndef D_CFG_MATH_EXPR_QUADRATURE_SCALE
+    #define D_CFG_MATH_EXPR_QUADRATURE_SCALE D_CFG_MATH_EXPR_SCALE_TERMS
+#endif  // D_CFG_MATH_EXPR_QUADRATURE_SCALE
+
+// validated: one of section 1.8's values, 1 or 2, named
+#if ( (!D_CFG_IS_INT_LITERAL(D_CFG_MATH_EXPR_QUADRATURE_SCALE))  ||           \
+      (D_CFG_MATH_EXPR_QUADRATURE_SCALE < 1)                     ||           \
+      (D_CFG_MATH_EXPR_QUADRATURE_SCALE > 2) )
+    #error "cfg_expr.h: D_CFG_MATH_EXPR_QUADRATURE_SCALE must name a value"
+#endif
+
+// 2.3.10
 // D_CFG_MATH_EXPR_DIFFERENCE
 //   knob: a derivative at a point's difference, one of section 1.3's
 // values; D_CFG_MATH_EXPR_DIFFERENCE_RIDDERS by default.
@@ -913,11 +1046,11 @@ TABLE OF CONTENTS
 
 // 2.4.16
 // D_CFG_MATH_EXPR_BODIES
-//   knob: when a compiled term compiles the body of a series or a limit in its
-// working precision, and finds a limit by the rules, one of section 1.12's
-// values; D_CFG_MATH_EXPR_BODIES_WITH_TERM by default. A finite sum's body,
-// which pairs are asked for at run time alone, is compiled in them at the
-// first run that asks, unless D_CFG_MATH_EXPR_SUMMATION asks for all.
+//   knob: when a compiled term compiles the body of a series, a limit or an
+// integral in its working precision, and finds a limit by the rules, one of
+// section 1.12's values; D_CFG_MATH_EXPR_BODIES_WITH_TERM by default. A finite
+// sum's body, which pairs are asked for at run time alone, is compiled in them
+// at the first run that asks, unless D_CFG_MATH_EXPR_SUMMATION asks for all.
 // this knob's first name, a letter from the compiled form's (2.6.1): refused,
 // not taken for either (S773)
 #ifdef D_CFG_MATH_EXPR_COMPILE
@@ -1002,8 +1135,8 @@ TABLE OF CONTENTS
 
 // 2.5.5
 // D_CFG_MATH_EXPR_FAILURE
-//   knob: what a call of sum, product, series or limit with no value gives,
-// one of section 1.9's values; D_CFG_MATH_EXPR_FAILURE_VALUE by default.
+//   knob: what a call of sum, product, series, limit or integral with no value
+// gives, one of section 1.9's values; D_CFG_MATH_EXPR_FAILURE_VALUE by default.
 #ifndef D_CFG_MATH_EXPR_FAILURE
     #define D_CFG_MATH_EXPR_FAILURE D_CFG_MATH_EXPR_FAILURE_VALUE
 #endif  // D_CFG_MATH_EXPR_FAILURE

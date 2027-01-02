@@ -1107,12 +1107,23 @@ structure); 4a (declared domains, chunk 94)</td>
 <tr class="odd">
 <td><code>numeric.hpp</code></td>
 <td>Phase 4</td>
-<td>4b (chunk 99)</td>
+<td>4b (chunks 99 and 108)</td>
 </tr>
 <tr class="even">
 <td><code>numeric_options.hpp</code></td>
 <td>Phase 4, the numeric calculus's options</td>
-<td>4b (chunk 99)</td>
+<td>4b (chunks 99 and 108)</td>
+</tr>
+<tr class="odd">
+<td><code>quadrature_rule.hpp</code></td>
+<td>Phase 4, an integral's rules, their points and a range in
+pieces</td>
+<td>4b (chunk 108)</td>
+</tr>
+<tr class="even">
+<td><code>quadrature_method.hpp</code></td>
+<td>Phase 4, the rules that adapt</td>
+<td>4b (chunk 108)</td>
 </tr>
 <tr class="odd">
 <td><code>summation.hpp</code></td>
@@ -1753,8 +1764,9 @@ of Taylor coefficient, done in chunk 104 (S753 to S763). The language's
 compiled form, which he took first of what S764 ordered, is done in
 chunk 106 (S768 to S774). Of the rest of S752's order, the node waits
 for the agreement of parse's side (S729), and the language's djin, with
-the entry for C it needed, is done in chunk 107 (S775 to S783); then
-S708's rules for an integral, and 4d.</p>
+the entry for C it needed, is done in chunk 107 (S775 to S783); S708's
+rules for an integral, and the integral in a text, are done in chunk 108
+(S784 to S791); then 4d.</p>
 <ul class="task-list">
 <li><label><input type="checkbox" checked="" /><strong>4a</strong> (step
 25) (chunks 92, 94, 95 and 96) The symbolic derivative: rules for each
@@ -1780,8 +1792,8 @@ trapezoidal, Simpson's, Gauss and Legendre's and Romberg's rules in each
 type, their bits in double; <code>expr_derivative_at&lt;T&gt;</code>, by
 four differences, Ridders' by default; their options and knobs; the
 handle's <code>integrate</code> and <code>derivative_at</code>. An
-adaptive rule and infinite ranges are proposed after 4c
-(S708).</label></li>
+adaptive rule, infinite ranges and <code>integral(f, x, a, b)</code> in
+a text are chunk 108's (S784 to S791).</label></li>
 <li><label><input type="checkbox" /><strong>4c</strong> (step 27)
 (chunks 100, 102, 103 and 104) Sums, products, sequences and series.
 Taylor series from 4a. Limits, numeric first. Chunk 100's (S711 to

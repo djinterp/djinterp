@@ -527,13 +527,13 @@ namespace
                         (table.find("min")->max_arity == m::expr_variadic)  &&
                         (table.find("max") != D_NULLPTR)                    &&
                         (table.find("max")->max_arity == m::expr_variadic)  &&
-                        (table.size() == 63),
+                        (table.size() == 64),
                         "log1p, expm1, asinh, acosh, atanh and sign of one "
                         "argument, min and max of any number from 1 (S203, "
                         "S338), transpose (S350), the quaternions' quat, "
                         "parts and rotate (S275), and rotmat, rotquat and "
                         "slerp (S391); with the calls that bind a variable, "
-                        "63 functions");
+                        "64 functions");
 
         const char* const names[] = {
             "sqrt", "cbrt", "sin", "cos", "tan", "asin", "acos", "atan",

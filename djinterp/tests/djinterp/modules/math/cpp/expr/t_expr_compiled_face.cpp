@@ -490,6 +490,25 @@ namespace
                                     6.0L)),
                         "an integral, by a rule too, and a derivative at a "
                         "point");
+
+        m::expr_quadrature_report report;
+
+        D_TESTS_EXPECT( (d_tests_is(m::expr_integrate<Type>(
+                                        d_tests_term("exp(-x)"),
+                                        "x",
+                                        Type(0),
+                                        std::numeric_limits<Type>::infinity(),
+                                        m::expr_bindings(),
+                                        m::expr_quadrature_options(),
+                                        &report),
+                                    1.0L))    &&
+                        (report.points > 0u)  &&
+                        (report.pieces > 0u)  &&
+                        (d_tests_is(m::expr_evaluate<Type>(d_tests_term(
+                                        "integral(1 / x ^ 2, x, 1, inf)")),
+                                    1.0L)),
+                        "an integral over an infinite range, what it says of "
+                        "itself, and one in a text");
         D_TESTS_EXPECT( (d_tests_is(m::expr_sum<Type>(
                                         d_tests_term("k"), "k", 1, 10),
                                     55.0L))   &&

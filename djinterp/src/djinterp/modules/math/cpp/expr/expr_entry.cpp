@@ -308,6 +308,87 @@ entry_syntax_of(
 }
 
 /**
+ * @brief Turns C's options of an integral into C++'s.
+ *
+ * @param[in]  _from  C's; or null, for those made by default.
+ * @param[out] _to    C++'s.
+ * @return `true`; `false` where a member is out of its range, or the tolerance
+ *         is a NaN.
+ */
+static
+bool
+entry_quadrature_of(
+    const struct dj_math_expr_quadrature_options* _from,
+    expr_quadrature_options&                      _to
+)
+{
+    // made by default
+    if (_from == D_NULLPTR)
+    {
+        return true;
+    }
+
+    // a choice there is not, or a number out of its range, as a NaN is
+    if ( (!entry_named(_from->rule, D_CFG_MATH_EXPR_QUADRATURE_AUTOMATIC))  ||
+         (!entry_named(_from->relative_to, D_CFG_MATH_EXPR_SCALE_TERMS))    ||
+         (!entry_named(_from->precision, D_CFG_MATH_EXPR_PRECISION_PAIRS))  ||
+         (_from->subintervals < 1u)                                         ||
+         (_from->levels < 2u)                                               ||
+         (_from->pieces < 1u)                                               ||
+         (_from->points < 1u)                                               ||
+         (!(_from->tolerance < 1.0L)) )
+    {
+        return false;
+    }
+
+    _to.rule         = static_cast<expr_quadrature>(_from->rule);
+    _to.subintervals = _from->subintervals;
+    _to.levels       = _from->levels;
+    _to.tolerance    = _from->tolerance;
+    _to.pieces       = _from->pieces;
+    _to.points       = _from->points;
+    _to.epsilons     = _from->epsilons;
+    _to.relative_to  = static_cast<expr_series_scale>(_from->relative_to);
+    _to.precision    = static_cast<expr_working_precision>(_from->precision);
+
+    return true;
+}
+
+/**
+ * @brief Turns C's options of a derivative at a point into C++'s.
+ *
+ * @param[in]  _from  C's; or null, for those made by default.
+ * @param[out] _to    C++'s.
+ * @return `true`; `false` where a member is out of its range, or the step is a
+ *         NaN.
+ */
+static
+bool
+entry_difference_of(
+    const struct dj_math_expr_difference_options* _from,
+    expr_difference_options&                      _to
+)
+{
+    // made by default
+    if (_from == D_NULLPTR)
+    {
+        return true;
+    }
+
+    // a difference there is not, or no step
+    if ( (!entry_named(_from->method, D_CFG_MATH_EXPR_DIFFERENCE_RIDDERS)) ||
+         (!(_from->step >= 0.0L)) )
+    {
+        return false;
+    }
+
+    _to.method = static_cast<expr_difference>(_from->method);
+    _to.step   = _from->step;
+
+    return true;
+}
+
+/**
  * @brief Turns C's context into C++'s.
  *
  * @param[in]  _from  C's; or null, for the one made by default.
@@ -350,7 +431,9 @@ entry_context_of(
          (!(series.tolerance < 1.0L))   ||
          (!(limits.tolerance >= 0.0L))  ||
          (!(limits.tolerance < 1.0L))   ||
-         (!(limits.step >= 0.0L)) )
+         (!(limits.step >= 0.0L))       ||
+         (!entry_quadrature_of(&_from->integrals,
+                               _to.integrals)) )
     {
         return false;
     }
@@ -377,6 +460,38 @@ entry_context_of(
     _to.limits.generic     = limits.generic;
     _to.most_terms         = _from->most_terms;
     _to.failures           = static_cast<expr_failure>(_from->failures);
+
+    return true;
+}
+
+/**
+ * @brief Turns C's bindings into C++'s, each one holder more of the caller's
+ *        value.
+ *
+ * @param[in]  _from   C's; may be null where _count is 0.
+ * @param[in]  _count  how many there are.
+ * @param[out] _to     C++'s.
+ * @return `true`; `false` where one has no name.
+ */
+static
+bool
+entry_bindings_of(
+    const struct dj_math_expr_binding* _from,
+    std::size_t                        _count,
+    expr_bindings&                     _to
+)
+{
+    for (std::size_t i = 0u; i < _count; ++i)
+    {
+        // of no name
+        if (_from[i].name == D_NULLPTR)
+        {
+            return false;
+        }
+
+        _to.at(_from[i].name,
+               value::adopt(d_math_value_retain(_from[i].value)));
+    }
 
     return true;
 }
@@ -413,6 +528,145 @@ entry_evaluated(
                       D_MATH_EXPR_STATUS_OK,
                       D_MATH_EXPR_NO_OFFSET,
                       "");
+}
+
+/**
+ * @brief A value as a number of a type, rounded where it is none of its.
+ *
+ * @param[in]  _value   the value.
+ * @param[out] _number  receives the number.
+ * @return `true`; `false` for a value that is no real number.
+ */
+static
+bool
+entry_number_of(
+    const struct dj_math_value& _value,
+    float&                      _number
+)
+{
+    return d_math_value_to_f(&_number,
+                             _value);
+}
+
+static
+bool
+entry_number_of(
+    const struct dj_math_value& _value,
+    double&                     _number
+)
+{
+    return d_math_value_to_d(&_number,
+                             _value);
+}
+
+static
+bool
+entry_number_of(
+    const struct dj_math_value& _value,
+    long double&                _number
+)
+{
+    return d_math_value_to_ld(&_number,
+                              _value);
+}
+
+/**
+ * @brief Gives a caller an integral in a type, and what it tells of itself.
+ *
+ * @param[in]  _handle    the integrand.
+ * @param[in]  _range     its variable, and the range.
+ * @param[in]  _bindings  its other variables' values.
+ * @param[in]  _options   how it is computed.
+ * @param[out] _value     receives the integral.
+ * @param[out] _report    receives what it tells; or null.
+ * @param[out] _error     the caller's error; or null.
+ * @return D_MATH_EXPR_STATUS_OK, or the error's status.
+ */
+template<typename Type>
+static
+enum dj_math_expr_status
+entry_integrated(
+    const expr&                            _handle,
+    const struct dj_math_expr_range&       _range,
+    const expr_bindings&                   _bindings,
+    const expr_quadrature_options&         _options,
+    struct dj_math_value*                  _value,
+    struct dj_math_expr_quadrature_report* _report,
+    struct dj_math_expr_error*             _error
+)
+{
+    Type                   from = Type(0);
+    Type                   to   = Type(0);
+    expr_quadrature_report told;
+
+    // a bound that is no place on the real line
+    if ( (!entry_number_of(_range.from, from)) ||
+         (!entry_number_of(_range.to, to)) )
+    {
+        return entry_refused(_error,
+                             "a bound is no real number");
+    }
+
+    const enum dj_math_expr_status status = entry_evaluated(
+        _handle.integrate<Type>(_range.name,
+                                from,
+                                to,
+                                _bindings,
+                                _options,
+                                &told),
+        _value,
+        _error);
+
+    // what it tells, where it is asked
+    if (_report != D_NULLPTR)
+    {
+        _report->error     = told.error;
+        _report->points    = told.points;
+        _report->pieces    = told.pieces;
+        _report->precision = static_cast<int>(told.precision);
+    }
+
+    return status;
+}
+
+/**
+ * @brief Gives a caller a derivative at a point in a type.
+ *
+ * @param[in]  _handle    the expression.
+ * @param[in]  _point     its variable, and the point.
+ * @param[in]  _bindings  its other variables' values.
+ * @param[in]  _options   the difference and its step.
+ * @param[out] _value     receives the derivative.
+ * @param[out] _error     the caller's error; or null.
+ * @return D_MATH_EXPR_STATUS_OK, or the error's status.
+ */
+template<typename Type>
+static
+enum dj_math_expr_status
+entry_derived_at(
+    const expr&                        _handle,
+    const struct dj_math_expr_binding& _point,
+    const expr_bindings&               _bindings,
+    const expr_difference_options&     _options,
+    struct dj_math_value*              _value,
+    struct dj_math_expr_error*         _error
+)
+{
+    Type at = Type(0);
+
+    // no place on the real line
+    if (!entry_number_of(_point.value, at))
+    {
+        return entry_refused(_error,
+                             "the point is no real number");
+    }
+
+    return entry_evaluated(_handle.derivative_at<Type>(_point.name,
+                                                       at,
+                                                       _bindings,
+                                                       _options),
+                           _value,
+                           _error);
 }
 
 /**
@@ -793,18 +1047,12 @@ d_math_expr_evaluate(
             }
 
             // each variable's value
-            for (std::size_t i = 0u; i < _count; ++i)
+            if (!m::entry_bindings_of(_bindings,
+                                      _count,
+                                      bindings))
             {
-                // of no name
-                if (_bindings[i].name == D_NULLPTR)
-                {
-                    return m::entry_refused(_error,
-                                            "a binding has no name");
-                }
-
-                bindings.at(_bindings[i].name,
-                            m::value::adopt(
-                                d_math_value_retain(_bindings[i].value)));
+                return m::entry_refused(_error,
+                                        "a binding has no name");
             }
 
             // in values, or in the type asked for
@@ -830,6 +1078,202 @@ d_math_expr_evaluate(
                         handle.eval<long double>(bindings, context),
                         _value,
                         _error);
+                default:
+                    return m::entry_refused(_error,
+                                            "no type of that number");
+            }
+        });
+}
+
+/*
+d_math_expr_integrate
+  C++'s integrate, in the type asked for; as a value in long double, as a text's
+own integral is.
+*/
+extern "C"
+enum dj_math_expr_status
+d_math_expr_integrate(
+    const struct dj_math_expr*                    _expr,
+    const struct dj_math_expr_range*              _range,
+    const struct dj_math_expr_binding*            _bindings,
+    size_t                                        _count,
+    enum dj_math_expr_type                        _type,
+    const struct dj_math_expr_quadrature_options* _options,
+    struct dj_math_value*                         _value,
+    struct dj_math_expr_quadrature_report*        _report,
+    struct dj_math_expr_error*                    _error
+)
+{
+    // nothing told yet
+    if (_report != D_NULLPTR)
+    {
+        _report->error     = 0.0L;
+        _report->points    = 0u;
+        _report->pieces    = 0u;
+        _report->precision = D_CFG_MATH_EXPR_PRECISION_OWN;
+    }
+
+    // nowhere to give the value
+    if (_value == D_NULLPTR)
+    {
+        return m::entry_refused(_error,
+                                "no place for the value");
+    }
+
+    *_value = d_math_value_none();
+
+    // nothing to integrate, or no bindings where there are some
+    if ( (_expr == D_NULLPTR) ||
+         ( (_bindings == D_NULLPTR) &&
+           (_count > 0u) ) )
+    {
+        return m::entry_refused(_error,
+                                (_expr == D_NULLPTR) ? "no expression"
+                                                     : "no bindings");
+    }
+
+    // over nothing
+    if ( (_range == D_NULLPTR) ||
+         (_range->name == D_NULLPTR) )
+    {
+        return m::entry_refused(_error,
+                                (_range == D_NULLPTR) ? "no range"
+                                                      : "no variable");
+    }
+
+    return m::entry_guarded(
+        _error,
+        [&]()
+        {
+            const m::expr&             handle = _expr->handle;
+            m::expr_quadrature_options options;
+            m::expr_bindings           bindings;
+
+            // an option out of its range
+            if (!m::entry_quadrature_of(_options,
+                                        options))
+            {
+                return m::entry_refused(_error,
+                                        "an option of the integral is out of "
+                                        "its range");
+            }
+
+            // each other variable's value
+            if (!m::entry_bindings_of(_bindings,
+                                      _count,
+                                      bindings))
+            {
+                return m::entry_refused(_error,
+                                        "a binding has no name");
+            }
+
+            // in the type asked for
+            switch (_type)
+            {
+                case D_MATH_EXPR_TYPE_FLOAT:
+                    return m::entry_integrated<float>(
+                        handle, *_range, bindings, options, _value, _report,
+                        _error);
+                case D_MATH_EXPR_TYPE_DOUBLE:
+                    return m::entry_integrated<double>(
+                        handle, *_range, bindings, options, _value, _report,
+                        _error);
+                case D_MATH_EXPR_TYPE_VALUE:
+                case D_MATH_EXPR_TYPE_LONG_DOUBLE:
+                    return m::entry_integrated<long double>(
+                        handle, *_range, bindings, options, _value, _report,
+                        _error);
+                default:
+                    return m::entry_refused(_error,
+                                            "no type of that number");
+            }
+        });
+}
+
+/*
+d_math_expr_derivative_at
+  C++'s derivative_at, in the type asked for; as a value in long double.
+*/
+extern "C"
+enum dj_math_expr_status
+d_math_expr_derivative_at(
+    const struct dj_math_expr*                    _expr,
+    const struct dj_math_expr_binding*            _point,
+    const struct dj_math_expr_binding*            _bindings,
+    size_t                                        _count,
+    enum dj_math_expr_type                        _type,
+    const struct dj_math_expr_difference_options* _options,
+    struct dj_math_value*                         _value,
+    struct dj_math_expr_error*                    _error
+)
+{
+    // nowhere to give the value
+    if (_value == D_NULLPTR)
+    {
+        return m::entry_refused(_error,
+                                "no place for the value");
+    }
+
+    *_value = d_math_value_none();
+
+    // nothing to differentiate, or no bindings where there are some
+    if ( (_expr == D_NULLPTR) ||
+         ( (_bindings == D_NULLPTR) &&
+           (_count > 0u) ) )
+    {
+        return m::entry_refused(_error,
+                                (_expr == D_NULLPTR) ? "no expression"
+                                                     : "no bindings");
+    }
+
+    // at nothing
+    if ( (_point == D_NULLPTR) ||
+         (_point->name == D_NULLPTR) )
+    {
+        return m::entry_refused(_error,
+                                (_point == D_NULLPTR) ? "no point"
+                                                      : "no variable");
+    }
+
+    return m::entry_guarded(
+        _error,
+        [&]()
+        {
+            const m::expr&             handle = _expr->handle;
+            m::expr_difference_options options;
+            m::expr_bindings           bindings;
+
+            // an option out of its range
+            if (!m::entry_difference_of(_options,
+                                        options))
+            {
+                return m::entry_refused(_error,
+                                        "an option of the difference is out of "
+                                        "its range");
+            }
+
+            // each other variable's value
+            if (!m::entry_bindings_of(_bindings,
+                                      _count,
+                                      bindings))
+            {
+                return m::entry_refused(_error,
+                                        "a binding has no name");
+            }
+
+            // in the type asked for
+            switch (_type)
+            {
+                case D_MATH_EXPR_TYPE_FLOAT:
+                    return m::entry_derived_at<float>(
+                        handle, *_point, bindings, options, _value, _error);
+                case D_MATH_EXPR_TYPE_DOUBLE:
+                    return m::entry_derived_at<double>(
+                        handle, *_point, bindings, options, _value, _error);
+                case D_MATH_EXPR_TYPE_VALUE:
+                case D_MATH_EXPR_TYPE_LONG_DOUBLE:
+                    return m::entry_derived_at<long double>(
+                        handle, *_point, bindings, options, _value, _error);
                 default:
                     return m::entry_refused(_error,
                                             "no type of that number");

@@ -149,9 +149,9 @@ D_EXTERN_C_BEGIN
       D_OPTION_ENV_CHOICE_KNOB("expr_failure",                                 \
                                dj_internal_math_failures,                      \
                                D_CFG_MATH_EXPR_FAILURE,                        \
-                               "what a sum, a series or a limit with no "      \
-                               "value gives: a NaN or a domain error, or "     \
-                               "the text's error"))                            \
+                               "what a sum, a series, a limit or an "          \
+                               "integral with no value gives: a NaN or a "     \
+                               "domain error, or the text's error"))           \
     X(m, expr_series,                                                          \
       D_OPTION_ENV_CHOICE_KNOB("expr_series",                                  \
                                dj_internal_math_series,                        \
@@ -236,6 +236,64 @@ D_EXTERN_C_BEGIN
                              D_CFG_MATH_EXPR_LIMIT_GENERIC,                    \
                              "a limit's rules take another variable for a "    \
                              "number that is not 0"))                          \
+    X(m, expr_quadrature,                                                      \
+      D_OPTION_ENV_CHOICE_KNOB("expr_quadrature",                              \
+                               dj_internal_math_quadratures,                   \
+                               D_CFG_MATH_EXPR_QUADRATURE,                     \
+                               "how an integral is computed"))                 \
+    X(m, expr_quadrature_subintervals,                                         \
+      D_OPTION_ENV_INT_RANGE_KNOB("expr_quadrature_subintervals",              \
+                                  D_CFG_MATH_EXPR_QUADRATURE_SUBINTERVALS,     \
+                                  1,                                           \
+                                  D_INTERNAL_MATH_SETTING_MOST,                \
+                                  "the subintervals of an integral by the "    \
+                                  "trapezoidal or Simpson's rule"))            \
+    X(m, expr_quadrature_levels,                                               \
+      D_OPTION_ENV_INT_RANGE_KNOB("expr_quadrature_levels",                    \
+                                  D_CFG_MATH_EXPR_QUADRATURE_LEVELS,           \
+                                  2,                                           \
+                                  D_INTERNAL_MATH_SETTING_MOST,                \
+                                  "the most levels of an integral by "         \
+                                  "Romberg's rule"))                           \
+    X(m, expr_quadrature_pieces,                                               \
+      D_OPTION_ENV_INT_RANGE_KNOB("expr_quadrature_pieces",                    \
+                                  D_CFG_MATH_EXPR_QUADRATURE_PIECES,           \
+                                  1,                                           \
+                                  D_INTERNAL_MATH_SETTING_MOST,                \
+                                  "the pieces an integral by a rule that "     \
+                                  "adapts begins with"))                       \
+    X(m, expr_quadrature_points,                                               \
+      D_OPTION_ENV_INT_RANGE_KNOB("expr_quadrature_points",                    \
+                                  D_CFG_MATH_EXPR_QUADRATURE_POINTS,           \
+                                  1,                                           \
+                                  D_INTERNAL_MATH_SETTING_MOST,                \
+                                  "the most points an integral by a rule "     \
+                                  "that adapts reads"))                        \
+    X(m, expr_quadrature_precision,                                            \
+      D_OPTION_ENV_CHOICE_KNOB("expr_quadrature_precision",                    \
+                               dj_internal_math_precisions,                    \
+                               D_CFG_MATH_EXPR_QUADRATURE_PRECISION,           \
+                               "what an integral is computed in"))             \
+    X(m, expr_quadrature_tolerance,                                            \
+      D_INTERNAL_MATH_SETTING_REAL_KNOB(                                       \
+          "expr_quadrature_tolerance",                                         \
+          D_CFG_MATH_EXPR_QUADRATURE_TOLERANCE,                                \
+          "an integral's relative tolerance, below 1; 0 for "                  \
+          "expr_quadrature_epsilons, below 0 for any answer"))                 \
+    X(m, expr_quadrature_epsilons,                                             \
+      D_OPTION_ENV_INT_RANGE_KNOB("expr_quadrature_epsilons",                  \
+                                  D_CFG_MATH_EXPR_QUADRATURE_EPSILONS,         \
+                                  0,                                           \
+                                  D_INTERNAL_MATH_SETTING_MOST,                \
+                                  "an integral's tolerance in epsilons of "    \
+                                  "the answer's type; 0 for half its "         \
+                                  "digits"))                                   \
+    X(m, expr_quadrature_scale,                                                \
+      D_OPTION_ENV_CHOICE_KNOB("expr_quadrature_scale",                        \
+                               dj_internal_math_scales,                        \
+                               D_CFG_MATH_EXPR_QUADRATURE_SCALE,               \
+                               "what an integral's tolerance is relative "     \
+                               "to"))                                          \
     X(m, eval_type,                                                            \
       D_OPTION_ENV_CHOICE("eval_type",                                         \
                           dj_internal_math_types,                              \

@@ -9,8 +9,9 @@
 *     math simplify TERM                a simpler term of the same value
 *     math diff TERM [VARIABLE]         its derivative, simplified
 *     math parse TERM                   the term as the language writes it
-* A sum, a product, a series, a limit and a Taylor polynomial are calls of the
-* term itself: `math eval "limit(sin(x) / x, x, 0)"` is 1.
+* A sum, a product, a series, a limit, a Taylor polynomial and an integral are
+* calls of the term itself: `math eval "limit(sin(x) / x, x, 0)"` is 1, and
+* `math eval "integral(1 / x ^ 2, x, 1, inf)"` too.
 *   THE TERM is a raw block, `math eval { x ^ 2 + 1 } x=3`, which spares a term
 * its quotes; or, with no block, the first operand; or, with neither, the value
 * the command is given, a text or a number, so that `math diff "x ^ 3" x | math

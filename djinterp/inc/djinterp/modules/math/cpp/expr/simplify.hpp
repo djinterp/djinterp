@@ -57,17 +57,18 @@
 * as a literal does, and is never well formed, so that A - A is 0 * A and
 * A ^ 0 and 0 * A stay.
 *   CALLS THAT BIND A VARIABLE (binder.hpp). A body is simplified with its
-* call's own variable an integer, where it is an index, or real, where a
-* limit is taken in it, whatever the term declares of that name; then the
-* bounds. A sum or a product that then reads no variable, from one integer to
-* another, of no more terms than D_CFG_MATH_EXPR_SUM_FOLD_TERMS, is its
-* value where that is exact: sum(k ^ 2, k, 1, 10) is 385. A series, or a sum
-* to inf, of a rational sum is it, where series_exact.hpp knows it:
+* call's own variable an integer, where it is an index, or real, where a limit
+* is taken in it or it is integrated over, whatever the term declares of that
+* name; then the bounds. A sum or a product that then reads no variable, from
+* one integer to another, of no more terms than D_CFG_MATH_EXPR_SUM_FOLD_TERMS,
+* is its value where that is exact: sum(k ^ 2, k, 1, 10) is 385. A series, or a
+* sum to inf, of a rational sum is it, where series_exact.hpp knows it:
 * series(1 / 2 ^ k, k, 0) is 2. Any other stays, as its value is not exact. A
 * limit is written where the rules of limit_exact.hpp know it, by the domains
 * declared, limit(sin(a * x) / x, x, 0) as a; and stays where they do not, or
-* where D_CFG_MATH_EXPR_LIMIT asks for numeric ones. A call of taylor is
-* written out first (summation.hpp, expr_expand).
+* where D_CFG_MATH_EXPR_LIMIT asks for numeric ones. An integral of 0, or from
+* a bound to itself, is 0, and any other stays. A call of taylor is written out
+* first (summation.hpp, expr_expand).
 *   A sum or a product is collected once, at the root of its chain, and in the
 * first order of its terms and factors. Each rule makes the term it rewrites
 * smaller, or as small with fewer terms, as x + x and 2 * x are; so a pass of
@@ -95,14 +96,15 @@
 * has no value in a type, so that [1, 2] - [1, 2] is 0 * [1, 2], the matrix
 * of zeros, and 0 * A stays: a term of matrices drops nothing, and keeps its
 * value as a matrix.
-*   STEPS. Step 18 (2f) filled expr_simplify, step 20 (3b) kept the order
-* of its matrices, and step 21 (3c) took no literal of blocks for square;
-* step 24 (3f) kept the order of its quaternions, and of complex numbers
-* beside them (S277); step 25 (4a), its second part, gave its variables
-* declared domains, a variable not declared a complex number, and beside a
-* quaternion kept every factor not known real in its place (S274); its
-* third part adds what the derivative needs; step 27 (4c), its second part,
-* the calls that bind a variable, and its fourth the limits known by rules.
+*   STEPS. Step 18 (2f) filled expr_simplify, step 20 (3b) kept the order of
+* its matrices, and step 21 (3c) took no literal of blocks for square; step 24
+* (3f) kept the order of its quaternions, and of complex numbers beside them
+* (S277); step 25 (4a), its second part, gave its variables declared domains, a
+* variable not declared a complex number, and beside a quaternion kept every
+* factor not known real in its place (S274); its third part adds what the
+* derivative needs; step 27 (4c), its second part, the calls that bind a
+* variable, and its fourth the limits known by rules; S708's chunk, 108, the
+* integrals.
 *
 * HOW TO USE
 * ----------
@@ -174,8 +176,9 @@ TABLE OF CONTENTS
     1.  A pass
          1.  expr_chain
          2.  expr_fold_bound
-         3.  expr_simplify_bound
-         4.  expr_simplify_pass
+         3.  expr_integral_of_nothing
+         4.  expr_simplify_bound
+         5.  expr_simplify_pass
     2.  The entry, defined
          1.  expr_simplify
 */
@@ -1472,11 +1475,50 @@ NS_INTERNAL
     }
 
     // 4.1.3
+    // expr_integral_of_nothing
+    //   function: whether _bound, its parts simplified, is an integral of 0, or
+    // one whose bounds differ by 0, and so is 0 itself; and well formed, by the
+    // domains _declared.
+    inline bool
+    expr_integral_of_nothing(
+        const expr_bound&        _bound,
+        const expr_declarations& _declared
+    )
+    {
+        value number;
+
+        if (_bound.binding != expr_binding::integral)
+        {
+            return false;
+        }
+
+        // of something, over a range
+        if ( ( (!expr_exact_number(_bound.body, number)) ||
+               (!expr_is_exactly(number, 0)) )  &&
+             ( (!expr_exact_number(
+                    expr_simplify_pass(
+                        expr_application(expr_op(expr_op_kind::sub),
+                                         _bound.bounds[1],
+                                         _bound.bounds[0]),
+                        expr_chain::none,
+                        _declared),
+                    number)) ||
+               (!expr_is_exactly(number, 0)) ) )
+        {
+            return false;
+        }
+
+        return expr_well_formed(expr_bound_term(_bound),
+                                _declared);
+    }
+
+    // 4.1.4
     // expr_simplify_bound
     //   function: one pass over _term, a binding call (binder.hpp): its body
     // in the domains inside it, its index an integer, then its bounds, each
     // a term of its own; and a sum or a product that is then an exact number
-    // written as it. A call that binds badly is left as it is.
+    // written as it, and an integral of nothing as 0. A call that binds badly
+    // is left as it is.
     inline expr_term
     expr_simplify_bound(
         const expr_term&         _term,
@@ -1505,6 +1547,12 @@ NS_INTERNAL
                                                  _declared);
         }
 
+        // of 0, or over no range
+        if (expr_integral_of_nothing(bound, _declared))
+        {
+            return expr_number(value(0));
+        }
+
         const expr_term left = ( (expr_fold_bound(bound, folded))
                                      ? expr_number(folded)
                                      : expr_bound_term(bound) );
@@ -1528,7 +1576,7 @@ NS_INTERNAL
                      : left );
     }
 
-    // 4.1.4
+    // 4.1.5
     // expr_simplify_pass
     //   function: one pass of the rules over _term, bottom up: its operands
     // first, then at its node the constants folded, the powers' identities

@@ -94,7 +94,8 @@ NS_MATH
         _type,                                                                 \
         _type,                                                                 \
         const expr_bindings&,                                                  \
-        const expr_quadrature_options&                                         \
+        const expr_quadrature_options&,                                        \
+        expr_quadrature_report*                                                \
     );                                                                         \
     template expr_result<_type>                                                \
     internal::expr_derivative_as<_type>(                                       \

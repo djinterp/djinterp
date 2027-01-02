@@ -296,7 +296,8 @@ NS_INTERNAL
     //   function: the shortest decimal text of a number in Type, finite and
     // not negative, that decimal.h reads back to it: at most max_digits10
     // significant digits, as std::ostream writes them in the classic
-    // locale, which every reader of the text shares.
+    // locale, which every reader of the text shares; or a whole number written
+    // out where that is no longer, as 10 is for 1e+01.
     template<typename Type>
     std::string
     expr_shortest(
@@ -304,6 +305,7 @@ NS_INTERNAL
     )
     {
         std::string text;
+        int         exponent = 0;
 
         // more digits, until they read back
         for (int digits = 1;
@@ -322,6 +324,30 @@ NS_INTERNAL
             {
                 break;
             }
+        }
+
+        const std::size_t power = text.find("e+");
+
+        // written out already
+        if (power == std::string::npos)
+        {
+            return text;
+        }
+
+        for (std::size_t i = power + 2; i < text.size(); ++i)
+        {
+            exponent = (10 * exponent) + (text[i] - '0');
+        }
+
+        // its digits, one more than its exponent, where they are no more
+        // characters than that
+        if (exponent < static_cast<int>(text.size()))
+        {
+            std::ostringstream out;
+
+            out.imbue(std::locale::classic());
+            out << std::setprecision(exponent + 1) << _x;
+            text = out.str();
         }
 
         return text;

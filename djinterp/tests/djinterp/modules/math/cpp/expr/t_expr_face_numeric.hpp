@@ -5,20 +5,21 @@
 * section 18: step 26 (4b), the numeric calculus, chunk 99 (S700 to S709).
 * The test includes the parts in order, one program; each part includes the
 * one before it.
-*   The options' defaults, cfg_expr.h's knobs; each rule's bits in double,
-* calculus/integration.hpp's own over the same compiled term, within 4 ulps
-* where double is evaluated wider (the x87, D_MATH_DBL_EVAL_WIDE); definite
-* integrals in float, double and long double against mpmath's values, each
-* within its type's tolerance; their errors and NaNs; each difference at a
-* point, within its bound in each type; and the handle's members and the
-* entries' types.
+*   The options' defaults, cfg_expr.h's knobs; the bits in double of each of
+* calculus/integration.hpp's four rules, its own over the same compiled term,
+* within 4 ulps where double is evaluated wider (the x87,
+* D_MATH_DBL_EVAL_WIDE); definite integrals by Romberg's in float, double and
+* long double against mpmath's values, each within its type's tolerance; their
+* errors and NaNs; each difference at a point, within its bound in each type;
+* and the handle's members and the entries' types. The rules that adapt, the
+* default since chunk 108, are t_expr_face_integral.hpp's.
 *
 *
 * requires:  C++11 <--> C++26
 * path:      /tests/djinterp/modules/math/cpp/expr/t_expr_face_numeric.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.21
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_CPP_MATH_EXPR_T_EXPR_FACE_NUMERIC_HPP
@@ -103,11 +104,28 @@ namespace
                         -3.0L * std::numeric_limits<Type>::digits / 4.0L);
     }
 
+    // d_tests_romberg
+    //   _text's integral over x from _from to _to, y 2, by Romberg's rule.
+    template<typename Type>
+    m::expr_result<Type>
+    d_tests_romberg(
+        const char* _text,
+        Type        _from,
+        Type        _to
+    )
+    {
+        return m::parse(_text).integrate<Type>(
+            "x",
+            _from,
+            _to,
+            m::at("y", 2),
+            m::expr_quadrature_options(m::expr_quadrature::romberg));
+    }
+
     // d_tests_integrals_in
-    //   definite integrals in Type by the rule made by default, Romberg's,
-    // each within Type's tolerance of mpmath's value: exp, sin over a half
-    // turn, 1 / (1 + x ^ 2), log, a bound variable; bounds reversed, the
-    // negative; bounds equal, 0.
+    //   definite integrals in Type by Romberg's rule, each within Type's
+    // tolerance of mpmath's value: exp, sin over a half turn, 1 / (1 + x ^ 2),
+    // log, a bound variable; bounds reversed, the negative; bounds equal, 0.
     template<typename Type>
     bool
     d_tests_integrals_in()
@@ -115,34 +133,27 @@ namespace
         const long double bound = d_tests_tolerance<Type>();
         const long double pi    = 3.14159265358979323846264338328L;
 
-        return ( (d_tests_near(m::parse("exp(x)").integrate<Type>("x", 0, 1),
+        return ( (d_tests_near(d_tests_romberg<Type>("exp(x)", 0, 1),
                                1.71828182845904523536028747135L,
-                               bound))                                    &&
-                 (d_tests_near(m::parse("sin(x)").integrate<Type>(
-                                   "x",
-                                   Type(0),
-                                   static_cast<Type>(pi)),
+                               bound))                            &&
+                 (d_tests_near(d_tests_romberg<Type>(
+                                   "sin(x)", 0, static_cast<Type>(pi)),
                                2.0L,
-                               4 * bound))                                &&
-                 (d_tests_near(m::parse("1 / (1 + x ^ 2)")
-                                   .integrate<Type>("x", 0, 1),
+                               4 * bound))                        &&
+                 (d_tests_near(d_tests_romberg<Type>("1 / (1 + x ^ 2)", 0, 1),
                                0.78539816339744830961566084582L,
-                               bound))                                    &&
-                 (d_tests_near(m::parse("log(x)").integrate<Type>("x", 1, 2),
+                               bound))                            &&
+                 (d_tests_near(d_tests_romberg<Type>("log(x)", 1, 2),
                                0.386294361119890618834464242916L,
-                               bound))                                    &&
-                 (d_tests_near(m::parse("x * y").integrate<Type>(
-                                   "x",
-                                   0,
-                                   1,
-                                   m::at("y", 2)),
+                               bound))                            &&
+                 (d_tests_near(d_tests_romberg<Type>("x * y", 0, 1),
                                1.0L,
-                               bound))                                    &&
-                 (d_tests_near(m::parse("exp(x)").integrate<Type>("x", 1, 0),
+                               bound))                            &&
+                 (d_tests_near(d_tests_romberg<Type>("exp(x)", 1, 0),
                                -1.71828182845904523536028747135L,
-                               bound))                                    &&
-                 (m::parse("exp(x)").integrate<Type>("x", 2, 2).is_ok())  &&
-                 (m::parse("exp(x)").integrate<Type>("x", 2, 2).value() ==
+                               bound))                            &&
+                 (d_tests_romberg<Type>("exp(x)", 2, 2).is_ok())  &&
+                 (d_tests_romberg<Type>("exp(x)", 2, 2).value() ==
                       Type(0)) );
     }
 
@@ -192,7 +203,7 @@ namespace
     }
 
     // d_tests_numeric_options
-    //   the options made by default, cfg_expr.h's knobs': Romberg's rule,
+    //   the options made by default, cfg_expr.h's knobs': the automatic rule,
     // 128 subintervals, 20 levels, the tolerance the type's, Ridders'
     // difference, the step the type's; the values cfg_expr.h's; a rule or a
     // difference given, the rest as made by default.
@@ -216,7 +227,7 @@ namespace
                         "the options made by default: the knobs' rule, "
                         "subintervals, levels and difference, the "
                         "tolerance and the step the type's");
-        D_TESTS_EXPECT( (rule.rule == m::expr_quadrature::romberg)          &&
+        D_TESTS_EXPECT( (rule.rule == m::expr_quadrature::automatic)        &&
                         (rule.subintervals == 128)                          &&
                         (rule.levels == 20)                                 &&
                         (difference.method == m::expr_difference::ridders)  &&
@@ -297,10 +308,8 @@ namespace
 
         D_TESTS_EXPECT( (std::fabs(ninth - 0.1) <=
                              8 * std::numeric_limits<double>::epsilon())  &&
-                        (d_tests_near(m::parse("exp(x) * sin(x)")
-                                          .integrate<long double>("x",
-                                                                  0,
-                                                                  2),
+                        (d_tests_near(d_tests_romberg<long double>(
+                                          "exp(x) * sin(x)", 0, 2),
                                       5.39689100903380441919039091308L,
                                       d_tests_tolerance<long double>())),
                         "Gauss and Legendre's exact for x ^ 9; Romberg's "
@@ -336,13 +345,14 @@ namespace
     // d_tests_numeric_errors
     //   an unbound variable, a name of no function, a term made by default,
     // the compiler's and the fold's errors; Romberg's levels spent,
-    // no_convergence; a bound not finite, and an integrand's NaN, a NaN; a
-    // handle of an error, its error.
+    // no_convergence; a bound not finite, to Romberg's rule, and an
+    // integrand's NaN, to it and to one that adapts, a NaN; a handle of an
+    // error, its error.
     void
     d_tests_numeric_errors()
     {
         const m::expr_quadrature_options few = []() {
-            m::expr_quadrature_options o;
+            m::expr_quadrature_options o(m::expr_quadrature::romberg);
 
             o.levels    = 8;
             o.tolerance = 1e-15L;
@@ -386,10 +396,11 @@ namespace
                                           "expr_integrate<Type>: Romberg's "
                                           "extrapolation did not converge in "
                                           "8 levels"))  &&
-                        (m::parse("exp(-x)").integrate<double>("x", 0, inf)
+                        (d_tests_romberg<double>("exp(-x)", 0, inf)
                              .is_ok())                  &&
-                        (std::isnan(m::parse("exp(-x)")
-                                        .integrate<double>("x", 0, inf)
+                        (std::isnan(d_tests_romberg<double>("exp(-x)", 0, inf)
+                                        .value()))      &&
+                        (std::isnan(d_tests_romberg<double>("log(x)", -1, 1)
                                         .value()))      &&
                         (std::isnan(m::parse("log(x)")
                                         .integrate<double>("x", -1, 1)

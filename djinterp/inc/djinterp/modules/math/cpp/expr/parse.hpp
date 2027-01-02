@@ -53,9 +53,9 @@
 * that may hold a matrix, of a variable, a constant or a literal, have their
 * shapes only as values.
 *   A CALL THAT BINDS A VARIABLE, sum(f, k, a, b), product, series(f, k, a),
-* limit(f, x, a) or taylor(f, x, a, n), is read as any call is, its second
-* argument the variable; limit's fourth, left, right or both, is a word
-* there, and names a variable elsewhere (binder.hpp).
+* limit(f, x, a), taylor(f, x, a, n) or integral(f, x, a, b), is read as any
+* call is, its second argument the variable; limit's fourth, left, right or
+* both, is a word there, and names a variable elsewhere (binder.hpp).
 *   PIECEWISE is read in the vocabulary of math/function/function.hpp:
 * piecewise(when(c1, v1), when(c2, v2), otherwise(d)) is the call
 * piecewise(c1, v1, c2, v2, d), each branch's arguments put in its place

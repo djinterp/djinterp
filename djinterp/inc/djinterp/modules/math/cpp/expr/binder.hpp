@@ -1,16 +1,17 @@
 /*******************************************************************************
 * djinterp [math]                                                     binder.hpp
 *
-* The calls that bind a variable of their own, sum, product, series, limit
-* and taylor: what each binds, a fold that keeps out of what they bind, and
-* the variables a term reads outside them.
+* The calls that bind a variable of their own, sum, product, series, limit,
+* taylor and integral: what each binds, a fold that keeps out of what they
+* bind, and the variables a term reads outside them.
 *   WHAT THEY ARE. sum(f, k, a, b) is the sum of f over k from a to b,
 * product(f, k, a, b) the product, series(f, k, a) the infinite series from
-* a on, limit(f, x, a) the limit of f as x nears a, and taylor(f, x, a, n)
-* the Taylor polynomial of f in x about a, of degree n. The first argument,
-* the body, is a term in which the second, a variable's name, is the call's
-* own: k in sum(k ^ 2, k, 1, n) + k is two variables, the call's inside it
-* and the term's outside. The other arguments are read outside.
+* a on, limit(f, x, a) the limit of f as x nears a, taylor(f, x, a, n) the
+* Taylor polynomial of f in x about a, of degree n, and integral(f, x, a, b)
+* the integral of f over x from a to b, either of them an infinity. The first
+* argument, the body, is a term in which the second, a variable's name, is the
+* call's own: k in sum(k ^ 2, k, 1, n) + k is two variables, the call's inside
+* it and the term's outside. The other arguments are read outside.
 *   MORE ARGUMENTS. limit takes a fourth, the word left, right or both, the
 * side it is taken from; without it the fold's options say
 * (summation_options.hpp). taylor takes a fifth, where its polynomial is
@@ -28,7 +29,8 @@
 * call's is; one whose second argument is no variable, or whose side is no
 * side, bad_binding.
 *   STEPS. Step 27 (4c), its second part, made this header; its fourth handed
-* piecewise over whole, by the owner's ruling of 2026.12.22 on S748.
+* piecewise over whole, by the owner's ruling of 2026.12.22 on S748; S708's
+* chunk, 108, added integral.
 *
 * HOW TO USE
 * ----------
@@ -49,7 +51,7 @@
 * path:      /inc/djinterp/modules/math/cpp/expr/binder.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -114,12 +116,13 @@ NS_MATH
 //   enum: which of the calls that bind a variable a call is, or none.
 enum class expr_binding
 {
-    none    = 0,  // any other call, or no call
-    sum     = 1,  // sum(f, k, a, b)
-    product = 2,  // product(f, k, a, b)
-    series  = 3,  // series(f, k, a)
-    limit   = 4,  // limit(f, x, a), limit(f, x, a, right)
-    taylor  = 5   // taylor(f, x, a, n), taylor(f, x, a, n, y)
+    none     = 0,  // any other call, or no call
+    sum      = 1,  // sum(f, k, a, b)
+    product  = 2,  // product(f, k, a, b)
+    series   = 3,  // series(f, k, a)
+    limit    = 4,  // limit(f, x, a), limit(f, x, a, right)
+    taylor   = 5,  // taylor(f, x, a, n), taylor(f, x, a, n, y)
+    integral = 6   // integral(f, x, a, b)
 };
 
 // 1.1.2
@@ -134,14 +137,15 @@ expr_binding_of(
     {
         const char*  name;
         expr_binding binding;
-    } calls[] = { { "sum",     expr_binding::sum     },
-                  { "product", expr_binding::product },
-                  { "series",  expr_binding::series  },
-                  { "limit",   expr_binding::limit   },
-                  { "taylor",  expr_binding::taylor  } };
+    } calls[] = { { "sum",      expr_binding::sum      },
+                  { "product",  expr_binding::product  },
+                  { "series",   expr_binding::series   },
+                  { "limit",    expr_binding::limit    },
+                  { "taylor",   expr_binding::taylor   },
+                  { "integral", expr_binding::integral } };
 
     // a call, of one of the names
-    for (std::size_t i = 0; ( (i < 5) &&
+    for (std::size_t i = 0; ( (i < 6) &&
                               (_op.kind == expr_op_kind::call) ); ++i)
     {
         if (_op.function == calls[i].name)
@@ -159,9 +163,10 @@ expr_binding_of(
 // expr_bound
 //   struct: a binding call read: which it is; its body; the variable it
 // binds there; its bounds, the arguments read outside it: a sum's and a
-// product's first and last index, a series' first, a limit's point, and a
-// Taylor polynomial's point, order and place, where its polynomial is read;
-// and a limit's side, where the call names one.
+// product's first and last index, a series' first, a limit's point, a Taylor
+// polynomial's point, order and place, where its polynomial is read, and an
+// integral's lower and upper bound; and a limit's side, where the call names
+// one.
 struct expr_bound
 {
     expr_binding           binding;
@@ -252,6 +257,7 @@ NS_INTERNAL
                 break;
             case expr_binding::sum:
             case expr_binding::product:
+            case expr_binding::integral:
             case expr_binding::none:
             default:
                 _least    = 4;
@@ -356,7 +362,7 @@ expr_bound_term(
 )
 {
     static const char* const names[] = { "", "sum", "product", "series",
-                                         "limit", "taylor" };
+                                         "limit", "taylor", "integral" };
 
     std::vector<expr_term> operands;
 

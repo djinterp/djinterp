@@ -40,13 +40,14 @@
 * known real, and abs of one known an integer.
 *   A CALL THAT BINDS A VARIABLE (binder.hpp) is known by its body, in which
 * the variable is an integer where it is an index and real where a limit is
-* taken in it, whatever the term declares of that name: real, a sum, a
-* product, a series or a limit of a body known real; an integer, a sum or a
-* product of one known an integer; and positive, a product of one known
-* positive, as a sum of no term is 0.
+* taken in it or it is integrated over, whatever the term declares of that
+* name: real, a sum, a product, a series, a limit or an integral of a body
+* known real; an integer, a sum or a product of one known an integer; and
+* positive, a product of one known positive, as a sum of no term is 0.
 *   STEPS. Step 25 (4a), its second part, made this header: the domains the
 * rewrites of simplify.hpp read, as its third part's derivative will. Step
-* 27 (4c), its second part, added the calls that bind a variable.
+* 27 (4c), its second part, added the calls that bind a variable, and S708's
+* chunk, 108, the integral.
 *
 * HOW TO USE
 * ----------
@@ -654,7 +655,8 @@ NS_INTERNAL
     //   function: the domains of the variables of a binding call's body: the
     // term's, _declared, but the call's own variable's: an integer, a sum's,
     // a product's and a series' index; real, a limit's, which nears its
-    // point along the real line; and a Taylor polynomial's as declared.
+    // point along the real line, and an integral's, whose range is of it; and
+    // a Taylor polynomial's as declared.
     inline expr_declarations
     expr_declared_inside(
         const expr_bound&        _bound,
@@ -672,6 +674,7 @@ NS_INTERNAL
                 inside.at(_bound.variable, expr_domain::integer);
                 break;
             case expr_binding::limit:
+            case expr_binding::integral:
                 inside.at(_bound.variable, expr_domain::real);
                 break;
             case expr_binding::taylor:
@@ -703,8 +706,9 @@ NS_INTERNAL
         if ( !( ( (_products) && (binding == expr_binding::product) )  ||
                 ( (_sums)     && (binding == expr_binding::sum) )      ||
                 ( (_limits)   &&
-                  ( (binding == expr_binding::series) ||
-                    (binding == expr_binding::limit) ) ) ) )
+                  ( (binding == expr_binding::series)  ||
+                    (binding == expr_binding::limit)   ||
+                    (binding == expr_binding::integral) ) ) ) )
         {
             return false;
         }
@@ -800,7 +804,7 @@ expr_known_real(
                                    _declared);
     }
 
-    // a sum, a product, a series or a limit of real values
+    // a sum, a product, a series, a limit or an integral of real values
     return internal::expr_known_bound(_term, _declared, true, true, true,
                                       &expr_known_real);
 }

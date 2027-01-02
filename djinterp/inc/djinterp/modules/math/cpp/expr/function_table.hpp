@@ -34,24 +34,24 @@
 *   THE TABLES are one kind, expr_table, of entries kept by name. The
 * standard ones are the language's own; a caller may build others.
 *   THE STANDARD FUNCTIONS are the C core's: sqrt, cbrt, sin, cos, tan, asin,
-* acos, atan, atan2, sinh, cosh, tanh, exp, exp2, log, log2, log10, pow,
-* hypot, fmod, remainder, floor, ceil, round and trunc, each of the number of
+* acos, atan, atan2, sinh, cosh, tanh, exp, exp2, log, log2, log10, pow, hypot,
+* fmod, remainder, floor, ceil, round and trunc, each of the number of
 * arguments C gives it, and log1p, expm1, asinh, acosh and atanh, which the C
 * core has from chunk 37 (S203); the language's abs, factorial and sign, and
 * min and max of any number of arguments from 1 (S338); the complex numbers'
 * complex(x, y), real, imag, conj and arg (S271, complex_kind.hpp); from the
 * vocabulary of math/function/function.hpp, piecewise, all_of and any_of, each
-* of any number of arguments from 1; and linear algebra's, transpose, det,
-* inv, trace, norm and eig of one argument and dot, cross and solve of two
-* (S256, S350); and the quaternions' quat(w, x, y, z), parts of one argument
-* and rotate of two (S275, quaternion_kind.hpp), and rotmat and rotquat of one
-* and slerp of three (S391, rotation.hpp); and the calls that bind a variable,
-* sum, product, series, limit and taylor (binder.hpp), of an arity and no
-* evaluator: 63 in all. log is the natural logarithm, as in C (gate G5). The
-* constants are pi and e, as G5 says, inf, infinity, and the booleans true
-* and false; im, the imaginary unit, so that 3 + 4im is a complex number
-* (S271); and jm and km, the quaternions' units, so that 1 + 2jm - km is a
-* quaternion (S275).
+* of any number of arguments from 1; and linear algebra's, transpose, det, inv,
+* trace, norm and eig of one argument and dot, cross and solve of two (S256,
+* S350); and the quaternions' quat(w, x, y, z), parts of one argument and
+* rotate of two (S275, quaternion_kind.hpp), and rotmat and rotquat of one and
+* slerp of three (S391, rotation.hpp); and the calls that bind a variable, sum,
+* product, series, limit, taylor and integral (binder.hpp), of an arity and no
+* evaluator: 64 in all. log is the natural logarithm, as in C (gate G5). The
+* constants are pi and e, as G5 says, inf, infinity, and the booleans true and
+* false; im, the imaginary unit, so that 3 + 4im is a complex number (S271);
+* and jm and km, the quaternions' units, so that 1 + 2jm - km is a quaternion
+* (S275).
 *   WHERE THEY ARE COMPUTED. A standard function's evaluators in a type and
 * as a value are arithmetic.hpp's, beside the operators' ^ and mod; the
 * relations', logic's and piecewise's are logic.hpp's; linear algebra's and
@@ -492,7 +492,7 @@ typedef expr_table<expr_named_constant> expr_constant_table;
 //------------------------------------------------------------------------------
 // 3.1.1
 // expr_standard_functions
-//   function: the language's functions, the banner's 63, built once.
+//   function: the language's functions, the banner's 64, built once.
 D_MATH_EXPR_FN const expr_function_table&
 expr_standard_functions();
 
@@ -1426,13 +1426,14 @@ NS_INTERNAL
         {
             const char*  name;
             expr_binding binding;
-        } calls[] = { { "sum",     expr_binding::sum     },
-                      { "product", expr_binding::product },
-                      { "series",  expr_binding::series  },
-                      { "limit",   expr_binding::limit   },
-                      { "taylor",  expr_binding::taylor  } };
+        } calls[] = { { "sum",      expr_binding::sum      },
+                      { "product",  expr_binding::product  },
+                      { "series",   expr_binding::series   },
+                      { "limit",    expr_binding::limit    },
+                      { "taylor",   expr_binding::taylor   },
+                      { "integral", expr_binding::integral } };
 
-        for (std::size_t i = 0; i < 5; ++i)
+        for (std::size_t i = 0; i < 6; ++i)
         {
             std::size_t least    = 0;
             std::size_t greatest = 0;

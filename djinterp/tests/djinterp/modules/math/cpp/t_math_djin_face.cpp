@@ -50,7 +50,7 @@
 #if RE_STD_HAS_INT64
     #define D_TESTS_SETTINGS static_cast<int>(d_math_settings)
 #else
-    #define D_TESTS_SETTINGS 28
+    #define D_TESTS_SETTINGS 37
 #endif  // RE_STD_HAS_INT64
 
 namespace
@@ -96,7 +96,7 @@ namespace
     void
     d_tests_count()
     {
-        D_TESTS_EXPECT( (D_TESTS_SETTINGS == 28),
+        D_TESTS_EXPECT( (D_TESTS_SETTINGS == 37),
                         "the settings, as many as the test knows");
 
         return;
@@ -155,34 +155,43 @@ namespace
     //   each setting, in the table's order.
     const d_tests_setting g_settings[] =
     {
-        { "expr_implied_multiplication", "true",       "1" },
-        { "expr_absolute_bars",          "true",       "1" },
-        { "expr_declare_after",          "false",      "0" },
-        { "expr_declare_where",          "true",       "1" },
-        { "expr_declare_before",         "true",       "1" },
-        { "expr_declare_inline",         "true",       "1" },
-        { "expr_declare_word",           "given",      "given" },
-        { "expr_redeclare",              "keep_last",  "2" },
-        { "expr_real_results",           "true",       "1" },
-        { "expr_summation",              "pairs",      "3" },
-        { "expr_sum_terms",              "12",         "12" },
-        { "expr_failure",                "error",      "2" },
-        { "expr_series",                 "levin",      "2" },
-        { "expr_series_terms",           "13",         "13" },
-        { "expr_series_precision",       "own",        "1" },
-        { "expr_series_tolerance",       "0.25",       "0.250000" },
-        { "expr_series_epsilons",        "14",         "14" },
-        { "expr_series_scale",           "terms",      "2" },
-        { "expr_series_exact",           "false",      "0" },
-        { "expr_limit",                  "numeric",    "1" },
-        { "expr_limit_side",             "left",       "2" },
-        { "expr_limit_precision",        "wide",       "2" },
-        { "expr_limit_step",             "0.5",        "0.500000" },
-        { "expr_limit_tolerance",        "0.125",      "0.125000" },
-        { "expr_limit_epsilons",         "15",         "15" },
-        { "expr_limit_steps",            "17",         "17" },
-        { "expr_limit_generic",          "true",       "1" },
-        { "eval_type",                   "double",     "3" }
+        { "expr_implied_multiplication",  "true",      "1" },
+        { "expr_absolute_bars",           "true",      "1" },
+        { "expr_declare_after",           "false",     "0" },
+        { "expr_declare_where",           "true",      "1" },
+        { "expr_declare_before",          "true",      "1" },
+        { "expr_declare_inline",          "true",      "1" },
+        { "expr_declare_word",            "given",     "given" },
+        { "expr_redeclare",               "keep_last", "2" },
+        { "expr_real_results",            "true",      "1" },
+        { "expr_summation",               "pairs",     "3" },
+        { "expr_sum_terms",               "12",        "12" },
+        { "expr_failure",                 "error",     "2" },
+        { "expr_series",                  "levin",     "2" },
+        { "expr_series_terms",            "13",        "13" },
+        { "expr_series_precision",        "own",       "1" },
+        { "expr_series_tolerance",        "0.25",      "0.250000" },
+        { "expr_series_epsilons",         "14",        "14" },
+        { "expr_series_scale",            "terms",     "2" },
+        { "expr_series_exact",            "false",     "0" },
+        { "expr_limit",                   "numeric",   "1" },
+        { "expr_limit_side",              "left",      "2" },
+        { "expr_limit_precision",         "wide",      "2" },
+        { "expr_limit_step",              "0.5",       "0.500000" },
+        { "expr_limit_tolerance",         "0.125",     "0.125000" },
+        { "expr_limit_epsilons",          "15",        "15" },
+        { "expr_limit_steps",             "17",        "17" },
+        { "expr_limit_generic",           "true",      "1" },
+        { "expr_quadrature",              "romberg",   "4" },
+        { "expr_quadrature_subintervals", "18",        "18" },
+        { "expr_quadrature_levels",       "19",        "19" },
+        { "expr_quadrature_pieces",       "20",        "20" },
+        { "expr_quadrature_points",       "21",        "21" },
+        { "expr_quadrature_precision",    "own",       "1" },
+        { "expr_quadrature_tolerance",    "-0.5",      "-0.500000" },
+        { "expr_quadrature_epsilons",     "22",        "22" },
+        { "expr_quadrature_scale",        "answer",    "1" },
+        { "eval_type",                    "double",    "3" }
     };
 
     // d_tests_number
@@ -207,9 +216,13 @@ namespace
         enum dj_math_expr_type             _type
     )
     {
-        const struct dj_math_expr_series_options& series = _context.series;
-        const struct dj_math_expr_limit_options&  limits = _context.limits;
-        const unsigned                            places =
+        const struct dj_math_expr_series_options&     series   =
+            _context.series;
+        const struct dj_math_expr_limit_options&      limits   =
+            _context.limits;
+        const struct dj_math_expr_quadrature_options& integral =
+            _context.integrals;
+        const unsigned                                places   =
             _syntax.declarations;
         const std::vector<std::pair<std::string, std::string> > members =
         {
@@ -254,6 +267,23 @@ namespace
             { "expr_limit_steps",      d_tests_number(limits.steps) },
             { "expr_limit_generic",
               d_tests_number(static_cast<int>(limits.generic)) },
+            { "expr_quadrature",       d_tests_number(integral.rule) },
+            { "expr_quadrature_subintervals",
+              d_tests_number(integral.subintervals) },
+            { "expr_quadrature_levels",
+              d_tests_number(integral.levels) },
+            { "expr_quadrature_pieces",
+              d_tests_number(integral.pieces) },
+            { "expr_quadrature_points",
+              d_tests_number(integral.points) },
+            { "expr_quadrature_precision",
+              d_tests_number(integral.precision) },
+            { "expr_quadrature_tolerance",
+              d_tests_number(integral.tolerance) },
+            { "expr_quadrature_epsilons",
+              d_tests_number(integral.epsilons) },
+            { "expr_quadrature_scale",
+              d_tests_number(integral.relative_to) },
             { "eval_type",
               d_tests_number(static_cast<int>(_type)) }
         };
@@ -382,7 +412,7 @@ namespace
         }
 
         D_TESTS_EXPECT( (unnamed.empty()), unnamed.c_str());
-        D_TESTS_EXPECT( (knobs == 23u),
+        D_TESTS_EXPECT( (knobs == 32u),
                         "each row its knob's, but for the five with none");
         D_TESTS_EXPECT( (unset.empty()), unset.c_str());
         D_TESTS_EXPECT( (unread.empty()), unread.c_str());
@@ -632,6 +662,15 @@ namespace
                                                      "1/4" }),
                                       value::of_real(0.25))),
                         "in the type asked for");
+        D_TESTS_EXPECT( (d_tests_came(d_tests_call({ "eval",
+                                                     "integral(exp(-x ^ 2), x, "
+                                                     "-inf, inf)" }),
+                                      value::of_real(1.7724538509055161)))  &&
+                        (d_tests_came(d_tests_call({ "eval", "-t", "double",
+                                                     "integral(sin(a * x) / x, "
+                                                     "x, 0, inf)", "a=3" }),
+                                      value::of_real(1.5707963267948966))),
+                        "an integral, over an infinite range");
         D_TESTS_EXPECT( (d_tests_came(d_tests_call({ "eval", "x=3" },
                                                    value::of_text("x ^ 2")),
                                       value::of_integer(9)))   &&
@@ -901,6 +940,24 @@ namespace
                                       "math eval: math.expr_limit_step must be "
                                       "from 0")),
                         "and its step");
+        d_option_env_clear(frame);
+        static_cast<void>(d_option_env_put(frame,
+                                           "expr_quadrature_tolerance=1"));
+        D_TESTS_EXPECT( (d_tests_said(d_tests_call({ "eval", "1" }),
+                                      "math eval: "
+                                      "math.expr_quadrature_tolerance must be "
+                                      "below 1")),
+                        "an integral's");
+        d_option_env_clear(frame);
+        static_cast<void>(d_option_env_put(frame,
+                                           "expr_quadrature=trapezoid"));
+        static_cast<void>(d_option_env_put(frame,
+                                           "expr_quadrature_subintervals=2"));
+        D_TESTS_EXPECT( (d_tests_came(d_tests_call({ "eval",
+                                                     "integral(x ^ 2, x, 0, "
+                                                     "1)" }),
+                                      value::of_real(0.375))),
+                        "an integral by the rule the settings name");
         d_option_env_clear(frame);
 
         return;

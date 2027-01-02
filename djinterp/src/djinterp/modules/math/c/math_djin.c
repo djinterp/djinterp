@@ -428,6 +428,14 @@ d_internal_math_djin_begin(
                                            "from 0 to below 1");
     }
 
+    // below 0, an integral's takes any answer
+    if (!(_run->context.integrals.tolerance < 1.0L))
+    {
+        return d_internal_math_djin_refuse(_run,
+                                           "math.expr_quadrature_tolerance "
+                                           "must be below 1");
+    }
+
     // a step below 0, or a NaN
     if (!(_run->context.limits.step >= 0.0L))
     {

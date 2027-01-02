@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/math/cpp/expr/t_expr_face_types.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_CPP_MATH_EXPR_T_EXPR_FACE_TYPES_HPP
@@ -1176,12 +1176,12 @@ namespace
                         (d_tests_standard_function("rotmat", 1))   &&
                         (d_tests_standard_function("rotquat", 1))  &&
                         (d_tests_standard_function("slerp", 3))    &&
-                        (m::expr_standard_functions().size() == 63),
+                        (m::expr_standard_functions().size() == 64),
                         "the quaternions' quat of four arguments, parts of "
                         "one and rotate of two (S275), rotmat and rotquat "
                         "of one and slerp of three (S391), each with its "
-                        "seven evaluators; with the five calls that bind a "
-                        "variable, 63 functions");
+                        "seven evaluators; with the six calls that bind a "
+                        "variable, 64 functions");
         D_TESTS_EXPECT( (m::expr_standard_functions().find("ln") ==
                              D_NULLPTR)  &&
                         (m::expr_standard_functions().find("gamma") ==

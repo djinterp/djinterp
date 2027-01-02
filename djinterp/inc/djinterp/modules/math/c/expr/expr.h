@@ -11,9 +11,10 @@
 * (number/value.h), so that 1/3 is a third, and a complex number, a quaternion
 * or a matrix is one value too.
 *   What each call does is C++'s own, the handle's member of that name
-* (expr.hpp): parse, str, simplify, diff and eval. A sum, a product, a series, a
-* limit and a Taylor polynomial are calls of the text itself, as sum(k ^ 2, k,
-* 1, 10) is.
+* (expr.hpp): parse, str, simplify, diff, eval, integrate and derivative_at. A
+* sum, a product, a series, a limit, a Taylor polynomial and an integral are
+* calls of the text itself too, as sum(k ^ 2, k, 1, 10) and
+* integral(exp(-x ^ 2), x, -inf, inf) are.
 *   No call throws, or ends the program: each says what it came to by its
 * status, OK or why not, and where it is given a dj_math_expr_error fills it
 * with the status, the place in the text and a message in words.
@@ -49,9 +50,10 @@
 *
 * OPTIONS
 * -------
-*   A text is read and written by a dj_math_expr_syntax, and a value computed
-* under a dj_math_expr_context (expr_options.h); each call takes NULL for the
-* one made by default.
+*   A text is read and written by a dj_math_expr_syntax, a value computed under
+* a dj_math_expr_context, an integral by a dj_math_expr_quadrature_options and a
+* derivative at a point by a dj_math_expr_difference_options (expr_options.h);
+* each call takes NULL for the one made by default.
 *
 * CONFIGURATION
 * -------------
@@ -86,6 +88,8 @@ TABLE OF CONTENTS
     3.  Its values
          1.  dj_math_expr_type
          2.  dj_math_expr_binding
+         3.  dj_math_expr_range
+         4.  dj_math_expr_quadrature_report
 2.  AN EXPRESSION
     -------------
     1.  Making and freeing one
@@ -102,7 +106,9 @@ TABLE OF CONTENTS
          2.  d_math_expr_derivative
     2.  A value
          1.  d_math_expr_evaluate
-         2.  d_math_expr_write_value
+         2.  d_math_expr_integrate
+         3.  d_math_expr_derivative_at
+         4.  d_math_expr_write_value
 */
 
 #ifndef DJINTERP_C_MATH_EXPR_H
@@ -116,7 +122,7 @@ TABLE OF CONTENTS
 #include "../../../../c/util/sink_common.h"  // struct dj_pack_sink
 #include "../number/value.h"                 // struct dj_math_value
 #include "./expr_options.h"                  // struct dj_math_expr_syntax,
-                                             // struct dj_math_expr_context
+                                             // struct dj_math_expr_context, ...
 
 
 D_EXTERN_C_BEGIN
@@ -214,6 +220,33 @@ struct dj_math_expr_binding
 {
     const char*          name;
     struct dj_math_value value;
+};
+
+// 1.3.3
+// dj_math_expr_range
+//   struct: a variable and the range it is integrated over: its name, borrowed,
+// and the two bounds, real numbers or infinities, the caller's still. From the
+// greater to the less, the integral is the negative of the other way's.
+struct dj_math_expr_range
+{
+    const char*          name;
+    struct dj_math_value from;
+    struct dj_math_value to;
+};
+
+// 1.3.4
+// dj_math_expr_quadrature_report
+//   struct: what an integral by a rule that adapts tells of itself, C++'s
+// expr_quadrature_report: the estimate of its error, an infinity where it has
+// none; the points the integrand was read at; the pieces the range was measured
+// in; and the precision it worked in, a D_CFG_MATH_EXPR_PRECISION_ value. An
+// integral by another rule tells an error of 0 and no point.
+struct dj_math_expr_quadrature_report
+{
+    long double error;
+    size_t      points;
+    size_t      pieces;
+    int         precision;
 };
 
 
@@ -406,6 +439,85 @@ d_math_expr_evaluate(
 );
 
 // 3.2.2
+/**
+ * @brief Integrates an expression over a range of one of its variables, in
+ *        a floating-point type: C++'s integrate.
+ *
+ * @param[in]  _expr      the integrand.
+ * @param[in]  _range     the variable, and the range; a binding of the variable
+ *                        is passed over.
+ * @param[in]  _bindings  the other variables' values, as d_math_expr_evaluate
+ *                        takes them; may be NULL where `_count` is 0.
+ * @param[in]  _count     how many there are.
+ * @param[in]  _type      what the answer is; D_MATH_EXPR_TYPE_VALUE as
+ *                        D_MATH_EXPR_TYPE_LONG_DOUBLE, which a text's own
+ *                        integral is as a value.
+ * @param[in]  _options   how it is computed; NULL for the options made by
+ *                        default.
+ * @param[out] _value     receives the integral, for the caller to release with
+ *                        d_math_value_release; none where there is none. A NaN
+ *                        where the integrand is one all over a piece of the
+ *                        range.
+ * @param[out] _report    receives what the integral tells of itself, whether
+ *                        there is one or not; may be NULL.
+ * @param[out] _error     receives what went wrong; may be NULL.
+ * @return D_MATH_EXPR_STATUS_OK; NO_CONVERGENCE where there is no integral
+ *         within the tolerance; UNBOUND_VARIABLE, or another of the language's
+ *         errors; or INVALID_ARGUMENT or NO_MEMORY.
+ */
+D_NODISCARD
+enum dj_math_expr_status
+d_math_expr_integrate(
+    const struct dj_math_expr*                    _expr,
+    const struct dj_math_expr_range*              _range,
+    const struct dj_math_expr_binding*            _bindings,
+    size_t                                        _count,
+    enum dj_math_expr_type                        _type,
+    const struct dj_math_expr_quadrature_options* _options,
+    struct dj_math_value*                         _value,
+    struct dj_math_expr_quadrature_report*        _report,
+    struct dj_math_expr_error*                    _error
+);
+
+// 3.2.3
+/**
+ * @brief The derivative of an expression by one of its variables at a point,
+ *        from its values about it, in a floating-point type: C++'s
+ *        derivative_at. d_math_expr_derivative's, evaluated there, is exact;
+ *        this is for a term that has none.
+ *
+ * @param[in]  _expr      the expression.
+ * @param[in]  _point     the variable, and the point, a real number; a binding
+ *                        of the variable is passed over.
+ * @param[in]  _bindings  the other variables' values, as d_math_expr_evaluate
+ *                        takes them; may be NULL where `_count` is 0.
+ * @param[in]  _count     how many there are.
+ * @param[in]  _type      what the answer is; D_MATH_EXPR_TYPE_VALUE as
+ *                        D_MATH_EXPR_TYPE_LONG_DOUBLE.
+ * @param[in]  _options   the difference and its step; NULL for the options made
+ *                        by default.
+ * @param[out] _value     receives the derivative, for the caller to release
+ *                        with d_math_value_release; none where there is none.
+ *                        A NaN where the expression is one at a point the
+ *                        difference takes.
+ * @param[out] _error     receives what went wrong; may be NULL.
+ * @return D_MATH_EXPR_STATUS_OK; UNBOUND_VARIABLE, or another of the language's
+ *         errors; or INVALID_ARGUMENT or NO_MEMORY.
+ */
+D_NODISCARD
+enum dj_math_expr_status
+d_math_expr_derivative_at(
+    const struct dj_math_expr*                    _expr,
+    const struct dj_math_expr_binding*            _point,
+    const struct dj_math_expr_binding*            _bindings,
+    size_t                                        _count,
+    enum dj_math_expr_type                        _type,
+    const struct dj_math_expr_difference_options* _options,
+    struct dj_math_value*                         _value,
+    struct dj_math_expr_error*                    _error
+);
+
+// 3.2.4
 /**
  * @brief Writes a value as the language writes it: 3, 1/3, 0.1, 3 + 4 * im,
  *        [1, 2; 3, 4], true, inf; which d_math_expr_parse reads back as an

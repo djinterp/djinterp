@@ -15,10 +15,11 @@
 * twice is refused by default, or its last or first declaration kept, or
 * kept where both say the same (S693). cfg_expr.h's knobs give the defaults
 * an expr_syntax made by default takes (S694).
-*   A TEXT'S OWN SUMS, SERIES AND LIMITS (binder.hpp) take their options from
-* the expr_context they are folded or run under, as they have no place for
-* them: summation_options.hpp's three, each made by default, and the most
-* terms a finite sum or product reads.
+*   A TEXT'S OWN SUMS, SERIES, LIMITS AND INTEGRALS (binder.hpp) take their
+* options from the expr_context they are folded or run under, as they have no
+* place for them: summation_options.hpp's three and numeric_options.hpp's of an
+* integral, each made by default, and the most terms a finite sum or product
+* reads.
 *   LEVELS. C++11 and up, by the owner's ruling N1: below C++11 every header
 * of math/expr/ is empty.
 *
@@ -40,11 +41,11 @@
 * declarations after it; and redeclaration, what a name declared twice does,
 * an expr_redeclaration. expr_context: real_results, off by default, where a
 * real function outside its real domain gives its principal complex value;
-* on, a domain error (S272, S340); sums, series and limits, the
-* expr_sum_options, expr_series_options and expr_limit_options of a text's
-* own; most_terms, the most terms of a text's finite sum or product, 0 for
-* any number; and failures, what one of its calls that has no value gives, an
-* expr_failure.
+* on, a domain error (S272, S340); sums, series, limits and integrals, the
+* expr_sum_options, expr_series_options, expr_limit_options and
+* expr_quadrature_options of a text's own; most_terms, the most terms of a
+* text's finite sum or product, 0 for any number; and failures, what one of its
+* calls that has no value gives, an expr_failure.
 *
 * CONFIGURATION
 * -------------
@@ -60,7 +61,7 @@
 * path:      /inc/djinterp/modules/math/cpp/expr/expr_common_options.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.21
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -94,6 +95,7 @@ TABLE OF CONTENTS
 #include "../../config/cpp/expr/cfg_expr.h"  // D_CFG_MATH_EXPR_DECLARE_*,
                                              // D_CFG_MATH_EXPR_REDECLARE
 #include "../math_common.hpp"                // NS_MATH
+#include "./numeric_options.hpp"             // expr_quadrature_options
 #include "./summation_options.hpp"           // expr_sum_options, ...
 
 
@@ -190,11 +192,11 @@ struct expr_syntax
 //------------------------------------------------------------------------------
 // 2.1.1
 // expr_failure
-//   enum: what a text's call of sum, product, series or limit gives where it
-// has no value, a bound that is no whole number, too many terms, or no
-// convergence: a value, a NaN in a type and a domain error as a value, which
-// the rest of the term takes on, as it does log(-1)'s in a real type; or an
-// error of the fold, which names the call, the first that failed; one in a
+//   enum: what a text's call of sum, product, series, limit or integral gives
+// where it has no value, a bound that is no whole number, too many terms, or
+// no convergence: a value, a NaN in a type and a domain error as a value,
+// which the rest of the term takes on, as it does log(-1)'s in a real type; or
+// an error of the fold, which names the call, the first that failed; one in a
 // branch of piecewise not taken is not computed, and fails nothing.
 // cfg_expr.h's values are these.
 enum class expr_failure
@@ -221,18 +223,19 @@ enum class expr_failure
 // first kind that reads them.
 //   The rest are the options of the calls that bind a variable (binder.hpp):
 // how sum adds, how series is summed and limit found, as the entries of
-// summation.hpp take them; and the most terms a call of sum or product takes,
-// 0 for no limit, so that a text from outside cannot ask for a sum without
-// end; and what one that has no value gives. Made by default, each is
-// cfg_expr.h's knob's.
+// summation.hpp take them, and how integral is computed, as numeric.hpp's
+// does; and the most terms a call of sum or product takes, 0 for no limit, so
+// that a text from outside cannot ask for a sum without end; and what one that
+// has no value gives. Made by default, each is cfg_expr.h's knob's.
 struct expr_context
 {
-    bool                real_results;
-    expr_sum_options    sums;
-    expr_series_options series;
-    expr_limit_options  limits;
-    std::size_t         most_terms;
-    expr_failure        failures;
+    bool                    real_results;
+    expr_sum_options        sums;
+    expr_series_options     series;
+    expr_limit_options      limits;
+    expr_quadrature_options integrals;
+    std::size_t             most_terms;
+    expr_failure            failures;
 
     // complex results where no real one is; the calls' options the knobs'.
     expr_context() D_NOEXCEPT
@@ -240,6 +243,7 @@ struct expr_context
           sums(),
           series(),
           limits(),
+          integrals(),
           most_terms(D_CFG_MATH_EXPR_SUM_TERMS),
           failures(static_cast<expr_failure>(D_CFG_MATH_EXPR_FAILURE))
     {}
@@ -253,6 +257,7 @@ struct expr_context
           sums(),
           series(),
           limits(),
+          integrals(),
           most_terms(D_CFG_MATH_EXPR_SUM_TERMS),
           failures(static_cast<expr_failure>(D_CFG_MATH_EXPR_FAILURE))
     {}

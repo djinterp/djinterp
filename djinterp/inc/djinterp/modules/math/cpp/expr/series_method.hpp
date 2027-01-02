@@ -301,12 +301,14 @@ NS_INTERNAL
     // 1) = L(n + 1, k) - c L(n, k), c = (b + n) (b + n + k)^(k - 1) / (b + n +
     // k + 1)^k, b the first place; and the numerator's sum of magnitudes,
     // which bounds what rounding makes of it. best is the estimate of least
-    // error; it is done where 8 have passed without a better one.
+    // error, and latest the last, whatever its own; it is done where 8 have
+    // passed without a better one.
     template<typename Work>
     class expr_levin_table
     {
     public:
         expr_estimate<Work> best;
+        Work                latest;
         bool                done;
 
         // of the first place _first, its sums within _noise, relatively.
@@ -315,6 +317,7 @@ NS_INTERNAL
             long double _noise = expr_work<Work>::noise()
         )
             : best(),
+              latest(Work(0.0)),
               done(false),
               m_first(_first),
               m_noise(_noise),
@@ -380,7 +383,8 @@ NS_INTERNAL
             }
 
             best.take(estimate, error, expr_series_method::levin);
-            done = (m > m_best_at + 8);
+            latest = estimate;
+            done   = (m > m_best_at + 8);
 
             return;
         }

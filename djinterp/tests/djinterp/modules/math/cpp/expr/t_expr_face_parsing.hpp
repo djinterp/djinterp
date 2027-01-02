@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/modules/math/cpp/expr/t_expr_face_parsing.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_CPP_MATH_EXPR_T_EXPR_FACE_PARSING_HPP
@@ -2729,6 +2729,12 @@ namespace
                         d_tests_renders_number(m::value(0.1L), "0.1")     &&
                         d_tests_renders_number(m::value(-2.5), "(-2.5)")  &&
                         d_tests_renders_number(m::value(1e30), "1e+30")   &&
+                        d_tests_renders_number(m::value(10.0), "10")      &&
+                        d_tests_renders_number(m::value(1500.0f),
+                                               "1500")                    &&
+                        d_tests_renders_number(m::value(120000.0L),
+                                               "120000")                  &&
+                        d_tests_renders_number(m::value(1e5), "1e+05")    &&
                         d_tests_renders_number(m::value(-0.0), "(-0)"),
                         "floating: the shortest that reads back in its "
                         "type");

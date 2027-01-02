@@ -149,27 +149,28 @@
 * its order, A / q being A inv(q); A' conjugates each; linear algebra takes
 * them (S388 to S390); and transpose(q) is q. A sum of a matrix and a
 * quaternion is a domain error, as a matrix plus a number is (S246).
-*   CALLS THAT BIND A VARIABLE (binder.hpp), sum, product, series, limit and
-* taylor. In a type each is compiled, its body once, and run at each index or
-* point (program.hpp), so that it gives the bits of summation.hpp's entry of
-* the same body and bounds, the context's options its options; a complex
-* type's series and limit are those of its parts. As a value a finite sum or
-* product folds its body at each index, exact where each term is, of any kind
-* + or * takes, a product's factors in their order; a series, or a sum to
-* inf, whose sum is a rational number series_exact.hpp knows is exact; and any
-* other is a long double, or a complex number of them. A limit is by the rules
-* where they know it (limit_exact.hpp), the other variables their values',
-* exact where its term is; else numeric, a long double. The body's
-* error comes first, even where no index reaches it, then the bounds'. One
-* that has no value - a series or a limit that does not converge, a bound of
-* a sum that is no whole number, more terms than the context's most_terms -
-* is a NaN in a type and a domain error as a value, as arithmetic's errors
-* are; or, where the context's failures asks for it, the fold's error. A
-* series, and a limit taken numerically, are computed in pairs of doubles,
-* whatever the type (series_method.hpp, summation_method.hpp), and a finite
-* sum where the context asks for it. A call of taylor
-* is not_expanded: expr_expand writes it out first (summation.hpp), as every
-* member of the handle does.
+*   CALLS THAT BIND A VARIABLE (binder.hpp), sum, product, series, limit,
+* taylor and integral. In a type each is compiled, its body once, and run at
+* each index or point (program.hpp), so that it gives the bits of
+* summation.hpp's entry of the same body and bounds, or numeric.hpp's, the
+* context's options its options; a complex type's series, limit and integral
+* are those of its parts. As a value a finite sum or product folds its body at
+* each index, exact where each term is, of any kind + or * takes, a product's
+* factors in their order; a series, or a sum to inf, whose sum is a rational
+* number series_exact.hpp knows is exact; and any other is a long double, or a
+* complex number of them. A limit is by the rules where they know it
+* (limit_exact.hpp), the other variables their values', exact where its term
+* is; else numeric, a long double. The body's error comes first, even where no
+* index reaches it, then the bounds'. One that has no value - a series, a limit
+* or an integral that does not converge, a bound of a sum that is no whole
+* number, more terms than the context's most_terms - is a NaN in a type and a
+* domain error as a value, as arithmetic's errors are; or, where the context's
+* failures asks for it, the fold's error. A series, a limit taken numerically
+* and an integral are computed in pairs of doubles, whatever the type
+* (series_method.hpp, summation_method.hpp, quadrature_method.hpp), and a
+* finite sum where the context asks for it. A call of taylor is not_expanded:
+* expr_expand writes it out first (summation.hpp), as every member of the
+* handle does.
 *   PIECEWISE computes its conditions in turn, and then the branch of the
 * first that holds; no other branch, nor a condition after that one, is
 * computed, whatever it would cost or come to. An error that no value would
@@ -204,9 +205,10 @@
 * -------
 *   The bindings give the variables' values, and an expr_context whether
 * results stay real (real_results, off by default) and how the calls that
-* bind compute: sums, series and limits, summation_options.hpp's;
-* most_terms, the most a finite sum or product reads, 0 for any number; and
-* failures, whether one that has no value gives one or an error.
+* bind compute: sums, series and limits, summation_options.hpp's; integrals,
+* numeric_options.hpp's; most_terms, the most a finite sum or product reads, 0
+* for any number; and failures, whether one that has no value gives one or an
+* error.
 *
 * CONFIGURATION
 * -------------
@@ -1772,7 +1774,7 @@ NS_INTERNAL
     )
     {
         static const char* const names[] = { "", "sum", "product", "series",
-                                             "limit", "taylor" };
+                                             "limit", "taylor", "integral" };
 
         return expr_error(_status,
                           expr_no_offset,
@@ -1921,7 +1923,8 @@ NS_INTERNAL
     // number. The body's error first, as an expr_error, found by one fold of
     // it at 0; then the bounds'. A domain error, or where _context asks for it
     // an expr_error, where a bound is no whole number, a sum has more terms
-    // than _context allows, or a series or a limit does not converge.
+    // than _context allows, or a series, a limit or an integral does not
+    // converge.
     inline expr_result<value>
     expr_bound_value(
         const expr_result<expr_bound>& _bound,
@@ -2700,9 +2703,9 @@ NS_INTERNAL
     }
 
     // expr_infinite_value
-    //   function: a series or a limit, or a sum to infinity, as a value: a
-    // series' rational sum, where _context asks for it and it is known; a
-    // limit by the rules, where _context asks them and they know; and
+    //   function: a series, a limit or an integral, or a sum to infinity, as a
+    // value: a series' rational sum, where _context asks for it and it is
+    // known; a limit by the rules, where _context asks them and they know; and
     // otherwise a long double, or a complex number of them, computed there.
     inline expr_result<value>
     expr_infinite_value(
@@ -2865,7 +2868,7 @@ NS_INTERNAL
         const expr_context&            _context
     )
     {
-        // a call that binds badly, a series or a limit
+        // a call that binds badly, a series, a limit or an integral
         if ( (_bound.is_err())  ||
              ( (_bound.value().binding != expr_binding::sum) &&
                (_bound.value().binding != expr_binding::product) ) )

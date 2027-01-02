@@ -92,7 +92,7 @@ static const struct dj_option_env_name dj_internal_math_series[] =
 };
 
 // dj_internal_math_precisions
-//   table: what a series or a numeric limit is computed in.
+//   table: what a series, a numeric limit or an integral is computed in.
 static const struct dj_option_env_name dj_internal_math_precisions[] =
 {
     { "own",   D_CFG_MATH_EXPR_PRECISION_OWN },
@@ -101,7 +101,7 @@ static const struct dj_option_env_name dj_internal_math_precisions[] =
 };
 
 // dj_internal_math_scales
-//   table: what a series' tolerance is relative to.
+//   table: what a series' tolerance, or an integral's, is relative to.
 static const struct dj_option_env_name dj_internal_math_scales[] =
 {
     { "answer", D_CFG_MATH_EXPR_SCALE_ANSWER },
@@ -124,6 +124,20 @@ static const struct dj_option_env_name dj_internal_math_sides[] =
     { "both",  D_CFG_MATH_EXPR_LIMIT_BOTH },
     { "left",  D_CFG_MATH_EXPR_LIMIT_LEFT },
     { "right", D_CFG_MATH_EXPR_LIMIT_RIGHT }
+};
+
+// dj_internal_math_quadratures
+//   table: how an integral is computed.
+static const struct dj_option_env_name dj_internal_math_quadratures[] =
+{
+    { "trapezoid",          D_CFG_MATH_EXPR_QUADRATURE_TRAPEZOID },
+    { "simpson",            D_CFG_MATH_EXPR_QUADRATURE_SIMPSON },
+    { "gauss_legendre5",    D_CFG_MATH_EXPR_QUADRATURE_GAUSS_LEGENDRE5 },
+    { "romberg",            D_CFG_MATH_EXPR_QUADRATURE_ROMBERG },
+    { "gauss_kronrod",      D_CFG_MATH_EXPR_QUADRATURE_GAUSS_KRONROD },
+    { "double_exponential", D_CFG_MATH_EXPR_QUADRATURE_DOUBLE_EXPONENTIAL },
+    { "oscillating",        D_CFG_MATH_EXPR_QUADRATURE_OSCILLATING },
+    { "automatic",          D_CFG_MATH_EXPR_QUADRATURE_AUTOMATIC }
 };
 
 // dj_internal_math_types
@@ -227,6 +241,41 @@ d_internal_math_setting_real(
     return (long double)d_option_env_real(d_math_djin(),
                                           D_OPTION_ENV_GLOBAL,
                                           d_internal_math_setting(_place));
+}
+
+/**
+ * @brief An integral's options, each member its row's.
+ *
+ * @return the options.
+ */
+static
+struct dj_math_expr_quadrature_options
+d_internal_math_setting_quadrature(void)
+{
+    struct dj_math_expr_quadrature_options options;  // each member set below
+
+    options.rule         =
+        d_internal_math_setting_choice(d_math_setting_expr_quadrature);
+    options.subintervals =
+        d_internal_math_setting_count(
+            d_math_setting_expr_quadrature_subintervals);
+    options.levels       =
+        d_internal_math_setting_count(d_math_setting_expr_quadrature_levels);
+    options.tolerance    =
+        d_internal_math_setting_real(d_math_setting_expr_quadrature_tolerance);
+    options.pieces       =
+        d_internal_math_setting_count(d_math_setting_expr_quadrature_pieces);
+    options.points       =
+        d_internal_math_setting_count(d_math_setting_expr_quadrature_points);
+    options.epsilons     =
+        d_internal_math_setting_count(d_math_setting_expr_quadrature_epsilons);
+    options.relative_to  =
+        d_internal_math_setting_choice(d_math_setting_expr_quadrature_scale);
+    options.precision    =
+        d_internal_math_setting_choice(
+            d_math_setting_expr_quadrature_precision);
+
+    return options;
 }
 
 
@@ -342,6 +391,7 @@ d_math_settings_context(void)
         d_internal_math_setting_count(d_math_setting_expr_limit_steps);
     context.limits.generic     =
         d_internal_math_setting_bool(d_math_setting_expr_limit_generic);
+    context.integrals          = d_internal_math_setting_quadrature();
     context.most_terms         =
         d_internal_math_setting_count(d_math_setting_expr_sum_terms);
     context.failures           =

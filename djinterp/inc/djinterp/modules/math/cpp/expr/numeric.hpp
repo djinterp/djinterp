@@ -4,17 +4,24 @@
 * Numeric calculus: a term's definite integral, and its derivative at a
 * point, computed in a floating-point type; roadmap Phase 4's second item,
 * 4b.
-*   THE INTEGRAL is a quadrature rule of calculus/integration.hpp's in the
-* integral's type, over the term compiled once for it (program.hpp): its
-* variable of integration in the first slot, its other variables bound as the
-* typed fold binds them (S700). The trapezoidal, Simpson's and Gauss and
-* Legendre's rules do integration.hpp's operations in its order, so that in
-* double, evaluated as double, each gives its bits (on the x87, which keeps a
-* sum wider, Gauss and Legendre's can differ in the last place); Romberg's
-* extrapolation goes level by level until two diagonals agree within a
-* tolerance, a level from the sixth on, or its levels are spent, no_convergence
-* (S701, S702). A bound that is not finite gives a NaN, as an integrand's NaN
-* does: the arithmetic's errors are values (S703).
+*   THE INTEGRAL is computed by a rule that adapts, over a finite range or an
+* infinite one, in pairs of doubles by default, or in the type where the
+* integrand has no value there (quadrature_method.hpp, S708): to the type's
+* last place where it can be, and refused, no_convergence, where the estimate
+* of its error is past the tolerance. It is what a text's own integral(f, x, a,
+* b) is computed as (binder.hpp, program.hpp).
+*   ONE OF FOUR RULES may be asked for instead, calculus/integration.hpp's in
+* the integral's type (quadrature_rule.hpp), over the term compiled once for it
+* (program.hpp): its variable of integration in the first slot, its other
+* variables bound as the typed fold binds them (S700). The trapezoidal,
+* Simpson's and Gauss and Legendre's rules do integration.hpp's operations in
+* its order, so that in double, evaluated as double, each gives its bits (on
+* the x87, which keeps a sum wider, Gauss and Legendre's can differ in the last
+* place); Romberg's extrapolation goes level by level until two diagonals agree
+* within a tolerance, a level from the sixth on, or its levels are spent,
+* no_convergence (S701, S702). A bound that is not finite gives each of the
+* four a NaN, as an integrand's NaN does any rule: the arithmetic's errors are
+* values (S703).
 *   THE DERIVATIVE AT A POINT is a difference over the same program: central,
 * forward or backward, of a step chosen for the type and the point and made
 * exact in it, or Ridders' extrapolation of central differences, the best of
@@ -23,23 +30,29 @@
 *   ERRORS. The compiled term's, as the typed fold would give them, and
 * unbound_variable for a variable other than the one integrated or
 * differentiated that the bindings do not give, the first the fold reads;
-* no_convergence where Romberg's levels are spent.
+* no_convergence where an integral has none within its tolerance, or Romberg's
+* levels are spent.
 *   STEPS. Step 26 (4b) filled both entries, chunk 99; until then each
-* answered expr_status::not_yet.
+* answered expr_status::not_yet. S708's chunk, 108, added the rules that adapt,
+* infinite ranges and an integral's report, and moved the four rules to
+* quadrature_rule.hpp.
 *
 * HOW TO USE
 * ----------
 *   Reached through expr.hpp, whose handle's integrate and derivative_at call
 * it. expr_integrate<T>(term, name, a, b) and expr_derivative_at<T>(term,
-* name, x) compute a definite integral and a derivative at a point in float,
-* double or long double; bindings give the term's other variables, and an
-* expr_quadrature, or expr_quadrature_options and expr_difference_options
-* (numeric_options.hpp), choose how.
+* name, x) compute a definite integral, a or b an infinity too, and a
+* derivative at a point in float, double or long double; bindings give the
+* term's other variables, and an expr_quadrature, or expr_quadrature_options
+* and expr_difference_options (numeric_options.hpp), choose how. A peak far
+* narrower than the range, at neither end of it, may be passed over: ask for
+* more pieces, or cut the range where it is.
 *
 * OPTIONS
 * -------
-*   numeric_options.hpp's: a definite integral's rule, subintervals, levels
-* and tolerance; a derivative at a point's difference and step.
+*   numeric_options.hpp's: a definite integral's rule, subintervals, levels,
+* pieces, points, precision, tolerance and what that is relative to; a
+* derivative at a point's difference and step.
 *
 * CONFIGURATION
 * -------------
@@ -72,19 +85,14 @@ TABLE OF CONTENTS
     1.  The integrand
          1.  expr_numeric_function
          2.  expr_numeric_function_of
-    2.  The rules
-         1.  expr_trapezoid_in
-         2.  expr_simpson_in
-         3.  expr_gauss5_points
-         4.  expr_gauss_legendre5_in
-         5.  expr_romberg_in
-    3.  The differences
+    2.  The differences
          1.  expr_scale_of
          2.  expr_difference_in
          3.  expr_ridders_in
-    4.  The entries' work
-         1.  expr_integrate_as
-         2.  expr_derivative_as
+    3.  The entries' work
+         1.  expr_adapted_as
+         2.  expr_integrate_as
+         3.  expr_derivative_as
 */
 
 #ifndef DJINTERP_MATH_EXPR_NUMERIC_HPP
@@ -130,7 +138,8 @@ NS_INTERNAL
         Type                           _from,
         Type                           _to,
         const expr_bindings&           _bindings,
-        const expr_quadrature_options& _options
+        const expr_quadrature_options& _options,
+        expr_quadrature_report*        _report
     );
 
     template<typename Type>
@@ -151,19 +160,24 @@ NS_END  // internal
  * @brief The definite integral of a term in a variable, in float, double or
  *        long double.
  *
- * @param[in] _term      the integrand.
- * @param[in] _variable  the variable of integration; a binding of it is
- *                       passed over.
- * @param[in] _from      the lower bound.
- * @param[in] _to        the upper bound; below _from, the integral is the
- *                       negative of the one from _to to _from.
- * @param[in] _bindings  the values of the integrand's other variables.
- * @param[in] _options   the rule, its subintervals, Romberg's levels and
- *                       tolerance.
- * @return the integral from _from to _to; a NaN where a bound is not finite
- *         or the integrand is a NaN at a point the rule takes; or the
- *         compiled term's error, unbound_variable for another variable no
- *         binding gives, or no_convergence where Romberg's levels are spent.
+ * @param[in]  _term      the integrand.
+ * @param[in]  _variable  the variable of integration; a binding of it is
+ *                        passed over.
+ * @param[in]  _from      the lower bound, an infinity too for a rule that
+ *                        adapts.
+ * @param[in]  _to        the upper bound, as _from; below it, the integral is
+ *                        the negative of the one from _to to _from.
+ * @param[in]  _bindings  the values of the integrand's other variables.
+ * @param[in]  _options   the rule, and what each rule asks (numeric_options.
+ *                        hpp).
+ * @param[out] _report    what the integral says of itself, its error's
+ *                        estimate and the points read, where it is not null.
+ * @return the integral from _from to _to; a NaN where a bound is one, or an
+ *         infinity for one of calculus/integration.hpp's rules, or where the
+ *         integrand is one at a point the rule takes, or over a piece of a
+ *         rule's that adapts; or the compiled term's error, unbound_variable
+ *         for another variable no binding gives, or no_convergence where there
+ *         is no integral within the tolerance.
  */
 template<typename Type>
 D_NODISCARD expr_result<Type>
@@ -173,7 +187,8 @@ expr_integrate(
     Type                           _from,
     Type                           _to,
     const expr_bindings&           _bindings = expr_bindings(),
-    const expr_quadrature_options& _options  = expr_quadrature_options()
+    const expr_quadrature_options& _options  = expr_quadrature_options(),
+    expr_quadrature_report*        _report   = D_NULLPTR
 )
 {
     D_STATIC_ASSERT(internal::expr_floating<Type>::value,
@@ -185,7 +200,8 @@ expr_integrate(
                                              _from,
                                              _to,
                                              _bindings,
-                                             _options);
+                                             _options,
+                                             _report);
 }
 
 /**
@@ -198,8 +214,8 @@ expr_integrate(
  * @param[in] _from      the lower bound.
  * @param[in] _to        the upper bound.
  * @param[in] _bindings  the values of the integrand's other variables.
- * @param[in] _rule      the rule; its subintervals, levels and tolerance
- *                       as expr_quadrature_options makes them by default.
+ * @param[in] _rule      the rule; what it asks as expr_quadrature_options
+ *                       makes it by default.
  * @return as the entry taking options gives it.
  */
 template<typename Type>
@@ -268,7 +284,9 @@ NS_END  // djinterp
 #include <limits>   // std::numeric_limits
 #include <vector>   // std::vector
 // djinterp
-#include "./program.hpp"  // expr_compile, expr_variables
+#include "./program.hpp"          // expr_compile, expr_variables,
+                                  // expr_bound_in, expr_integral_task
+#include "./quadrature_rule.hpp"  // expr_rule_in
 
 NS_DJINTERP
 NS_MATH
@@ -363,230 +381,11 @@ NS_INTERNAL
 
 NS_END  // internal
 
-// 2.2    The rules
+// 2.2    The differences
 //------------------------------------------------------------------------------
-// calculus/integration.hpp's rules, in Type: the same operations in the
-// same order, so that in double, evaluated as double, each gives that
-// header's bits. The x87 keeps a sum wider than double where the compiler
-// chooses, so there Gauss and Legendre's can differ in the last place.
 NS_INTERNAL
 
     // 2.2.1
-    // expr_trapezoid_in
-    //   function: the composite trapezoidal rule over _n subintervals, at
-    // least one, of [_a, _b].
-    template<typename Type, typename Function>
-    Type
-    expr_trapezoid_in(
-        Function&   _f,
-        Type        _a,
-        Type        _b,
-        std::size_t _n
-    )
-    {
-        const std::size_t n   = ( (_n < 1) ? 1 : _n );
-        const Type        h   = (_b - _a) / static_cast<Type>(n);
-        Type              sum = Type(0.5) * (_f(_a) + _f(_b));
-
-        for (std::size_t i = 1; i < n; ++i)
-        {
-            sum += _f(_a + static_cast<Type>(i) * h);
-        }
-
-        return sum * h;
-    }
-
-    // 2.2.2
-    // expr_simpson_in
-    //   function: the composite Simpson's rule over _n subintervals, at
-    // least two, made even.
-    template<typename Type, typename Function>
-    Type
-    expr_simpson_in(
-        Function&   _f,
-        Type        _a,
-        Type        _b,
-        std::size_t _n
-    )
-    {
-        std::size_t n = ( (_n < 2) ? 2 : _n );
-
-        n += ( (n % 2 != 0) ? 1 : 0 );
-
-        const Type h   = (_b - _a) / static_cast<Type>(n);
-        Type       sum = _f(_a) + _f(_b);
-
-        for (std::size_t i = 1; i < n; ++i)
-        {
-            const Type w = ( (i % 2 != 0) ? Type(4.0) : Type(2.0) );
-
-            sum += w * _f(_a + static_cast<Type>(i) * h);
-        }
-
-        return sum * h / Type(3.0);
-    }
-
-    // 2.2.3
-    // expr_gauss5_points
-    //   struct: Gauss and Legendre's five points and weights in Type:
-    // integration.hpp's double literals in float and double, each rounded
-    // to float once from double in float; long double's to its own
-    // precision.
-    template<typename Type>
-    struct expr_gauss5_points
-    {
-        static Type x1() { return Type(0.906179845938663992797627); }
-        static Type x2() { return Type(0.538469310105683091036314); }
-        static Type w1() { return Type(0.236926885056189087514264); }
-        static Type w2() { return Type(0.478628670499366468041292); }
-        static Type w3() { return Type(0.568888888888888888888889); }
-    };
-
-    template<>
-    struct expr_gauss5_points<long double>
-    {
-        static long double x1() { return 0.906179845938663992797627L; }
-        static long double x2() { return 0.538469310105683091036314L; }
-        static long double w1() { return 0.236926885056189087514264L; }
-        static long double w2() { return 0.478628670499366468041292L; }
-        static long double w3() { return 0.568888888888888888888889L; }
-    };
-
-    // 2.2.4
-    // expr_gauss_legendre5_in
-    //   function: Gauss and Legendre's rule at five points on [_a, _b],
-    // exact for a polynomial of degree 9: integration.hpp's sum, from 0,
-    // each weighted point added in order, then times the half-width.
-    template<typename Type, typename Function>
-    Type
-    expr_gauss_legendre5_in(
-        Function& _f,
-        Type      _a,
-        Type      _b
-    )
-    {
-        typedef expr_gauss5_points<Type> at;
-
-        const Type mid  = Type(0.5) * (_a + _b);
-        const Type half = Type(0.5) * (_b - _a);
-        Type       sum  = Type(0.0);
-
-        sum = sum + at::w1() * _f(mid + half * -at::x1());
-        sum = sum + at::w2() * _f(mid + half * -at::x2());
-        sum = sum + at::w3() * _f(mid + half * Type(0.0));
-        sum = sum + at::w2() * _f(mid + half * at::x2());
-        sum = sum + at::w1() * _f(mid + half * at::x1());
-
-        return half * sum;
-    }
-
-    // 2.2.5
-    // expr_romberg_in
-    //   function: Romberg's extrapolation of the trapezoidal rule on
-    // [_a, _b], level by level to _levels, each row as integration.hpp's
-    // romberg makes it, into _answer. From the sixth level on, or at the
-    // last where there are fewer, a level whose diagonal agrees with the
-    // last's within _tolerance of the greater of its magnitude and the
-    // integral of the integrand's magnitude ends it;
-    // _tolerance below 0 takes every level, as romberg<Levels> does. A
-    // diagonal that is not finite ends it too, a NaN or an infinity the
-    // answer. False where the levels are spent unconverged.
-    template<typename Type, typename Function>
-    bool
-    expr_romberg_in(
-        Function&   _f,
-        Type        _a,
-        Type        _b,
-        std::size_t _levels,
-        Type        _tolerance,
-        Type&       _answer
-    )
-    {
-        const std::size_t levels = ( (_levels < 2) ? 2 : _levels );
-        const std::size_t first  = ( (levels > 6) ? 5 : levels - 1 );
-        std::vector<Type> row(levels, Type(0.0));
-        std::vector<Type> prev(levels, Type(0.0));
-        const Type        fa = _f(_a);
-        const Type        fb = _f(_b);
-        Type              h  = _b - _a;
-        Type              sizes = Type(0.5) * h * (std::fabs(fa) +
-                                                   std::fabs(fb));
-
-        prev[0] = Type(0.5) * h * (fa + fb);
-
-        for (std::size_t k = 1; k < levels; ++k)
-        {
-            const std::size_t points =
-                static_cast<std::size_t>(1) << (k - 1);
-            Type              acc    = Type(0.0);
-            Type              size   = Type(0.0);
-
-            h *= Type(0.5);
-
-            // the new midpoints
-            for (std::size_t i = 1; i <= points; ++i)
-            {
-                const Type y = _f(_a + static_cast<Type>(2 * i - 1) * h);
-
-                acc  += y;
-                size += std::fabs(y);
-            }
-
-            row[0] = Type(0.5) * prev[0] + h * acc;
-            sizes  = Type(0.5) * sizes + std::fabs(h) * size;
-
-            Type factor = Type(1.0);
-
-            // Richardson's extrapolation across the row
-            for (std::size_t j = 1; j <= k; ++j)
-            {
-                factor *= Type(4.0);
-                row[j]  = row[j - 1] +
-                          (row[j - 1] - prev[j - 1]) / (factor - Type(1.0));
-            }
-
-            const Type change = std::fabs(row[k] - prev[k - 1]);
-            const Type scale  = ( (std::fabs(row[k]) > sizes)
-                                      ? std::fabs(row[k])
-                                      : sizes );
-
-            for (std::size_t j = 0; j <= k; ++j)
-            {
-                prev[j] = row[j];
-            }
-
-            // a NaN or an infinity: the arithmetic's own answer
-            if (!(std::fabs(row[k]) <= (std::numeric_limits<Type>::max)()))
-            {
-                _answer = row[k];
-
-                return true;
-            }
-
-            // two diagonals agree, from the sixth level on, or at the last
-            // where there are fewer
-            if ( (_tolerance >= Type(0.0))  &&
-                 (k >= first)               &&
-                 (change <= _tolerance * scale) )
-            {
-                _answer = row[k];
-
-                return true;
-            }
-        }
-
-        _answer = prev[levels - 1];
-
-        return (_tolerance < Type(0.0));
-    }
-
-NS_END  // internal
-
-// 2.3    The differences
-//------------------------------------------------------------------------------
-NS_INTERNAL
-
-    // 2.3.1
     // expr_scale_of
     //   function: the greater of 1 and _x's magnitude, by which a step is
     // made to the point.
@@ -599,7 +398,7 @@ NS_INTERNAL
         return ( (std::fabs(_x) > Type(1.0)) ? std::fabs(_x) : Type(1.0) );
     }
 
-    // 2.3.2
+    // 2.2.2
     // expr_difference_in
     //   function: the central, forward or backward difference of _f at _x,
     // its step _step where it is above 0, else the type's epsilon's cube
@@ -646,7 +445,7 @@ NS_INTERNAL
         return (_f(_x) - _f(below)) / (_x - below);
     }
 
-    // 2.3.3
+    // 2.2.3
     // expr_ridders_in
     //   function: Ridders' extrapolation of central differences of _f at
     // _x: ten steps, the first _step where it is above 0, else an eighth of
@@ -717,11 +516,65 @@ NS_INTERNAL
 
 NS_END  // internal
 
-// 2.4    The entries' work
+// 2.3    The entries' work
 //------------------------------------------------------------------------------
 NS_INTERNAL
 
-    // 2.4.1
+    // 2.3.1
+    // expr_adapted_as
+    //   function: expr_integrate_as's by a rule that adapts: a text's own
+    // integral, of the same body and bounds, under the same options.
+    template<typename Type>
+    expr_result<Type>
+    expr_adapted_as(
+        const expr_term&               _term,
+        const std::string&             _variable,
+        Type                           _from,
+        Type                           _to,
+        const expr_bindings&           _bindings,
+        const expr_quadrature_options& _options,
+        expr_quadrature_report&        _report
+    )
+    {
+        // a term made by default
+        if (_term.empty())
+        {
+            return err<Type, expr_error>(expr_no_term());
+        }
+
+        expr_bound        bound;
+        expr_context      context;
+        expr_program_note note;
+
+        bound.binding  = expr_binding::integral;
+        bound.body     = _term;
+        bound.variable = _variable;
+        bound.bounds.push_back(expr_number(value(_from)));
+        bound.bounds.push_back(expr_number(value(_to)));
+        context.integrals = _options;
+        context.failures  = expr_failure::value;
+
+        const expr_result<Type> found = expr_bound_in<Type>(
+            ok<expr_bound, expr_error>(bound), _bindings, context, &note);
+
+        _report = note.integral;
+
+        // the term's error, or an unbound variable's; or its value
+        if ( (found.is_err()) ||
+             (note.settled) )
+        {
+            return found;
+        }
+
+        return err<Type, expr_error>(
+            expr_error(expr_status::no_convergence,
+                       expr_no_offset,
+                       "expr_integrate<Type>: no integral within the "
+                       "tolerance, of " + std::to_string(note.integral.points) +
+                           " points"));
+    }
+
+    // 2.3.2
     // expr_integrate_as
     //   function: 1.1.1's, defined.
     template<typename Type>
@@ -732,9 +585,22 @@ NS_INTERNAL
         Type                           _from,
         Type                           _to,
         const expr_bindings&           _bindings,
-        const expr_quadrature_options& _options
+        const expr_quadrature_options& _options,
+        expr_quadrature_report*        _report
     )
     {
+        expr_quadrature_report  own;
+        expr_quadrature_report& report = ( (_report != D_NULLPTR) ? *_report
+                                                                  : own );
+
+        report = expr_quadrature_report();
+
+        if (expr_integral_task::adapts(_options))
+        {
+            return expr_adapted_as(_term, _variable, _from, _to, _bindings,
+                                   _options, report);
+        }
+
         expr_result<expr_numeric_function<Type> > made =
             expr_numeric_function_of<Type>(_term, _variable, _bindings);
 
@@ -755,37 +621,10 @@ NS_INTERNAL
             return ok<Type, expr_error>(std::numeric_limits<Type>::quiet_NaN());
         }
 
-        // the rule
-        switch (_options.rule)
-        {
-            case expr_quadrature::trapezoid:
-                return ok<Type, expr_error>(
-                    expr_trapezoid_in(f, _from, _to, _options.subintervals));
+        Type answer = Type(0.0);
 
-            case expr_quadrature::simpson:
-                return ok<Type, expr_error>(
-                    expr_simpson_in(f, _from, _to, _options.subintervals));
-
-            case expr_quadrature::gauss_legendre5:
-                return ok<Type, expr_error>(
-                    expr_gauss_legendre5_in(f, _from, _to));
-
-            case expr_quadrature::romberg:
-            default:
-                break;
-        }
-
-        const Type tolerance =
-            ( (_options.tolerance == 0.0L)
-                  ? std::pow(Type(2.0),
-                             -Type(3 * std::numeric_limits<Type>::digits) /
-                                 Type(4.0))
-                  : static_cast<Type>(_options.tolerance) );
-        Type       answer    = Type(0.0);
-
-        // Romberg's: converged, or its levels spent
-        if (!expr_romberg_in(f, _from, _to, _options.levels, tolerance,
-                             answer))
+        // Romberg's levels spent
+        if (!expr_rule_in(f, _from, _to, _options, answer))
         {
             return err<Type, expr_error>(
                 expr_error(expr_status::no_convergence,
@@ -798,7 +637,7 @@ NS_INTERNAL
         return ok<Type, expr_error>(answer);
     }
 
-    // 2.4.2
+    // 2.3.3
     // expr_derivative_as
     //   function: 1.1.1's, defined.
     template<typename Type>

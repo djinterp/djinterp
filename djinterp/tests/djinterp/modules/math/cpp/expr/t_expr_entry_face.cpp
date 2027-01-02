@@ -13,6 +13,8 @@
 *   - an expression simplified and differentiated, and evaluated as a value and
 *     in each type, with its variables' values, under each option of the
 *     context, a member out of its range refused;
+*   - integrated over a finite range and an infinite one, and differentiated at
+*     a point, in each type, by each option, and what an integral tells;
 *   - a value's text, which reads back as the value;
 *   - each call given a null, and a message with no room for all of it;
 *   - and memory that runs out at each allocation in turn, which each call says
@@ -164,6 +166,34 @@ namespace
                         (context.limits.generic == under.limits.generic),
                         "its limits', C++'s");
 
+        const struct dj_math_expr_quadrature_options integral   =
+            d_math_expr_quadrature_options_default();
+        const struct dj_math_expr_difference_options difference =
+            d_math_expr_difference_options_default();
+        const m::expr_quadrature_options             rule;
+        const m::expr_difference_options             step;
+
+        D_TESTS_EXPECT( (integral.rule == static_cast<int>(rule.rule))  &&
+                        (integral.subintervals == rule.subintervals)    &&
+                        (integral.levels == rule.levels)                &&
+                        (integral.tolerance == rule.tolerance)          &&
+                        (integral.pieces == rule.pieces)                &&
+                        (integral.points == rule.points)                &&
+                        (integral.epsilons == rule.epsilons)            &&
+                        (integral.relative_to ==
+                             static_cast<int>(rule.relative_to))        &&
+                        (integral.precision ==
+                             static_cast<int>(rule.precision))          &&
+                        (context.integrals.rule == integral.rule)       &&
+                        (context.integrals.points == integral.points)   &&
+                        (context.integrals.precision ==
+                             integral.precision)                        &&
+                        (difference.method ==
+                             static_cast<int>(step.method))             &&
+                        (difference.step == step.step),
+                        "an integral's, the context's too, and a derivative at "
+                        "a point's, C++'s");
+
         return;
     }
 }  // namespace
@@ -173,11 +203,14 @@ namespace
 #if ( (D_ENV_LANG_IS_CPP11_OR_HIGHER) && (D_CFG_MATH_EXPR_ENTRY) )
 
 // std
+#include <cmath>    // std::fabs
 #include <cstddef>  // std::size_t
-#include <cstdlib>  // std::free, std::malloc
+#include <cstdlib>  // std::free, std::malloc, std::strtod
 #include <limits>   // std::numeric_limits
 #include <new>      // std::bad_alloc, std::nothrow_t
 #include <string>   // std::string
+// djinterp
+#include "../../../../../../inc/djinterp/modules/math/c/core/math_common.h"  // D_MATH_DBL_EVAL_WIDE
 // re_std
 #include "../../../../../../inc/re_std/config.hpp"  // RE_STD_HAS_EXCEPTIONS
 
@@ -399,6 +432,77 @@ namespace
                                  _context,
                                  &value,
                                  &error) != D_MATH_EXPR_STATUS_OK)
+        {
+            return std::string("error: ") + error.message;
+        }
+
+        return d_tests_value_text(value);
+    }
+
+    // d_tests_integrated
+    //   the text of what a text's integral over x comes to, y 7, or its error's
+    // message after "error: "; and what it tells, where it is asked.
+    std::string
+    d_tests_integrated(
+        const std::string&                            _text,
+        struct dj_math_value                          _from,
+        struct dj_math_value                          _to,
+        enum dj_math_expr_type                        _type    =
+            D_MATH_EXPR_TYPE_DOUBLE,
+        const struct dj_math_expr_quadrature_options* _options = D_NULLPTR,
+        struct dj_math_expr_quadrature_report*        _report  = D_NULLPTR
+    )
+    {
+        const struct dj_math_expr_binding y     =
+            { "y", d_math_value_from_int(7) };
+        const struct dj_math_expr_range   range = { "x", _from, _to };
+        const d_tests_held                held(_text);
+        struct dj_math_value              value = d_math_value_none();
+        struct dj_math_expr_error         error;
+
+        if (d_math_expr_integrate(held.expr,
+                                  &range,
+                                  &y,
+                                  1u,
+                                  _type,
+                                  _options,
+                                  &value,
+                                  _report,
+                                  &error) != D_MATH_EXPR_STATUS_OK)
+        {
+            return std::string("error: ") + error.message;
+        }
+
+        return d_tests_value_text(value);
+    }
+
+    // d_tests_derived_at
+    //   the text of a text's derivative by x at _at, y 7, or its error's
+    // message after "error: ".
+    std::string
+    d_tests_derived_at(
+        const std::string&                            _text,
+        struct dj_math_value                          _at,
+        enum dj_math_expr_type                        _type    =
+            D_MATH_EXPR_TYPE_DOUBLE,
+        const struct dj_math_expr_difference_options* _options = D_NULLPTR
+    )
+    {
+        const struct dj_math_expr_binding y     =
+            { "y", d_math_value_from_int(7) };
+        const struct dj_math_expr_binding point = { "x", _at };
+        const d_tests_held                held(_text);
+        struct dj_math_value              value = d_math_value_none();
+        struct dj_math_expr_error         error;
+
+        if (d_math_expr_derivative_at(held.expr,
+                                      &point,
+                                      &y,
+                                      1u,
+                                      _type,
+                                      _options,
+                                      &value,
+                                      &error) != D_MATH_EXPR_STATUS_OK)
         {
             return std::string("error: ") + error.message;
         }
@@ -911,13 +1015,24 @@ namespace
                                            D_MATH_EXPR_TYPE_DOUBLE) == "nan"),
                         "a limit from the context's side");
 
+        context                        = d_math_expr_context_default();
+        context.integrals.rule         = D_CFG_MATH_EXPR_QUADRATURE_TRAPEZOID;
+        context.integrals.subintervals = 1u;
+        D_TESTS_EXPECT( (d_tests_evaluated("integral(k ^ 2, k, 0, 1)",
+                                           D_MATH_EXPR_TYPE_DOUBLE,
+                                           &context) == "0.5")  &&
+                        (d_tests_evaluated("integral(k ^ 2, k, 0, 1)",
+                                           D_MATH_EXPR_TYPE_DOUBLE) ==
+                             "0.3333333333333333"),
+                        "an integral by the context's rule");
+
         // each member out of its range, alone
-        struct dj_math_expr_context wrong[14];
+        struct dj_math_expr_context wrong[16];
         const long double           nan     =
             std::numeric_limits<long double>::quiet_NaN();
         bool                        refused = true;
 
-        for (std::size_t i = 0u; i < 14u; ++i)
+        for (std::size_t i = 0u; i < 16u; ++i)
         {
             wrong[i] = d_math_expr_context_default();
         }
@@ -936,8 +1051,10 @@ namespace
         wrong[11].limits.tolerance   = -1.0L;
         wrong[12].limits.step        = nan;
         wrong[13].limits.step        = -1.0L;
+        wrong[14].integrals.rule     = 9;
+        wrong[15].integrals.points   = 0u;
 
-        for (std::size_t i = 0u; i < 14u; ++i)
+        for (std::size_t i = 0u; i < 16u; ++i)
         {
             refused = ( (d_tests_evaluated("x",
                                            D_MATH_EXPR_TYPE_VALUE,
@@ -1005,30 +1122,304 @@ namespace
         return;
     }
 
+    // d_tests_integrals
+    //   integrals in each type, over finite ranges and infinite ones, of a
+    // binding's value; those with none; what one tells; and its options, one
+    // out of its range refused.
+    void
+    d_tests_integrals()
+    {
+        typedef struct dj_math_expr_quadrature_options options;
+
+        const struct dj_math_value            zero     =
+            d_math_value_from_int(0);
+        const struct dj_math_value            one      =
+            d_math_value_from_int(1);
+        const struct dj_math_value            infinite =
+            d_math_value_from_d(std::numeric_limits<double>::infinity());
+        const struct dj_math_value            below    =
+            d_math_value_from_d(-std::numeric_limits<double>::infinity());
+        struct dj_math_expr_quadrature_report report;
+        struct dj_math_expr_quadrature_report none;
+        options                               simpson  =
+            d_math_expr_quadrature_options_default();
+        options                               any      = simpson;
+        // long double where there are no pairs of doubles
+        const int                             finest   =
+            ( (D_MATH_DBL_EVAL_WIDE) ? D_CFG_MATH_EXPR_PRECISION_WIDE
+                                     : D_CFG_MATH_EXPR_PRECISION_PAIRS );
+
+        D_TESTS_EXPECT( (d_tests_integrated("exp(-x ^ 2)", below, infinite) ==
+                             "1.772453850905516")                           &&
+                        (d_tests_integrated("exp(-x ^ 2)", below, infinite,
+                                            D_MATH_EXPR_TYPE_FLOAT) ==
+                             "1.7724539")                                   &&
+                        (d_tests_integrated("exp(-x ^ 2)", below, infinite,
+                                            D_MATH_EXPR_TYPE_VALUE) ==
+                             d_tests_integrated("exp(-x ^ 2)", below,
+                                                infinite,
+                                                D_MATH_EXPR_TYPE_LONG_DOUBLE))
+                                                                            &&
+                        (d_tests_integrated("x * y", zero, one) == "3.5")   &&
+                        (d_tests_integrated("x * y", one, zero) == "-3.5")  &&
+                        (d_tests_integrated("x * y", zero,
+                                            d_math_value_from_ratio(1, 2),
+                                            D_MATH_EXPR_TYPE_FLOAT) ==
+                             "0.875"),
+                        "integrals in each type, over an infinite range, and "
+                        "of a binding's value");
+        D_TESTS_EXPECT( (d_tests_integrated("1 / x", zero, one,
+                                            D_MATH_EXPR_TYPE_DOUBLE, D_NULLPTR,
+                                            &report).find(
+                             "error: expr_integrate<Type>: no integral within "
+                             "the tolerance") == 0u)                        &&
+                        (report.points > 0u)                                &&
+                        (report.pieces > 0u)                                &&
+                        (report.error >
+                             (std::numeric_limits<long double>::max)())     &&
+                        (d_tests_integrated("x", zero,
+                                            d_math_value_from_bool(true)) ==
+                             "error: a bound is no real number")            &&
+                        (d_tests_integrated("x + z", zero, one) ==
+                             "error: the variable z is bound to no value")  &&
+                        (d_tests_integrated("x", zero, one,
+                                            static_cast<
+                                                enum dj_math_expr_type>(7)) ==
+                             "error: no type of that number"),
+                        "one with no value, a bound that is no real number, a "
+                        "variable of no value and a type there is not");
+
+        simpson.rule         = D_CFG_MATH_EXPR_QUADRATURE_SIMPSON;
+        simpson.subintervals = 2u;
+        any.tolerance        = -1.0L;
+        D_TESTS_EXPECT( (d_tests_integrated("exp(x)", zero, one,
+                                            D_MATH_EXPR_TYPE_DOUBLE, D_NULLPTR,
+                                            &report) ==
+                             "1.7182818284590453")             &&
+                        (report.error > 0.0L)                  &&
+                        (report.error < 1.0e-14L)              &&
+                        (report.points > 200u)                 &&
+                        (report.pieces == 8u)                  &&
+                        (report.precision == finest)           &&
+                        (d_tests_integrated("x ^ 3", zero, one,
+                                            D_MATH_EXPR_TYPE_DOUBLE, &simpson,
+                                            &none) == "0.25")  &&
+                        (none.points == 0u)                    &&
+                        (none.error == 0.0L)                   &&
+                        (none.precision ==
+                             D_CFG_MATH_EXPR_PRECISION_OWN)    &&
+                        (d_tests_integrated("x ^ (-99/100)", zero, one,
+                                            D_MATH_EXPR_TYPE_DOUBLE, &any)
+                             .compare(0u, 6u, "error:") != 0),
+                        "what an integral tells; by a rule that does not "
+                        "adapt; and the last answer, whatever its error");
+
+        // each option out of its range, alone
+        options           wrong[9];
+        const long double nan     =
+            std::numeric_limits<long double>::quiet_NaN();
+        bool              refused = true;
+
+        for (std::size_t i = 0u; i < 9u; ++i)
+        {
+            wrong[i] = d_math_expr_quadrature_options_default();
+        }
+
+        wrong[0].rule         = 0;
+        wrong[1].rule         = 9;
+        wrong[2].relative_to  = 3;
+        wrong[3].precision    = 0;
+        wrong[4].subintervals = 0u;
+        wrong[5].levels       = 1u;
+        wrong[6].pieces       = 0u;
+        wrong[7].points       = 0u;
+        wrong[8].tolerance    = nan;
+
+        for (std::size_t i = 0u; i < 9u; ++i)
+        {
+            refused = ( (d_tests_integrated("x", zero, one,
+                                            D_MATH_EXPR_TYPE_DOUBLE,
+                                            &wrong[i]) ==
+                             "error: an option of the integral is out of its "
+                             "range") &&
+                        (refused) );
+        }
+
+        D_TESTS_EXPECT(refused, "each option out of its range, refused");
+
+        return;
+    }
+
+    // d_tests_derivatives_at
+    //   derivatives at a point in each type, by each option, and those there
+    // are not.
+    void
+    d_tests_derivatives_at()
+    {
+        const struct dj_math_value             three =
+            d_math_value_from_int(3);
+        struct dj_math_expr_difference_options step  =
+            d_math_expr_difference_options_default();
+
+        step.method = D_CFG_MATH_EXPR_DIFFERENCE_CENTRAL;
+        step.step   = 0.5L;
+        D_TESTS_EXPECT( (d_tests_derived_at("x ^ 2 * y", three,
+                                            D_MATH_EXPR_TYPE_DOUBLE,
+                                            &step) == "42")           &&
+                        (d_tests_derived_at("x ^ 2 * y", three,
+                                            D_MATH_EXPR_TYPE_FLOAT,
+                                            &step) == "42")           &&
+                        (d_tests_derived_at("x ^ 2 * y", three,
+                                            D_MATH_EXPR_TYPE_VALUE,
+                                            &step) == "42")           &&
+                        (std::fabs(std::strtod(
+                                       d_tests_derived_at("x ^ 2 * y", three)
+                                           .c_str(),
+                                       D_NULLPTR) - 42.0) < 1.0e-10)  &&
+                        (std::fabs(std::strtod(
+                                       d_tests_derived_at("abs(x)", three)
+                                           .c_str(),
+                                       D_NULLPTR) - 1.0) < 1.0e-12),
+                        "derivatives at a point, by a step given and by "
+                        "Ridders' extrapolation");
+        step.method = 5;
+        D_TESTS_EXPECT( (d_tests_derived_at("x", three,
+                                            D_MATH_EXPR_TYPE_DOUBLE,
+                                            &step) ==
+                             "error: an option of the difference is out of its "
+                             "range")                                       &&
+                        ( (step.method = 1), (step.step = -1.0L),
+                          (d_tests_derived_at("x", three,
+                                              D_MATH_EXPR_TYPE_DOUBLE,
+                                              &step) ==
+                               "error: an option of the difference is out of "
+                               "its range") )                               &&
+                        (d_tests_derived_at("x",
+                                            d_math_value_from_bool(true)) ==
+                             "error: the point is no real number")          &&
+                        (d_tests_derived_at("x + z", three) ==
+                             "error: the variable z is bound to no value")  &&
+                        (d_tests_derived_at("x", three,
+                                            static_cast<
+                                                enum dj_math_expr_type>(0)) ==
+                             "error: no type of that number"),
+                        "an option out of its range, a point that is no real "
+                        "number, a variable of no value and a type there is "
+                        "not");
+
+        return;
+    }
+
+    // d_tests_numeric_nulls
+    //   integrate and derivative_at, given nothing where they need something.
+    void
+    d_tests_numeric_nulls()
+    {
+        const d_tests_held                    held("x");
+        const struct dj_math_expr_binding     unnamed =
+            { D_NULLPTR, d_math_value_from_int(1) };
+        const struct dj_math_expr_binding     point   =
+            { "x", d_math_value_from_int(1) };
+        const struct dj_math_expr_range       range   =
+            { "x", d_math_value_from_int(0), d_math_value_from_int(1) };
+        const struct dj_math_expr_range       nameless =
+            { D_NULLPTR, d_math_value_from_int(0), d_math_value_from_int(1) };
+        struct dj_math_expr_quadrature_report report  =
+            { 1.0L, 2u, 3u, 0 };
+        struct dj_math_value                  value   =
+            d_math_value_from_int(5);
+        const enum dj_math_expr_type          type    =
+            D_MATH_EXPR_TYPE_DOUBLE;
+        const enum dj_math_expr_status        bad     =
+            D_MATH_EXPR_STATUS_INVALID_ARGUMENT;
+
+        D_TESTS_EXPECT( (d_math_expr_integrate(D_NULLPTR, &range, D_NULLPTR,
+                                               0u, type, D_NULLPTR, &value,
+                                               &report, D_NULLPTR) == bad)    &&
+                        (value.kind == D_MATH_VALUE_NONE)                     &&
+                        (report.error == 0.0L)                                &&
+                        (report.points == 0u)                                 &&
+                        (report.precision ==
+                             D_CFG_MATH_EXPR_PRECISION_OWN)                   &&
+                        (d_math_expr_integrate(held.expr, D_NULLPTR,
+                                               D_NULLPTR, 0u, type, D_NULLPTR,
+                                               &value, D_NULLPTR,
+                                               D_NULLPTR) == bad)             &&
+                        (d_math_expr_integrate(held.expr, &nameless,
+                                               D_NULLPTR, 0u, type, D_NULLPTR,
+                                               &value, D_NULLPTR,
+                                               D_NULLPTR) == bad)             &&
+                        (d_math_expr_integrate(held.expr, &range, D_NULLPTR,
+                                               1u, type, D_NULLPTR, &value,
+                                               D_NULLPTR, D_NULLPTR) == bad)  &&
+                        (d_math_expr_integrate(held.expr, &range, &unnamed, 1u,
+                                               type, D_NULLPTR, &value,
+                                               D_NULLPTR, D_NULLPTR) == bad)  &&
+                        (d_math_expr_integrate(held.expr, &range, D_NULLPTR,
+                                               0u, type, D_NULLPTR, D_NULLPTR,
+                                               D_NULLPTR, D_NULLPTR) == bad),
+                        "an integral of no expression, over no range or no "
+                        "variable, of no bindings, one of no name, and nowhere "
+                        "to give it");
+        D_TESTS_EXPECT( (d_math_expr_derivative_at(D_NULLPTR, &point, D_NULLPTR,
+                                                   0u, type, D_NULLPTR, &value,
+                                                   D_NULLPTR) == bad)  &&
+                        (d_math_expr_derivative_at(held.expr, D_NULLPTR,
+                                                   D_NULLPTR, 0u, type,
+                                                   D_NULLPTR, &value,
+                                                   D_NULLPTR) == bad)  &&
+                        (d_math_expr_derivative_at(held.expr, &unnamed,
+                                                   D_NULLPTR, 0u, type,
+                                                   D_NULLPTR, &value,
+                                                   D_NULLPTR) == bad)  &&
+                        (d_math_expr_derivative_at(held.expr, &point, D_NULLPTR,
+                                                   1u, type, D_NULLPTR, &value,
+                                                   D_NULLPTR) == bad)  &&
+                        (d_math_expr_derivative_at(held.expr, &point, &unnamed,
+                                                   1u, type, D_NULLPTR, &value,
+                                                   D_NULLPTR) == bad)  &&
+                        (d_math_expr_derivative_at(held.expr, &point, D_NULLPTR,
+                                                   0u, type, D_NULLPTR,
+                                                   D_NULLPTR,
+                                                   D_NULLPTR) == bad),
+                        "a derivative of no expression, at no point or of no "
+                        "variable, of no bindings, one of no name, and nowhere "
+                        "to give it");
+
+        return;
+    }
+
     //==========================================================================
     // 6.  MEMORY
     //==========================================================================
 
 #if RE_STD_HAS_EXCEPTIONS
     // d_tests_short_of_memory
-    //   one text read, simplified, differentiated, evaluated and written, with
-    // the _failing-th allocation refused: whether each call that did not end
-    // OK said NO_MEMORY and gave nothing; and in _done, whether all ended OK.
+    //   one text read, simplified, differentiated, evaluated and integrated,
+    // with the _failing-th allocation refused: whether each call that did not
+    // end OK said NO_MEMORY and gave nothing; and in _done, whether all ended
+    // OK.
     bool
     d_tests_short_of_memory(
         std::size_t _failing,
         bool*       _done
     )
     {
-        static const char                 text[] =
+        static const char                      text[] =
             "sin(x ^ 2) / 3 + sum(k * x, k, 1, 4) + [1, 2][1]";
-        const struct dj_math_expr_binding x      =
+        const struct dj_math_expr_binding      x      =
             { "x", d_math_value_from_ratio(1, 3) };
-        struct dj_math_expr*              made[3] =
+        const struct dj_math_expr_range        range  =
+            { "x", d_math_value_from_int(0), d_math_value_from_int(1) };
+        struct dj_math_expr_quadrature_options few    =
+            d_math_expr_quadrature_options_default();
+        struct dj_math_expr*                   made[3] =
             { D_NULLPTR, D_NULLPTR, D_NULLPTR };
-        struct dj_math_value              value  = d_math_value_none();
-        enum dj_math_expr_status          status = D_MATH_EXPR_STATUS_OK;
-        bool                              told   = true;
+        struct dj_math_value                   value  = d_math_value_none();
+        enum dj_math_expr_status               status = D_MATH_EXPR_STATUS_OK;
+        bool                                   told   = true;
+
+        few.pieces = 1u;
 
         g_allocations = 0u;
         g_failing     = _failing;
@@ -1071,6 +1462,23 @@ namespace
                                           D_NULLPTR,
                                           &value,
                                           D_NULLPTR);
+            told   = ( ( (status == D_MATH_EXPR_STATUS_OK) ||
+                         (value.kind == D_MATH_VALUE_NONE) ) &&
+                       (told) );
+        }
+
+        if (status == D_MATH_EXPR_STATUS_OK)
+        {
+            d_math_value_release(&value);
+            status = d_math_expr_integrate(made[2],
+                                           &range,
+                                           D_NULLPTR,
+                                           0u,
+                                           D_MATH_EXPR_TYPE_DOUBLE,
+                                           &few,
+                                           &value,
+                                           D_NULLPTR,
+                                           D_NULLPTR);
             told   = ( ( (status == D_MATH_EXPR_STATUS_OK) ||
                          (value.kind == D_MATH_VALUE_NONE) ) &&
                        (told) );
@@ -1140,6 +1548,9 @@ namespace
         d_tests_value_texts();
         d_tests_context();
         d_tests_nulls();
+        d_tests_integrals();
+        d_tests_derivatives_at();
+        d_tests_numeric_nulls();
 #if RE_STD_HAS_EXCEPTIONS
         d_tests_memory();
 #endif  // RE_STD_HAS_EXCEPTIONS
