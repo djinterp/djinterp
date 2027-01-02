@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/modules/math/cpp/expr/t_expr_face_parsing.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_CPP_MATH_EXPR_T_EXPR_FACE_PARSING_HPP
@@ -2488,6 +2488,82 @@ namespace
                                          2,
                                          "']' closes no bracket"),
                         "a square bracket alone: unbalanced");
+
+        return;
+    }
+
+    // d_tests_parse_core
+    //   the parser on expression core v2 (S190, step 25): a term nested
+    // deeper than core v2's depth guard by default parses, as it did; a
+    // bracket a token out of place opens, which core v2 passes over, leaves
+    // the error at that token; a branch out of place, which core v2 passes
+    // over, is the error at its name; a chain's shared operand is one term
+    // in both links.
+    void
+    d_tests_parse_core()
+    {
+        const std::string deep  = std::string(2000, '(') + "x" +
+                                  std::string(2000, ')');
+        std::string       sum   = "1";
+        std::string       signs = std::string(2000, '-') + "x";
+
+        for (int i = 1; i < 2000; ++i)
+        {
+            sum += " + 1";
+        }
+
+        const m::expr_result<m::expr_term> added   = m::expr_parse(sum);
+        const m::expr_result<m::expr_term> negated = m::expr_parse(signs);
+
+        D_TESTS_EXPECT( (d_tests_parses(deep.c_str(),
+                                        m::expr_variable("x")))  &&
+                        (added.is_ok())                          &&
+                        (m::expr_op_of(added.value()).kind ==
+                             m::expr_op_kind::add)               &&
+                        (negated.is_ok())                        &&
+                        (m::expr_op_of(negated.value()).kind ==
+                             m::expr_op_kind::neg),
+                        "2,000 brackets deep, a sum of 2,000 and 2,000 "
+                        "signs: each parses, past core v2's default guard");
+        D_TESTS_EXPECT( d_tests_is_error(m::expr_parse("2(x + 1)"),
+                                         m::expr_status::unexpected_token,
+                                         1,
+                                         "unexpected '('")  &&
+                        d_tests_is_error(m::expr_parse("sin(x)cos(x)"),
+                                         m::expr_status::unexpected_token,
+                                         6,
+                                         "unexpected 'cos'"),
+                        "a group or a call where no product is implied: "
+                        "unexpected at its first token, and not its close");
+        D_TESTS_EXPECT( d_tests_is_error(m::expr_parse("cos when ( )"),
+                                         m::expr_status::unexpected_token,
+                                         4,
+                                         "when stands only as a whole "
+                                         "argument of piecewise")  &&
+                        d_tests_is_error(m::expr_parse("(when(t, B), "
+                                                       "when(n, 1))"),
+                                         m::expr_status::unexpected_token,
+                                         1,
+                                         "when stands only as a whole "
+                                         "argument of piecewise")  &&
+                        d_tests_is_error(m::expr_parse(", x"),
+                                         m::expr_status::unexpected_token,
+                                         0,
+                                         "unexpected ','"),
+                        "a branch out of place at its name, and a comma "
+                        "outside a list unexpected");
+
+        D_TESTS_EXPECT( d_tests_parses(
+                            "a < b <= c",
+                            m::expr_application(
+                                m::expr_op_kind::logical_and,
+                                m::expr_application(m::expr_op_kind::lt,
+                                                    m::expr_variable("a"),
+                                                    m::expr_variable("b")),
+                                m::expr_application(m::expr_op_kind::le,
+                                                    m::expr_variable("b"),
+                                                    m::expr_variable("c")))),
+                        "a chain: its links joined by and, b in both");
 
         return;
     }

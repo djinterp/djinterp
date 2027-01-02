@@ -23,17 +23,22 @@
 * the first two of which refuse to compile there and the last three of
 * which are the C library's there (S418, S426, S526, S586).
 *
-*   Build (from the repo root), at any level from C++98:
+*   Build (from the repo root), at any level from C++98, with expression core
+* v2's C units, which the language's parser calls, compiled first as C99, as
+* scripts/ci/check_math_tests.sh builds them:
+*     cc -std=c99 -D_XOPEN_SOURCE=700 -Iinc -c                                \
+*         src/djinterp/modules/parse/c/expr/[a-z]*.c                           \
+*         src/djinterp/modules/parse/c/diagnostic.c                            \
+*         src/djinterp/modules/parse/c/storage.c
 *     c++ -std=c++11 -Wall -Wextra -Werror -Wshadow -pedantic-errors -Iinc    \
-*         tests/djinterp/modules/math/cpp/t_reify_face.cpp                     \
-*         -o t_reify -lm
+*         tests/djinterp/modules/math/cpp/t_reify_face.cpp *.o -o t_reify -lm
 *
 *
 * requires:  C++98 <--> C++26
 * path:      /tests/djinterp/modules/math/cpp/t_reify_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/math/cpp/expr/reify.hpp"  // the
                                                                 // tested

@@ -2527,6 +2527,24 @@ steps 56 to 62: 4a in three parts - the language onto core v2's parser,
 declared domains, the symbolic derivative - then 4b and 4c, some 5 to 8
 chunks, 4d later. The features froze at 12:00 that day, so its zips wait
 for the first window after 0.9.0 (2026.12.30).</p>
+<p><strong>The language on expression core v2.</strong> Chunk 92 (S654
+to S658), step 25's first part (4a). The owner's word of 2026.12.19 at
+08:43, "Let's do Calculus next.", took chunk 91's plan.
+<code>expr/parse.hpp</code> gives each token a class of core v2's and
+builds the language's table in its terms, and core v2's parser reads the
+text in one pass over two stacks: a call and an index are its mixfix
+operators after an operand, a group is transparent, a literal is a list
+in rows, the relations are a chain joined by and, and implied
+multiplication is its juxtaposition, refused between two numbers. The
+parser layer's own passes are gone (S190, S209, S252 done). Every text
+gives the term or the error it gave, on 1,963,612 parses of the tests'
+strings, random texts and random token lists, and the instructions of
+3,000 parses are the same within 0.3% (S654). Errors stand where they
+stood: the brackets are matched over the tokens before the parse, core
+v2 stops at its first error, and the language's checks read the tokens
+and their brackets (S655). A term's depth is unbounded in the parse, as
+before (S656). The face tests link core v2's eight C units, which the
+math tests' script builds (S657). Cut over chunk 91's tip (S658).</p>
 <p><strong>Decimal text.</strong> <code>decimal.h</code> reads a decimal
 number of any length as the nearest <code>float</code>,
 <code>double</code> or <code>long double</code>, ties to even, whatever
@@ -2812,6 +2830,15 @@ class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="
 run, then builds and runs them in one of three tiers. A build passes
 when it compiles with warnings as errors, exits 0, and reports 0
 failures.</p>
+<p><strong>Expression core v2's units.</strong> From chunk 92 (S657) the
+face tests link expression core v2's eight C units, which the language's
+parser calls: <code>parse/c/expr/</code>'s six,
+<code>diagnostic.c</code> and <code>storage.c</code>. The script builds
+them once a run, as C99, by the C compiler of each face test's (gcc for
+g++, clang for clang++), at its width and in its mode, into an archive
+the face test links, so that it links only what it calls;
+<code>--list</code> prints their commands. A program of one's own that
+parses links the same units.</p>
 <ul>
 <li><code>JOBS</code> sets how many builds run at once; the default is
 one per core.</li>
@@ -3273,6 +3300,12 @@ it</td>
 <td>chunk 90's decisions as recommended (11:15): 226 to 230; he asks
 when Phase 4 can start; chunk 91, the plan that puts it next (S652)</td>
 </tr>
+<tr class="odd">
+<td>2026.12.19</td>
+<td>"Let's do Calculus next." (08:43): chunk 91's decisions as
+recommended, 231 and 232; chunk 92, the language onto expression core
+v2's parser, step 25's first part</td>
+</tr>
 </tbody>
 </table>
 <hr />
@@ -3357,13 +3390,14 @@ them (S632), and chunk 87's after chunk 86's (S637), and chunk 88's
 after chunk 87's (S643). Chunks 83 to 87 are in his main of 2026.12.17,
 <code>52f365f9a</code>; chunk 88 is cut again over it, and chunk 89's
 after chunk 88's (S645), and chunk 90's after chunk 89's (S651), and
-chunk 91's after chunk 90's (S653). From 2026.11.18 the lane's notes and
-deliveries go out once a day. From 2026.11.26 the module's documents are
-HTML pages in <code>docs/djinterp/modules/math/cpp/</code>, as the
-owner's rule on file kinds has them; the lane keeps their Markdown with
-its records and writes each page from it by pandoc and the tree's hyphen
-pass, as his conversion did, the pages of his main coming out byte for
-byte (S510).</p>
+chunk 91's after chunk 90's (S653), and chunk 92's after chunk 91's
+(S658). From 2026.11.18 the lane's notes and deliveries go out once a
+day. From 2026.11.26 the module's documents are HTML pages in
+<code>docs/djinterp/modules/math/cpp/</code>, as the owner's rule on
+file kinds has them; the lane keeps their Markdown with its records and
+writes each page from it by pandoc and the tree's hyphen pass, as his
+conversion did, the pages of his main coming out byte for byte
+(S510).</p>
 <p>Outside <code>modules/math/cpp/</code>, <code>modules/math/c/</code>
 and their tests, this lane changed:</p>
 <ul>

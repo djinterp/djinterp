@@ -34,10 +34,16 @@
 *     value is complex the face's from chunk 42 (S342), not_yet for
 *     linear algebra of a number not real, and jm and km NaNs in both parts
 *     (S275).
-*   Build (from the repo root), at any level from C++98:
+*   Build (from the repo root), at any level from C++98, with expression core
+* v2's C units, which the language's parser calls, compiled first as C99, as
+* scripts/ci/check_math_tests.sh builds them:
+*     cc -std=c99 -D_XOPEN_SOURCE=700 -Iinc -c                                \
+*         src/djinterp/modules/parse/c/expr/[a-z]*.c                           \
+*         src/djinterp/modules/parse/c/diagnostic.c                            \
+*         src/djinterp/modules/parse/c/storage.c
 *     c++ -std=c++11 -Wall -Wextra -Werror -Wshadow -pedantic-errors -Iinc    \
 *         tests/djinterp/modules/math/cpp/expr/t_expr_complex_function_face.cpp\
-*         -o t_cf
+*         *.o -o t_cf
 *
 *
 * requires:  C++98 <--> C++26

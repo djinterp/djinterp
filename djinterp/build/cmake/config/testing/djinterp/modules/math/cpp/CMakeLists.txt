@@ -2,7 +2,8 @@
 # djinterp [test]                                                 CMakeLists.txt
 #
 # Test leaf for modules/math/cpp: every face's test, each a program, found
-# afresh by each configure. They need libm alone.
+# afresh by each configure. The expression language's link what it parses with,
+# expression core v2, which djinterp_c_parse holds; the rest need libm alone.
 #
 # path:      /build/cmake/config/testing/djinterp/modules/math/cpp/CMakeLists.txt
 # link(s):   TBA
@@ -30,4 +31,6 @@ endif()
 
 djinterp_add_test_programs(cpp_math
     SOURCES
-        ${_programs})
+        ${_programs}
+    LIBRARIES
+        djinterp_c_parse)

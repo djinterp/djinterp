@@ -78,6 +78,9 @@
 *     rotate in the table with their seven evaluators, and its third part's
 *     rotmat, rotquat and slerp, 58 functions (t_expr_quaternion_face.cpp
 *     and t_expr_quaternion_matrix_face.cpp have the rest);
+*   - 4a's first part (step 25): the parser on expression core v2, terms
+*     nested past its depth guard's default, each error where the language
+*     always placed it, and a chain's shared operand;
 *   - every stub of a later step: the answer its contract names until its
 *     step, the error not_yet with its message;
 *   - each entry's type, by static assertion.
@@ -86,9 +89,16 @@
 *   Its text is in eight parts, t_expr_face_*.hpp beside it, included below in
 * order (S438): the helpers, the types, parsing, the rewrites, three of
 * matrices and the handle; this file holds the module's driver and main.
-*   Build (from the repo root), at any level from C++98:
+*   Build (from the repo root), at any level from C++98, with expression core
+* v2's C units, which the language's parser calls, compiled first as C99, as
+* scripts/ci/check_math_tests.sh builds them:
+*     cc -std=c99 -D_XOPEN_SOURCE=700 -Iinc -c                                \
+*         src/djinterp/modules/parse/c/expr/[a-z]*.c                           \
+*         src/djinterp/modules/parse/c/diagnostic.c                            \
+*         src/djinterp/modules/parse/c/storage.c
 *     c++ -std=c++11 -Wall -Wextra -Werror -Wshadow -pedantic-errors -Iinc    \
-*         tests/djinterp/modules/math/cpp/expr/t_expr_face.cpp -o t_expr_face
+*         tests/djinterp/modules/math/cpp/expr/t_expr_face.cpp                \
+*         *.o -o t_expr_face
 *
 *
 * requires:  C++98 <--> C++26
@@ -240,6 +250,7 @@ namespace
         d_tests_parse_piecewise();
         d_tests_parse_tokens();
         d_tests_parse_errors();
+        d_tests_parse_core();
         d_tests_render();
         d_tests_render_numbers();
         d_tests_round_trip();

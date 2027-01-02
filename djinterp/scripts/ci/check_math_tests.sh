@@ -46,6 +46,13 @@
 # MinGW-w64's gcc and g++ of the posix kind, and wine.
 # Harnesses build with -O2 -Wall -Wextra -Werror -pedantic-errors, face tests
 # with -Wall -Wextra -Werror -Wshadow -pedantic-errors, and both link -lm.
+#   Face tests link expression core v2's C units too, which the expression
+# language parses with (modules/parse/c/expr/'s six, diagnostic.c and
+# storage.c): each built first as C99, by the C compiler of the face's
+# (gcc for g++, clang for clang++), at its width and in its mode (plain, or
+# testing with -DD_TESTING=1), with -O2 -Wall -Wextra -Werror
+# -pedantic-errors -D_XOPEN_SOURCE=700, into an archive, so that a face
+# links only what it calls. A unit that does not build stops the run.
 #
 #   Each build gives one line, "<name> <build> ok|BUILD-FAIL|RUN-FAIL ...". A
 # build has the same label in both tiers, so a smoke run's lines are a subset
@@ -256,7 +263,20 @@ rung_flags() {
     esac
 }
 
-# the builds, one a line: "<name>|<label>|<source>|<compiler and flags>"
+# core_of <c++ compiler> <bits> <mode>
+#   the archive of core v2's units a face test links, by the C compiler of
+# its C++ compiler's, at its width and in its mode.
+core_of() {
+    local cc="gcc"
+    [[ "$1" == clang++ ]] && cc="clang"
+    echo "$tmp/core-$cc-$2-$3.a"
+}
+core_units="$(ls src/djinterp/modules/parse/c/expr/*.c | sort)
+src/djinterp/modules/parse/c/diagnostic.c
+src/djinterp/modules/parse/c/storage.c"
+
+# the builds, one a line: "<name>|<label>|<source>|<compiler and flags>",
+# and for a face test "|<archive>", core v2's units it links (core_of)
 : > "$tmp/jobs"
 host_bits="$(getconf LONG_BIT 2>/dev/null || echo 64)"
 while read -r src; do
@@ -335,7 +355,8 @@ while read -r src; do
     if [[ "$tier" == smoke ]]; then
         for rung in c++98-strict c++14 c++20; do
             echo "$t|g++-$rung-$host_bits-plain|$src|g++" \
-                 "$(rung_flags "$rung") $warn_cpp" >> "$tmp/jobs"
+                 "$(rung_flags "$rung") $warn_cpp|$(core_of g++ \
+                 "$host_bits" plain)" >> "$tmp/jobs"
         done
         continue
     fi
@@ -350,7 +371,8 @@ while read -r src; do
                 flag=""
                 [[ "$mode" == testing ]] && flag=" -DD_TESTING=1"
                 echo "$t|$cxx-gnu++17-$host_bits-$mode-fused|$src|$cxx" \
-                     "-std=gnu++17 $warn_cpp $fused$flag" >> "$tmp/jobs"
+                     "-std=gnu++17 $warn_cpp $fused$flag|$(core_of "$cxx" \
+                     "$host_bits" "$mode")" >> "$tmp/jobs"
             done
         done
         continue
@@ -365,7 +387,8 @@ while read -r src; do
                     flag=""
                     [[ "$mode" == testing ]] && flag=" -DD_TESTING=1"
                     echo "$t|$cxx-$rung-$bits-$mode|$src|$cxx" \
-                         "$(rung_flags "$rung") $warn_cpp$arch$flag"
+                         "$(rung_flags "$rung") $warn_cpp$arch$flag|$(core_of \
+                         "$cxx" "$bits" "$mode")"
                 done
             done
         done
@@ -373,7 +396,21 @@ while read -r src; do
 done < "$tmp/faces"
 
 if [[ "$list" -eq 1 ]]; then
-    awk -F'|' '{ print $1 " " $2 ": " $4 " -Iinc " $3 " -lm" }' "$tmp/jobs"
+    awk -F'|' '$5 != "" { print $5 }' "$tmp/jobs" | sort -u |
+        while read -r archive; do
+            what="$(basename "$archive" .a)"
+            IFS='-' read -r _ cc bits mode <<< "$what"
+            arch=""
+            [[ "$bits" == 32 ]] && arch=" -m32"
+            flag=""
+            [[ "$mode" == testing ]] && flag=" -DD_TESTING=1"
+            echo "$what.a: each of $(echo $core_units) by $cc -std=c99" \
+                 "-O2 -Wall -Wextra -Werror -pedantic-errors" \
+                 "-D_XOPEN_SOURCE=700$arch$flag -Iinc -c, then ar rcs"
+        done
+    awk -F'|' '{ print $1 " " $2 ": " $4 " -Iinc " $3 \
+                       ( ($5 != "") ? " " substr($5, index($5, "core-")) : "" ) \
+                       " -lm" }' "$tmp/jobs"
     exit 0
 fi
 
@@ -404,6 +441,10 @@ if [[ "$tier" == fused ]]; then
         exit 2
     fi
 fi
+if ! command -v ar > /dev/null 2>&1; then
+    echo "ar not found: the face tests link an archive of core v2's units" >&2
+    exit 2
+fi
 if [[ "$tier" == full ]]; then
     printf '#include <math.h>\nint main(void) { return (int)sqrt(0.0); }\n' \
         > "$tmp/probe.c"
@@ -421,13 +462,37 @@ if [[ "$tier" == full ]]; then
     done
 fi
 
-# one build: compile in the tree, run, report the run's last line
+# core v2's units, each archive the jobs name built once
+for archive in $(awk -F'|' '$5 != "" { print $5 }' "$tmp/jobs" | sort -u); do
+    IFS='-' read -r _ cc bits mode <<< "$(basename "$archive" .a)"
+    arch=""
+    [[ "$bits" == 32 ]] && arch="-m32"
+    flag=""
+    [[ "$mode" == testing ]] && flag="-DD_TESTING=1"
+    dir="${archive%.a}"
+    mkdir -p "$dir"
+    for unit in $core_units; do
+        # shellcheck disable=SC2086
+        if ! log="$("$cc" -std=c99 -O2 -Wall -Wextra -Werror \
+                         -pedantic-errors -D_XOPEN_SOURCE=700 $arch $flag \
+                         -Iinc -c "$unit" \
+                         -o "$dir/$(basename "$unit" .c).o" 2>&1)"; then
+            echo "$unit does not build by $cc $arch $flag:" >&2
+            grep -m1 'error' <<< "$log" >&2
+            exit 2
+        fi
+    done
+    ar rcs "$archive" "$dir"/*.o
+done
+
+# one build: compile in the tree, link core v2's units for a face test,
+# run, report the run's last line
 cat > "$tmp/one.sh" <<'EOF'
 #!/usr/bin/env bash
-IFS='|' read -r name label src cmd <<< "$1"
+IFS='|' read -r name label src cmd core <<< "$1"
 exe="$(mktemp "$2/t.XXXXXX")"
 # shellcheck disable=SC2086
-if ! log="$($cmd -Iinc "$src" -o "$exe" -lm 2>&1)"; then
+if ! log="$($cmd -Iinc "$src" -o "$exe" $core -lm 2>&1)"; then
     echo "$name $label BUILD-FAIL $(grep -m1 'error' <<< "$log" | cut -c1-200)"
     rm -f "$exe"
     exit 0

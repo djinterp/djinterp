@@ -165,15 +165,15 @@
   </style>
 </head>
 <body>
-<h1 id="djinterp-math-the-lanes-decisions-s1-to-s653">djinterp math: the
-lane's decisions, S1 to S653</h1>
+<h1 id="djinterp-math-the-lanes-decisions-s1-to-s658">djinterp math: the
+lane's decisions, S1 to S658</h1>
 <p>Every decision the math lane has taken, in the words of the record
 that took it, with the alternative it set aside. The numbers run across
 the lane's records from S1 (slice 3, 2026.10.08); each record's section
 of decisions is here as its README has it, its own first lines among it.
 A decision was the lane's to take within the owner's rulings, and stands
 once his next word on its delivery, his "continue", has accepted it: S1
-to S651 stand, his own rulings of 2026.10.27 on complex numbers and
+to S653 stand, his own rulings of 2026.10.27 on complex numbers and
 quaternions, S265 to S278, the design of steps 22 to 24, and his choice
 of 2026.11.07, S383, among them. His rulings of 2026.11.03 and
 2026.11.04 on the flagged decisions are in the reviews they rule, each
@@ -307,8 +307,11 @@ root's precision tested in the preprocessor, math's tests of constant
 evaluation kept out of a stripped testing build, and the gate's code
 reworded, which stand by his rulings of 2026.12.18 at 11:15, each as
 recommended. S652 and S653 are chunk 91's, Phase 4, calculus in
-expressions, proposed to come next, and its pages, open. His word of
-2026.11.14 on the language's names, which kept them flat in
+expressions, to come next, and its pages, which stand by his word of
+2026.12.19 at 08:43, "Let's do Calculus next.", each as recommended.
+S654 to S658 are chunk 92's, step 25's first part, the language onto
+expression core v2's parser, every term and error as before, open. His
+word of 2026.11.14 on the language's names, which kept them flat in
 <code>djinterp::math</code>, is S397's. Where a later decision changes
 an earlier one, the later one says so; the earlier one stays here as it
 was taken.</p>
@@ -356,7 +359,7 @@ review recommends, judged on accuracy and functionality, the best
 solution rather than the cheapest. A review ends "Taken" where the path
 taken is the one it recommends, or "Ruled" where the owner ruled it; it
 ends in a flag where the path taken is not the one it recommends, or has
-a significant drawback. The 31 flagged decisions, the outstanding ones,
+a significant drawback. The 28 flagged decisions, the outstanding ones,
 come first, in ten groups by what they concern, the most urgent first in
 each (section 1); then every decision, by record (section 2).</p>
 <p>The questions put to the owner before the S numbers began, M0 to M3,
@@ -366,44 +369,21 @@ the notes that followed it; his rulings on them are the roadmap's
 principles and items (<code>roadmap.html</code>). From chunk 34 on, each
 chunk's delivery brings this file, its own decisions added at the end.
 This file is made by
-<code>_handoffs/math98_chunk91_2026.12.18/tools/decisions_c91.py</code>.</p>
+<code>_handoffs/math98_chunk92_2026.12.19/tools/decisions_c92.py</code>.</p>
 <h2 id="1-outstanding-decisions">1. Outstanding decisions</h2>
-<p>The 31 flagged decisions: those whose review recommends what is not
+<p>The 28 flagged decisions: those whose review recommends what is not
 yet done, or names a significant drawback of what was. Each gives when
 it is due, by the roadmap's steps, its flag and its review's
 recommendation; the decision itself and its whole review are in its
 record's part of section 2. The groups and the steps are
-<code>decisions_outstanding_c91.md</code>'s, in chunk 91's record.</p>
+<code>decisions_outstanding_c92.md</code>'s, in chunk 92's record.</p>
 <h3 id="11-the-expression-language">1.1 The expression language</h3>
 <ul>
-<li>S190. When: before step 25 (4a): decided on 2026.11.06 with lane F,
-against expression core v2. Not the recommendation; a growing cost.
-Recommended: the alternative, before Phase 4's rewrites and any further
-operator make the layer larger. Ruled 2026.11.04: decided on 2026.11.06
-with lane F against expression core v2's design: core v2 if its parser
-holds postfix operators and calls, S209 and S252 then following it;
-otherwise the language's own precedence parser, as S190's review
-recommends. Ruled 2026.11.08 for core v2, as expression core v2's design
-records (its section 0), core v2's parser holding postfix operators with
-operands and calls; the move is the first part of step 25 (4a) by
-S652.</li>
-<li>S209. When: with S190. Follows from S190. Recommended: S190's
-alternative would make it unnecessary. Ruled 2026.11.04: decided on
-2026.11.06 with lane F against expression core v2's design: core v2 if
-its parser holds postfix operators and calls, S209 and S252 then
-following it; otherwise the language's own precedence parser, as S190's
-review recommends.</li>
-<li>S252. When: with S190. Follows from S190. Recommended: as taken
-within S190's shared climber, whose own alternative, a precedence parser
-of the language's, would hold postfix operators with operands as it
-holds calls. Ruled 2026.11.04: decided on 2026.11.06 with lane F against
-expression core v2's design: core v2 if its parser holds postfix
-operators and calls, S209 and S252 then following it; otherwise the
-language's own precedence parser, as S190's review recommends.</li>
-<li>S652. When: from chunk 92, as the owner rules it: 4a's three parts,
-the language onto core v2's parser, declared domains and the symbolic
-derivative, then 4b and 4c; a plan. A plan, from chunk 92, 4a's three
-parts, then 4b and 4c. Recommended: the plan, Phase 4 next.</li>
+<li>S652. When: a plan under way: 4a's first part done in chunk 92;
+declared domains next, then the symbolic derivative, 4b and 4c. A plan
+under way: 4a's first part done in chunk 92 (S654 to S658); declared
+domains next, then the derivative, 4b and 4c. Recommended: the plan,
+Phase 4 next. Ruled 2026.12.19 (08:43): A, as recommended.</li>
 <li>S203. When: step 36 (6a): <code>gamma</code>, <code>lgamma</code>,
 <code>erf</code> and <code>erfc</code> with their kernels and the
 correctly rounded forms (S379). Functionality gap, now
@@ -4064,7 +4044,9 @@ otherwise the language's own precedence parser, as S190's review
 recommends. Ruled 2026.11.08 for core v2, as expression core v2's design
 records (its section 0), core v2's parser holding postfix operators with
 operands and calls; the move is the first part of step 25 (4a) by S652.
-<strong>Flag:</strong> not the recommendation; a growing cost.</p>
+Done in chunk 92 (S654): the language parses on core v2's parser, the
+parser layer's own passes gone, every text giving the term or the error
+it gave.</p>
 </blockquote>
 <p><strong>S191. G5's precedences as the table's, ten apart: relations
 10, <code>or</code> 20, <code>and</code> 30, <code>not</code> 40,
@@ -4390,7 +4372,8 @@ S190's alternative would make it unnecessary. Ruled 2026.11.04: decided
 on 2026.11.06 with lane F against expression core v2's design: core v2
 if its parser holds postfix operators and calls, S209 and S252 then
 following it; otherwise the language's own precedence parser, as S190's
-review recommends. <strong>Flag:</strong> follows from S190.</p>
+review recommends. Done in chunk 92 (S654): calls and bars are core v2's
+mixfix operators, read in the one pass.</p>
 </blockquote>
 <p><strong>S210. <code>^</code>'s and <code>mod</code>'s arithmetic
 moves from <code>evaluate.hpp</code> to <code>function.hpp</code>,
@@ -5385,7 +5368,9 @@ operators with operands as it holds calls. Ruled 2026.11.04: decided on
 2026.11.06 with lane F against expression core v2's design: core v2 if
 its parser holds postfix operators and calls, S209 and S252 then
 following it; otherwise the language's own precedence parser, as S190's
-review recommends. <strong>Flag:</strong> follows from S190.</p>
+review recommends. Done in chunk 92 (S654): indexing is core v2's mixfix
+operator after any operand, at the precedence the table gives it, and
+the second table is gone.</p>
 </blockquote>
 <p><strong>S253. A relation of two matrices is = or !=: they are equal
 where they are of one shape and their elements are equal, place by
@@ -19765,8 +19750,10 @@ core v2 touches every header of the language's parser layer. The
 alternatives: ruling 15's order as it stands, calculus after some 6 to
 10 chunks of the speed plan and Phase 9's seven steps; Phase 4 and the
 speed plan by turns, each at half the pace. Recommended: the plan, Phase
-4 next. <strong>Flag:</strong> a plan, from chunk 92, 4a's three parts,
-then 4b and 4c.</p>
+4 next. Ruled 2026.12.19 (08:43): A, as recommended.
+<strong>Flag:</strong> a plan under way: 4a's first part done in chunk
+92 (S654 to S658); declared domains next, then the derivative, 4b and
+4c.</p>
 </blockquote>
 <p><strong>S653. Chunk 91's zip holds the module's pages alone, with
 S652 and S653, over chunk 90's tip, for the first window after the
@@ -19779,7 +19766,119 @@ in no page until 4a's first part is cut.</li>
 <p><strong>Review.</strong> Taken: for, the plan in the module's pages
 beside the rulings it follows, laid after chunk 90's zip. Against: a zip
 of pages alone. The alternative: the pages held for chunk 92's code, the
-decision in no page until then. Recommended: as taken. Taken.</p>
+decision in no page until then. Recommended: as taken. Taken. Ruled
+2026.12.19 (08:43): A, as recommended.</p>
+</blockquote>
+<h3 id="s654-to-s658-chunk-92-20261219">S654 to S658: chunk 92,
+2026.12.19</h3>
+<p>The record:
+<code>_handoffs/math98_chunk92_2026.12.19/README.md</code>.</p>
+<p>Chunk 92's decisions, S654 to S658: step 25's first part (4a), the
+expression language onto expression core v2's parser, as the owner's
+"Let's do Calculus next." of 2026.12.19 at 08:43 took chunk 91's plan,
+S652 and S653, each as recommended.</p>
+<p><strong>S654. The expression language parses on expression core v2
+(step 25's first part; S190 as ruled for core v2 on 2026.11.08, S209 and
+S252 following it). <code>parse.hpp</code> gives each token a class of
+core v2's and builds the language's table in its terms: numbers and
+names atoms, a name callable; - and + prefix in operand position and
+infix in operator position; the relations a chain joined by and; a call
+and an index mixfix operators after an operand, above every other
+operator; a group transparent; a literal a list in rows; the bars where
+the syntax has them; implied multiplication core v2's juxtaposition,
+refused between two numbers. Core v2's term is made the language's
+<code>expr_term</code>, each node once. The parser layer's passes are
+gone: roles before the climb, calls and bars read as atoms and put back
+(S209), indexing's second table (S252), chains joined after the climb
+(S214), brackets read before it (S215), a frame for each nesting (S250).
+Every text gives the term or the error it gave: 1,163,612 parses of two
+corpora (the tests' strings, random tokens, random terms and those terms
+broken, each with the four syntaxes) and 800,000 of random token lists,
+all the same; the instructions of 3,000 parses the same within
+0.3%.</strong></p>
+<ul>
+<li>Alternative: the parser layer kept until the folds move onto core
+v2's arena, the two parsers side by side for a time.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, the parser the owner ruled for
+S190, one pass over two stacks with nothing recursing, its table the
+language's in core v2's terms, and every text's term and error as
+before, on 1,963,612 parses; S209 and S252 retired with the passes they
+kept. Against: the language's programs link core v2's eight C units,
+where its headers were all it needed; the term is made from core v2's
+arena, one node at a time, while the folds stay on the shared term. The
+alternative: the parser layer kept beside core v2 until the folds move
+onto its arena. Recommended: as taken. Taken.</p>
+</blockquote>
+<p><strong>S655. Errors stand where the language always placed them. The
+brackets and bars are matched over the tokens before core v2's parse, as
+the parser layer's first pass matched them; core v2 stops at its first
+error; and the language's checks - a branch's place, an index's arity, a
+literal's shapes, piecewise's arguments - read the tokens and their
+brackets, each where no other error stands in its text before it, as the
+parser layer met them. Core v2 passes over a token out of place and goes
+on, so that a bracket that token opened is to it a close that opens
+nothing: <code>2(x + 1)</code> with no product implied would be "')'
+closes no bracket" at 7, not "unexpected '('" at 1.</strong></p>
+<ul>
+<li>Alternative: core v2's own order, its option structure_first, and
+the checks over its arena: of the first corpus's 421,424 texts with an
+error, 74,740 then get another error, many as <code>2(x + 1)</code>
+does.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, no error moves: each the tests
+check and every error of the corpora where it was, a bracket a token out
+of place opened never named in its stead. Against: the brackets matched
+twice, by the language before the parse and by core v2 in it, and the
+checks reading the tokens, not core v2's nodes. The alternative: core
+v2's own order and the checks over its arena, 74,740 of 421,424 errors
+elsewhere. Recommended: as taken. Taken.</p>
+</blockquote>
+<p><strong>S656. A term's depth is unbounded in the language's parse, as
+before: core v2's depth guard is set unbounded, so that a sum of 2,000
+terms or 2,000 brackets parses as it did, and no status is added. What
+folds a term bounds it, as it did.</strong></p>
+<ul>
+<li>Alternative: the knob's default, 1,000, and a status
+<code>too_deep</code>: a sum of 1,001 terms refused.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, no term that parsed refused;
+20,000 brackets deep, which overran the parser layer's stack of 8 MiB,
+parses now. Against: the guard core v2 offers stays unused, and what
+folds a term still recurses. The alternative: the knob's 1,000 and a
+status of its own. Recommended: as taken, the guard to come when the
+folds move onto the arena. Taken.</p>
+</blockquote>
+<p><strong>S657. The math tests' script builds expression core v2's
+eight C units, as C99, by the C compiler of each face test's, at its
+width and in its mode, into an archive the face test links; the nine
+face tests that reach the parser say so in their build
+lines.</strong></p>
+<ul>
+<li>Alternative: the units compiled in each face test's own command, 64
+times in a face's full tier.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, each unit built once a run for
+each compiler, width and mode, and a face linking only what it calls;
+the build lines say what to link. Against: the script builds C units,
+where it built each test alone. The alternative: the units in each
+face's command. Recommended: as taken. Taken.</p>
+</blockquote>
+<p><strong>S658. Chunk 92's zip, step 25's first part, is cut over chunk
+91's tip, for the first window after 0.9.0, after chunks 88's to 91's;
+its zip names that base.</strong></p>
+<ul>
+<li>Alternative: held until 4a's second part, two parts in one zip.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, step 25's first part on its own,
+laid after chunks 88's to 91's zips. Against: a zip in a window that
+comes after 0.9.0. The alternative: two parts in one zip. Recommended:
+as taken. Taken.</p>
 </blockquote>
 </body>
 </html>
