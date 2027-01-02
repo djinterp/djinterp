@@ -109,14 +109,20 @@ enum dj_internal_node_kind
 //   struct: one parse-tree node.  Children are indices into the node pool
 //   rather than pointers, so the whole tree is freed in one call and survives
 //   reallocation of the pool.
+//     A pattern of many pieces or branches leans to the left, one CAT or ALT
+//   deeper for each, so what goes over the tree goes down that side in a loop
+//   and comes back up by `above`; it calls itself only for what stands to the
+//   right, in a group or under a repetition, as `height` counts.
 struct dj_internal_node
 {
     enum dj_internal_node_kind kind;
-    int                        value;  // byte, class index, or group number
+    int                        value;   // byte, class index, or group number
     int                        left;
     int                        right;
+    int                        above;   // the CAT or ALT it is the left of
+    int                        height;  // groups and repetitions, nested
     int                        min;
-    int                        max;    // negative denotes unbounded
+    int                        max;     // negative denotes unbounded
 };
 
 // 1.3    Execution state
@@ -133,7 +139,7 @@ struct dj_internal_list
 };
 
 // forward declarations
-struct dj_internal_walk;  // defined in 7.1.8; 1.3.2's pattern holds one
+struct dj_internal_walk;  // defined in 7.1.10; 1.3.2's pattern holds one
 
 // 1.3.2
 // dj_regex
@@ -406,14 +412,98 @@ d_internal_node_new(
 
     struct dj_internal_node* node = &_parser->nodes[_parser->node_count];
 
-    node->kind  = _kind;
-    node->value = 0;
-    node->left  = -1;
-    node->right = -1;
-    node->min   = 0;
-    node->max   = 0;
+    node->kind   = _kind;
+    node->value  = 0;
+    node->left   = -1;
+    node->right  = -1;
+    node->above  = -1;
+    node->height = 0;
+    node->min    = 0;
+    node->max    = 0;
 
     return (int)(_parser->node_count++);
+}
+
+/**
+ * @brief Appends a node that joins two others: a concatenation or an
+ *        alternation.
+ *
+ * @param[in,out] _parser  the parser whose pool to extend.
+ * @param[in]     _kind    D_INTERNAL_NODE_CAT or D_INTERNAL_NODE_ALT.
+ * @param[in]     _left    what comes first.
+ * @param[in]     _right   what comes after it.
+ * @return The index of the new node, or -1 on failure.
+ */
+static
+int
+d_internal_node_join(
+    struct dj_internal_parser* _parser,
+    enum dj_internal_node_kind _kind,
+    int                        _left,
+    int                        _right
+)
+{
+    const int node = d_internal_node_new(_parser,
+                                         _kind);
+
+    // propagate a pool-growth failure
+    if (node < 0)
+    {
+        return -1;
+    }
+
+    struct dj_internal_node* const nodes = _parser->nodes;
+
+    nodes[node].left   = _left;
+    nodes[node].right  = _right;
+    nodes[node].height = (nodes[_left].height > nodes[_right].height)
+                         ? nodes[_left].height
+                         : nodes[_right].height;
+    nodes[_left].above = node;
+
+    return node;
+}
+
+/**
+ * @brief Appends a node that holds another: a group or a repetition.
+ *
+ * @note One call nests in another for each of these when the tree is read, so
+ *       no more than D_REGEX_NEST_MAX may hold one another.
+ *
+ * @param[in,out] _parser  the parser whose pool to extend.
+ * @param[in]     _kind    D_INTERNAL_NODE_GROUP or D_INTERNAL_NODE_REP.
+ * @param[in]     _inner   what the node holds.
+ * @return The index of the new node, or -1 on failure.
+ */
+static
+int
+d_internal_node_hold(
+    struct dj_internal_parser* _parser,
+    enum dj_internal_node_kind _kind,
+    int                        _inner
+)
+{
+    const int node = d_internal_node_new(_parser,
+                                         _kind);
+
+    // propagate a pool-growth failure
+    if (node < 0)
+    {
+        return -1;
+    }
+
+    _parser->nodes[node].left   = _inner;
+    _parser->nodes[node].height = _parser->nodes[_inner].height + 1;
+
+    // a pattern nested deeper than the constant allows is refused
+    if (_parser->nodes[node].height > D_REGEX_NEST_MAX)
+    {
+        _parser->status = D_REGEX_ERR_RANGE;
+
+        return -1;
+    }
+
+    return node;
 }
 
 /**
@@ -999,16 +1089,16 @@ d_internal_parse_group(
 
     _parser->position++;
 
-    const int node = d_internal_node_new(_parser,
-                                         D_INTERNAL_NODE_GROUP);
+    const int node = d_internal_node_hold(_parser,
+                                          D_INTERNAL_NODE_GROUP,
+                                          inner);
 
-    // propagate a pool-growth failure
+    // propagate a failure to hold it
     if (node < 0)
     {
         return -1;
     }
 
-    _parser->nodes[node].left  = inner;
     _parser->nodes[node].value = number;
 
     return node;
@@ -1187,20 +1277,19 @@ d_internal_parse_repeat(
             break;
         }
 
-        const int node = d_internal_node_new(_parser,
-                                             D_INTERNAL_NODE_REP);
+        const int node = d_internal_node_hold(_parser,
+                                              D_INTERNAL_NODE_REP,
+                                              result);
 
-        // propagate a pool-growth failure
+        // propagate a failure to hold it
         if (node < 0)
         {
             return -1;
         }
 
-        _parser->nodes[node].left = result;
-        _parser->nodes[node].min  = minimum;
-        _parser->nodes[node].max  = maximum;
-
-        result = node;
+        _parser->nodes[node].min = minimum;
+        _parser->nodes[node].max = maximum;
+        result                   = node;
     }
 
     return result;
@@ -1248,18 +1337,16 @@ d_internal_parse_concat(
         }
         else
         {
-            const int node = d_internal_node_new(_parser,
-                                                 D_INTERNAL_NODE_CAT);
+            result = d_internal_node_join(_parser,
+                                          D_INTERNAL_NODE_CAT,
+                                          result,
+                                          piece);
 
             // propagate a pool-growth failure
-            if (node < 0)
+            if (result < 0)
             {
                 return -1;
             }
-
-            _parser->nodes[node].left  = result;
-            _parser->nodes[node].right = piece;
-            result                     = node;
         }
     }
 
@@ -1307,18 +1394,16 @@ d_internal_parse_alternation(
             return -1;
         }
 
-        const int node = d_internal_node_new(_parser,
-                                             D_INTERNAL_NODE_ALT);
+        result = d_internal_node_join(_parser,
+                                      D_INTERNAL_NODE_ALT,
+                                      result,
+                                      branch);
 
         // propagate a pool-growth failure
-        if (node < 0)
+        if (result < 0)
         {
             return -1;
         }
-
-        _parser->nodes[node].left  = result;
-        _parser->nodes[node].right = branch;
-        result                     = node;
     }
 
     return result;
@@ -1889,71 +1974,130 @@ d_internal_compile_group(
 }
 
 /**
- * @brief Lowers an alternation: a split to either branch, the first jumping
- *        past the second.
+ * @brief Lowers a concatenation: its pieces, in order.
  *
  * @param[in,out] _emitter  the emitter to extend.
  * @param[in]     _nodes    the parse-tree pool.
- * @param[in]     _node     the alternation.
- * @return true if both branches lowered successfully; false otherwise.
+ * @param[in]     _index    the index of the last piece's node, which stands
+ *                          over the others.
+ * @return true if every piece lowered successfully; false otherwise.
+ */
+static
+bool
+d_internal_compile_concatenation(
+    struct dj_internal_emitter*    _emitter,
+    const struct dj_internal_node* _nodes,
+    int                            _index
+)
+{
+    int at = _index;
+
+    // down to the first piece
+    while (_nodes[at].kind == D_INTERNAL_NODE_CAT)
+    {
+        at = _nodes[at].left;
+    }
+
+    bool lowered = d_internal_compile_node(_emitter,
+                                           _nodes,
+                                           at);
+
+    // and back up, a piece at each node
+    while ( (lowered) &&
+            (at != _index) )
+    {
+        at      = _nodes[at].above;
+        lowered = d_internal_compile_node(_emitter,
+                                          _nodes,
+                                          _nodes[at].right);
+    }
+
+    return lowered;
+}
+
+/**
+ * @brief Lowers an alternation: for each branch but the last a split, to that
+ *        branch or on to the next, and a jump past the rest from its end.
+ *
+ * @note The tree leans to the left, so the splits come first, the last
+ *       branch's the outermost: the one at `first + depth` chooses between
+ *       what is left of the node that many down from the top and its right.
+ *
+ * @param[in,out] _emitter  the emitter to extend.
+ * @param[in]     _nodes    the parse-tree pool.
+ * @param[in]     _index    the index of the last branch's node, which stands
+ *                          over the others.
+ * @return true if every branch lowered successfully; false otherwise.
  */
 static
 bool
 d_internal_compile_alternation(
     struct dj_internal_emitter*    _emitter,
     const struct dj_internal_node* _nodes,
-    const struct dj_internal_node* _node
+    int                            _index
 )
 {
-    const int split = d_internal_emit(_emitter,
-                                      D_INTERNAL_OP_SPLIT);
+    int at    = _index;
+    int split = -1;
 
-    // propagate a buffer-growth failure
-    if (split < 0)
+    // down to the first branch, a split at each node
+    while (_nodes[at].kind == D_INTERNAL_NODE_ALT)
     {
-        return false;
-    }
+        split = d_internal_emit(_emitter,
+                                D_INTERNAL_OP_SPLIT);
 
-    _emitter->program[split].x = split + 1;
+        // propagate a buffer-growth failure
+        if (split < 0)
+        {
+            return false;
+        }
+
+        _emitter->program[split].x = split + 1;
+        at                         = _nodes[at].left;
+    }
 
     // abandon compilation when the first branch fails to lower
     if (!d_internal_compile_node(_emitter,
                                  _nodes,
-                                 _node->left))
+                                 at))
     {
         return false;
     }
 
-    const int jump = d_internal_emit(_emitter,
-                                     D_INTERNAL_OP_JMP);
-
-    // propagate a buffer-growth failure
-    if (jump < 0)
+    // and back up, a branch at each node, its split the one before the last
+    for (; at != _index; --split)
     {
-        return false;
+        const int jump = d_internal_emit(_emitter,
+                                         D_INTERNAL_OP_JMP);
+
+        // propagate a buffer-growth failure
+        if (jump < 0)
+        {
+            return false;
+        }
+
+        at                         = _nodes[at].above;
+        _emitter->program[split].y = (int)_emitter->count;
+
+        // abandon compilation when the branch fails to lower
+        if (!d_internal_compile_node(_emitter,
+                                     _nodes,
+                                     _nodes[at].right))
+        {
+            return false;
+        }
+
+        _emitter->program[jump].x = (int)_emitter->count;
     }
-
-    _emitter->program[split].y = (int)_emitter->count;
-
-    // abandon compilation when the second branch fails to lower
-    if (!d_internal_compile_node(_emitter,
-                                 _nodes,
-                                 _node->right))
-    {
-        return false;
-    }
-
-    _emitter->program[jump].x = (int)_emitter->count;
 
     return true;
 }
 
 /*
 d_internal_compile_node
-  A dispatch on the node's kind: a concatenation lowers its left side, then its
-right, and the default is D_INTERNAL_NODE_REP, the one kind not named, which
-d_internal_compile_repeat lowers. A new kind of node needs its case here, or it
-is taken for a repetition.
+  A dispatch on the node's kind; the default is D_INTERNAL_NODE_REP, the one
+kind not named, which d_internal_compile_repeat lowers. A new kind of node needs
+its case here, or it is taken for a repetition.
 */
 static
 bool
@@ -1979,13 +2123,9 @@ d_internal_compile_node(
                                            node);
 
         case D_INTERNAL_NODE_CAT:
-            // abandon compilation when either side fails to lower
-            return ( (d_internal_compile_node(_emitter,
-                                              _nodes,
-                                              node->left)) &&
-                     (d_internal_compile_node(_emitter,
-                                              _nodes,
-                                              node->right)) );
+            return d_internal_compile_concatenation(_emitter,
+                                                    _nodes,
+                                                    _index);
 
         case D_INTERNAL_NODE_GROUP:
             return d_internal_compile_group(_emitter,
@@ -1995,7 +2135,7 @@ d_internal_compile_node(
         case D_INTERNAL_NODE_ALT:
             return d_internal_compile_alternation(_emitter,
                                                   _nodes,
-                                                  node);
+                                                  _index);
 
         default:
             return d_internal_compile_repeat(_emitter,
@@ -2892,15 +3032,31 @@ d_internal_capture(
 // D_INTERNAL_WALK_NODES_MAX
 //   constant: the most nodes a walk automaton holds, clones included.  A
 // pattern whose automaton would pass it keeps the backtracking pass of section
-// 6; the bound also bounds how deep building recurses.
+// 6.
 #define D_INTERNAL_WALK_NODES_MAX  8192
 
 // 7.1.4
+// D_INTERNAL_WALK_DEPTH_MAX
+//   constant: the most closures that are worked out one inside another, as
+// those of a?b?c? are, one for each.  A pattern that needs more keeps the
+// backtracking pass too, rather than run a thread's stack out.
+#define D_INTERNAL_WALK_DEPTH_MAX  2048
+
+// 7.1.5
+// D_INTERNAL_WALK_WORK_MAX
+//   constant: the most items the closures of one automaton may merge, each
+// merge counting one more.  A closure that met itself is worked out again each
+// time it is needed, so repetitions of repeated empty pieces, one inside
+// another, would take twice as long with each.  A pattern that would pass it
+// keeps the backtracking pass too.
+#define D_INTERNAL_WALK_WORK_MAX  ((size_t)1u << 26)
+
+// 7.1.6
 // D_INTERNAL_WALK_WORD_BITS
 //   constant: the nodes one word of a node set holds.
 #define D_INTERNAL_WALK_WORD_BITS  (sizeof(size_t) * CHAR_BIT)
 
-// 7.1.5
+// 7.1.7
 // dj_internal_walk_kind
 //   enum: kind of one node of GNU's tree or automaton.  CHAR, ANY and CLASS
 // consume a byte; END halts and consumes nothing; OPEN, CLOSE, ALT, STAR and
@@ -2921,27 +3077,30 @@ enum dj_internal_walk_kind
     D_INTERNAL_WALK_GROUP
 };
 
-// 7.1.6
+// 7.1.8
 // dj_internal_walk_tree
 //   struct: one node of GNU's parse tree, as its compiler shapes it.  `value`
 // holds the byte, the class index, the group number or the anchor's
 // constraint; `first` and `node` are the automaton nodes it enters first and
 // is, `node` being -1 for CAT.  `optional` marks a group in an optional copy,
 // GNU's opt_subexp; `copied` marks a node a bounded repetition copied, GNU's
-// duplicated.
+// duplicated.  `above` is the node whose left child it is, or -1: a pass goes
+// down the left side in a loop, as deep as the pattern is long, and back up by
+// it.
 struct dj_internal_walk_tree
 {
     enum dj_internal_walk_kind kind;
     int                        value;
     int                        left;
     int                        right;
+    int                        above;
     int                        first;
     int                        node;
     bool                       optional;
     bool                       copied;
 };
 
-// 7.1.7
+// 7.1.9
 // dj_internal_walk_node
 //   struct: one node of GNU's automaton.  `next` follows a consuming node;
 // `edest` holds an epsilon node's one or two destinations in ascending order,
@@ -2961,7 +3120,7 @@ struct dj_internal_walk_node
     bool                       copied;
 };
 
-// 7.1.8
+// 7.1.10
 // dj_internal_walk
 //   struct: a pattern's walk automaton.  `closure_at` and `inverse_at` hold
 // node_count + 1 offsets into `closure` and `inverse`: each node's epsilon
@@ -2986,7 +3145,7 @@ struct dj_internal_walk
     int                           reported[D_REGEX_GROUP_MAX + 1];
 };
 
-// 7.1.9
+// 7.1.11
 // dj_internal_walk_set
 //   struct: one node's epsilon closure while it is built.  `status` is 0 for a
 // closure not yet worked out, -1 for one being worked out, and 1 for one that
@@ -2998,12 +3157,13 @@ struct dj_internal_walk_set
     int  status;
 };
 
-// 7.1.10
+// 7.1.12
 // dj_internal_walk_builder
 //   struct: the pools building a walk automaton uses.  `parsed` is the parse
 // tree it is built from; `tree` is GNU's; `sets` runs parallel to the
-// automaton's nodes.  `failed` latches a failure, after which every step
-// returns at once.
+// automaton's nodes.  `depth` counts the closures being worked out, and `work`
+// the items they have merged.  `failed` latches a failure, after which every
+// step returns at once.
 struct dj_internal_walk_builder
 {
     const struct dj_internal_node* parsed;
@@ -3013,11 +3173,39 @@ struct dj_internal_walk_builder
     struct dj_internal_walk*       walk;
     size_t                         node_capacity;
     struct dj_internal_walk_set*   sets;
+    int                            depth;
+    size_t                         work;
     bool                           failed;
 };
 
 // 7.2    GNU's tree
 //------------------------------------------------------------------------------
+/**
+ * @brief Gives a node of GNU's tree its left child, and the child the node
+ *        above it.
+ *
+ * @param[in,out] _builder  the builder.
+ * @param[in]     _index    the node.
+ * @param[in]     _left     its left child, or -1.
+ */
+static
+void
+d_internal_walk_set_left(
+    struct dj_internal_walk_builder* _builder,
+    int                              _index,
+    int                              _left
+)
+{
+    _builder->tree[_index].left = _left;
+
+    if (_left >= 0)
+    {
+        _builder->tree[_left].above = _index;
+    }
+
+    return;
+}
+
 /**
  * @brief Adds one node to GNU's tree.
  *
@@ -3078,14 +3266,42 @@ d_internal_walk_tree_new(
 
     _builder->tree[index].kind     = _kind;
     _builder->tree[index].value    = 0;
-    _builder->tree[index].left     = _left;
     _builder->tree[index].right    = _right;
+    _builder->tree[index].above    = -1;
     _builder->tree[index].first    = -1;
     _builder->tree[index].node     = -1;
     _builder->tree[index].optional = false;
     _builder->tree[index].copied   = false;
+    d_internal_walk_set_left(_builder,
+                             index,
+                             _left);
 
     return index;
+}
+
+/**
+ * @brief The end of a subtree's left side: the first of its nodes in postorder,
+ *        but for what stands to that one's right.
+ *
+ * @param[in] _builder  the builder.
+ * @param[in] _index    the subtree's root.
+ * @return the node with no left child, which may be the root.
+ */
+static
+int
+d_internal_walk_leftmost(
+    const struct dj_internal_walk_builder* _builder,
+    int                                    _index
+)
+{
+    int at = _index;
+
+    while (_builder->tree[at].left >= 0)
+    {
+        at = _builder->tree[at].left;
+    }
+
+    return at;
 }
 
 /**
@@ -3108,29 +3324,41 @@ d_internal_walk_copy(
     int                              _index
 )
 {
-    const int left  = (_builder->tree[_index].left < 0)
-                    ? -1
-                    : d_internal_walk_copy(_builder,
-                                           _builder->tree[_index].left);
-    const int right = (_builder->tree[_index].right < 0)
-                    ? -1
-                    : d_internal_walk_copy(_builder,
-                                           _builder->tree[_index].right);
-    const int copy  = d_internal_walk_tree_new(_builder,
-                                               _builder->tree[_index].kind,
-                                               left,
-                                               right);
+    int at   = d_internal_walk_leftmost(_builder,
+                                        _index);
+    int copy = -1;
 
-    // a failure below or here has latched already
-    if (copy < 0)
+    // up the left side: each copy takes the one below it for its left child
+    while (!_builder->failed)
     {
-        return -1;
+        const int right = (_builder->tree[at].right < 0)
+                        ? -1
+                        : d_internal_walk_copy(_builder,
+                                               _builder->tree[at].right);
+
+        copy = d_internal_walk_tree_new(_builder,
+                                        _builder->tree[at].kind,
+                                        copy,
+                                        right);
+
+        // a failure below or here has latched already
+        if (copy < 0)
+        {
+            break;
+        }
+
+        _builder->tree[copy].value  = _builder->tree[at].value;
+        _builder->tree[copy].copied = true;
+
+        if (at == _index)
+        {
+            return copy;
+        }
+
+        at = _builder->tree[at].above;
     }
 
-    _builder->tree[copy].value  = _builder->tree[_index].value;
-    _builder->tree[copy].copied = true;
-
-    return copy;
+    return -1;
 }
 
 /**
@@ -3149,24 +3377,19 @@ d_internal_walk_mark(
     int                              _group
 )
 {
-    // an absent child marks nothing
-    if (_index < 0)
+    // down the left side, and into each node's right
+    for (int at = _index; at >= 0; at = _builder->tree[at].left)
     {
-        return;
-    }
+        // only the group itself, wherever it is copied, is marked
+        if ( (_builder->tree[at].kind == D_INTERNAL_WALK_GROUP) &&
+             (_builder->tree[at].value == _group) )
+        {
+            _builder->tree[at].optional = true;
+        }
 
-    d_internal_walk_mark(_builder,
-                         _builder->tree[_index].left,
-                         _group);
-    d_internal_walk_mark(_builder,
-                         _builder->tree[_index].right,
-                         _group);
-
-    // only the group itself, wherever it is copied, is marked
-    if ( (_builder->tree[_index].kind == D_INTERNAL_WALK_GROUP) &&
-         (_builder->tree[_index].value == _group) )
-    {
-        _builder->tree[_index].optional = true;
+        d_internal_walk_mark(_builder,
+                             _builder->tree[at].right,
+                             _group);
     }
 
     return;
@@ -3358,53 +3581,33 @@ int
 d_internal_walk_convert(
     struct dj_internal_walk_builder* _builder,
     int                              _index
+);
+
+/**
+ * @brief Converts a parse node that joins nothing: a leaf, a group, or a
+ *        repetition.
+ *
+ * @param[in,out] _builder  the builder.
+ * @param[in]     _parsed   the node, neither CAT nor ALT.
+ * @return GNU's subtree; -1 for nothing, or on failure.
+ */
+static
+int
+d_internal_walk_convert_one(
+    struct dj_internal_walk_builder* _builder,
+    const struct dj_internal_node*   _parsed
 )
 {
-    const struct dj_internal_node* parsed = &_builder->parsed[_index];
-
     // each kind of parse node becomes GNU's shape for it
-    switch (parsed->kind)
+    switch (_parsed->kind)
     {
         case D_INTERNAL_NODE_EMPTY:
             return -1;
 
-        case D_INTERNAL_NODE_CAT:
-        {
-            const int left  = d_internal_walk_convert(_builder,
-                                                      parsed->left);
-            const int right = d_internal_walk_convert(_builder,
-                                                      parsed->right);
-
-            // nothing on either side leaves the other side alone
-            if ( (left < 0) ||
-                 (right < 0) )
-            {
-                return (left < 0) ? right : left;
-            }
-
-            return d_internal_walk_tree_new(_builder,
-                                            D_INTERNAL_WALK_CAT,
-                                            left,
-                                            right);
-        }
-
-        case D_INTERNAL_NODE_ALT:
-        {
-            const int left  = d_internal_walk_convert(_builder,
-                                                      parsed->left);
-            const int right = d_internal_walk_convert(_builder,
-                                                      parsed->right);
-
-            return d_internal_walk_tree_new(_builder,
-                                            D_INTERNAL_WALK_ALT,
-                                            left,
-                                            right);
-        }
-
         case D_INTERNAL_NODE_GROUP:
         {
             const int body  = d_internal_walk_convert(_builder,
-                                                      parsed->left);
+                                                      _parsed->left);
             const int group = d_internal_walk_tree_new(_builder,
                                                        D_INTERNAL_WALK_GROUP,
                                                        body,
@@ -3413,23 +3616,81 @@ d_internal_walk_convert(
             // the pool's failure has latched
             if (group >= 0)
             {
-                _builder->tree[group].value = parsed->value;
+                _builder->tree[group].value = _parsed->value;
             }
 
             return group;
         }
 
         case D_INTERNAL_NODE_REP:
-            return d_internal_walk_repeat(_builder,
-                                          d_internal_walk_convert(_builder,
-                                                                  parsed->left),
-                                          parsed->min,
-                                          parsed->max);
+            return d_internal_walk_repeat(
+                _builder,
+                d_internal_walk_convert(_builder,
+                                        _parsed->left),
+                _parsed->min,
+                _parsed->max);
 
         default:
             return d_internal_walk_leaf(_builder,
-                                        parsed);
+                                        _parsed);
     }
+}
+
+/*
+d_internal_walk_convert
+  Down the left side to the first piece or branch, and back up, so that GNU's
+nodes are made in the order a pass that called itself would make them.
+*/
+static
+int
+d_internal_walk_convert(
+    struct dj_internal_walk_builder* _builder,
+    int                              _index
+)
+{
+    const struct dj_internal_node* const parsed = _builder->parsed;
+    int                                  at     = _index;
+
+    while ( (parsed[at].kind == D_INTERNAL_NODE_CAT) ||
+            (parsed[at].kind == D_INTERNAL_NODE_ALT) )
+    {
+        at = parsed[at].left;
+    }
+
+    int tree = d_internal_walk_convert_one(_builder,
+                                           &parsed[at]);
+
+    // each node up joins what there is so far to its right
+    while (at != _index)
+    {
+        at = parsed[at].above;
+
+        const int right = d_internal_walk_convert(_builder,
+                                                  parsed[at].right);
+
+        // nothing on either side of a concatenation leaves the other alone
+        if (parsed[at].kind == D_INTERNAL_NODE_ALT)
+        {
+            tree = d_internal_walk_tree_new(_builder,
+                                            D_INTERNAL_WALK_ALT,
+                                            tree,
+                                            right);
+        }
+        else if ( (tree >= 0) &&
+                  (right >= 0) )
+        {
+            tree = d_internal_walk_tree_new(_builder,
+                                            D_INTERNAL_WALK_CAT,
+                                            tree,
+                                            right);
+        }
+        else
+        {
+            tree = (tree < 0) ? right : tree;
+        }
+    }
+
+    return tree;
 }
 
 /**
@@ -3450,30 +3711,28 @@ d_internal_walk_fold(
     int                              _index
 )
 {
-    // an absent child folds nothing
-    if (_index < 0)
+    // down the left side, and into each node's right
+    for (int at = _index; at >= 0; at = _builder->tree[at].left)
     {
-        return;
+        const int left = _builder->tree[at].left;
+
+        // a group that is the whole body of a group reports the outer one
+        if ( (_builder->tree[at].kind == D_INTERNAL_WALK_GROUP)  &&
+             (left >= 0)                                         &&
+             (_builder->tree[left].kind == D_INTERNAL_WALK_GROUP) )
+        {
+            const int inner = _builder->tree[left].value;
+
+            _builder->walk->reported[inner] =
+                _builder->walk->reported[_builder->tree[at].value];
+            d_internal_walk_set_left(_builder,
+                                     at,
+                                     _builder->tree[left].left);
+        }
+
+        d_internal_walk_fold(_builder,
+                             _builder->tree[at].right);
     }
-
-    struct dj_internal_walk_tree* node = &_builder->tree[_index];
-
-    // a group that is the whole body of a group reports the outer one
-    if ( (node->kind == D_INTERNAL_WALK_GROUP)  &&
-         (node->left >= 0)                      &&
-         (_builder->tree[node->left].kind == D_INTERNAL_WALK_GROUP) )
-    {
-        const int inner = _builder->tree[node->left].value;
-
-        _builder->walk->reported[inner] =
-            _builder->walk->reported[node->value];
-        node->left = _builder->tree[node->left].left;
-    }
-
-    d_internal_walk_fold(_builder,
-                         node->left);
-    d_internal_walk_fold(_builder,
-                         _builder->tree[_index].right);
 
     return;
 }
@@ -3534,6 +3793,46 @@ d_internal_walk_lower_group(
 }
 
 /**
+ * @brief Replaces each child of a node that is a group by its lowered form.
+ *
+ * @param[in,out] _builder  the builder.
+ * @param[in]     _index    the node, whose children's own children are lowered.
+ */
+static
+void
+d_internal_walk_lower_children(
+    struct dj_internal_walk_builder* _builder,
+    int                              _index
+)
+{
+    const int left  = _builder->tree[_index].left;
+    const int right = _builder->tree[_index].right;
+
+    if ( (left >= 0) &&
+         (_builder->tree[left].kind == D_INTERNAL_WALK_GROUP) )
+    {
+        const int lowered = d_internal_walk_lower_group(_builder,
+                                                        left);
+
+        d_internal_walk_set_left(_builder,
+                                 _index,
+                                 lowered);
+    }
+
+    // the same for the right child
+    if ( (right >= 0) &&
+         (_builder->tree[right].kind == D_INTERNAL_WALK_GROUP) )
+    {
+        const int lowered = d_internal_walk_lower_group(_builder,
+                                                        right);
+
+        _builder->tree[_index].right = lowered;
+    }
+
+    return;
+}
+
+/**
  * @brief Lowers every group below a node, bottom up, as GNU's lower_subexps
  *        does.
  *
@@ -3553,33 +3852,25 @@ d_internal_walk_lower(
         return;
     }
 
-    d_internal_walk_lower(_builder,
-                          _builder->tree[_index].left);
-    d_internal_walk_lower(_builder,
-                          _builder->tree[_index].right);
+    int at = d_internal_walk_leftmost(_builder,
+                                      _index);
 
-    // a group child is replaced by its lowered form
-    if ( (_builder->tree[_index].left >= 0) &&
-         (_builder->tree[_builder->tree[_index].left].kind ==
-          D_INTERNAL_WALK_GROUP) )
+    // up the left side; the node above is asked for before a child changes
+    while (!_builder->failed)
     {
-        const int lowered =
-            d_internal_walk_lower_group(_builder,
-                                        _builder->tree[_index].left);
+        const int above = _builder->tree[at].above;
 
-        _builder->tree[_index].left = lowered;
-    }
+        d_internal_walk_lower(_builder,
+                              _builder->tree[at].right);
+        d_internal_walk_lower_children(_builder,
+                                       at);
 
-    // the same for the right child
-    if ( (_builder->tree[_index].right >= 0) &&
-         (_builder->tree[_builder->tree[_index].right].kind ==
-          D_INTERNAL_WALK_GROUP) )
-    {
-        const int lowered =
-            d_internal_walk_lower_group(_builder,
-                                        _builder->tree[_index].right);
+        if (at == _index)
+        {
+            break;
+        }
 
-        _builder->tree[_index].right = lowered;
+        at = above;
     }
 
     return;
@@ -3673,32 +3964,20 @@ d_internal_walk_node_new(
 }
 
 /**
- * @brief Numbers the tree's nodes in postorder, giving each but CAT its
- *        automaton node, as GNU's calc_first does.
+ * @brief Gives a node of the tree its automaton node, but for CAT, which is
+ *        entered where its left side is.
  *
  * @param[in,out] _builder  the builder.
- * @param[in]     _index    the subtree's root, or -1.
+ * @param[in]     _index    the node, its children numbered.
  */
 static
 void
-d_internal_walk_number(
+d_internal_walk_number_one(
     struct dj_internal_walk_builder* _builder,
     int                              _index
 )
 {
-    // an absent child, or a failed build, numbers nothing
-    if ( (_index < 0) ||
-         (_builder->failed) )
-    {
-        return;
-    }
-
-    d_internal_walk_number(_builder,
-                           _builder->tree[_index].left);
-    d_internal_walk_number(_builder,
-                           _builder->tree[_index].right);
-
-    struct dj_internal_walk_tree* node = &_builder->tree[_index];
+    struct dj_internal_walk_tree* const node = &_builder->tree[_index];
 
     // a concatenation is entered where its left side is
     if (node->kind == D_INTERNAL_WALK_CAT)
@@ -3719,13 +3998,56 @@ d_internal_walk_number(
         return;
     }
 
-    struct dj_internal_walk_node* made = &_builder->walk->nodes[node->node];
+    struct dj_internal_walk_node* const made =
+        &_builder->walk->nodes[node->node];
 
     made->optional   = node->optional;
     made->copied     = node->copied;
     made->constraint = (node->kind == D_INTERNAL_WALK_ANCHOR)
                      ? (unsigned)node->value
                      : 0u;
+
+    return;
+}
+
+/**
+ * @brief Numbers the tree's nodes in postorder, giving each but CAT its
+ *        automaton node, as GNU's calc_first does.
+ *
+ * @param[in,out] _builder  the builder.
+ * @param[in]     _index    the subtree's root, or -1.
+ */
+static
+void
+d_internal_walk_number(
+    struct dj_internal_walk_builder* _builder,
+    int                              _index
+)
+{
+    // an absent child numbers nothing
+    if (_index < 0)
+    {
+        return;
+    }
+
+    int at = d_internal_walk_leftmost(_builder,
+                                      _index);
+
+    // up the left side, each node after what stands to its right
+    while (!_builder->failed)
+    {
+        d_internal_walk_number(_builder,
+                               _builder->tree[at].right);
+        d_internal_walk_number_one(_builder,
+                                   at);
+
+        if (at == _index)
+        {
+            break;
+        }
+
+        at = _builder->tree[at].above;
+    }
 
     return;
 }
@@ -3776,11 +4098,61 @@ d_internal_walk_insert(
 }
 
 /**
+ * @brief Links one automaton node, as GNU's link_nfa_nodes does.
+ *
+ * @param[in,out] _builder      the builder.
+ * @param[in]     _node         its node in the tree, not CAT.
+ * @param[in]     _left_first   where its left child is entered; what follows
+ *                              the node where it has none.
+ * @param[in]     _right_first  the same of its right child.
+ * @param[in]     _next         the automaton node after it; -1 for none.
+ */
+static
+void
+d_internal_walk_link_one(
+    struct dj_internal_walk_builder*    _builder,
+    const struct dj_internal_walk_tree* _node,
+    int                                 _left_first,
+    int                                 _right_first,
+    int                                 _next
+)
+{
+    struct dj_internal_walk_node* const made =
+        &_builder->walk->nodes[_node->node];
+
+    // a star's body returns to the star, which leaves for what follows
+    if ( (_node->kind == D_INTERNAL_WALK_STAR) ||
+         (_node->kind == D_INTERNAL_WALK_ALT) )
+    {
+        _builder->walk->plural = true;
+        (void)d_internal_walk_insert(made,
+                                     _left_first);
+        (void)d_internal_walk_insert(made,
+                                     (_node->kind == D_INTERNAL_WALK_STAR)
+                                         ? _next
+                                         : _right_first);
+    }
+    // the other epsilon nodes go on to what follows them
+    else if (_node->kind >= D_INTERNAL_WALK_OPEN)
+    {
+        (void)d_internal_walk_insert(made,
+                                     _next);
+    }
+    // a consuming node goes on to it after its byte; the end goes nowhere
+    else if (_node->kind != D_INTERNAL_WALK_END)
+    {
+        made->next = _next;
+    }
+
+    return;
+}
+
+/**
  * @brief Links the tree's nodes top down, as GNU's calc_next and
  *        link_nfa_nodes do: each node learns what follows it, and each
  *        automaton node gets its destinations.
  *
- * @param[in,out] _builder  the builder.
+ * @param[in,out] _builder  the builder, every node numbered.
  * @param[in]     _index    the subtree's root, or -1.
  * @param[in]     _next     the automaton node after the subtree; -1 for none.
  */
@@ -3792,65 +4164,41 @@ d_internal_walk_link(
     int                              _next
 )
 {
-    // an absent child, or a failed build, links nothing
-    if ( (_index < 0) ||
-         (_builder->failed) )
-    {
-        return;
-    }
+    int at   = _index;
+    int next = _next;
 
-    const struct dj_internal_walk_tree node = _builder->tree[_index];
-    const int left_first  = (node.left < 0)
-                          ? _next
-                          : _builder->tree[node.left].first;
-    const int right_first = (node.right < 0)
-                          ? _next
-                          : _builder->tree[node.right].first;
-
-    // each kind links as GNU's does; children learn what follows them
-    if (node.kind == D_INTERNAL_WALK_CAT)
+    // down the left side, and into each node's right
+    while ( (at >= 0) &&
+            (!_builder->failed) )
     {
+        const struct dj_internal_walk_tree* const node        =
+            &_builder->tree[at];
+        const int                                 left_first  =
+            (node->left < 0) ? next : _builder->tree[node->left].first;
+        const int                                 right_first =
+            (node->right < 0) ? next : _builder->tree[node->right].first;
+
         d_internal_walk_link(_builder,
-                             node.left,
-                             right_first);
-        d_internal_walk_link(_builder,
-                             node.right,
-                             _next);
+                             node->right,
+                             next);
 
-        return;
-    }
+        // children learn what follows them: of a concatenation its right
+        // side, of a star the star itself
+        if (node->kind == D_INTERNAL_WALK_CAT)
+        {
+            next = right_first;
+        }
+        else
+        {
+            d_internal_walk_link_one(_builder,
+                                     node,
+                                     left_first,
+                                     right_first,
+                                     next);
+            next = (node->kind == D_INTERNAL_WALK_STAR) ? node->node : next;
+        }
 
-    struct dj_internal_walk_node* made = &_builder->walk->nodes[node.node];
-
-    // a star's body returns to the star, which leaves for what follows
-    if ( (node.kind == D_INTERNAL_WALK_STAR) ||
-         (node.kind == D_INTERNAL_WALK_ALT) )
-    {
-        _builder->walk->plural = true;
-        (void)d_internal_walk_insert(made,
-                                     left_first);
-        (void)d_internal_walk_insert(made,
-                                     (node.kind == D_INTERNAL_WALK_STAR)
-                                         ? _next
-                                         : right_first);
-        d_internal_walk_link(_builder,
-                             node.left,
-                             (node.kind == D_INTERNAL_WALK_STAR) ? node.node
-                                                                 : _next);
-        d_internal_walk_link(_builder,
-                             node.right,
-                             _next);
-    }
-    // the other epsilon nodes go on to what follows them
-    else if (node.kind >= D_INTERNAL_WALK_OPEN)
-    {
-        (void)d_internal_walk_insert(made,
-                                     _next);
-    }
-    // a consuming node goes on to it after its byte; the end goes nowhere
-    else if (node.kind != D_INTERNAL_WALK_END)
-    {
-        made->next = _next;
+        at = node->left;
     }
 
     return;
@@ -4208,19 +4556,30 @@ d_internal_walk_closure_add(
 
     struct dj_internal_walk_set found = _builder->sets[_dest];
 
-    // a closure not yet worked out is worked out now
-    if ( (found.status == 0) &&
-         (!d_internal_walk_closure_of(_builder,
-                                      _dest,
-                                      false,
-                                      &found)) )
+    // a closure not yet worked out is worked out now, where there is room for
+    // one inside another
+    if (found.status == 0)
     {
-        return false;
+        ++_builder->depth;
+
+        if ( (_builder->depth > D_INTERNAL_WALK_DEPTH_MAX) ||
+             (!d_internal_walk_closure_of(_builder,
+                                          _dest,
+                                          false,
+                                          &found)) )
+        {
+            return false;
+        }
+
+        --_builder->depth;
     }
 
     const bool merged = d_internal_walk_merge(_closure,
                                               found.items,
                                               found.count);
+
+    // the merge wrote every item the closure now holds
+    _builder->work += (size_t)_closure->count + 1u;
 
     // a partial closure below is handed up, not kept
     if (_builder->sets[_dest].status == 0)
@@ -4229,7 +4588,8 @@ d_internal_walk_closure_add(
         free(found.items);
     }
 
-    return merged;
+    return ( (merged) &&
+             (_builder->work <= D_INTERNAL_WALK_WORK_MAX) );
 }
 
 /*
@@ -4501,7 +4861,8 @@ d_internal_walk_free(
  *
  * @param[in,out] _builder  the builder, its automaton allocated.
  * @param[in]     _root     the parse tree's root.
- * @return true, or false on failure or past D_INTERNAL_WALK_NODES_MAX.
+ * @return true, or false on failure, or past D_INTERNAL_WALK_NODES_MAX or
+ *         D_INTERNAL_WALK_DEPTH_MAX.
  */
 static
 bool
@@ -4565,8 +4926,9 @@ d_internal_walk_assemble(
  * @param[in] _root    its root.
  * @param[in] _groups  the pattern's group count.
  * @return the automaton; NULL when memory ran out or the automaton would pass
- *         D_INTERNAL_WALK_NODES_MAX, either of which leaves the pattern's
- *         groups to the backtracking pass.
+ *         D_INTERNAL_WALK_NODES_MAX, D_INTERNAL_WALK_DEPTH_MAX or
+ *         D_INTERNAL_WALK_WORK_MAX, any of which leaves the pattern's groups to
+ *         the backtracking pass.
  */
 static
 struct dj_internal_walk*
@@ -6156,7 +6518,7 @@ d_regex_status_text(
     {
         case D_REGEX_OK:         return "ok";
         case D_REGEX_ERR_SYNTAX: return "syntax error in regular expression";
-        case D_REGEX_ERR_RANGE:  return "repetition or group count "
+        case D_REGEX_ERR_RANGE:  return "repetition, group count or nesting "
                                         "out of range";
         case D_REGEX_ERR_MEMORY: return "out of memory";
         default:                 return "capture pass exceeded its budget";

@@ -19,7 +19,8 @@
 // std
 #include <stdarg.h>  // va_list, va_start, va_end
 #include <stdio.h>   // vsnprintf
-#include <string.h>  // strlen, strcmp
+#include <stdlib.h>  // malloc, free
+#include <string.h>  // memcpy, strlen, strcmp
 // djinterp
 #include "../../../../../inc/djinterp/c/util/dregex.h"  // the engine under test
 
@@ -1130,6 +1131,200 @@ d_tests_walk(void)
     return;
 }
 
+/**
+ * @brief Makes a pattern of a text, a piece said over and over, and a text
+ *        after it.
+ *
+ * @param[in] _first  what the pattern begins with.
+ * @param[in] _piece  the piece.
+ * @param[in] _count  how often it is said.
+ * @param[in] _last   what the pattern ends with.
+ * @return the pattern, which the caller frees; NULL when memory ran out.
+ */
+static
+char*
+d_tests_repeated(
+    const char* _first,
+    const char* _piece,
+    size_t      _count,
+    const char* _last
+)
+{
+    const size_t first = strlen(_first);
+    const size_t piece = strlen(_piece);
+    const size_t last  = strlen(_last);
+    char*        text  = malloc(first + (piece * _count) + last + 1u);
+
+    // the caller checks what it was given
+    if (!text)
+    {
+        return NULL;
+    }
+
+    memcpy(text,
+           _first,
+           first);
+
+    for (size_t at = 0; at < _count; ++at)
+    {
+        memcpy(text + first + (at * piece),
+               _piece,
+               piece);
+    }
+
+    memcpy(text + first + (_count * piece),
+           _last,
+           last + 1u);
+
+    return text;
+}
+
+/**
+ * @brief Checks that a pattern made by d_tests_repeated compiles and matches a
+ *        whole subject, with its first group where it is expected.
+ *
+ * @param[in] _pattern  the pattern, which is freed here.
+ * @param[in] _subject  the subject, all of which must match.
+ * @param[in] _start    where group 1 must begin.
+ * @param[in] _length   how long it must be.
+ * @param[in] _what     what the check is called.
+ */
+static
+void
+d_tests_expect_long(
+    char*       _pattern,
+    const char* _subject,
+    size_t      _start,
+    size_t      _length,
+    const char* _what
+)
+{
+    enum dj_regex_status  status    = D_REGEX_ERR_MEMORY;
+    struct dj_regex*      regex     = d_regex_compile(_pattern,
+                                                      &status);
+    struct dj_regex_match groups[2] = {0};
+    const size_t          length    = strlen(_subject);
+
+    free(_pattern);
+
+    const enum dj_regex_status found = (regex)
+                                       ? d_regex_search_groups(regex,
+                                                               _subject,
+                                                               length,
+                                                               0,
+                                                               groups,
+                                                               2)
+                                       : status;
+
+    (void)d_tests_dregex_check((found == D_REGEX_OK)         &&
+                               (groups[0].start == 0u)       &&
+                               (groups[0].length == length)  &&
+                               (groups[1].start == _start)   &&
+                               (groups[1].length == _length),
+                               __LINE__,
+                               "%s",
+                               _what);
+    d_regex_free(regex);
+
+    return;
+}
+
+/*
+d_tests_lengths
+  A pattern may be as long as memory allows; what it nests is bounded, and so
+is the work its groups' automaton costs.
+  Tests the following:
+  - 200,000 pieces in a row, and as many alternatives, compile and match
+  - a group before or among them has its extent
+  - thousands of optional pieces, whose closures hold one another, compile
+  - groups and repetitions nest as deep as D_REGEX_NEST_MAX, and no deeper
+  - repeated empty pieces inside one another compile, and soon
+*/
+static
+void
+d_tests_lengths(void)
+{
+    d_tests_dregex_start("long and deep patterns");
+
+    const size_t pieces  = 200000u;
+    char*        subject = d_tests_repeated("x",
+                                            "b",
+                                            pieces,
+                                            "");
+
+    // the subject is the longest text here
+    if (!d_tests_dregex_check((subject != NULL),
+                              __LINE__,
+                              "the subject is made"))
+    {
+        return;
+    }
+
+    d_tests_expect_long(d_tests_repeated("(x)", "b", pieces, ""),
+                        subject,
+                        0u,
+                        1u,
+                        "200,000 pieces after a group");
+    d_tests_expect_long(d_tests_repeated("x", "b", pieces - 1u, "(b)"),
+                        subject,
+                        pieces,
+                        1u,
+                        "200,000 pieces before a group");
+    free(subject);
+    d_tests_expect_long(d_tests_repeated("(", "a|", pieces, "z)"),
+                        "z",
+                        0u,
+                        1u,
+                        "the last of 200,000 alternatives");
+    d_tests_expect_long(d_tests_repeated("(a)", "b?", 5000u, ""),
+                        "abbb",
+                        0u,
+                        1u,
+                        "5,000 optional pieces after a group");
+    d_tests_expect_long(d_tests_repeated("(a", "*", D_REGEX_NEST_MAX - 1u, ")"),
+                        "aaa",
+                        0u,
+                        3u,
+                        "D_REGEX_NEST_MAX levels");
+
+    const char* const deeper[2] = { "(a", "a" };
+    const char* const after[2]  = { ")",  "*" };
+
+    // one level more is refused, be it a group or a repetition
+    for (size_t at = 0; at < 2u; ++at)
+    {
+        enum dj_regex_status status  = D_REGEX_OK;
+        char*                pattern = d_tests_repeated(deeper[at],
+                                                        "*",
+                                                        D_REGEX_NEST_MAX,
+                                                        after[at]);
+        struct dj_regex*     regex   = d_regex_compile(pattern,
+                                                       &status);
+
+        (void)d_tests_dregex_check((regex == NULL) &&
+                                   (status == D_REGEX_ERR_RANGE),
+                                   __LINE__,
+                                   "one level past it, a %s, is refused",
+                                   (at == 0u) ? "group"
+                                              : "repetition");
+        d_regex_free(regex);
+        free(pattern);
+    }
+
+    // the closures of this one doubled with every copy of its empty pieces
+    d_tests_expect_long(d_tests_repeated("(a)((|b|b+*^*^c*+)^c*c*()|(^*)"
+                                         "(ba^?)a|)",
+                                         "{1,2}",
+                                         2u,
+                                         "{2,}"),
+                        "a",
+                        0u,
+                        1u,
+                        "repeated empty pieces, one inside another");
+
+    return;
+}
+
 
 //==============================================================================
 // 3.  RUN
@@ -1144,6 +1339,7 @@ d_tests_dregex
   - the errors a pattern can raise
   - iteration over matches, and their offsets
   - groups, and the captures they make, by GNU's walk
+  - patterns of any length, and how deep one may nest
 */
 void
 d_tests_dregex(
@@ -1171,6 +1367,7 @@ d_tests_dregex(
     d_tests_captures();
     d_tests_preferences();
     d_tests_walk();
+    d_tests_lengths();
 
     dj_internal_suite = NULL;
 

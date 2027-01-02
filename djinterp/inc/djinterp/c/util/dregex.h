@@ -54,7 +54,7 @@
 * path:      /inc/djinterp/c/util/dregex.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.22
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -65,8 +65,9 @@ TABLE OF CONTENTS
     1.  Constants
          1.  D_REGEX_DUP_MAX
          2.  D_REGEX_GROUP_MAX
-         3.  D_REGEX_NO_MATCH
-         4.  D_REGEX_BACKTRACK_MAX
+         3.  D_REGEX_NEST_MAX
+         4.  D_REGEX_NO_MATCH
+         5.  D_REGEX_BACKTRACK_MAX
     2.  Types
          1.  dj_regex
          2.  dj_regex_status
@@ -115,6 +116,13 @@ D_EXTERN_C_BEGIN
 #define D_REGEX_GROUP_MAX 32
 
 // 1.1.3
+// D_REGEX_NEST_MAX
+//   constant: largest number of groups and repetitions accepted one inside
+// another, as the three of (a+)*{2} are.  A pattern may be as long as memory
+// allows; how deep it nests is what a compiler's stack pays for.
+#define D_REGEX_NEST_MAX 256
+
+// 1.1.4
 // D_REGEX_NO_MATCH
 //   constant: start offset reported for a group that did not participate in
 // the match.  gensub() must distinguish a group that matched the empty string
@@ -122,7 +130,7 @@ D_EXTERN_C_BEGIN
 // a zero-length extent at offset zero.
 #define D_REGEX_NO_MATCH ((size_t)-1)
 
-// 1.1.4
+// 1.1.5
 // D_REGEX_BACKTRACK_MAX
 //   constant: step budget for one backtracking pass, which assigns the groups
 // of a pattern too large for GNU's walk.  The pass enumerates parses of an
@@ -178,9 +186,9 @@ struct dj_regex_match
  * @param[out] _out_status  receives the outcome; may be NULL.
  * @return the compiled pattern, which d_regex_free releases; NULL with
  *         D_REGEX_ERR_SYNTAX for a NULL or malformed pattern,
- *         D_REGEX_ERR_RANGE for an interval over D_REGEX_DUP_MAX or more
- *         than D_REGEX_GROUP_MAX groups, and D_REGEX_ERR_MEMORY when memory
- *         runs out.
+ *         D_REGEX_ERR_RANGE for an interval over D_REGEX_DUP_MAX, more than
+ *         D_REGEX_GROUP_MAX groups, or groups and repetitions nested past
+ *         D_REGEX_NEST_MAX, and D_REGEX_ERR_MEMORY when memory runs out.
  */
 struct dj_regex*
 d_regex_compile(
