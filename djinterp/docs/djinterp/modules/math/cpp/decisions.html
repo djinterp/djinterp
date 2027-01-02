@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="generator" content="pandoc" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <title>djinterp math: the lane's decisions, S1 to S535</title>
+  <title>djinterp math: the lane's decisions, S1 to S699</title>
   <style>
     html {
       color: #1a1a1a;
@@ -165,15 +165,15 @@
   </style>
 </head>
 <body>
-<h1 id="djinterp-math-the-lanes-decisions-s1-to-s684">djinterp math: the
-lane's decisions, S1 to S684</h1>
+<h1 id="djinterp-math-the-lanes-decisions-s1-to-s699">djinterp math: the
+lane's decisions, S1 to S699</h1>
 <p>Every decision the math lane has taken, in the words of the record
 that took it, with the alternative it set aside. The numbers run across
 the lane's records from S1 (slice 3, 2026.10.08); each record's section
 of decisions is here as its README has it, its own first lines among it.
 A decision was the lane's to take within the owner's rulings, and stands
 once his next word on its delivery, his "continue", has accepted it: S1
-to S677 stand, his own rulings of 2026.10.27 on complex numbers and
+to S690 stand, his own rulings of 2026.10.27 on complex numbers and
 quaternions, S265 to S278, the design of steps 22 to 24, and his choice
 of 2026.11.07, S383, among them. His rulings of 2026.11.03 and
 2026.11.04 on the flagged decisions are in the reviews they rule, each
@@ -321,10 +321,17 @@ declared by a mark in the text, which chunk 96 made. S668 to S677 are
 chunk 95's, step 25's third part, the symbolic derivative, and the plan
 for the mark, which stand by his rulings of 2026.12.20 at 12:07, each as
 recommended. S678 to S684 are chunk 96's, step 25's fourth part, the
-declarations in the text, open. His word of 2026.11.14 on the language's
-names, which kept them flat in <code>djinterp::math</code>, is S397's.
-Where a later decision changes an earlier one, the later one says so;
-the earlier one stays here as it was taken.</p>
+declarations in the text, and S685 to S690 chunk 97's, the options of
+two headers in files of their own, as the guides' rule of 2026.12.20 has
+them, for rc.1, which stand by his rulings of 2026.12.21 at 08:41, each
+as recommended, S678 with his note, every place the caller's choice,
+which chunk 98 did, and S680, not ruled, superseded by S693. S691 to
+S699 are chunk 98's, the places a text declares in and a name declared
+twice, the caller's choice, as his notes asked, open. His word of
+2026.11.14 on the language's names, which kept them flat in
+<code>djinterp::math</code>, is S397's. Where a later decision changes
+an earlier one, the later one says so; the earlier one stays here as it
+was taken.</p>
 <p>A decision names files and functions as they were when it was taken.
 Chunk 79 put the C core's headers in nine submodules' folders and gave
 the family files <code>_dbl</code> and <code>_ldbl</code> (S591, S594):
@@ -369,7 +376,7 @@ review recommends, judged on accuracy and functionality, the best
 solution rather than the cheapest. A review ends "Taken" where the path
 taken is the one it recommends, or "Ruled" where the owner ruled it; it
 ends in a flag where the path taken is not the one it recommends, or has
-a significant drawback. The 27 flagged decisions, the outstanding ones,
+a significant drawback. The 29 flagged decisions, the outstanding ones,
 come first, in nine groups by what they concern, the most urgent first
 in each (section 1); then every decision, by record (section 2).</p>
 <p>The questions put to the owner before the S numbers began, M0 to M3,
@@ -379,14 +386,14 @@ the notes that followed it; his rulings on them are the roadmap's
 principles and items (<code>roadmap.html</code>). From chunk 34 on, each
 chunk's delivery brings this file, its own decisions added at the end.
 This file is made by
-<code>_handoffs/math98_chunk96_2026.12.20/tools/decisions_c96.py</code>.</p>
+<code>_handoffs/math98_chunk98_2026.12.21/tools/decisions_c98.py</code>.</p>
 <h2 id="1-outstanding-decisions">1. Outstanding decisions</h2>
-<p>The 27 flagged decisions: those whose review recommends what is not
+<p>The 29 flagged decisions: those whose review recommends what is not
 yet done, or names a significant drawback of what was. Each gives when
 it is due, by the roadmap's steps, its flag and its review's
 recommendation; the decision itself and its whole review are in its
 record's part of section 2. The groups and the steps are
-<code>decisions_outstanding_c96.md</code>'s, in chunk 96's record.</p>
+<code>decisions_outstanding_c98.md</code>'s, in chunk 98's record.</p>
 <h3 id="11-the-expression-language">1.1 The expression language</h3>
 <ul>
 <li>S652. When: a plan under way: 4a done in chunks 92, 94, 95 and 96;
@@ -396,6 +403,13 @@ S667), its third, the symbolic derivative, in chunk 95 (S668 to S677),
 and its fourth, the declarations in the text the owner ruled for S661,
 in chunk 96 (S678 to S684); 4b next, then 4c. Recommended: the plan,
 Phase 4 next. Ruled 2026.12.19 (08:43): A, as recommended.</li>
+<li>S689. When: before the first window after 0.9.0 (2026.12.30). Chunks
+92 to 96 to be cut again over Monday's main, each to its rules, before
+the first window after 0.9.0. Recommended: as taken. Taken. Ruled
+2026.12.21 (08:41): A, as recommended.</li>
+<li>S697. When: after step 27 (4c), in a chunk of its own. A djin of the
+language, its settings these options, in a chunk of its own after 4c.
+Recommended: as taken. Taken.</li>
 <li>S203. When: step 36 (6a): <code>gamma</code>, <code>lgamma</code>,
 <code>erf</code> and <code>erfc</code> with their kernels and the
 correctly rounded forms (S379). Functionality gap, now
@@ -20492,7 +20506,12 @@ Against: a text is no longer a formula alone, and a semicolon means a
 row in brackets and the declarations outside them. The alternatives: a
 word, where, before them; the declarations before the term; a mark at a
 variable's place in the term; Maple's assuming. Recommended: as taken.
-Taken.</p>
+Taken. Ruled 2026.12.21 (08:41): A, as recommended, with the owner's
+note: every place offered allowed, by compile-time knobs or run-time
+options, and djins where they fit, the widest range of configuration, A
+the default. Done in chunk 98 (S691 to S697): the four places a set, the
+caller's choice, after the term the default; the knobs and the options;
+no djin yet (S697).</p>
 </blockquote>
 <p><strong>S679. Two entries. <code>expr_parse_declared(text)</code>
 gives an <code>expr_declared_term</code>, a term and the
@@ -20516,7 +20535,8 @@ wants the declarations asks for them, and the handle does. Against: two
 entries where one was, and expr_parse refusing a text parse reads. The
 alternatives: expr_parse dropping the declarations, a derivative refused
 for a variable the text declared; expr_parse's type changed for every
-caller. Recommended: as taken. Taken.</p>
+caller. Recommended: as taken. Taken. Ruled 2026.12.21 (08:41): A, as
+recommended.</p>
 </blockquote>
 <p><strong>S680. The errors: the term's first, as it stands first, then
 the declarations', each at its token. A token out of place, a constant's
@@ -20539,7 +20559,12 @@ of one name, one of them dropped.</li>
 term's first as it stands first, the messages naming what is missing or
 why a name is no variable. Against: a colon in a term is unexpected
 where it was a character no token began with. The alternative: a name
-declared twice keeps its last. Recommended: as taken. Taken.</p>
+declared twice keeps its last. Recommended: as taken. Taken. Not ruled
+2026.12.21 (08:41); the owner's note: either answer allowed, by
+compile-time knobs or run-time options, and djins where they fit, A the
+default. Superseded by S693 (chunk 98): refused by default, the last or
+the first kept, or kept where both say the same, the caller's
+choice.</p>
 </blockquote>
 <p><strong>S681. The handle holds declarations. <code>parse</code> reads
 them; <code>simplify()</code> and <code>diff(name)</code> read them, and
@@ -20573,8 +20598,8 @@ itself. Against: a handle made with declarations given in code writes
 them all, those of names its term no longer holds among them; the term
 alone is term(). The alternatives: a result of the text's declarations
 alone; str() the term alone; str() of the term's names' declarations
-alone; the text's kept where both declare. Recommended: as taken.
-Taken.</p>
+alone; the text's kept where both declare. Recommended: as taken. Taken.
+Ruled 2026.12.21 (08:41): A, as recommended.</p>
 </blockquote>
 <p><strong>S682. <code>declare</code> stays, as S677 asked chunk 96 to
 propose: the declarations by name are what the text's declarations
@@ -20596,7 +20621,8 @@ term with no text declared by rendering and parsing it again.</li>
 text given in code, as its values are by bindings, and the mark's
 meaning one type. Against: two ways to declare, the owner's ruling the
 one a text uses. The alternative: declare removed, a term rendered and
-parsed again to declare it. Recommended: as taken. Taken.</p>
+parsed again to declare it. Recommended: as taken. Taken. Ruled
+2026.12.21 (08:41): A, as recommended.</p>
 </blockquote>
 <p><strong>S683. The tests. <code>t_expr_face</code> gains section 16,
 <code>t_expr_face_declarations.hpp</code>: the colon a symbol; the
@@ -20619,7 +20645,8 @@ errors checked at its token, the handle's members with and without them,
 and its text read back. Against: three earlier checks now read a
 handle's term where they read its text. The alternative: those checks
 left as they were, each failing for the declarations written.
-Recommended: as taken. Taken.</p>
+Recommended: as taken. Taken. Ruled 2026.12.21 (08:41): A, as
+recommended.</p>
 </blockquote>
 <p><strong>S684. Chunk 96's zip,
 <code>math98_chunk96_2026.12.20.zip</code>, lies over main
@@ -20634,7 +20661,365 @@ zip of two changes, chunk 95's delivered one replaced.</li>
 <p><strong>Review.</strong> Taken: for, one zip for one change, after
 chunk 95's in the window they wait for. Against: none. The alternative:
 chunk 95's zip issued again with chunk 96's files. Recommended: as
+taken. Taken. Ruled 2026.12.21 (08:41): A, as recommended.</p>
+</blockquote>
+<h3 id="s685-to-s690-chunk-97-20261221">S685 to S690: chunk 97,
+2026.12.21</h3>
+<p>The record:
+<code>_handoffs/math98_chunk97_2026.12.21/README.md</code>.</p>
+<p>Chunk 97's decisions, S685 to S690: the zip for Monday's window, the
+last before rc.1, over main <code>41ab53f94</code>, which the owner
+uploaded on 2026.12.21 at 06:24 with the relay of 2026.12.20 at 10:46.
+The guides' rule of that day puts a header's options in a file of their
+own, <code>&lt;stem&gt;_options.h</code>, where another header or a unit
+reads them; the relay listed <code>reduction.h</code>'s, and two more of
+math's meet it. The upload carried no text, so S678 to S684 stay open.
+Chunks 92 to 96 wait, as before, for the first window after 0.9.0.</p>
+<p><strong>S685. <code>dj_math_reduction_options_dbl</code> goes in
+<code>real/trigonometric/reduction_options.h</code>, the rule's
+<code>&lt;stem&gt;_options.h</code> for <code>reduction.h</code>, whose
+<code>d_math_reduce_half_pi_with_dbl</code> takes it: the struct as it
+was, and <code>cfg_circular.h</code>, whose values name its path and
+precision. <code>reduction.h</code> includes it after its other
+includes, so every includer, <code>circular.h</code>'s other parts among
+them, sees the struct as before. The generator writes it,
+<code>circular.py</code>'s <code>reduction_options()</code>, without the
+no-fusing pragma, as it holds no arithmetic; the other parts drop the
+include, as they take <code>reduction.h</code>;
+<code>reduction.h</code>'s and <code>circular.h</code>'s banners name
+it, and both are revised 2026.12.21.</strong></p>
+<ul>
+<li>Alternative: <code>circular_options.h</code>, by the umbrella's
+name: the stem of a header that does not declare the struct.</li>
+<li>Alternative: the struct left in <code>reduction.h</code>, a warning
+on the punch list after rc.1: a rule the module does not keep in the
+release.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, the rule kept in the release by
+the header it names, the struct beside nothing but the values that fill
+it, and every includer's names as they were. Against: one more header in
+the folder, and a struct read from a file its function does not live in.
+The alternatives: circular_options.h, by the umbrella's name; the struct
+left in reduction.h for the punch list. Recommended: as taken. Taken.
+Ruled 2026.12.21 (08:41): A, as recommended.</p>
+</blockquote>
+<p><strong>S686. Two more of math's meet the rule, both in
+<code>expr/expr_common.hpp</code>, by its first test:
+<code>expr_syntax</code>, which <code>token.hpp</code>,
+<code>parse.hpp</code> and <code>expr.hpp</code> read, and
+<code>expr_context</code>, which the folds and each function's evaluator
+read. They go in <code>expr/expr_common_options.hpp</code>, moved as
+they were, its guard <code>DJINTERP_MATH_EXPR_COMMON_OPTIONS_HPP</code>,
+the repeated word merged as ruling #71 has new guards;
+<code>expr_common.hpp</code> includes it, so every header of the
+language sees them as before, and its section 4, the types, is section
+2. <code>t_expr_face</code>, which includes every header of the
+language, includes it.</strong></p>
+<ul>
+<li>Alternative: two files, <code>parse_options.hpp</code> and
+<code>evaluate_options.hpp</code>, by the headers that read each: the
+stems of headers that declare neither.</li>
+<li>Alternative: the two left for the punch list, as the relay named
+neither: a rule the module does not keep in the release.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, the module keeping the rule
+whole, not only where the relay looked, and every reader of the two
+structs unchanged. Against: a C++ header of two structs, and a guard
+merged where expr_common.hpp's is not yet. The alternatives: two files
+by their readers' stems; the two left for the punch list. Recommended:
+as taken. Taken. Ruled 2026.12.21 (08:41): A, as recommended.</p>
+</blockquote>
+<p><strong>S687. The zip's pages. The module README's list of headers
+names the two files, <code>README.html</code> made from chunk 91's text,
+which main holds; the README's paragraph for the chunk, the roadmap, and
+the decisions page's entries from S654 go in with chunks 92 to 96, cut
+again (S689), so that the tree at rc.1 cites no decision its page
+lacks.</strong></p>
+<ul>
+<li>Alternative: the decisions page's S685 to S690 now: a page that
+skips S654 to S684 until the held chunks land.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, a list of headers that names
+every one, and a tree at rc.1 whose pages cite only decisions its page
+holds. Against: the chunk's account waits for the held chunks. The
+alternative: S685 to S690 on the page now, after a gap of 31.
+Recommended: as taken. Taken. Ruled 2026.12.21 (08:41): A, as
+recommended.</p>
+</blockquote>
+<p><strong>S688. The tests: <code>t_circular</code> and the expression
+language's faces, as they are, each reading the options through the
+headers it includes; each changed or new header compiled alone at every
+rung, and each options file in a unit that fills its structs with no
+other header. The smoke tier over every test; the fused tier over
+<code>t_circular</code>, the language's eight faces and
+<code>t_reify_face</code>; the full tier over <code>t_circular</code>,
+<code>t_expr_face</code> and
+<code>t_expr_program_face</code>.</strong></p>
+<ul>
+<li>Alternative: a check of the options files' layout in
+<code>t_circular</code>: a test of where a struct is declared, which the
+alone compiles show.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, every reader of the options
+built at every rung, and each options file shown to stand alone.
+Against: none. The alternative: a test of where a struct is declared.
+Recommended: as taken. Taken. Ruled 2026.12.21 (08:41): A, as
+recommended.</p>
+</blockquote>
+<p><strong>S689. Chunks 92 to 96 are cut again over Monday's main once
+its kit is out - the root's renames and removals, its style pass and the
+guides' new rules from 2026.12.22 - each zip on the one before, chunk 97
+in main under them, for the first window after 0.9.0. Their zips as
+delivered were cut over <code>ec8e420ee</code>; Monday's style pass
+touches their files, so they would not lie over that main as they
+are.</strong></p>
+<ul>
+<li>Alternative: the held zips sent as they are, for the window to merge
+against their bases: five zips, each with conflicts a hand
+resolves.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, five zips that lie over the main
+they go into, each to its rules. Against: a chunk's work, after Monday's
+kit, before the held chunks can land. The alternative: the zips as they
+are, with conflicts a hand resolves. Recommended: as taken. Taken. Ruled
+2026.12.21 (08:41): A, as recommended. <strong>Flag:</strong> chunks 92
+to 96 to be cut again over Monday's main, each to its rules, before the
+first window after 0.9.0.</p>
+</blockquote>
+<p><strong>S690. Chunk 97's zip,
+<code>math98_chunk97_2026.12.21.zip</code>, lies over main
+<code>41ab53f94</code> for Monday's window, by 12:00, with today's
+names: the root's renames convert its uses after it.</strong></p>
+<ul>
+<li>Alternative: the zip held for the first window after 0.9.0, with
+chunks 92 to 96: the rule a warning at rc.1 that the module could have
+kept.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, the rule kept at rc.1, by a zip
+that touches no file of another's and changes no name an includer sees.
+Against: a zip in the last window before rc.1. The alternative: the zip
+held with chunks 92 to 96. Recommended: as taken. Taken. Ruled
+2026.12.21 (08:41): A, as recommended.</p>
+</blockquote>
+<h3 id="s691-to-s699-chunk-98-20261221">S691 to S699: chunk 98,
+2026.12.21</h3>
+<p>The record:
+<code>_handoffs/math98_chunk98_2026.12.21/README.md</code>.</p>
+<p>Chunk 98's decisions, S691 to S699: the owner's rulings of 2026.12.21
+at 08:41. They took chunks 96's and 97's decisions, S678 and S679 and
+S681 to S690, each A, as recommended. On S678 (where the mark stands)
+and S680 (a name declared twice, not ruled) his note asked for every
+answer, by compile-time knobs or run-time options, and djins where they
+fit, with sensible defaults, A's. Chunk 98 makes both the caller's
+choice, on chunks 92 to 96 laid over chunk 97 on main
+<code>41ab53f94</code>, and puts S680's question again as S693.</p>
+<p><strong>S691. The places a text may declare in are a set, an
+<code>expr_syntax</code>'s <code>declarations</code>,
+<code>expr_declare_place</code>'s flags, any of them together: after the
+term and a semicolon in no bracket, <code>x ^ 2; x: real</code>; after
+the term and the syntax's word in no bracket,
+<code>x ^ 2 where x: real</code>, the list after the word running to the
+end; before the term, <code>x: real; x ^ 2</code>, each part in no
+bracket that begins with names and a colon and ends in a semicolon; and
+at a variable's place, <code>sin(x: real)</code> or
+<code>(x: real) ^ 2</code>, a declaration that is a bracket's whole
+item, after its open, a comma or a semicolon and before a comma, a
+semicolon or its close, cut to its name before the term is parsed. After
+the term alone by default, as S678 took it;
+<code>expr_declare_none</code> a term alone;
+<code>expr_declare_every</code> the four.</strong></p>
+<ul>
+<li>Alternative: one place at a time, an enum: a text that uses two of
+them refused, and a caller choosing for the texts he will be given.</li>
+<li>Alternative: a variable's place in parentheses of its own alone,
+<code>sin((x: real))</code>: a call's argument bracketed twice.</li>
+<li>Alternative: before the term, any part with a colon in no bracket:
+the word's list, <code>x ^ 2 where x: real; ...</code>, read as a
+declaration.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, the owner's note on S678 done
+whole: every place the decision offered, any of them together, each read
+exactly, a declaration before the term known by how it begins and one at
+a variable's place by being a bracket's whole item; after the term alone
+by default, as he ruled. Against: a text of several places is longer to
+read, and the parser has four ways in. The alternatives: one place at a
+time; a variable's place in parentheses alone; any part with a colon a
+declaration before the term. Recommended: as taken. Taken.</p>
+</blockquote>
+<p><strong>S692. The word before the declarations after the term is the
+syntax's <code>declaration_word</code>, <code>where</code> by default;
+any name serves, Maple's <code>assuming</code> among them. Where that
+place is on, the word names no variable in the term; where it is off,
+the word is a name like any other: <code>where + 1; where: real</code>
+reads.</strong></p>
+<ul>
+<li>Alternative: <code>where</code> alone: Maple's and others' words
+refused.</li>
+<li>Alternative: several words at once: a text whose word depends on who
+wrote it, and more words no variable may be named.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, the word of a caller's choice,
+Maple's or any other, kept from naming a variable only where that place
+is on. Against: a word that is no name never matches, and nothing says
+so. The alternatives: where alone; several words at once. Recommended:
+as taken. Taken.</p>
+</blockquote>
+<p><strong>S693. What a name declared twice does is the syntax's
+<code>redeclaration</code>, an <code>expr_redeclaration</code>, across
+every place, in the text's order: <code>refuse</code>, the default, as
+S680 took it, "'x' is declared twice" at the second;
+<code>keep_last</code>, as <code>declare</code>'s <code>at</code> does;
+<code>keep_first</code>; or <code>refuse_different</code>, kept where
+both give the same domain and shape, refused where they differ, "'x' is
+declared twice, as real and as integer". S680's question again, with its
+two answers and two more, as the owner's note asked;
+<code>declare</code> keeps the last, whatever the syntax
+says.</strong></p>
+<ul>
+<li>Alternative: S680's two answers alone, refused or the last
+kept.</li>
+<li>Alternative: an answer for each place: a text whose meaning depends
+on where each declaration stands.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, S680's two answers and the two
+between them, the caller's choice, refused by default, as the owner's
+note asked; one rule across every place, in the text's order. Against: a
+text read with keep_first or keep_last says two things of one name and
+one is dropped without a word. The alternatives: S680's two answers
+alone; an answer for each place. Recommended: as taken. Taken.</p>
+</blockquote>
+<p><strong>S694. <code>cfg_expr.h</code>'s knobs give an
+<code>expr_syntax</code> made by default its declarations:
+<code>D_CFG_MATH_EXPR_DECLARE_AFTER</code> (1), <code>_WHERE</code>,
+<code>_BEFORE</code> and <code>_INLINE</code> (0), each 0 or 1;
+<code>D_CFG_MATH_EXPR_DECLARE_WORD</code>, a string literal, "where";
+and <code>D_CFG_MATH_EXPR_REDECLARE</code>, one of
+<code>D_CFG_MATH_EXPR_REDECLARE_REFUSE</code>, <code>_KEEP_LAST</code>,
+<code>_KEEP_FIRST</code> and <code>_REFUSE_DIFFERENT</code>,
+<code>_REFUSE</code> by default, refused when it names none, whose
+values are <code>expr_redeclaration</code>'s. A caller's
+<code>expr_syntax</code> sets each at run time, whatever the knobs
+say.</strong></p>
+<ul>
+<li>Alternative: one knob for the places, a number of four bits: a name
+OR-ed with another is no literal the knob checks can read, so a value
+misspelled passes as 0.</li>
+<li>Alternative: run-time options alone, no knob: a program that reads
+every text one way sets its syntax at each call.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, every default a build may
+change, each refused when it names nothing, as the module's other knobs
+are; the run time's options over them. Against: six knobs where there
+was one, and the word's literal not checked. The alternatives: one knob
+of four bits; options alone. Recommended: as taken. Taken.</p>
+</blockquote>
+<p><strong>S695. The errors of a text that declares at several places
+come in the text's order: the declarations before the term, what is
+missing missing before their semicolon; then those at the variables'
+places, read with the term's tokens, as a token no class fits is found
+before the term's errors, a mark that is not a whole item unexpected at
+the token after it; then the term's, an operand missing before the word
+missing before it; then those after it; a semicolon no place reads
+unexpected. <code>expr_parse</code>, a term alone, finds a declaration
+at any place unexpected at its first mark - the semicolon, the word, or
+a colon - after the term's errors.</strong></p>
+<ul>
+<li>Alternative: a mark's error or the term's, whichever stands first:
+the term parsed twice, once without the mark that failed.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, errors in the text's order, a
+mark's read with the tokens as the language already finds a token no
+class fits before the term's; expr_parse's contract kept, each place's
+declaration unexpected at its mark. Against: a mark's error comes before
+an error of the term further left. The alternative: whichever stands
+first, the term parsed twice. Recommended: as taken. Taken.</p>
+</blockquote>
+<p><strong>S696. <code>str()</code> writes the declarations after the
+term, as before. The handle's <code>str(syntax)</code>, and
+<code>expr_render(term, declarations, syntax)</code>, write them at the
+first of the syntax's places in the order after, the word, before, the
+variables', so that <code>parse</code> with that syntax reads the text
+back: a variable's mark at its first place, bare where it is a bracket's
+whole item, <code>sin(x: real)</code>, else in brackets of its own,
+<code>(x: real) ^ 2</code>; a name the term does not hold left out where
+the variables' places are the syntax's alone.</strong></p>
+<ul>
+<li>Alternative: the handle keeping the syntax it was parsed with,
+<code>str()</code> writing for it: a handle's text that depends on how
+it was made.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, a text of each place written and
+read back as the handle, str() as S681 took it. Against: a declaration
+of a name the term no longer holds is left out where the variables'
+places are the only ones. The alternative: the handle keeping its
+syntax. Recommended: as taken. Taken.</p>
+</blockquote>
+<p><strong>S697. No djin and no abstract machine now. The language has
+no djin to carry these options as settings, and desc's machines
+describe, not read: a djin of the language - its commands parse,
+simplify, diff and eval, its settings an <code>expr_syntax</code>'s and
+an <code>expr_context</code>'s - is a chunk of its own, proposed after
+Phase 4's 4c, through a C entry the language does not have
+yet.</strong></p>
+<ul>
+<li>Alternative: a djin now, before 4b: a C entry to a C++ language, and
+its commands' contracts, before the calculus they would run.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, the note's "if/where
+appropriate" read as it stands: no djin of the language exists to carry
+settings, and desc's machines describe; a djin is planned where it fits,
+after 4c. Against: a program cannot yet set these options from the
+command language. The alternative: a djin now, before 4b. Recommended:
+as taken. Taken. <strong>Flag:</strong> a djin of the language, its
+settings these options, in a chunk of its own after 4c.</p>
+</blockquote>
+<p><strong>S698. The tests. <code>t_expr_face</code> gains section 17,
+<code>t_expr_face_places.hpp</code>: the syntax's defaults, the knobs';
+each place alone and the four together, a word of one's choice; their
+errors in the text's order; <code>expr_parse</code> at each place; the
+four answers to a name declared twice; each place written and read back;
+the handle's <code>str(syntax)</code> and its chains; the new entries'
+types. 593 checks, 576 before. The alone compiles take each knob at its
+other values, a value it does not name refused.</strong></p>
+<ul>
+<li>Alternative: a face test of its own: a second program of the same
+headers and helpers.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, every place, error, answer and
+written text checked, the knobs at each value in the alone compiles.
+Against: none. The alternative: a face test of its own. Recommended: as
 taken. Taken.</p>
+</blockquote>
+<p><strong>S699. Chunk 98 is built over chunks 92 to 96 laid on chunk 97
+over main <code>41ab53f94</code>, which changes none of their files: the
+five held zips' files, with chunk 97's three it shares, merged
+(<code>c98_base</code>). No zip today: as S689 has it, after Monday's
+kit chunks 92 to 96 are cut again over that main, and chunk 98 with
+them, six zips for the first window after 0.9.0.</strong></p>
+<ul>
+<li>Alternative: a zip of chunk 98 now, over the laid stack: a base no
+window has, replaced tonight.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, the owner's notes done on the
+code they change, and chunk 98's zip cut once, with the others, over the
+main it goes into. Against: no zip of chunk 98 until Monday's kit. The
+alternative: a zip now over a base no window has. Recommended: as taken.
+Taken.</p>
 </blockquote>
 </body>
 </html>

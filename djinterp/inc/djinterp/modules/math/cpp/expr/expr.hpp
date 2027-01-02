@@ -23,7 +23,10 @@
 * declarations it was made by, so that a chain keeps them; subs keeps the
 * handle's and adds the replacement's after them; eval and compile read
 * none, as no fold does. str() writes the term and its declarations after
-* it, so that parse reads str() back as the handle.
+* it, so that parse reads str() back as the handle. A text may declare at
+* the other places its expr_syntax lets it (parse.hpp, S691), and
+* str(syntax) writes the declarations at the first of the syntax's places,
+* so that parse with that syntax reads it back (S696).
 *   ENTRIES. Each member is a term-level entry's: str() expr_render's, eval
 * expr_evaluate's, compile expr_compile's, subs expr_substitute's, simplify
 * expr_simplify's and diff expr_derivative's; parse and try_parse are
@@ -244,6 +247,25 @@ public:
         }
 
         return expr_render(m_term) + "; " + expr_render(m_declared);
+    }
+
+    /**
+     * @brief The expression as text of a syntax's places.
+     *
+     * @param[in] _syntax  the syntax whose places the text is to use.
+     * @return the term and its declarations as expr_render writes them for
+     *         _syntax, which parse reads back with _syntax as the handle
+     *         where parse made it (a declaration of a name the term does
+     *         not hold is left out where its places are the variables'
+     *         alone); or the error's message.
+     */
+    D_NODISCARD std::string
+    str(
+        const expr_syntax& _syntax
+    ) const
+    {
+        return ( (m_ok) ? expr_render(m_term, m_declared, _syntax)
+                        : m_error.message );
     }
 
     /**
@@ -542,7 +564,10 @@ private:
  *        variables' domains written after it.
  *
  * @param[in] _text    the text: "sqrt(x ^ 2); x: real".
- * @param[in] _syntax  gate G5's options.
+ * @param[in] _syntax  the surface syntax's options: implied
+ *                     multiplication and absolute bars, the places the
+ *                     text may declare in, and what a name declared twice
+ *                     does.
  * @return a handle of the term and the declarations expr_parse_declared
  *         reads, or of its error, which has its place in _text.
  */
@@ -568,7 +593,7 @@ parse(
  *        one, for a caller who branches on it.
  *
  * @param[in] _text    the text.
- * @param[in] _syntax  gate G5's options.
+ * @param[in] _syntax  the surface syntax's options, as parse takes them.
  * @return parse's handle, which holds a term; or the error it would hold,
  *         expr_parse_declared's.
  */

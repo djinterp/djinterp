@@ -36,7 +36,9 @@
 * expr_status::not_yet, its message naming that step; one that cannot fail
 * gives the placeholder its contract names.
 *   SYNTAX. Gate G5's two options, implied multiplication (2x) and bars for
-* the absolute value (|x|), are off unless an expr_syntax turns them on.
+* the absolute value (|x|), are off unless an expr_syntax turns them on; its
+* declarations choose where a text declares its variables' domains, after
+* its term by default, and what a name declared twice does (parse.hpp).
 *   THE CONTEXT, expr_context, is what a fold computes under, and what it
 * gives each function's evaluator with the arguments (S340): whether the
 * results stay real (S272), the one option until Phase 8's kinds bring
@@ -58,9 +60,12 @@
 * -------
 *   As expr_common_options.hpp's, which this header includes. expr_syntax:
 * implied_multiplication (2x as 2 * x) and absolute_bars (|x| as abs(x)), each
-* off unless set. expr_context: real_results, off by default, where a real
-* function outside its real domain gives its principal complex value; on, a
-* domain error (S272, S340).
+* off unless set; declarations, declaration_word and redeclaration, the
+* places a text may declare in, the word before the declarations after it
+* and what a name declared twice does, cfg_expr.h's knobs' by default.
+* expr_context: real_results, off by default, where a real function outside
+* its real domain gives its principal complex value; on, a domain error
+* (S272, S340).
 *
 * CONFIGURATION
 * -------------

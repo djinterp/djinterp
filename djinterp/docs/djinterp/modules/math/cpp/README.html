@@ -642,7 +642,10 @@ derivative, the gradient and <code>diff</code> (chunk 95, step 25's
 third part, S668 to S676); the declarations in the text,
 <code>x: real</code> after a term's semicolon, read by
 <code>expr_parse_declared</code> and the handle (chunk 96, step 25's
-fourth part, S678 to S684); the rest stubs</td>
+fourth part, S678 to S684); their other places, after a word, before the
+term and at a variable's place, and what a name declared twice does,
+each the caller's choice, the knobs giving the defaults (chunk 98, S691
+to S699); the rest stubs</td>
 </tr>
 </tbody>
 </table>
@@ -1060,7 +1063,9 @@ who branches on it. Step 25 filled the derivative in chunk 95:
 <code>diff</code> gives it, simplified, and takes declarations as
 <code>simplify</code> does. A text declares its variables' domains after
 its term, as <code>parse("sqrt(x ^ 2); x: real")</code>, and the handle
-reads, keeps and writes them (chunk 96).</p>
+reads, keeps and writes them (chunk 96); its syntax may let it declare
+after a word, before the term or at a variable's place, and
+<code>str(syntax)</code> writes them there (chunk 98).</p>
 <p>Step 18 (chunk 33) filled the rewrites. <code>expr_substitute</code>,
 the handle's <code>subs</code>, puts a term in place of a variable:
 <code>x ^ 2 * sin(x)</code> with <code>x</code> by <code>t + 1</code> is
@@ -2637,6 +2642,39 @@ chain keeps them, and <code>str()</code> writes them, so that
 <code>parse</code> reads it back (S681). <code>declare</code> stays, for
 terms with no text (S682). The face test gains a section of its own
 (S683). Its zip goes after chunk 95's (S684).</p>
+<p><strong>Options in files of their own.</strong> Chunk 97 (S685 to
+S690), the zip of math's for Monday's window, the last before rc.1. The
+guides' rule of 2026.12.20 puts a header's options in a file of their
+own, <code>&lt;stem&gt;_options.h</code>, where another header or a unit
+reads them. <code>dj_math_reduction_options_dbl</code>, which
+<code>d_math_reduce_half_pi_with_dbl</code> takes, is
+<code>trigonometric/reduction_options.h</code>'s, written by the
+generator, and <code>reduction.h</code> includes it (S685);
+<code>expr_syntax</code> and <code>expr_context</code> are
+<code>expr/expr_common_options.hpp</code>'s, and
+<code>expr_common.hpp</code> includes it (S686). Every includer sees the
+same names. Its zip went over main <code>41ab53f94</code>; chunks 92 to
+96 are cut again over Monday's main (S689).</p>
+<p><strong>The declarations' places, the caller's choice.</strong> Chunk
+98 (S691 to S699), as the owner's rulings of 2026.12.21 at 08:41 asked
+on S678 and S680: every answer allowed, by knobs or options, A's the
+defaults. An <code>expr_syntax</code>'s <code>declarations</code> choose
+where a text declares, any of four places together, after the term alone
+by default (S691): after a semicolon, <code>x ^ 2; x: real</code>; after
+its word, <code>x ^ 2 where x: real</code>, the word <code>where</code>
+or any other, Maple's <code>assuming</code> among them (S692); before
+the term, <code>x: real; x ^ 2</code>; and at a variable's place,
+<code>sin(x: real)</code> or <code>(x: real) ^ 2</code>. Its
+<code>redeclaration</code> says what a name declared twice does, across
+them all: refused by default, its last or first kept, or kept where both
+say the same (S693). <code>cfg_expr.h</code>'s knobs give the defaults
+(S694). The errors come in the text's order, a variable's place's with
+the term's tokens (S695). The handle's <code>str(syntax)</code> writes
+the declarations at the syntax's first place, read back with it (S696).
+No djin yet: a djin of the language is proposed after 4c (S697). The
+face test gains section 17 (S698). Built over chunks 92 to 96 laid on
+chunk 97; its zip comes with theirs, cut again after Monday's kit
+(S699).</p>
 <p><strong>Decimal text.</strong> <code>decimal.h</code> reads a decimal
 number of any length as the nearest <code>float</code>,
 <code>double</code> or <code>long double</code>, ties to even, whatever

@@ -88,10 +88,27 @@
 * term as expr_parse reads a text of it alone, then the declarations, into
 * the expr_declarations of domain.hpp. A domain's word is read only after a
 * colon, so that none is kept from naming a variable or a function; a
-* word's name, a constant's or a name declared twice is no variable to
-* declare. The term's errors come first, then the declarations', each at
-* its token. expr_parse reads a term alone, as before: a semicolon in no
-* bracket is unexpected at it, after any error of the term before it.
+* word's name or a constant's is no variable to declare. The term's errors
+* come first, then the declarations', each at its token. expr_parse reads a
+* term alone, as before: a semicolon in no bracket is unexpected at it,
+* after any error of the term before it.
+*   PLACES. As the owner's rulings of 2026.12.21 asked, an expr_syntax's
+* declarations choose the places a text may declare in, after its term
+* alone by default, several at once (S691): after a semicolon, as above;
+* after its word in no bracket, x ^ 2 where x: real, the word then naming no
+* variable (S692); before its term, each before a semicolon in no bracket,
+* x: real; x ^ 2, a part that holds a colon in no bracket being a
+* declaration; and at a variable's place, a bracket's whole item,
+* (x: real) ^ 2 or sin(x: real), cut to its name before the term is parsed.
+* Their errors come in the text's order: the declarations before the term;
+* then those at its variables' places, which are read with its tokens, as a
+* token no class fits is found before the term's errors; then the term's;
+* then those after it (S695). Its redeclaration says what a name declared twice
+* does, across them all, in the text's order: refused, "'x' is declared
+* twice", by default; its last or its first kept; or kept where both say the
+* same, else refused, "'x' is declared twice, as real and as integer"
+* (S693). expr_parse finds a declaration at any of the syntax's places
+* unexpected at its first mark, a colon, the word or a semicolon.
 *   STEPS. Step 14 (2b) filled expr_parse for numbers, names and the
 * arithmetic, step 15 (2c) for calls, constants, the factorial and the bars,
 * step 16 (2d) for relations, logic, chains and piecewise, step 19 (3a) for
@@ -99,7 +116,7 @@
 * (3c) for the empty literal and blocks; step 25 (4a) moved it onto core v2:
 * no token answers expr_status::not_yet. The names mod, and, or and not are
 * operators: none of the four names a variable. Step 25's fourth part added
-* the declarations after the term.
+* the declarations after the term, and chunk 98 their other places.
 *
 * HOW TO USE
 * ----------
@@ -113,14 +130,19 @@
 * OPTIONS
 * -------
 *   An expr_syntax chooses implied multiplication and absolute bars, each off
-* by default.
+* by default; the places a text may declare in, after its term by default;
+* the word before the declarations after it, "where" by default; and what a
+* name declared twice does, refused by default.
 *
 * CONFIGURATION
 * -------------
-*   None: no knob of its own changes it. Core v2's knobs leave it as it is:
-* it sets the depth guard unbounded and the errors to the first, whatever
-* D_CFG_PARSE_EXPR_MAX_DEPTH and _MAX_ERRORS choose. It compiles from C++11,
-* as the run-time language does, and is empty below it.
+*   None: no knob of its own changes it. cfg_expr.h's
+* D_CFG_MATH_EXPR_DECLARE_* and D_CFG_MATH_EXPR_REDECLARE give the
+* declarations' options their defaults (expr_common_options.hpp). Core v2's
+* knobs leave it as it is: it sets the depth guard unbounded and the errors
+* to the first, whatever D_CFG_PARSE_EXPR_MAX_DEPTH and _MAX_ERRORS choose.
+* It compiles from C++11, as the run-time language does, and is empty below
+* it.
 *
 *
 * requires:  C++11 <--> C++26
@@ -166,10 +188,12 @@ TABLE OF CONTENTS
     6.  The parse
          1.  expr_parse_core
     7.  The declarations
-         1.  expr_top_semicolon
-         2.  expr_parse_before
-         3.  expr_mark_reader
-         4.  expr_read_declarations
+         1.  expr_mark_reader
+         2.  expr_declaration_shape
+         3.  expr_text_parts
+         4.  expr_text_parts_of
+         5.  expr_cut_marks
+         6.  expr_parse_text
 3.  THE ENTRIES
     -----------
     1.  expr_parse_tokens
@@ -1806,108 +1830,42 @@ NS_END  // internal
 NS_INTERNAL
 
     // 2.7.1
-    // expr_top_semicolon
-    //   function: the index among _tokens of the first semicolon in no
-    // bracket, where the declarations after the term begin; the index of
-    // the end token, or _tokens' size, where none is. A close with no open
-    // before it leaves the depth at none, as the parse finds it unmatched.
-    inline std::size_t
-    expr_top_semicolon(
-        const std::vector<expr_token>& _tokens
-    )
-    {
-        std::size_t depth = 0;
-
-        // left to right, to an end token
-        for (std::size_t i = 0; i < _tokens.size(); ++i)
-        {
-            const expr_token_kind kind = _tokens[i].kind;
-
-            if (kind == expr_token_kind::end)
-            {
-                return i;
-            }
-
-            if (kind == expr_token_kind::open)
-            {
-                ++depth;
-            }
-            else if ( (kind == expr_token_kind::close) &&
-                      (depth > 0) )
-            {
-                --depth;
-            }
-            else if ( (kind == expr_token_kind::semicolon) &&
-                      (depth == 0) )
-            {
-                return i;
-            }
-        }
-
-        return _tokens.size();
-    }
-
-    // 2.7.2
-    // expr_parse_before
-    //   function: the term the tokens before _split mean, _split the index
-    // of the first semicolon in no bracket, the end being its offset; an
-    // operand missing there is missing before it.
-    inline expr_result<expr_term>
-    expr_parse_before(
-        const std::vector<expr_token>& _tokens,
-        std::size_t                    _split,
-        const expr_syntax&             _syntax
-    )
-    {
-        const std::vector<expr_token> before(
-            _tokens.begin(),
-            _tokens.begin() + static_cast<std::ptrdiff_t>(_split));
-        const std::size_t             semicolon = _tokens[_split].offset;
-        const expr_result<expr_term>  term      =
-            expr_parse_core(before, _syntax, semicolon);
-
-        // an operand missing at its end: before the semicolon
-        if ( (term.is_err())                                        &&
-             (term.error().status == expr_status::missing_operand)  &&
-             (term.error().offset == semicolon) )
-        {
-            return err<expr_term, expr_error>(
-                expr_error(expr_status::missing_operand,
-                           semicolon,
-                           "an operand is missing before ';'"));
-        }
-
-        return term;
-    }
-
-    // 2.7.3
     // expr_mark_reader
-    //   struct: the declarations after the term, read a token at a time:
-    // the tokens, the index of the next, the offset of the text's end, and
-    // the declarations read so far.
+    //   struct: declarations, read a token at a time: the tokens, the index
+    // of the next, the index past which none is read, the offset and the
+    // words where what is missing is missing, what a name declared twice
+    // does, and the declarations read so far, from every place a text
+    // declares in, in its order.
     struct expr_mark_reader
     {
         const std::vector<expr_token>& tokens;
         std::size_t                    next;
+        std::size_t                    stop;
         std::size_t                    end;
+        std::string                    place;
+        expr_redeclaration             redeclaration;
         expr_declarations              declared;
 
         expr_mark_reader(
             const std::vector<expr_token>& _tokens,
-            std::size_t                    _next,
-            std::size_t                    _end
+            expr_redeclaration             _redeclaration
         )
             : tokens(_tokens),
-              next(_next),
-              end(_end),
+              next(0),
+              stop(_tokens.size()),
+              end(0),
+              place(" at the end"),
+              redeclaration(_redeclaration),
               declared()
         {}
 
-        // whether the next token is past the last: an end token, or none.
+        // whether the next token is past the last to read: the stop, an
+        // end token, or none.
         D_NODISCARD bool
         at_end() const
         {
-            return ( (next >= tokens.size()) ||
+            return ( (next >= stop)           ||
+                     (next >= tokens.size())  ||
                      (tokens[next].kind == expr_token_kind::end) );
         }
 
@@ -1924,7 +1882,8 @@ NS_INTERNAL
         }
 
         // the error where the next token is not what must stand: at the
-        // end, _what is missing; else the token is unexpected.
+        // stop, _what is missing, at the end or before what follows; else
+        // the token is unexpected.
         D_NODISCARD expr_error
         wanting(
             const std::string& _what
@@ -1933,14 +1892,14 @@ NS_INTERNAL
             return ( (at_end())
                          ? expr_error(expr_status::missing_operand,
                                       end,
-                                      _what + " is missing at the end")
+                                      _what + " is missing" + place)
                          : expr_parse_unexpected(tokens[next].text,
                                                  tokens[next].offset) );
         }
 
         // reads a name to declare into _name; false, with _error, where the
-        // next token is no name, or names a word or a constant, or a name
-        // declared before.
+        // next token is no name, or names a word or a constant, or, where a
+        // name declared twice is refused, a name declared before.
         bool
         name(
             const std::vector<std::string>& _list,
@@ -1990,7 +1949,8 @@ NS_INTERNAL
                 return false;
             }
 
-            if (twice)
+            if ( (twice) &&
+                 (redeclaration == expr_redeclaration::refuse) )
             {
                 _error = expr_error(expr_status::unexpected_token,
                                     token.offset,
@@ -2138,6 +2098,66 @@ NS_INTERNAL
             return true;
         }
 
+        // the words of _declaration, as a text writes it: its domain's
+        // word, and a matrix's shape where it has one.
+        static std::string
+        words_of(
+            const expr_declaration& _declaration
+        )
+        {
+            std::string words = expr_domain_name(_declaration.domain);
+
+            if ( (_declaration.domain == expr_domain::matrix) &&
+                 (_declaration.rows > 0) )
+            {
+                words += "(" + std::to_string(_declaration.rows) + ", " +
+                         std::to_string(_declaration.columns) + ")";
+            }
+
+            return words;
+        }
+
+        // puts _name's declaration _read into declared, as redeclaration
+        // says of a name declared before: its last kept, its first, or,
+        // where they differ, refused; false, with _error at _offset, there.
+        bool
+        put(
+            const std::string&      _name,
+            std::size_t             _offset,
+            const expr_declaration& _read,
+            expr_error&             _error
+        )
+        {
+            const expr_declaration* had = declared.find(_name);
+
+            // a name new, or its last declaration kept
+            if ( (had == D_NULLPTR) ||
+                 (redeclaration == expr_redeclaration::keep_last) )
+            {
+                declared.at(_name,
+                            _read);
+
+                return true;
+            }
+
+            // its first kept, or the same twice
+            if ( (redeclaration == expr_redeclaration::keep_first) ||
+                 ( (had->domain == _read.domain)  &&
+                   (had->rows == _read.rows)      &&
+                   (had->columns == _read.columns) ) )
+            {
+                return true;
+            }
+
+            _error = expr_error(expr_status::unexpected_token,
+                                _offset,
+                                "'" + _name + "' is declared twice, as " +
+                                    words_of(*had) + " and as " +
+                                    words_of(_read));
+
+            return false;
+        }
+
         // reads one declaration, names, a colon and a domain, into declared;
         // false, with _error, where it is not one.
         bool
@@ -2146,17 +2166,22 @@ NS_INTERNAL
         )
         {
             std::vector<std::string> names;
+            std::vector<std::size_t> places;
             std::string              name_read;
 
             // its names, parted by commas, to its colon
             for (;;)
             {
+                const std::size_t at = ( (at_end()) ? end
+                                                    : tokens[next].offset );
+
                 if (!name(names, name_read, _error))
                 {
                     return false;
                 }
 
                 names.push_back(name_read);
+                places.push_back(at);
 
                 if (sees(expr_token_kind::comma, ","))
                 {
@@ -2187,60 +2212,470 @@ NS_INTERNAL
 
             for (std::size_t i = 0; i < names.size(); ++i)
             {
-                declared.at(names[i],
-                            declaration_read);
+                if (!put(names[i], places[i], declaration_read, _error))
+                {
+                    return false;
+                }
             }
 
             return true;
         }
+
+        // reads the declarations from the token _begin to the token _stop,
+        // each before a semicolon of the next, _end the offset and _place
+        // the words where what is missing is missing; false, with _error
+        // the first error among them.
+        bool
+        list(
+            std::size_t        _begin,
+            std::size_t        _stop,
+            std::size_t        _end,
+            const std::string& _place,
+            expr_error&        _error
+        )
+        {
+            next  = _begin;
+            stop  = _stop;
+            end   = _end;
+            place = _place;
+
+            // a declaration, then a semicolon before the next, to the stop
+            for (;;)
+            {
+                if (!declaration(_error))
+                {
+                    return false;
+                }
+
+                if (at_end())
+                {
+                    return true;
+                }
+
+                if (!sees(expr_token_kind::semicolon, ";"))
+                {
+                    _error = expr_parse_unexpected(tokens[next].text,
+                                                   tokens[next].offset);
+
+                    return false;
+                }
+
+                ++next;
+            }
+        }
+    };
+
+    // 2.7.2
+    // expr_declaration_shape
+    //   function: the index among _tokens of the colon of a declaration
+    // that stands from _begin to _stop as the whole part, its names parted
+    // by commas, then its colon: a part that begins so is a declaration,
+    // as no term begins with a name and a colon or a comma in no bracket;
+    // _stop where the part does not begin so.
+    inline std::size_t
+    expr_declaration_shape(
+        const std::vector<expr_token>& _tokens,
+        std::size_t                    _begin,
+        std::size_t                    _stop
+    )
+    {
+        std::size_t i = _begin;
+
+        // names, parted by commas, to a colon
+        while ( (i + 1 < _stop)                             &&
+                (_tokens[i].kind == expr_token_kind::name) )
+        {
+            if ( (_tokens[i + 1].kind == expr_token_kind::symbol) &&
+                 (_tokens[i + 1].text == ":") )
+            {
+                return i + 1;
+            }
+
+            if (_tokens[i + 1].kind != expr_token_kind::comma)
+            {
+                return _stop;
+            }
+
+            i += 2;
+        }
+
+        return _stop;
+    }
+
+    // 2.7.3
+    // expr_text_parts
+    //   struct: where a text's term and its declarations lie among its
+    // tokens, as an expr_syntax's places find them: the token past the
+    // last, the semicolons in no bracket, the term's first token and the
+    // token that ends it (the last's index where nothing does); whether
+    // declarations follow it, and their first token; and the first token
+    // that marks a declaration, a colon, the word or a semicolon (the
+    // last's where none does).
+    struct expr_text_parts
+    {
+        std::size_t              last;
+        std::vector<std::size_t> semicolons;
+        std::size_t              begin;
+        std::size_t              follow;
+        std::size_t              after;
+        bool                     listed;
+        std::size_t              mark;
     };
 
     // 2.7.4
-    // expr_read_declarations
-    //   function: the declarations after the term, from the token after its
-    // semicolon, _next, each after a semicolon of its own, to the end, _end
-    // the offset of the text's end: into _declared, true; or false, with
-    // _error the first error among them.
-    inline bool
-    expr_read_declarations(
+    // expr_text_parts_of
+    //   function: the parts of the text whose tokens are _tokens, as
+    // _syntax's places find them. The declarations before the term are the
+    // first parts in no bracket, each ended by a semicolon, that begin as a
+    // declaration does, names and a colon; the term is the next part, cut
+    // where the word stands in it in no bracket, the declarations after the
+    // word running to the end; else the declarations after the term begin
+    // after its semicolon, where that place is the syntax's. A semicolon no
+    // place reads ends the term, and is unexpected.
+    inline expr_text_parts
+    expr_text_parts_of(
         const std::vector<expr_token>& _tokens,
-        std::size_t                    _next,
-        std::size_t                    _end,
-        expr_declarations&             _declared,
-        expr_error&                    _error
+        const expr_syntax&             _syntax
     )
     {
-        expr_mark_reader reader(_tokens,
-                                _next,
-                                _end);
+        expr_text_parts parts;
+        std::size_t     depth = 0;
 
-        // a declaration, then a semicolon before the next, to the end
-        for (;;)
+        parts.last  = _tokens.size();
+        parts.begin = 0;
+
+        // the end, and the semicolons in no bracket before it
+        for (std::size_t i = 0; i < _tokens.size(); ++i)
         {
-            if (!reader.declaration(_error))
-            {
-                return false;
-            }
+            const expr_token_kind kind = _tokens[i].kind;
 
-            if (reader.at_end())
+            if (kind == expr_token_kind::end)
             {
+                parts.last = i;
+
                 break;
             }
 
-            if (!reader.sees(expr_token_kind::semicolon, ";"))
+            if (kind == expr_token_kind::open)
             {
-                _error = expr_parse_unexpected(_tokens[reader.next].text,
-                                               _tokens[reader.next].offset);
+                ++depth;
+            }
+            else if ( (kind == expr_token_kind::close) &&
+                      (depth > 0) )
+            {
+                --depth;
+            }
+            else if ( (kind == expr_token_kind::semicolon) &&
+                      (depth == 0) )
+            {
+                parts.semicolons.push_back(i);
+            }
+        }
 
-                return false;
+        parts.mark = parts.last;
+
+        std::size_t k = 0;
+
+        // the declarations before the term
+        if ((_syntax.declarations & expr_declare_before) != 0u)
+        {
+            while (k < parts.semicolons.size())
+            {
+                const std::size_t colon =
+                    expr_declaration_shape(_tokens,
+                                           parts.begin,
+                                           parts.semicolons[k]);
+
+                if (colon >= parts.semicolons[k])
+                {
+                    break;
+                }
+
+                parts.mark  = ( (parts.mark < colon) ? parts.mark : colon );
+                parts.begin = parts.semicolons[k] + 1;
+                ++k;
+            }
+        }
+
+        const std::size_t stop = ( (k < parts.semicolons.size())
+                                       ? parts.semicolons[k]
+                                       : parts.last );
+        const std::string word = ( (_syntax.declaration_word != D_NULLPTR)
+                                       ? _syntax.declaration_word
+                                       : "" );
+
+        parts.follow = stop;
+        parts.after  = parts.last;
+        parts.listed = false;
+        depth        = 0;
+
+        // the word, in no bracket
+        if ( ((_syntax.declarations & expr_declare_where) != 0u) &&
+             (!word.empty()) )
+        {
+            for (std::size_t i = parts.begin; i < stop; ++i)
+            {
+                const expr_token_kind kind = _tokens[i].kind;
+
+                if (kind == expr_token_kind::open)
+                {
+                    ++depth;
+                }
+                else if ( (kind == expr_token_kind::close) &&
+                          (depth > 0) )
+                {
+                    --depth;
+                }
+                else if ( (kind == expr_token_kind::name)  &&
+                          (_tokens[i].text == word)        &&
+                          (depth == 0) )
+                {
+                    parts.follow = i;
+                    parts.after  = i + 1;
+                    parts.listed = true;
+
+                    break;
+                }
+            }
+        }
+
+        // else after the term's semicolon, where that place is the syntax's
+        if ( (!parts.listed)      &&
+             (stop < parts.last)  &&
+             ((_syntax.declarations & expr_declare_after) != 0u) )
+        {
+            parts.after  = stop + 1;
+            parts.listed = true;
+        }
+
+        parts.mark = ( ( (parts.follow < parts.last) &&
+                         (parts.follow < parts.mark) ) ? parts.follow
+                                                       : parts.mark );
+
+        return parts;
+    }
+
+    // 2.7.5
+    // expr_cut_marks
+    //   function: the term's tokens, from _parts' begin to its follow, each
+    // declaration at a variable's place read into _reader and cut to its
+    // name: a name and a colon that stand first in a bracket, after its
+    // open, a comma or a semicolon, then a domain, then a comma, a semicolon
+    // or a close. True; or false, with _error the first mark's error, and
+    // the tokens from that mark on as they stand.
+    inline bool
+    expr_cut_marks(
+        const std::vector<expr_token>& _tokens,
+        const expr_text_parts&         _parts,
+        expr_mark_reader&              _reader,
+        std::vector<expr_token>&       _term,
+        expr_error&                    _error
+    )
+    {
+        std::size_t depth = 0;
+        bool        fine  = true;
+
+        _reader.stop = _parts.follow;
+
+        for (std::size_t i = _parts.begin; i < _parts.follow; ++i)
+        {
+            const expr_token& token = _tokens[i];
+
+            // a mark: a name and a colon first in a bracket
+            if ( (fine)                                                   &&
+                 (depth > 0)                                              &&
+                 (i > _parts.begin)                                       &&
+                 ( (_tokens[i - 1].kind == expr_token_kind::open)   ||
+                   (_tokens[i - 1].kind == expr_token_kind::comma)  ||
+                   (_tokens[i - 1].kind == expr_token_kind::semicolon) )  &&
+                 (token.kind == expr_token_kind::name)                    &&
+                 (i + 1 < _parts.follow)                                  &&
+                 (_tokens[i + 1].kind == expr_token_kind::symbol)         &&
+                 (_tokens[i + 1].text == ":") )
+            {
+                expr_error found;
+
+                _reader.next = i;
+
+                const bool read = _reader.declaration(found);
+
+                // its domain, then the item's end: cut to its name
+                if ( (read) &&
+                     ( (_reader.at_end())                ||
+                       (_tokens[_reader.next].kind ==
+                            expr_token_kind::comma)      ||
+                       (_tokens[_reader.next].kind ==
+                            expr_token_kind::semicolon)  ||
+                       (_tokens[_reader.next].kind ==
+                            expr_token_kind::close) ) )
+                {
+                    _term.push_back(token);
+                    i = _reader.next - 1;
+
+                    continue;
+                }
+
+                // a mark read but not a whole item: its next token
+                _error = ( (read) ? expr_parse_unexpected(
+                                        _tokens[_reader.next].text,
+                                        _tokens[_reader.next].offset)
+                                  : found );
+                fine   = false;
             }
 
-            ++reader.next;
+            if (token.kind == expr_token_kind::open)
+            {
+                ++depth;
+            }
+            else if ( (token.kind == expr_token_kind::close) &&
+                      (depth > 0) )
+            {
+                --depth;
+            }
+
+            _term.push_back(token);
+        }
+
+        return fine;
+    }
+
+    // 2.7.6
+    // expr_parse_text
+    //   function: the term of the text whose tokens are _tokens, _end the
+    // offset of its end, as _syntax's places find it; where _declaring, its
+    // declarations read into _declared, else each found unexpected. The
+    // errors, first met first: the declarations' before the term, each at
+    // its token; then the first of its variables' places', read with its
+    // tokens, as a token no class fits is found before the term's errors;
+    // then the term's; then those after it.
+    // An operand missing at the term's end, where a semicolon or the word
+    // ends it, is missing before that. Without _declaring, a declaration
+    // found is unexpected at its first mark, after any error of the term.
+    inline expr_result<expr_term>
+    expr_parse_text(
+        const std::vector<expr_token>& _tokens,
+        const expr_syntax&             _syntax,
+        std::size_t                    _end,
+        bool                           _declaring,
+        expr_declarations&             _declared
+    )
+    {
+        const expr_text_parts parts  = expr_text_parts_of(_tokens, _syntax);
+        expr_mark_reader      reader(_tokens, _syntax.redeclaration);
+        expr_error            error;
+
+        reader.end = _end;
+
+        // the declarations before the term, each before its semicolon
+        for (std::size_t k = 0;
+             ( (_declaring)                   &&
+               (k < parts.semicolons.size())  &&
+               (parts.semicolons[k] < parts.begin) );
+             ++k)
+        {
+            const std::size_t from = ( (k == 0) ? 0
+                                                : parts.semicolons[k - 1] + 1 );
+
+            if (!reader.list(from,
+                             parts.semicolons[k],
+                             _tokens[parts.semicolons[k]].offset,
+                             " before ';'",
+                             error))
+            {
+                return err<expr_term, expr_error>(error);
+            }
+        }
+
+        std::vector<expr_token> term;
+        expr_error              marked;
+        bool                    fine  = true;
+        const std::size_t       until = ( (parts.follow < parts.last)
+                                              ? _tokens[parts.follow].offset
+                                              : _end );
+
+        // the declarations at the variables' places, cut to their names
+        if ( (_declaring) &&
+             ((_syntax.declarations & expr_declare_inline) != 0u) )
+        {
+            reader.end   = until;
+            reader.place = ( (parts.follow < parts.last)
+                                 ? " before '" + _tokens[parts.follow].text +
+                                       "'"
+                                 : std::string(" at the end") );
+            fine         = expr_cut_marks(_tokens,
+                                        parts,
+                                        reader,
+                                        term,
+                                        marked);
+        }
+        else
+        {
+            term.assign(_tokens.begin() +
+                            static_cast<std::ptrdiff_t>(parts.begin),
+                        _tokens.begin() +
+                            static_cast<std::ptrdiff_t>(parts.follow));
+        }
+
+        expr_result<expr_term> read = expr_parse_core(term, _syntax, until);
+
+        // an operand missing at the term's end: before what ends it
+        if ( (read.is_err())                                        &&
+             (read.error().status == expr_status::missing_operand)  &&
+             (read.error().offset == until)                         &&
+             (parts.follow < parts.last) )
+        {
+            read = err<expr_term, expr_error>(
+                expr_error(expr_status::missing_operand,
+                           until,
+                           "an operand is missing before '" +
+                               _tokens[parts.follow].text + "'"));
+        }
+
+        // a mark's error, read with the tokens: before the term's, as a
+        // token no class fits is
+        if (!fine)
+        {
+            return err<expr_term, expr_error>(marked);
+        }
+
+        if (read.is_err())
+        {
+            return read;
+        }
+
+        // a declaration where none is read: unexpected at its first mark
+        if (!_declaring)
+        {
+            return ( (parts.mark < parts.last)
+                         ? err<expr_term, expr_error>(
+                               expr_parse_unexpected(
+                                   _tokens[parts.mark].text,
+                                   _tokens[parts.mark].offset))
+                         : read );
+        }
+
+        // the declarations after the term, or a semicolon no place reads
+        if (parts.listed)
+        {
+            if (!reader.list(parts.after,
+                             parts.last,
+                             _end,
+                             " at the end",
+                             error))
+            {
+                return err<expr_term, expr_error>(error);
+            }
+        }
+        else if (parts.follow < parts.last)
+        {
+            return err<expr_term, expr_error>(
+                expr_parse_unexpected(_tokens[parts.follow].text,
+                                      _tokens[parts.follow].offset));
         }
 
         _declared = reader.declared;
 
-        return true;
+        return read;
     }
 
 NS_END  // internal
@@ -2296,9 +2731,11 @@ expr_parse_tokens(
  * @return the term the whole text means, each number a literal of its text;
  *         or the error bad_character, unexpected_token, missing_operand,
  *         unbalanced, wrong_arity or bad_shape, at its place in _text, the
- *         end being _text's length. A semicolon in no bracket, which ends a
- *         term before its declarations (expr_parse_declared), is
- *         unexpected, at it, after any error of the term before it.
+ *         end being _text's length. A declaration at any of _syntax's
+ *         places (expr_parse_declared's) is unexpected at its first mark,
+ *         after any error of the term: a semicolon in no bracket after the
+ *         term, the word, or a colon before the term or at a variable's
+ *         place.
  */
 D_NODISCARD inline expr_result<expr_term>
 expr_parse(
@@ -2315,27 +2752,14 @@ expr_parse(
         return err<expr_term, expr_error>(tokens.error());
     }
 
-    const std::size_t split = internal::expr_top_semicolon(tokens.value());
+    expr_declarations none;
 
-    // no semicolon in no bracket: the whole text
-    if (split >= tokens.value().size())
-    {
-        return internal::expr_parse_core(tokens.value(),
-                                         _syntax,
-                                         _text.size());
-    }
-
-    const expr_result<expr_term> term =
-        internal::expr_parse_before(tokens.value(), split, _syntax);
-
-    // the term's error, before the semicolon's: unexpected, as declarations
-    // after it are expr_parse_declared's
-    return ( (term.is_err())
-                 ? term
-                 : err<expr_term, expr_error>(
-                       internal::expr_parse_unexpected(
-                           ";",
-                           tokens.value()[split].offset)) );
+    // the term; a declaration, at any place, unexpected
+    return internal::expr_parse_text(tokens.value(),
+                                     _syntax,
+                                     _text.size(),
+                                     false,
+                                     none);
 }
 
 // 3.3
@@ -2369,24 +2793,30 @@ struct expr_declared_term
  * @brief Math text to a term, and the declarations of its variables'
  *        domains written after it.
  *
- * A declaration follows the term after a semicolon in no bracket: one
- * variable's name, or several parted by commas, a colon, and its domain:
- * complex, real, positive, integer, quaternion or matrix, and of a matrix
- * its shape where known, matrix(rows, columns). Several follow each other,
- * each after a semicolon of its own:
- * "sqrt(x ^ 2) + A[1, 1]; x, y: real; A: matrix(2, 2)".
+ * A declaration is one variable's name, or several parted by commas, a
+ * colon, and its domain: complex, real, positive, integer, quaternion or
+ * matrix, and of a matrix its shape where known, matrix(rows, columns). By
+ * default the declarations follow the term, each after a semicolon in no
+ * bracket: "sqrt(x ^ 2) + A[1, 1]; x, y: real; A: matrix(2, 2)". _syntax's
+ * declarations may add or take the other places: after its word,
+ * "x ^ 2 where x: real"; before the term, "x: real; x ^ 2"; and at a
+ * variable's place, "sin(x: real)".
  *
  * @param[in] _text    the text.
  * @param[in] _syntax  the surface syntax's options.
- * @return the term before the first semicolon in no bracket, as expr_parse
- *         reads a text of it alone, an operand missing before that
- *         semicolon missing before it; and the declarations after it, none
- *         where none is. Or the term's error, before the declarations'; or
- *         theirs: unexpected_token, for a token out of place, a word's or a
- *         constant's name, or a name declared twice; missing_operand where
- *         the text ends in a declaration; unknown_name for a domain the
- *         language has not; bad_shape for a matrix's rows or columns not a
- *         whole number from 1. Each is at its place in _text.
+ * @return the term, as expr_parse reads a text of it alone, an operand
+ *         missing before the semicolon or the word that ends it missing
+ *         before that; and the declarations at every place, in the text's
+ *         order, a name declared twice as _syntax's redeclaration says;
+ *         none where none is. Or the first error, in the text's order (the
+ *         declarations before the term; those at its variables' places;
+ *         the term's; those after it): unexpected_token, for a token out of
+ *         place, a word's or a constant's name, a name declared twice where
+ *         that is refused, or a semicolon no place reads; missing_operand
+ *         where a declaration ends early, at the end or before what ends
+ *         it; unknown_name for a domain the language has not; bad_shape
+ *         for a matrix's rows or columns not a whole number from 1. Each is
+ *         at its place in _text.
  */
 D_NODISCARD inline expr_result<expr_declared_term>
 expr_parse_declared(
@@ -2403,47 +2833,19 @@ expr_parse_declared(
         return err<expr_declared_term, expr_error>(tokens.error());
     }
 
-    const std::vector<expr_token>& all   = tokens.value();
-    const std::size_t              split = internal::expr_top_semicolon(all);
-
-    // no declaration: the term alone
-    if (split >= all.size())
-    {
-        const expr_result<expr_term> term =
-            internal::expr_parse_core(all, _syntax, _text.size());
-
-        return ( (term.is_ok())
-                     ? ok<expr_declared_term, expr_error>(
-                           expr_declared_term(term.value(),
-                                              expr_declarations()))
-                     : err<expr_declared_term, expr_error>(term.error()) );
-    }
-
+    expr_declarations            declared;
     const expr_result<expr_term> term =
-        internal::expr_parse_before(all, split, _syntax);
+        internal::expr_parse_text(tokens.value(),
+                                  _syntax,
+                                  _text.size(),
+                                  true,
+                                  declared);
 
-    // the term's error, before the declarations'
-    if (term.is_err())
-    {
-        return err<expr_declared_term, expr_error>(term.error());
-    }
-
-    expr_declarations declared;
-    expr_error        error;
-
-    // the declarations
-    if (!internal::expr_read_declarations(all,
-                                          split + 1,
-                                          _text.size(),
-                                          declared,
-                                          error))
-    {
-        return err<expr_declared_term, expr_error>(error);
-    }
-
-    return ok<expr_declared_term, expr_error>(
-        expr_declared_term(term.value(),
-                           declared));
+    return ( (term.is_ok())
+                 ? ok<expr_declared_term, expr_error>(
+                       expr_declared_term(term.value(),
+                                          declared))
+                 : err<expr_declared_term, expr_error>(term.error()) );
 }
 
 NS_END  // math

@@ -67,7 +67,8 @@
 * values, step 20 (3b) for indexing and the transpose, step 23 (3e) for
 * complex numbers, and step 24 (3f) for quaternions; step 25 (4a), its
 * fourth part, wrote declarations as the text gives them after a term, each
-* in its own: x: real; A: matrix(2, 2) (parse.hpp).
+* in its own: x: real; A: matrix(2, 2) (parse.hpp); chunk 98 a term and its
+* declarations at a syntax's place (S696).
 * A term made by default, which is no term, is written as the empty string.
 *
 * HOW TO USE
@@ -75,11 +76,15 @@
 *   Reached through expr.hpp: expr::str calls it. expr_render(term) writes a
 * term back as math text, bracketed only where its operands would otherwise
 * regroup; expr_render(declarations) writes declarations as the text after a
-* term's semicolon gives them.
+* term's semicolon gives them; expr_render(term, declarations, syntax) a
+* term and its declarations at the first of the syntax's places, so that
+* expr_parse_declared reads them back with it.
 *
 * OPTIONS
 * -------
-*   None: nothing in this header is chosen at run time.
+*   An expr_syntax's declarations and declaration_word choose where
+* expr_render(term, declarations, syntax) writes the declarations; nothing
+* else is chosen at run time.
 *
 * CONFIGURATION
 * -------------
@@ -111,6 +116,7 @@ TABLE OF CONTENTS
     3.  The entries
          1.  expr_render
          2.  expr_render, of declarations
+         3.  expr_render, of a term and its declarations, for a syntax
 */
 
 #ifndef DJINTERP_MATH_EXPR_RENDER_HPP
@@ -963,6 +969,125 @@ expr_render(
     }
 
     return text;
+}
+
+// 1.3.3
+// expr_render, of a term and its declarations, for a syntax
+/**
+ * @brief A term and its declarations as a text of _syntax's places gives
+ *        them, so that expr_parse_declared reads it back with _syntax.
+ *
+ * @param[in] _term      the term.
+ * @param[in] _declared  its declarations.
+ * @param[in] _syntax    the syntax whose places the text is to use.
+ * @return the term, then the declarations as expr_render gives them, at
+ *         the first of _syntax's places of these: after a semicolon,
+ *         "x ^ 2; x: real"; after its word, "x ^ 2 where x: real"; before
+ *         the term, "x: real; x ^ 2"; at each variable's first place,
+ *         "(x: real) ^ 2", a declaration of a name the term does not hold
+ *         left out there. The term alone where there are no declarations,
+ *         or the syntax has no place for them.
+ */
+D_NODISCARD inline std::string
+expr_render(
+    const expr_term&         _term,
+    const expr_declarations& _declared,
+    const expr_syntax&       _syntax
+)
+{
+    const std::string term   = expr_render(_term);
+    const unsigned    places = _syntax.declarations;
+    const std::string word   = ( (_syntax.declaration_word != D_NULLPTR)
+                                     ? _syntax.declaration_word
+                                     : "" );
+
+    // no declaration, or the places of the syntax's choice
+    if (_declared.size() == 0)
+    {
+        return term;
+    }
+
+    if ((places & expr_declare_after) != 0u)
+    {
+        return term + "; " + expr_render(_declared);
+    }
+
+    if ( ((places & expr_declare_where) != 0u) &&
+         (!word.empty()) )
+    {
+        return term + " " + word + " " + expr_render(_declared);
+    }
+
+    if ((places & expr_declare_before) != 0u)
+    {
+        return expr_render(_declared) + "; " + term;
+    }
+
+    const expr_result<std::vector<expr_token> > tokens = expr_tokenize(term);
+
+    // no place, or a term the tokenizer refuses: the term alone
+    if ( ((places & expr_declare_inline) == 0u) ||
+         (tokens.is_err()) )
+    {
+        return term;
+    }
+
+    const std::vector<expr_token>& all = tokens.value();
+    std::vector<std::size_t>       at(all.size(), _declared.size());
+
+    // each declared name's first place: a name no call's
+    for (std::size_t i = 0; i < _declared.size(); ++i)
+    {
+        for (std::size_t j = 0; j < all.size(); ++j)
+        {
+            const bool called = ( (j + 1 < all.size())                        &&
+                                  (all[j + 1].kind == expr_token_kind::open)  &&
+                                  (all[j + 1].text == "(") );
+
+            if ( (all[j].kind == expr_token_kind::name)  &&
+                 (all[j].text == _declared.name(i))      &&
+                 (!called) )
+            {
+                at[j] = i;
+
+                break;
+            }
+        }
+    }
+
+    std::string text;
+    std::size_t from = 0;
+
+    // the term, each first place a mark: bare where the name is a bracket's
+    // whole item already, else in brackets of its own
+    for (std::size_t j = 0; j < all.size(); ++j)
+    {
+        if (at[j] == _declared.size())
+        {
+            continue;
+        }
+
+        expr_declarations one;
+        const bool        opened =
+            ( (j > 0)                                                &&
+              ( (all[j - 1].kind == expr_token_kind::open)   ||
+                (all[j - 1].kind == expr_token_kind::comma)  ||
+                (all[j - 1].kind == expr_token_kind::semicolon) ) );
+        const bool        closed =
+            ( (j + 1 < all.size())                                   &&
+              ( (all[j + 1].kind == expr_token_kind::close)  ||
+                (all[j + 1].kind == expr_token_kind::comma)  ||
+                (all[j + 1].kind == expr_token_kind::semicolon) ) );
+
+        one.at(_declared.name(at[j]),
+               _declared.declaration(at[j]));
+        text += term.substr(from, all[j].offset - from) +
+                ( ( (opened) && (closed) ) ? expr_render(one)
+                                           : "(" + expr_render(one) + ")" );
+        from  = all[j].offset + all[j].text.size();
+    }
+
+    return text + term.substr(from);
 }
 
 NS_END  // math

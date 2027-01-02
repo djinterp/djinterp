@@ -8,6 +8,13 @@
 * own, as the guides' rule of 2026.12.20 has options another header reads,
 * and expr_common.hpp includes it, so every header of the language sees them
 * as it did.
+*   DECLARATIONS. A text declares its variables' domains in the places its
+* expr_syntax lets it, after its term by default (S691): after a semicolon,
+* x ^ 2; x: real; after a word, x ^ 2 where x: real; before its term,
+* x: real; x ^ 2; and at a variable's place, (x: real) ^ 2. A name declared
+* twice is refused by default, or its last or first declaration kept, or
+* kept where both say the same (S693). cfg_expr.h's knobs give the defaults
+* an expr_syntax made by default takes (S694).
 *   LEVELS. C++11 and up, by the owner's ruling N1: below C++11 every header
 * of math/expr/ is empty.
 *
@@ -15,19 +22,28 @@
 * ----------
 *   Included by expr_common.hpp, and so by every header of the language; a
 * caller reaches it through expr.hpp. Set an expr_syntax's switches and pass
-* it to parse; pass an expr_context to a fold.
+* it to parse; pass an expr_context to a fold:
+*     m::expr_syntax syntax;
+*     syntax.declarations  = m::expr_declare_after | m::expr_declare_inline;
+*     syntax.redeclaration = m::expr_redeclaration::keep_last;
+*     m::parse("sin(x: real) + y; y: integer", syntax);
 *
 * OPTIONS
 * -------
 *   expr_syntax: implied_multiplication (2x as 2 * x) and absolute_bars (|x| as
-* abs(x)), each off unless set. expr_context: real_results, off by default,
-* where a real function outside its real domain gives its principal complex
-* value; on, a domain error (S272, S340).
+* abs(x)), each off unless set; declarations, the places a text may declare
+* in, expr_declare_place's flags; declaration_word, the word before the
+* declarations after it; and redeclaration, what a name declared twice does,
+* an expr_redeclaration. expr_context: real_results, off by default, where a
+* real function outside its real domain gives its principal complex value;
+* on, a domain error (S272, S340).
 *
 * CONFIGURATION
 * -------------
-*   None: no knob of its own changes it. It compiles from C++11, as the run-time
-* language does, and is empty below it.
+*   cfg_expr.h's D_CFG_MATH_EXPR_DECLARE_* and D_CFG_MATH_EXPR_REDECLARE give
+* an expr_syntax's declarations, declaration_word and redeclaration made by
+* default: after the term alone, "where", and refused. It compiles from
+* C++11, as the run-time language does, and is empty below it.
 *
 *
 * requires:  C++11 <--> C++26
@@ -42,7 +58,10 @@ TABLE OF CONTENTS
 =================
 1.  SYNTAX
     ------
-    1.  The switches
+    1.  The declarations
+         1.  expr_declare_place
+         2.  expr_redeclaration
+    2.  The switches
          1.  expr_syntax
 2.  THE CONTEXT
     -----------
@@ -59,7 +78,9 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // djinterp
-#include "../math_common.hpp"           // NS_MATH
+#include "../../config/cpp/expr/cfg_expr.h"  // D_CFG_MATH_EXPR_DECLARE_*,
+                                             // D_CFG_MATH_EXPR_REDECLARE
+#include "../math_common.hpp"                // NS_MATH
 
 
 NS_DJINTERP
@@ -70,22 +91,79 @@ NS_MATH
 // 1.  SYNTAX
 //==============================================================================
 
-// 1.1    The switches
+// 1.1    The declarations
 //------------------------------------------------------------------------------
+// Where a text may declare its variables' domains, and what a name it
+// declares twice does (S691 to S693): the owner's rulings of 2026.12.21 on
+// S678 and S680, each a choice of the caller's, with the text's place after
+// its term and a refusal the defaults.
+
 // 1.1.1
+// expr_declare_place
+//   enum: the places a text may declare in, flags an expr_syntax's
+// declarations holds together, so that a text may use any of them:
+// after its term and a semicolon in no bracket, x ^ 2; x: real; after its
+// term and the syntax's word in no bracket, x ^ 2 where x: real; before its
+// term, each declaration before a semicolon in no bracket, x: real; x ^ 2;
+// and at a variable's place, the declaration a bracket's whole item,
+// (x: real) ^ 2 or sin(x: real). None, a text of its term alone.
+enum expr_declare_place : unsigned
+{
+    expr_declare_none   = 0u,  // the term alone
+    expr_declare_after  = 1u,  // x ^ 2; x: real
+    expr_declare_where  = 2u,  // x ^ 2 where x: real
+    expr_declare_before = 4u,  // x: real; x ^ 2
+    expr_declare_inline = 8u,  // (x: real) ^ 2
+    expr_declare_every  = 15u  // each of the four
+};
+
+// 1.1.2
+// expr_redeclaration
+//   enum: what a text that declares one name twice does, across every place
+// it declares in, in the order its text gives them: refused at the second,
+// "'x' is declared twice"; its last kept, as declare's at keeps it; its
+// first kept; or kept where both give the same domain and shape, refused
+// where they differ. cfg_expr.h's values are these, in this order.
+enum class expr_redeclaration
+{
+    refuse           = D_CFG_MATH_EXPR_REDECLARE_REFUSE,
+    keep_last        = D_CFG_MATH_EXPR_REDECLARE_KEEP_LAST,
+    keep_first       = D_CFG_MATH_EXPR_REDECLARE_KEEP_FIRST,
+    refuse_different = D_CFG_MATH_EXPR_REDECLARE_REFUSE_DIFFERENT
+};
+
+// 1.2    The switches
+//------------------------------------------------------------------------------
+// 1.2.1
 // expr_syntax
-//   struct: the two options gate G5 leaves to the caller, each off unless
-// set: implied multiplication, 2x read as 2 * x; and bars for the absolute
-// value, |x| read as abs(x).
+//   struct: the surface syntax's options. The two gate G5 leaves to the
+// caller, each off unless set: implied multiplication, 2x read as 2 * x;
+// and bars for the absolute value, |x| read as abs(x).
+//   Its declarations (S691 to S694): the places a text may declare in,
+// expr_declare_place's flags; the word before the declarations after it, a
+// name, or the text of none; and what a name declared twice does. Made by
+// default, each is cfg_expr.h's knob's: after the term alone, "where", and
+// refused.
 struct expr_syntax
 {
-    bool implied_multiplication;
-    bool absolute_bars;
+    bool               implied_multiplication;
+    bool               absolute_bars;
+    unsigned           declarations;
+    const char*        declaration_word;
+    expr_redeclaration redeclaration;
 
-    // both options off.
+    // both options off; the declarations as the knobs give them.
     expr_syntax() D_NOEXCEPT
         : implied_multiplication(false),
-          absolute_bars(false)
+          absolute_bars(false),
+          declarations(
+              ( (D_CFG_MATH_EXPR_DECLARE_AFTER)  ? expr_declare_after  : 0u ) |
+              ( (D_CFG_MATH_EXPR_DECLARE_WHERE)  ? expr_declare_where  : 0u ) |
+              ( (D_CFG_MATH_EXPR_DECLARE_BEFORE) ? expr_declare_before : 0u ) |
+              ( (D_CFG_MATH_EXPR_DECLARE_INLINE) ? expr_declare_inline : 0u ) ),
+          declaration_word(D_CFG_MATH_EXPR_DECLARE_WORD),
+          redeclaration(static_cast<expr_redeclaration>(
+              D_CFG_MATH_EXPR_REDECLARE))
     {}
 };
 
