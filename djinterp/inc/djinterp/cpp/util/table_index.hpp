@@ -544,19 +544,21 @@ public:
         size_type _i
     )
     {
-        // remove all entries with row_offset == _i
-        auto new_end = std::remove_if(
-            m_entries.begin(),
-            m_entries.end(),
-            [_i](const entry_type& _e) -> bool
+        auto& row = m_table->container()[_i];
+
+        // the entries stand in the rows' order, which find_first rests on, so
+        // the value changes where it is
+        for (auto it = m_entries.begin();
+             it != m_entries.end();
+             ++it)
+        {
+            if (it->row_offset == _i)
             {
-                return (_e.row_offset == _i);
-            });
+                it->column_value = lookup_column_of<Column>(row);
 
-        m_entries.erase(new_end, m_entries.end());
-
-        // re-insert
-        on_insert(_i);
+                break;
+            }
+        }
 
         return;
     }
@@ -969,9 +971,23 @@ public:
             ++i;
         }
 
-        std::sort(m_entries.begin(), m_entries.end());
+        // rows of one value in the table's order, so that the first is kept
+        std::sort(
+            m_entries.begin(),
+            m_entries.end(),
+            [](const entry_type& _lhs,
+               const entry_type& _rhs) -> bool
+            {
+                if (_lhs < _rhs)
+                {
+                    return true;
+                }
 
-        // count and remove duplicates (first occurrence wins)
+                return ( (!(_rhs < _lhs)) &&
+                         (_lhs.row_offset < _rhs.row_offset) );
+            });
+
+        // count and remove duplicates
         auto write = m_entries.begin();
 
         for (auto read = m_entries.begin();

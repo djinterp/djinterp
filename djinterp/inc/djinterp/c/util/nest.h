@@ -246,8 +246,9 @@ D_EXTERN_C_BEGIN
 // 1.1.4
 // D_NEST_KIND_OFFSET
 //   constant: the field holds a signed byte displacement from the arena's base.
-// Absent at zero. Survives the arena being relocated; does not survive one node
-// being copied out of it.
+// Absent at zero, and where it leads out of an arena whose count the view
+// knows. Survives the arena being relocated; does not survive one node being
+// copied out of it.
 #define D_NEST_KIND_OFFSET              ((uint16_t)3u)
 
 // 1.1.5
@@ -845,12 +846,17 @@ d_internal_nest_index_sentinel(
  *
  * @note The switch on the kind is the whole module; everything else is
  *       bookkeeping around it.
+ * @note `_base` and `_node` are one for an ordinary slot, and for a child array
+ *       the node holds. For an array the node points to, the link's bytes are
+ *       read from the array, and what they mean is still the node's: a self
+ *       offset is measured from it, and a resolver is asked about it.
  * @note `_capacity` bounds the block the link sits in, which is the node for an
  *       ordinary slot and the child array for an array slot. Passing the node's
  *       size for an array that lives elsewhere would refuse every child past
  *       the node's own width.
  *
  * @param[in] _view      the view.
+ * @param[in] _node      the node whose link it is.
  * @param[in] _base      the block the link sits in.
  * @param[in] _capacity  the block's size, in bytes.
  * @param[in] _link      the link.
@@ -861,6 +867,7 @@ D_NODISCARD D_INLINE
 const void*
 d_internal_nest_resolve_kind(
     const struct dj_nest_view* _view,
+    const void*                _node,
     const void*                _base,
     uint32_t                   _capacity,
     const struct dj_nest_link* _link,
@@ -896,7 +903,7 @@ d_internal_nest_resolve_kind(
             return NULL;
         }
 
-        return resolver(_base, _slot, _view->context);
+        return resolver(_node, _slot, _view->context);
     }
 
     // a pointer link is the neighbour's address outright
@@ -938,11 +945,21 @@ d_internal_nest_resolve_kind(
     // a self-relative displacement is measured from the node
     if (_link->kind == D_NEST_KIND_SELF_OFFSET)
     {
-        return (const void*)(((const unsigned char*)_base) + displacement);
+        return (const void*)(((const unsigned char*)_node) + displacement);
     }
 
     // an arena-relative displacement needs an arena to measure from
     if (!_view->arena)
+    {
+        return NULL;
+    }
+
+    // refuse a displacement out of the arena when the extent is known
+    if ( (_view->arena_count != 0u) &&
+         ( (displacement < 0) ||
+           ((uint64_t)displacement >=
+                ((uint64_t)_view->arena_count *
+                 (uint64_t)_view->arena_stride)) ) )
     {
         return NULL;
     }
@@ -986,6 +1003,7 @@ d_nest_resolve(
     }
 
     return d_internal_nest_resolve_kind(_view,
+                                        _node,
                                         _node,
                                         _view->desc->node_size,
                                         link,
@@ -1352,6 +1370,7 @@ d_nest_child_at(
               (_view->desc->children.kind == D_NEST_KIND_SELF_OFFSET) ));
 
         return d_internal_nest_resolve_kind(_view,
+                                            _node,
                                             array,
                                             (uint32_t)capacity,
                                             &slot_link,

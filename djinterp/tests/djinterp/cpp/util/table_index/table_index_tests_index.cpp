@@ -135,6 +135,14 @@ agrees(
         {
             return false;
         }
+
+        // the first of them, where there is one
+        if (_index.find_first(number) !=
+                ((rows.empty()) ? static_cast<std::size_t>(-1)
+                                : rows.front()))
+        {
+            return false;
+        }
     }
 
     return ( (_index.size() == _table.size()) &&
@@ -273,6 +281,7 @@ tests_table_index_hooks
   - through 600 changes to a table, a row added at its end, one removed from
     anywhere and one given another number, each non-unique form that is told of
     the change answers as the table does
+  - the first row that has a number is the same in all three, and the table's
   - the table grows, shrinks to nothing and grows again meanwhile
 */
 bool
@@ -416,6 +425,22 @@ refuses(
 
     D_TEST_EXPECT(_index.rebuild() == 1);
 
+    // enough rows that no sort keeps their order by chance
+    _table.rows.clear();
+
+    for (int i = 0; i < 200; ++i)
+    {
+        _table.rows.emplace_back(std::to_string(i % 5),
+                                 i);
+    }
+
+    D_TEST_EXPECT(_index.rebuild() == 195);
+
+    for (std::size_t i = 0; i < 5; ++i)
+    {
+        D_TEST_EXPECT(_index.find(std::to_string(i)) == i);
+    }
+
     return true;
 }
 
@@ -425,7 +450,8 @@ tests_table_index_unique
   - a row whose name the index has is refused, and the index is as it was
   - a row removed takes its name with it and lowers those after it
   - a row given a name that another has is refused, and is in the index no more
-  - rebuild counts the rows left out
+  - rebuild counts the rows left out, and keeps the first row of each name
+    among many
 */
 bool
 tests_table_index_unique()

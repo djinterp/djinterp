@@ -81,6 +81,14 @@ struct dj_tests_nest_computed
     fn_nest_resolve resolve;
 };
 
+// dj_tests_nest_computing
+//   struct: a node that points to an array of functions, one for each child.
+struct dj_tests_nest_computing
+{
+    const fn_nest_resolve* resolvers;
+    size_t                 count;
+};
+
 /*
 d_tests_nest_siblings
   Tests the following:
@@ -185,6 +193,8 @@ d_tests_nest_array_by_pointer
     children counted by the member beside the array and reached in order
   - one past the count is none, though the array has more
   - a node with no array and no count is a leaf
+  - an array of displacements from the node is measured from the node, and not
+    from the array
 */
 bool
 d_tests_nest_array_by_pointer(void)
@@ -223,6 +233,31 @@ d_tests_nest_array_by_pointer(void)
                                 &two) == &root);
     D_TEST_EXPECT(d_nest_is_leaf(&view,
                                  &one));
+
+    // the same shape over a run of nodes, its array holding displacements
+    struct dj_tests_nest_listed run[3]  = { { "run", NULL, NULL, 2u } };
+    int64_t                     away[2] = { (int64_t)sizeof(run[0]),
+                                            (int64_t)(2u * sizeof(run[0])) };
+    struct dj_nest_desc         shape   = SHAPE;
+    struct dj_nest_view         along   = d_nest_view_make(&shape,
+                                                           NULL,
+                                                           0u,
+                                                           0u,
+                                                           0u);
+    void*                       held    = away;
+
+    memcpy(&run[0].children,
+           &held,
+           sizeof(held));
+    shape.children.kind   = D_NEST_KIND_SELF_OFFSET;
+    shape.children.stride = (uint32_t)sizeof(away[0]);
+
+    D_TEST_EXPECT(d_nest_child_at(&along,
+                                  &run[0],
+                                  0u) == &run[1]);
+    D_TEST_EXPECT(d_nest_child_at(&along,
+                                  &run[0],
+                                  1u) == &run[2]);
 
     return true;
 }
@@ -336,7 +371,8 @@ d_tests_nest_index(void)
 /*
 d_tests_nest_offset
   Tests the following:
-  - a displacement from the arena's base reaches a node, and 0 none
+  - a displacement from the arena's base reaches a node, and 0 none; one that
+    leads out of an arena whose count is known is none either
   - a displacement from the node reaches one before it and one after it
   - a tree whose links are displacements from the node is walked in a copy of
     it elsewhere, to the copy's own nodes
@@ -370,6 +406,18 @@ d_tests_nest_offset(void)
                                 &nodes[2]) == &nodes[1]);
     D_TEST_EXPECT(d_nest_parent(&view,
                                 &nodes[1]) == NULL);
+
+    nodes[2].next = 3 * size;
+
+    D_TEST_EXPECT(d_nest_next_sibling(&view,
+                                      &nodes[2]) == NULL);
+
+    nodes[2].next = -size;
+
+    D_TEST_EXPECT(d_nest_next_sibling(&view,
+                                      &nodes[2]) == NULL);
+
+    nodes[2].next = 0;
 
     // the same tree, each link measured from its own node
     shape.links[D_NEST_SLOT_PARENT].kind       = D_NEST_KIND_SELF_OFFSET;
@@ -431,6 +479,7 @@ d_tests_nest_resolver
     slot and the view's context
   - a link whose field holds a function asks that one, and not the view's
   - without either there is no neighbour
+  - a function that a child array holds is given the node too, not the array
 */
 bool
 d_tests_nest_resolver(void)
@@ -473,6 +522,35 @@ d_tests_nest_resolver(void)
     D_TEST_EXPECT(d_nest_next_sibling(&view,
                                       &node) ==
                   at + D_NEST_SLOT_NEXT_SIBLING + more);
+
+    // a node that points to an array of one function
+    struct dj_tests_nest_computing family = { &node.resolve, 1u };
+
+    shape = (struct dj_nest_desc)
+        D_NEST_DESC_INIT(struct dj_tests_nest_computing);
+    shape.children.array  = d_kv_field_make(
+        (uint32_t)offsetof(struct dj_tests_nest_computing, resolvers),
+        (uint32_t)sizeof(family.resolvers),
+        0,
+        D_KV_FLAG_NONE);
+    shape.children.count  = d_kv_field_make(
+        (uint32_t)offsetof(struct dj_tests_nest_computing, count),
+        (uint32_t)sizeof(family.count),
+        0,
+        D_KV_FLAG_NONE);
+    shape.children.stride = (uint32_t)sizeof(fn_nest_resolve);
+    shape.children.kind   = D_NEST_KIND_RESOLVER;
+    shape.children.flags  = D_NEST_FLAG_ARRAY_INDIRECT;
+    view                  = d_nest_view_make(&shape,
+                                             NULL,
+                                             0u,
+                                             0u,
+                                             0u);
+
+    D_TEST_EXPECT(d_nest_child_at(&view,
+                                  &family,
+                                  0u) ==
+                  (unsigned char*)&family + D_NEST_SLOT_FIRST_CHILD);
 
     return true;
 }
