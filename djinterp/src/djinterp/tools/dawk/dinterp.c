@@ -29,7 +29,7 @@
 * path:      /src/djinterp/tools/dawk/dinterp.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.31
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dinterp.h"  // corresponding header
 // djinterp
@@ -47,9 +47,9 @@
 #include "../../../../inc/djinterp/tools/dawk/dlex.h"    // d_awk_unescape
 #include "../../../../inc/djinterp/c/util/dregex.h"      // d_regex_search
 #include "../../../../inc/djinterp/tools/dawk/dvalue.h"  // dj_awk_value
+#include "./dstack.h"                                    // dj_internal_stack
 // re_std
-#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uintptr_t,
-                                                       // UINTPTR_MAX, SIZE_MAX
+#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // SIZE_MAX
 
 
 //==============================================================================
@@ -237,9 +237,8 @@ struct dj_awk_interp
     size_t                   host_capacity;
 
     // call limits: a count, and the stack actually consumed
-    size_t                call_depth_limit;
-    size_t                stack_budget;
-    uintptr_t             stack_base;
+    size_t                   call_depth_limit;
+    struct dj_internal_stack stack;
 
     // streams the program opened by name
     struct dj_internal_stream* streams;
@@ -533,6 +532,30 @@ d_internal_fail(
     _in->flow = D_INTERNAL_FLOW_ERROR;
 
     return false;
+}
+
+/**
+ * @brief Whether a run has used the stack it may, which is an error.
+ *
+ * @param[in,out] _in  the interpreter.
+ * @return true where it goes no deeper, the error raised; false otherwise.
+ */
+static
+bool
+d_internal_too_deep(
+    struct dj_awk_interp* _in
+)
+{
+    if (!d_internal_stack_spent(&_in->stack))
+    {
+        return false;
+    }
+
+    (void)d_internal_fail(_in,
+                          "calls or expressions nest too deep for the stack "
+                          "(setting interp.stack-budget)");
+
+    return true;
 }
 
 /**
@@ -3996,79 +4019,6 @@ d_internal_call_host(
     return ok;
 }
 
-#ifdef UINTPTR_MAX
-/**
- * @brief Says where the stack stands, to within a frame.
- *
- * @return an address in it.
- *
- * GCC and Clang are asked for the frame's own address, since a local's is not
- * always in the stack: the address sanitizer may keep it in a place of its own,
- * to see it used after its function returned. Elsewhere it is a local's.
- */
-static
-uintptr_t
-d_internal_stack_here(void)
-{
-#if defined(__GNUC__)
-    return (uintptr_t)__builtin_frame_address(0);
-#else
-    volatile char   marker = 0;
-    const uintptr_t here   = (uintptr_t)&marker;
-
-    return here;
-#endif  // __GNUC__
-}
-
-/**
- * @brief Tells whether this run has used more stack than its budget.
- *
- * @param[in] _in  the interpreter.
- * @return true when the run has used more than its stack budget; false
- *         otherwise, and when the run has not said where it began.
- *
- * The distance from where the stack stood when the run began to where it
- * stands now is how much of it the run has consumed, whichever way the stack
- * grows.
- */
-static
-bool
-d_internal_stack_spent(
-    const struct dj_awk_interp* _in
-)
-{
-    const uintptr_t here = d_internal_stack_here();
-    const uintptr_t used = (here < _in->stack_base)
-                         ? (_in->stack_base - here)
-                         : (here - _in->stack_base);
-
-    return ( (_in->stack_base != 0) &&
-             (used > _in->stack_budget) );
-}
-
-#else
-
-/**
- * @brief Tells whether this run has used more stack than its budget: never,
- *        where the platform has no uintptr_t to measure the stack with; the
- *        call count alone then bounds it.
- *
- * @param[in] _in  the interpreter.
- * @return false.
- */
-static
-bool
-d_internal_stack_spent(
-    const struct dj_awk_interp* _in
-)
-{
-    (void)_in;
-
-    return false;
-}
-
-#endif  // UINTPTR_MAX
-
 /**
  * @brief Calls a user-defined function.
  *
@@ -4082,8 +4032,9 @@ d_internal_stack_spent(
  * @param[out]    _out   receives the return value.
  * @return true if the call completed; false otherwise.
  *
- * Long as a call's host function, its recursion and stack checks, its arguments
- * and its frame are each a step.
+ * Long as a call's host function, its recursion check, its arguments and its
+ * frame are each a step.  The count alone does not bound the stack, which
+ * d_internal_eval, whence every call comes, has measured.
  */
 static
 bool
@@ -4119,15 +4070,6 @@ d_internal_call(
         return d_internal_fail(_in,
                                "function call nesting too deep "
                                "(setting interp.call-depth)");
-    }
-
-    // the count alone does not bound the stack: measure it
-    if (d_internal_stack_spent(_in))
-    {
-        return d_internal_fail(_in,
-                               "function call nesting would exhaust "
-                               "the stack (setting "
-                               "interp.stack-budget)");
     }
 
     // grow the frame stack when it is full
@@ -4311,15 +4253,335 @@ d_internal_call(
 // 8.  EVALUATION
 //==============================================================================
 
+/**
+ * @brief Joins two values' texts into one string.
+ *
+ * @param[in,out] _in     the interpreter.
+ * @param[in]     _left   what comes first.
+ * @param[in]     _right  what comes after it.
+ * @param[in,out] _out    receives the string; may be `_left`.
+ * @return true if it was joined; false otherwise.
+ */
+static
+bool
+d_internal_join(
+    struct dj_awk_interp* _in,
+    struct dj_awk_value*  _left,
+    struct dj_awk_value*  _right,
+    struct dj_awk_value*  _out
+)
+{
+    const char* const convfmt      = d_internal_special(_in,
+                                                        "CONVFMT",
+                                                        "%.6g");
+    size_t            left_length  = 0;
+    size_t            right_length = 0;
+    const char* const left_text    = d_awk_value_text(_left,
+                                                      convfmt,
+                                                      &left_length);
+    char*             joined       = malloc(left_length + 1u);
+
+    // the left text is kept before the right one is made
+    if (!joined)
+    {
+        return d_internal_fail(_in,
+                               "out of memory");
+    }
+
+    memcpy(joined,
+           left_text,
+           left_length);
+
+    const char* const right_text = d_awk_value_text(_right,
+                                                    convfmt,
+                                                    &right_length);
+    char* const       grown      = realloc(joined,
+                                           left_length + right_length + 1u);
+
+    // the left text goes where the right one has no room
+    if (!grown)
+    {
+        free(joined);
+
+        return d_internal_fail(_in,
+                               "out of memory");
+    }
+
+    memcpy(&grown[left_length],
+           right_text,
+           right_length);
+
+    const bool set = d_awk_value_set_string(_out,
+                                            grown,
+                                            left_length + right_length);
+
+    free(grown);
+
+    return ( (set) ||
+             (d_internal_fail(_in,
+                              "out of memory")) );
+}
+
+/**
+ * @brief Whether a comparison of two values holds.
+ *
+ * @param[in] _in     the interpreter.
+ * @param[in] _op     the comparison's operator.
+ * @param[in] _left   its first operand.
+ * @param[in] _right  its second.
+ * @return true if it holds; false otherwise.
+ */
+static
+bool
+d_internal_compares(
+    struct dj_awk_interp*  _in,
+    enum dj_awk_token_kind _op,
+    struct dj_awk_value*   _left,
+    struct dj_awk_value*   _right
+)
+{
+    const int order = d_awk_value_compare(_left,
+                                          _right,
+                                          d_internal_special(_in,
+                                                             "CONVFMT",
+                                                             "%.6g"));
+
+    switch (_op)
+    {
+        case D_AWK_TOK_LT: return (order < 0);
+        case D_AWK_TOK_LE: return (order <= 0);
+        case D_AWK_TOK_GT: return (order > 0);
+        case D_AWK_TOK_GE: return (order >= 0);
+        case D_AWK_TOK_EQ: return (order == 0);
+        default:           return (order != 0);
+    }
+}
+
+/**
+ * @brief Works out a binary operator's value from those of its operands.
+ *
+ * @param[in,out] _in     the interpreter.
+ * @param[in]     _op     the operator: a comparison or one of arithmetic.
+ * @param[in]     _left   its first operand.
+ * @param[in]     _right  its second.
+ * @param[in,out] _out    receives the value; may be `_left`.
+ * @return true, or false for a division by zero.
+ */
+static
+bool
+d_internal_operate(
+    struct dj_awk_interp*  _in,
+    enum dj_awk_token_kind _op,
+    struct dj_awk_value*   _left,
+    struct dj_awk_value*   _right,
+    struct dj_awk_value*   _out
+)
+{
+    double result = 0.0;
+
+    switch (_op)
+    {
+        case D_AWK_TOK_LT:
+        case D_AWK_TOK_LE:
+        case D_AWK_TOK_GT:
+        case D_AWK_TOK_GE:
+        case D_AWK_TOK_EQ:
+        case D_AWK_TOK_NE:
+            result = d_internal_compares(_in,
+                                         _op,
+                                         _left,
+                                         _right) ? 1.0 : 0.0;
+            break;
+
+        case D_AWK_TOK_PLUS:
+            result = d_awk_value_number(_left) + d_awk_value_number(_right);
+            break;
+
+        case D_AWK_TOK_MINUS:
+            result = d_awk_value_number(_left) - d_awk_value_number(_right);
+            break;
+
+        case D_AWK_TOK_STAR:
+            result = d_awk_value_number(_left) * d_awk_value_number(_right);
+            break;
+
+        case D_AWK_TOK_CARET:
+            result = pow(d_awk_value_number(_left),
+                         d_awk_value_number(_right));
+            break;
+
+        default:
+        {
+            const double divisor = d_awk_value_number(_right);
+
+            // division by zero is a runtime error, the remainder's too
+            if (divisor == 0.0)
+            {
+                return d_internal_fail(_in,
+                                       (_op == D_AWK_TOK_SLASH)
+                                           ? "division by zero"
+                                           : "division by zero in %");
+            }
+
+            result = (_op == D_AWK_TOK_SLASH)
+                     ? (d_awk_value_number(_left) / divisor)
+                     : fmod(d_awk_value_number(_left),
+                            divisor);
+            break;
+        }
+    }
+
+    d_awk_value_set_number(_out,
+                           result);
+
+    return true;
+}
+
+/**
+ * @brief One step up a chain: an operator's value, its first operand's known.
+ *
+ * @param[in,out] _in    the interpreter.
+ * @param[in]     _node  the operator: a BINARY or a CONCAT node.
+ * @param[in]     _left  its first operand's value.
+ * @param[in,out] _out   receives the value; may be `_left`.
+ * @return true if it was worked out; false otherwise.
+ */
+static
+bool
+d_internal_chain_step(
+    struct dj_awk_interp* _in,
+    struct dj_awk_node*   _node,
+    struct dj_awk_value*  _left,
+    struct dj_awk_value*  _out
+)
+{
+    // the logical operators short-circuit, so the second is asked for lazily
+    if ( (_node->kind == D_AWK_N_BINARY) &&
+         ( (_node->op == D_AWK_TOK_AND) ||
+           (_node->op == D_AWK_TOK_OR) ) )
+    {
+        bool truth = d_awk_value_is_true(_left);
+
+        // a false first operand decides an and, and a true one an or
+        if (truth != (_node->op == D_AWK_TOK_OR))
+        {
+            truth = d_internal_truth(_in,
+                                     _node->b);
+        }
+
+        d_awk_value_set_number(_out,
+                               truth ? 1.0 : 0.0);
+
+        return (_in->flow != D_INTERNAL_FLOW_ERROR);
+    }
+
+    struct dj_awk_value* const right = d_internal_acquire(_in);
+
+    // abandon the step when the scratch cell could not be held
+    if (!right)
+    {
+        return d_internal_fail(_in,
+                               "out of memory");
+    }
+
+    bool ok = d_internal_eval(_in,
+                              _node->b,
+                              right);
+
+    if (ok)
+    {
+        ok = (_node->kind == D_AWK_N_CONCAT)
+             ? d_internal_join(_in,
+                               _left,
+                               right,
+                               _out)
+             : d_internal_operate(_in,
+                                  _node->op,
+                                  _left,
+                                  right,
+                                  _out);
+    }
+
+    d_internal_release(_in,
+                       right);
+
+    return ok;
+}
+
+/**
+ * @brief Evaluates a chain of operators: a BINARY or a CONCAT node, and those
+ *        its first operand is.
+ *
+ * @note `a + b + c` is ((a + b) + c), so a chain's first operands nest as deep
+ *       as it is long. It is gone down and back up in a loop, and takes no
+ *       more stack than one operator.
+ *
+ * @param[in,out] _in    the interpreter.
+ * @param[in]     _node  the chain's last operator.
+ * @param[out]    _out   receives the value.
+ * @return true if it was worked out; false otherwise.
+ */
+static
+bool
+d_internal_chain(
+    struct dj_awk_interp* _in,
+    struct dj_awk_node*   _node,
+    struct dj_awk_value*  _out
+)
+{
+    struct dj_awk_node* at = _node;
+
+    // the operator whose first operand is no operator's value comes first
+    while ( (at->a->kind == D_AWK_N_BINARY) ||
+            (at->a->kind == D_AWK_N_CONCAT) )
+    {
+        at = at->a;
+    }
+
+    struct dj_awk_value* const left = d_internal_acquire(_in);
+
+    // abandon the chain when the scratch cell could not be held
+    if (!left)
+    {
+        return d_internal_fail(_in,
+                               "out of memory");
+    }
+
+    bool ok = d_internal_eval(_in,
+                              at->a,
+                              left);
+
+    // each operator's value is the first operand of the one above it
+    while ( (ok) &&
+            (at != _node) )
+    {
+        ok = d_internal_chain_step(_in,
+                                   at,
+                                   left,
+                                   left);
+        at = at->above;
+    }
+
+    ok = ( (ok) &&
+           (d_internal_chain_step(_in,
+                                  _node,
+                                  left,
+                                  _out)) );
+    d_internal_release(_in,
+                       left);
+
+    return ok;
+}
+
 /*
 d_internal_eval
   One case a node kind; a value that is not the result is released before the
 case returns.
   Long as awk has kinds of expression: each is a few lines, and splitting the
 switch would scatter one table.
-  Nested eight deep where division tests for zero: inside the dispatch on the
-node's kind, the binary case's two dispatches on the operator, each case its
-own block.
+  Nested six deep where a compound assignment divides and tests for zero:
+inside the dispatch on the node's kind, the assignment's own on its operator,
+each case its own block.
 */
 static
 bool
@@ -4329,8 +4591,10 @@ d_internal_eval(
     struct dj_awk_value*  _out
 )
 {
-    // an error already raised stops further evaluation
-    if (_in->flow == D_INTERNAL_FLOW_ERROR)
+    // an error already raised stops further evaluation, and so does a level
+    // that the stack has no room for
+    if ( (_in->flow == D_INTERNAL_FLOW_ERROR) ||
+         (d_internal_too_deep(_in)) )
     {
         return false;
     }
@@ -4612,79 +4876,6 @@ d_internal_eval(
                                    _out);
         }
 
-        case D_AWK_N_CONCAT:
-        {
-            struct dj_awk_value* const left  = d_internal_acquire(_in);
-            struct dj_awk_value* const right = d_internal_acquire(_in);
-            bool                       ok    = ( (left) &&
-                                                 (right) );
-
-            if (ok)
-            {
-                ok = ( (d_internal_eval(_in,
-                                        _node->a,
-                                        left)) &&
-                       (d_internal_eval(_in,
-                                        _node->b,
-                                        right)) );
-            }
-
-            if (ok)
-            {
-                const char* const convfmt      = d_internal_special(_in,
-                                                                    "CONVFMT",
-                                                                    "%.6g");
-                size_t            left_length  = 0;
-                size_t            right_length = 0;
-                const char* const left_text    = d_awk_value_text(left,
-                                                                  convfmt,
-                                                                  &left_length);
-
-                char* joined = malloc(left_length + 1u);
-
-                ok = (joined != NULL);
-
-                if (ok)
-                {
-                    memcpy(joined,
-                           left_text,
-                           left_length);
-
-                    const char* const right_text =
-                        d_awk_value_text(right,
-                                         convfmt,
-                                         &right_length);
-
-                    char* grown = realloc(joined,
-                                          left_length + right_length + 1u);
-
-                    ok = (grown != NULL);
-
-                    if (ok)
-                    {
-                        joined = grown;
-                        memcpy(&joined[left_length],
-                               right_text,
-                               right_length);
-                        ok = d_awk_value_set_string(_out,
-                                                    joined,
-                                                    left_length +
-                                                    right_length);
-                    }
-                }
-
-                free(joined);
-            }
-
-            d_internal_release(_in,
-                               left);
-            d_internal_release(_in,
-                               right);
-
-            return ok ? true : d_internal_fail(_in,
-                                               "out of memory");
-        }
-
         case D_AWK_N_MATCH:
         {
             struct dj_awk_value* const subject = d_internal_acquire(_in);
@@ -4822,157 +5013,11 @@ d_internal_eval(
         }
 
         case D_AWK_N_BINARY:
+        case D_AWK_N_CONCAT:
         {
-            // the logical operators short-circuit, so they evaluate lazily
-            if (_node->op == D_AWK_TOK_AND)
-            {
-                const bool left = d_internal_truth(_in,
-                                                   _node->a);
-
-                d_awk_value_set_number(
-                    _out,
-                    ( (left) &&
-                      (d_internal_truth(_in,
-                                        _node->b)) ) ? 1.0 : 0.0);
-
-                return (_in->flow != D_INTERNAL_FLOW_ERROR);
-            }
-
-            if (_node->op == D_AWK_TOK_OR)
-            {
-                const bool left = d_internal_truth(_in,
-                                                   _node->a);
-
-                d_awk_value_set_number(
-                    _out,
-                    ( (left) ||
-                      (d_internal_truth(_in,
-                                        _node->b)) ) ? 1.0 : 0.0);
-
-                return (_in->flow != D_INTERNAL_FLOW_ERROR);
-            }
-
-            struct dj_awk_value* const left  = d_internal_acquire(_in);
-            struct dj_awk_value* const right = d_internal_acquire(_in);
-            bool                       ok    = ( (left) &&
-                                                 (right) );
-
-            if (ok)
-            {
-                ok = ( (d_internal_eval(_in,
-                                        _node->a,
-                                        left)) &&
-                       (d_internal_eval(_in,
-                                        _node->b,
-                                        right)) );
-            }
-
-            if (ok)
-            {
-                switch (_node->op)
-                {
-                    case D_AWK_TOK_LT:
-                    case D_AWK_TOK_LE:
-                    case D_AWK_TOK_GT:
-                    case D_AWK_TOK_GE:
-                    case D_AWK_TOK_EQ:
-                    case D_AWK_TOK_NE:
-                    {
-                        const int order =
-                            d_awk_value_compare(left,
-                                                right,
-                                                d_internal_special(_in,
-                                                                   "CONVFMT",
-                                                                   "%.6g"));
-                        bool      truth = false;
-
-                        switch (_node->op)
-                        {
-                            case D_AWK_TOK_LT: truth = (order < 0);  break;
-                            case D_AWK_TOK_LE: truth = (order <= 0); break;
-                            case D_AWK_TOK_GT: truth = (order > 0);  break;
-                            case D_AWK_TOK_GE: truth = (order >= 0); break;
-                            case D_AWK_TOK_EQ: truth = (order == 0); break;
-                            default:           truth = (order != 0); break;
-                        }
-
-                        d_awk_value_set_number(_out,
-                                               truth ? 1.0 : 0.0);
-                        break;
-                    }
-
-                    default:
-                    {
-                        const double a = d_awk_value_number(left);
-                        const double b = d_awk_value_number(right);
-
-                        switch (_node->op)
-                        {
-                            case D_AWK_TOK_PLUS:
-                                d_awk_value_set_number(_out,
-                                                       a + b);
-                                break;
-
-                            case D_AWK_TOK_MINUS:
-                                d_awk_value_set_number(_out,
-                                                       a - b);
-                                break;
-
-                            case D_AWK_TOK_STAR:
-                                d_awk_value_set_number(_out,
-                                                       a * b);
-                                break;
-
-                            case D_AWK_TOK_CARET:
-                                d_awk_value_set_number(_out,
-                                                       pow(a,
-                                                           b));
-                                break;
-
-                            case D_AWK_TOK_SLASH:
-                            {
-                                // division by zero is a runtime error
-                                if (b == 0.0)
-                                {
-                                    ok = d_internal_fail(_in,
-                                                         "division by zero");
-                                    break;
-                                }
-
-                                d_awk_value_set_number(_out,
-                                                       a / b);
-                                break;
-                            }
-
-                            default:
-                            {
-                                // the remainder shares the zero check
-                                if (b == 0.0)
-                                {
-                                    ok = d_internal_fail(
-                                             _in,
-                                             "division by zero in %");
-                                    break;
-                                }
-
-                                d_awk_value_set_number(_out,
-                                                       fmod(a,
-                                                            b));
-                                break;
-                            }
-                        }
-
-                        break;
-                    }
-                }
-            }
-
-            d_internal_release(_in,
-                               left);
-            d_internal_release(_in,
-                               right);
-
-            return ok;
+            return d_internal_chain(_in,
+                                    _node,
+                                    _out);
         }
 
         case D_AWK_N_BUILTIN:
@@ -5617,6 +5662,12 @@ d_internal_exec(
          (_in->flow != D_INTERNAL_FLOW_NONE) )
     {
         return (_in->flow != D_INTERNAL_FLOW_ERROR);
+    }
+
+    // a level that the stack has no room for is not gone into
+    if (d_internal_too_deep(_in))
+    {
+        return false;
     }
 
     // every so many statements the host is asked whether to go on; a loop
@@ -7495,7 +7546,7 @@ d_awk_interp_new(
 
     interp->program          = _program;
     interp->call_depth_limit = D_AWK_CALL_DEPTH_DEFAULT;
-    interp->stack_budget     = D_AWK_STACK_BUDGET_DEFAULT;
+    interp->stack.budget     = D_AWK_STACK_BUDGET_DEFAULT;
     interp->globals          = d_awk_array_new();
 
     // abandon the allocation when the globals could not be held
@@ -8083,7 +8134,7 @@ d_awk_interp_set_limits(
 
     if (_stack_budget > 0)
     {
-        _interp->stack_budget = _stack_budget;
+        _interp->stack.budget = _stack_budget;
     }
 
     return true;
@@ -8296,10 +8347,8 @@ d_awk_interp_run(
         return 2;
     }
 
-#ifdef UINTPTR_MAX
-    // every call this run makes is measured from here
-    _interp->stack_base = d_internal_stack_here();
-#endif
+    // what this run uses of the stack is measured from here
+    d_internal_stack_begin(&_interp->stack);
 
     for (size_t at = 0; at < _interp->program->rule_count; ++at)
     {

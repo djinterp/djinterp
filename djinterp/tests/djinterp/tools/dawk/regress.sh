@@ -205,6 +205,34 @@ check 'a host function that refuses returns, and says why' \
       "-1 no driver reads this kind of file: x.txt${nl}status 0" \
       -x story 'BEGIN { print story_open("x.txt"), story_error() }'
 
+# - a chain is as long as it likes, and a nest no deeper than the stack ------
+"$DAWK" 'BEGIN { printf "BEGIN { print 0"
+                 for (i = 1; i <= 100000; i++) printf " + %d", i
+                 print " }" }' > "$work/sum.awk"
+check 'a sum of 100,001 terms' "5000050000${nl}status 0" -f "$work/sum.awk"
+"$DAWK" 'BEGIN { printf "BEGIN { x = \"\""
+                 for (i = 1; i <= 20000; i++) printf " %d", i % 10
+                 print "; print length(x), substr(x, 1, 12) }" }' \
+    > "$work/join.awk"
+check 'a concatenation of 20,001 parts' "20000 123456789012${nl}status 0" \
+      -f "$work/join.awk"
+"$DAWK" 'BEGIN { printf "BEGIN { print (1"
+                 for (i = 1; i <= 50000; i++) printf " && ++x"
+                 printf "), x; print (0"
+                 for (i = 1; i <= 50000; i++) printf " && ++y"
+                 print "), y + 0; print 7 - 3 - 2, 2 - 1 \"a\" 3 * 2 }" }' \
+    > "$work/and.awk"
+check 'and, 50,000 times, each asked while the last was true' \
+      "1 50000${nl}0 0${nl}2 1a6${nl}status 0" -f "$work/and.awk"
+deep=$("$DAWK" 'BEGIN { for (i = 0; i < 1000; i++) printf "- " }')
+check 'an expression deeper than the stack allowed a run' \
+      "dawk: calls or expressions nest too deep for the stack (setting interp.stack-budget)${nl}status 2" \
+      --interp.stack-budget=65536 "BEGIN { print ${deep}1 }"
+check 'and a recursion' \
+      "dawk: calls or expressions nest too deep for the stack (setting interp.stack-budget)${nl}status 2" \
+      --interp.stack-budget=65536 --interp.call-depth=1000000 \
+      'function f(n) { return f(n + 1) } BEGIN { f(0) }'
+
 # - output that cannot be written is an error -------------------------------
 (trap '' PIPE; "$DAWK" 'BEGIN { print "hi" }' 2>/dev/null
  echo $? > "$work/status") | :

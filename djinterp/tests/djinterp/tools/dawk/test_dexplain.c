@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/tools/dawk/test_dexplain.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.03
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dexplain.h"  // corresponding header
 // std
@@ -763,6 +763,78 @@ d_tests_json(void)
 }
 
 /*
+d_tests_long
+  A chain of operators is explained however long it is, and a list too long to
+say whole says how much is left.
+  Tests the following:
+  - 36 parts joined are said as the first 32 and how many more there are
+  - a name used only in the last operand of 2,000 sums is settled
+*/
+static
+void
+d_tests_long(void)
+{
+    static char source[16384];
+    size_t      used = 0u;
+
+    used += (size_t)snprintf(source,
+                             sizeof(source),
+                             "BEGIN { x = \"p0\"");
+
+    for (unsigned part = 1u; part < 36u; ++part)
+    {
+        used += (size_t)snprintf(&source[used],
+                                 sizeof(source) - used,
+                                 " \"p%u\"",
+                                 part);
+    }
+
+    used += (size_t)snprintf(&source[used],
+                             sizeof(source) - used,
+                             " }\n");
+
+    struct dj_awk_explanation* const joined = d_awk_explain(source,
+                                                            used,
+                                                            "-");
+    char* const                      text   = d_awk_explain_text(joined,
+                                                                 NULL);
+
+    d_tests_check( (text) &&
+                   (strstr(text,
+                           "\"p30\", \"p31\" and 4 more, joined together") !=
+                    NULL),
+                   "long: a list's rest is counted");
+    free(text);
+    d_awk_explain_free(joined);
+
+    used = (size_t)snprintf(source,
+                            sizeof(source),
+                            "BEGIN { x = 1");
+
+    for (unsigned part = 1u; part < 2000u; ++part)
+    {
+        used += (size_t)snprintf(&source[used],
+                                 sizeof(source) - used,
+                                 " + 1");
+    }
+
+    used += (size_t)snprintf(&source[used],
+                             sizeof(source) - used,
+                             " + system(\"true\") }\n");
+
+    struct dj_awk_explanation* const summed = d_awk_explain(source,
+                                                            used,
+                                                            "-");
+
+    d_tests_check( (d_awk_explain_ok(summed)) &&
+                   (d_awk_explain_note_count(summed) > 0u),
+                   "long: the last operand of a chain is settled");
+    d_awk_explain_free(summed);
+
+    return;
+}
+
+/*
 main
   Runs every test group and reports the aggregate result.
 
@@ -780,6 +852,7 @@ main(void)
     d_tests_storyboard();
     d_tests_errors();
     d_tests_json();
+    d_tests_long();
 
     printf("\n%d checks, %d failed\n",
            dj_internal_checks,
