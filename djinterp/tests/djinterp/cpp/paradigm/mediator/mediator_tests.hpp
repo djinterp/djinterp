@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [paradigm]                                         mediator_tests.hpp
 *
-*   Unit-test suite header for inc/djinterp/patterns/mediator/mediator.hpp.
+*   Unit-test suite header for inc/djinterp/cpp/paradigm/mediator/mediator.hpp.
 * Two faces, selected by DTEST_SPEC_MODE:
 *
 *     - default face: the flat declarations of every tests_* predicate (each a
@@ -14,16 +14,6 @@
 *       mediator_spec(), which assembles the DModuleSpec the runner hands to
 *       run_module.  Only the runner defines DTEST_SPEC_MODE, so mediator_spec()
 *       is compiled exactly once and the section TUs contribute only bodies.
-*
-*   BUILD PREREQUISITE (read BUG NOTES below):
-*   mediator.hpp as-shipped does not compile on a conforming toolchain
-* (GCC/Clang) for two reasons - a Windows-only include path and a trailing
-* return type that names a member before it is declared.  Both are accepted by
-* MSVC in its permissive mode but rejected by conforming compilers, and both
-* block the ENTIRE header from parsing.  There is therefore no partial-coverage
-* gate to hide behind: the two one-line fixes must be applied for this suite
-* (or anything else) to build on GCC/Clang.  The fixes are in the accompanying
-* patch; the suite targets the corrected header.
 *
 *
 * requires:  C++20
@@ -42,49 +32,6 @@
 #include "../../../../../inc/djinterp/cpp/paradigm/mediator/mediator.hpp"  // the header under test (bare form)
 #include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
 
-
-//==============================================================================
-// BUG NOTES (mediator.hpp, as shipped)
-//==============================================================================
-//
-//   Both defects below are accepted by MSVC's permissive front-end but are
-//   hard errors on GCC/Clang, and each one stops the whole header from
-//   compiling - so the suite is validated against the corrected header.
-//
-//   BUG 1 - non-portable include path.  Line 113 reads
-//
-//       #include ".\compat\std\any.hpp"
-//
-//   with backslash separators.  On POSIX toolchains the backslashes are literal
-//   filename characters, so the file never resolves ("No such file or
-//   directory") - even though the module advertises C++11-through-C++20
-//   portability, and the sibling includes on lines 111-112 use forward slashes.
-//   Fix: "compat/std/any.hpp".
-//
-//   BUG 2 - trailing return type names a member declared later.  In
-//   DStaticMediator::get_colleague():
-//
-//       template<std::size_t _Index>
-//       auto get_colleague() const
-//           -> decltype(std::get<_Index>(m_colleagues))   // <- m_colleagues
-//       { return std::get<_Index>(m_colleagues); }        //    declared below
-//
-//   m_colleagues is declared at the bottom of the class.  A trailing return
-//   type is NOT a complete-class context, so the name is not yet visible and
-//   GCC/Clang reject it ("'m_colleagues' was not declared in this scope").  The
-//   function body is fine (a complete-class context).  Minimal fix that keeps
-//   C++11 and the exact semantics: compute the element type without naming the
-//   member -
-//
-//       -> typename std::tuple_element<_Index,
-//       std::tuple<_Colleagues*...>>::type
-//
-//   (or declare m_colleagues before the method, or use a plain auto return).
-//
-//   PORTABILITY NOTE (not a bug): mediator.hpp routes all type erasure through
-//   djinterp::re_std::any, which is external to this module.  The suite depends
-//   only on its documented surface (construct-from-value, type(), get<T>(),
-//   holds<T>(), any_type_id, any_type_id_of<T>::value).
 
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
@@ -194,6 +141,9 @@ tests_event_bus_publish_move();
 
 bool
 tests_event_bus_publish_lvalue();
+
+bool
+tests_event_bus_publish_const();
 
 bool
 tests_event_bus_notify();
@@ -454,6 +404,9 @@ mediator_spec()
                             { "publish (lvalue)",
                               "lvalue publish overload.",
                               &tests_event_bus_publish_lvalue },
+                            { "publish (const)",
+                              "a const temporary and a moved const.",
+                              &tests_event_bus_publish_const },
                             { "notify",
                               "pre-wrapped any dispatch by type id.",
                               &tests_event_bus_notify },

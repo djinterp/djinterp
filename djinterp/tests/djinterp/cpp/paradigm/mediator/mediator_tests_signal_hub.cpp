@@ -13,12 +13,6 @@
 // C++17 string_view overload), connect_typed, disconnect / disconnect_all,
 // emit and emit_typed, slot_count / slot_count_for, has_channel, and clear.
 // Only the string_view overload test body is dialect-gated.
-//
-//   NOTE: DSignalHub::connect is ambiguous for a string LITERAL under C++17 -
-// the literal converts equally to const std::string& and to std::string_view
-// (BUG 3 in the suite header's notes; the module's own usage example trips
-// it).  These tests pass an explicit DSignalId(...) to select the std::string
-// overload unambiguously, which is what any caller must do until it is fixed.
 
 // std
 #include <string>       // std::string
@@ -81,9 +75,9 @@ tests_signal_hub_connect_emit()
 /*
 tests_signal_hub_connect_literal
   Verifies connect accepts a bare string literal channel name unambiguously.
-  This exercises the const char* overload that resolves the C++17 ambiguity
-  between the const std::string& and std::string_view overloads (BUG 3): the
-  module's own usage example, hub.connect("name", handler), must compile.
+  This exercises the const char* overload, without which a literal converts as
+  well to const std::string& as to std::string_view from C++17: the module's
+  own usage example, hub.connect("name", handler), must compile.
   Tests the following:
   - connect("literal", handler) registers a slot and emit reaches it
 */
@@ -293,6 +287,7 @@ tests_signal_hub_connect_typed
   Tests the following:
   - a typed handler fires with the unwrapped payload for a matching any
   - the same handler is skipped for an any holding a different type
+  - a handler connected for the const type hears the type's events too
 */
 bool
 tests_signal_hub_connect_typed()
@@ -314,6 +309,16 @@ tests_signal_hub_connect_typed()
              re_std::any(pong{ 99 }));  // non-match: skipped
     ok = ( (ok) &&
            (seen == 6) );
+
+    hub.connect_typed<const ping>("held",
+                                  [&](const ping& _e)
+                                  {
+                                      seen += _e.m_n;
+                                  });
+    hub.emit_typed("held",
+                   ping{ 10 });
+    ok = ( (ok) &&
+           (seen == 16) );
 
     return ok;
 }

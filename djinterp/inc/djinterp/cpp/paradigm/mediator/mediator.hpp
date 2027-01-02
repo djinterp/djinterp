@@ -55,7 +55,7 @@
 * path:      /inc/djinterp/cpp/paradigm/mediator/mediator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.12
-*                                                            revised: 2026.12.31
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -94,8 +94,9 @@ TABLE OF CONTENTS
 4.  EVENT BUS (C++11+, via re_std::any)
     -----------------------------------
     1.  Handlers (internal)
-         1.  event_handler_base
-         2.  typed_event_handler
+         1.  event_type_of
+         2.  event_handler_base
+         3.  typed_event_handler
     2.  The bus
          1.  DEventBus
 5.  VARIANT EVENT BUS (C++17+)
@@ -148,7 +149,7 @@ TABLE OF CONTENTS
 #include <memory>       // std::shared_ptr
 #include <string>       // std::string
 #include <tuple>        // std::tuple, std::tuple_element
-#include <type_traits>  // std::enable_if, std::true_type
+#include <type_traits>  // std::enable_if, std::remove_cv, std::true_type
 #include <utility>      // std::move, std::forward, std::pair
 #include <vector>       // std::vector
 // djinterp
@@ -667,6 +668,19 @@ NS_INTERNAL
     // 4.1    Handlers (internal)
     //--------------------------------------------------------------------------
     // 4.1.1
+    // event_type_of
+    //   trait: the type a handler for an Event is found by, which is the one a
+    // re_std::any keeps for it: Event with no reference, const or volatile. An
+    // event published as a const temporary, or moved from a const object, is
+    // so the same event as any other of its type.
+    template<typename Event>
+    struct event_type_of
+    {
+        using type = typename std::remove_cv<
+                         typename std::remove_reference<Event>::type>::type;
+    };
+
+    // 4.1.2
     // event_handler_base
     //   class: type-erased handler interface.
     struct event_handler_base
@@ -702,7 +716,7 @@ NS_INTERNAL
         re_std::any_type_id event_type() const noexcept = 0;
     };
 
-    // 4.1.2
+    // 4.1.3
     // typed_event_handler
     //   class: concrete handler wrapping a callable for event type Event.
     template<typename Event,
@@ -710,6 +724,8 @@ NS_INTERNAL
     class typed_event_handler : public event_handler_base
     {
     public:
+        using event_kept = typename event_type_of<Event>::type;
+
         // typed_event_handler
         /**
          * @brief Constructs a handler wrapping a callable.
@@ -734,20 +750,20 @@ NS_INTERNAL
         ) override
         {
             // safe to cast: dispatch is gated on type id
-            m_fn(_event.template get<Event>());
+            m_fn(_event.template get<event_kept>());
 
             return;
         }
 
         // event_type
         /**
-         * @brief The type id of Event.
+         * @brief The type id of Event, as an any keeps it.
          *
          * @return the type id.
          */
         re_std::any_type_id event_type() const noexcept override
         {
-            return re_std::any_type_id_of<Event>::value;
+            return re_std::any_type_id_of<event_kept>::value;
         }
 
     private:
@@ -839,12 +855,7 @@ public:
         const Event& _event
     )
     {
-        re_std::any wrapped(_event);
-        re_std::any_type_id target_id =
-            re_std::any_type_id_of<Event>::value;
-
-        m_deliver(target_id,
-                  wrapped);
+        notify(re_std::any(_event));
 
         return;
     }
@@ -860,13 +871,7 @@ public:
         Event&& _event
     )
     {
-        re_std::any wrapped(std::forward<Event>(_event));
-        re_std::any_type_id target_id =
-            re_std::any_type_id_of<
-                typename std::remove_reference<Event>::type>::value;
-
-        m_deliver(target_id,
-                  wrapped);
+        notify(re_std::any(std::forward<Event>(_event)));
 
         return;
     }
@@ -913,7 +918,8 @@ public:
     std::size_t handler_count_for() const noexcept
     {
         re_std::any_type_id target_id =
-            re_std::any_type_id_of<Event>::value;
+            re_std::any_type_id_of<
+                typename internal::event_type_of<Event>::type>::value;
         std::size_t count = 0;
 
         for (const auto& entry : m_handlers)
@@ -1360,8 +1366,10 @@ public:
         Fn               _fn
     )
     {
+        using event_kept = typename internal::event_type_of<Event>::type;
+
         return connect(_channel,
-                       typed_handler<Event, Fn>{std::move(_fn)});
+                       typed_handler<event_kept, Fn>{std::move(_fn)});
     }
 
     // disconnect

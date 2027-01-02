@@ -10,8 +10,8 @@
 *******************************************************************************/
 // djinterp [test] : mediator_tests_event_bus.cpp
 //   The type-indexed publish/subscribe event bus (section 4): subscription
-// tokens, subscribe, both publish overloads (const-lvalue and rvalue), the
-// pre-wrapped notify() path, handler_count / handler_count_for, unsubscribe,
+// tokens, subscribe, both publish overloads (const-lvalue and rvalue), events
+// that are const, the pre-wrapped notify() path, handler_count / handler_count_for, unsubscribe,
 // and clear.  Handlers are lambdas that accumulate into test-local counters.
 
 // std
@@ -222,6 +222,58 @@ tests_event_bus_publish_lvalue()
     bus.publish(e);                 // const lvalue
 
     return (seen == 33);
+}
+
+// const_ping
+//   a const temporary, as a function that returns a const value gives one.
+static
+const ping
+const_ping(
+    int _n
+)
+{
+    return ping{ _n };
+}
+
+/*
+tests_event_bus_publish_const
+  Verifies that a const event is the same event as any other of its type.
+  Tests the following:
+  - publishing a const temporary, and one moved from a const object, reaches
+    the type's handler
+  - a handler subscribed for the const type hears every event of the type, and
+    is counted with the type's others
+*/
+bool
+tests_event_bus_publish_const()
+{
+    DEventBus  bus;
+    const ping held{ 20 };
+    int        plain    = 0;
+    int        constant = 0;
+
+    bus.subscribe<ping>([&](const ping& _e)
+                        {
+                            plain += _e.m_n;
+                        });
+    bus.subscribe<const ping>([&](const ping& _e)
+                              {
+                                  constant += _e.m_n;
+                              });
+
+    bus.publish(const_ping(1));
+    bus.publish(static_cast<const ping&&>(held));
+    bus.publish(ping{ 300 });
+
+    bool ok = ( (plain == 321) &&
+                (constant == 321) );
+
+    ok = ( (ok) &&
+           (bus.handler_count_for<ping>() == 2) );
+    ok = ( (ok) &&
+           (bus.handler_count_for<const ping>() == 2) );
+
+    return ok;
 }
 
 /*
