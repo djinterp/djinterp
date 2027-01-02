@@ -52,7 +52,7 @@
 * path:      /inc/djinterp/cpp/event/event_registry.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.11
-*                                                            revised: 2026.12.28
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -280,9 +280,11 @@ public:
 
     /**
      * @brief Registers a callable as a handler for Event. The callable must be
-     *        invocable with the event's payload value domains and return void
-     *        (always-pass) or a verdict. Compatibility is verified at compile
-     *        time via static_assert.
+     *        invocable with the elements of the event's payload, passed as
+     *        lvalues, and return void (always-pass) or a verdict. It may take
+     *        one by reference and change it: the handlers after it see the
+     *        change. Compatibility is verified at compile time via
+     *        static_assert.
      *
      * @param[in] _fn  the callable, forwarded.
      * @return a DHandlerId handle for later management.
@@ -298,8 +300,9 @@ public:
 
         // static verification that the callable is a compatible handler
         D_STATIC_ASSERT((handler_traits<fn_t, clean_t<Event>>::is_compatible),
-                        "Handler must be invocable with the event's payload "
-                        "value domains and return a verdict, or void where "
+                        "Handler must be invocable with the elements of the "
+                        "event's payload, passed as lvalues, and return a "
+                        "verdict, or void where "
                         "D_CFG_EVENT_HANDLER_ALLOW_VOID is 1.");
 
         // type-erase the callback: wrap the callable in a shared_ptr for
@@ -451,7 +454,8 @@ public:
      * @brief Enables the handler identified by _id.
      *
      * @param[in] _id  the handler's id.
-     * @return true if the handler was found and enabled.
+     * @return true if the handler was found and enabled; false where it is
+     *         not found, or was enabled already.
      */
     bool enable(
         DHandlerId _id
@@ -464,7 +468,8 @@ public:
      * @brief Disables the handler identified by _id.
      *
      * @param[in] _id  the handler's id.
-     * @return true if the handler was found and disabled.
+     * @return true if the handler was found and disabled; false where it is
+     *         not found, or was disabled already.
      */
     bool disable(
         DHandlerId _id

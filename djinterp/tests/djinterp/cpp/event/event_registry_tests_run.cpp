@@ -9,14 +9,15 @@
 * handler (every occurrence consumed); a trace with no handlers (occurrences
 * counted, nothing invoked); and per-occurrence accumulation of handlers_invoked
 * under a mid-word consume (each occurrence contributes only the handlers it
-* actually ran before the left zero).
+* actually ran before the left zero); and a handler that changes its payload by
+* reference (the handlers after it see the change, the trace keeps its values).
 *
 *
 * requires:  C++20
 * path:      /tests/djinterp/cpp/event/event_registry_tests_run.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 // djinterp
@@ -125,6 +126,38 @@ bool tests_run_short_circuit_accumulation()
     ok = D_ER_CHECK(r.m_occurrences == 3u) && ok;
     ok = D_ER_CHECK(r.m_handlers_invoked == 6u) && ok;   // 2 per occurrence * 3
     ok = D_ER_CHECK(r.m_consumed_count == 3u) && ok;
+
+    return ok;
+}
+
+// tests_run_payload_by_reference
+bool tests_run_payload_by_reference()
+{
+    bool ok = true;
+
+    // the first handler doubles the payload, the second sums what it is given:
+    // the change reaches it within the occurrence, and not the trace, whose
+    // element was copied.
+    DEventRegistry reg;
+    int sink = 0;
+    reg.bind<DEvInt>([](int& _value) { _value *= 2; });
+    reg.bind<DEvInt>(DSumming{&sink});
+
+    int data[] = { 1, 2, 3 };
+    DRunResult r = reg.run<DEvInt>(data, data + 3);
+
+    ok = D_ER_CHECK(r.m_handlers_invoked == 6u) && ok;
+    ok = D_ER_CHECK(sink == 12) && ok;   // 2+4+6
+    ok = D_ER_CHECK((data[0] == 1) && (data[1] == 2) && (data[2] == 3)) && ok;
+
+    // so it does for an occurrence dispatched alone, and the caller's value
+    // stays as it was.
+    int given = 5;
+    sink = 0;
+    reg.dispatch<DEvInt>(given);
+
+    ok = D_ER_CHECK(sink == 10) && ok;
+    ok = D_ER_CHECK(given == 5) && ok;
 
     return ok;
 }

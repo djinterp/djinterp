@@ -451,7 +451,8 @@ public:
      * @brief Enables the handler identified by _id.
      *
      * @param[in] _id  the handler's id.
-     * @return true if the handler was found and enabled.
+     * @return true if the handler was found and enabled; false where it is
+     *         not found, or was enabled already.
      */
     bool enable(
         DHandlerId _id
@@ -464,7 +465,8 @@ public:
      * @brief Disables the handler identified by _id.
      *
      * @param[in] _id  the handler's id.
-     * @return true if the handler was found and disabled.
+     * @return true if the handler was found and disabled; false where it is
+     *         not found, or was disabled already.
      */
     bool disable(
         DHandlerId _id
