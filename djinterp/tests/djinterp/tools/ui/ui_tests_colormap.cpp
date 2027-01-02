@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/tools/ui/ui_tests_colormap.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.23
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "ui_tests.hpp"  // corresponding header
 
@@ -122,7 +122,8 @@ tests_colormap_presets
   Tests the following:
   - cool_warm has the module's original endpoints, and heat_color matches it
   - a default config colours with cool_warm
-  - yellow_orange_red darkens monotonically, as a light-background ramp must
+  - yellow_orange_red has its own two ends, and darkens monotonically, as a
+    light-background ramp must
 */
 bool
 tests_colormap_presets()
@@ -157,14 +158,27 @@ tests_colormap_presets()
                          "the configuration's default ramp is cool_warm")) &&
              (held) );
 
-    const ui::DColormap ylorrd = ui::DColormap::yellow_orange_red();
+    const ui::DColormap light  = ui::DColormap::yellow_orange_red();
     double              last   = 2.0;
     bool                darker = true;
+
+    held = ( (D_UI_CHECK(same_rgb(light.sample(0.0),
+                                  ui::DRgb(0.98f,
+                                           0.96f,
+                                           0.74f)),
+                         "yellow_orange_red's pale end")) &&
+             (held) );
+    held = ( (D_UI_CHECK(same_rgb(light.sample(1.0),
+                                  ui::DRgb(0.61f,
+                                           0.06f,
+                                           0.09f)),
+                         "yellow_orange_red's dark end")) &&
+             (held) );
 
     // yellow_orange_red, sampled from 0 to 1
     for (int i = 0; i <= 20; ++i)
     {
-        const ui::DRgb c = ylorrd.sample(static_cast<double>(i) / 20.0);
+        const ui::DRgb c = light.sample(static_cast<double>(i) / 20.0);
         const double   y = (0.2126 * c.r) + (0.7152 * c.g) + (0.0722 * c.b);
 
         darker = ( (darker) &&
