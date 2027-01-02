@@ -683,8 +683,8 @@ private:
 //   Fixed-capacity inline array of callables.  No heap.  No connection handles.
 //
 //   Cost:       Capacity x (sizeof(Callable) + sizeof(size_t))
-//               + sizeof(size_t): each slot's callable and its stamp, the
-//               connect that filled it, and the count of connects.
+//               + sizeof(size_t): each slot's callable and its stamp, which
+//               a connect makes anew, and the count of stamps made.
 //               e.g. event<void(int), 4> ~ 72 bytes with fn_ptr.
 //   Heap:       never (unless Callable itself allocates).
 //   Captures:   no (with fn_ptr default).  Override Callable for captures.
@@ -745,7 +745,14 @@ public:
         : m_slots(),
           m_stamps(),
           m_connects(0)
-    {}
+    {
+        // a stamp for each slot, no two alike, so that callables put in
+        // through at() are told apart as connected ones are
+        for (auto& stamp : m_stamps)
+        {
+            stamp = ++m_connects;
+        }
+    }
 
     // ---- connect / disconnect -----------------------------------------------
 
@@ -985,10 +992,12 @@ public:
             {
                 if (write != read)
                 {
+                    // the stamp goes with its callable; the slot left empty
+                    // takes a new one
                     m_slots[write]  = std::move(m_slots[read]);
                     m_slots[read]   = Callable{};
                     m_stamps[write] = m_stamps[read];
-                    m_stamps[read]  = 0;
+                    m_stamps[read]  = ++m_connects;
                 }
 
                 ++write;
@@ -1056,7 +1065,8 @@ private:
     {
         for (std::size_t n = 0; n < Capacity; ++n)
         {
-            const std::size_t i = ( (_from + n) % Capacity );
+            const std::size_t sum = (_from + n);
+            const std::size_t i   = (sum < Capacity) ? sum : (sum - Capacity);
 
             if ( (m_stamps[i] == _stamp) &&
                  (static_cast<bool>(m_slots[i])) )

@@ -17,7 +17,7 @@
 * path:      /tests/djinterp/cpp/paradigm/observer/observer_tests_reentrant.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 // std
@@ -399,6 +399,64 @@ tests_reentrant_event_compact_during()
            (log == std::vector<int>{1, 2}) );
     ok = ( (ok) &&
            (e.count() == 2) );
+
+    return ok;
+}
+
+/*
+tests_reentrant_event_filled_by_at
+  Verifies callables put in through at() are told apart as connected ones are.
+  Tests the following:
+  - the first clears the second's slot: the first runs once, the second not
+  - the same in slots that a compact emptied
+*/
+bool
+tests_reentrant_event_filled_by_at()
+{
+    event<void(int), 3, fn_t> e;
+    std::vector<int>          log;
+
+    e.at(0) = [&e, &log](int)
+              {
+                  log.push_back(0);
+                  e.disconnect(1);
+              };
+    e.at(1) = [&log](int)
+              {
+                  log.push_back(1);
+              };
+
+    bool ok = true;
+
+    e.notify(0);
+    ok = ( (ok) &&
+           (log == std::vector<int>{0}) );
+
+    // a compact that moves one slot down leaves two empty
+    event<void(int), 3, fn_t> moved;
+    const DSlotId             first = moved.connect([](int)
+                                                    {});
+
+    (void)moved.connect([&log](int)
+                        {
+                            log.push_back(2);
+                        });
+    moved.disconnect(first);
+    moved.compact();
+    log.clear();
+
+    moved.at(1) = [&moved, &log](int)
+                  {
+                      log.push_back(3);
+                      moved.disconnect(2);
+                  };
+    moved.at(2) = [&log](int)
+                  {
+                      log.push_back(4);
+                  };
+    moved.notify(0);
+    ok = ( (ok) &&
+           (log == std::vector<int>{2, 3}) );
 
     return ok;
 }

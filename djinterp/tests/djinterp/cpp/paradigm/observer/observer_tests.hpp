@@ -35,7 +35,7 @@
 * path:      /tests/djinterp/cpp/paradigm/observer/observer_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.10
-*                                                            revised: 2026.12.30
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 #ifndef DJINTERP_TEST_OBSERVER_TESTS_
@@ -252,6 +252,9 @@ tests_reentrant_event_reused_slot_waits();
 
 bool
 tests_reentrant_event_compact_during();
+
+bool
+tests_reentrant_event_filled_by_at();
 
 bool
 tests_reentrant_observer_connect_waits();
@@ -543,6 +546,9 @@ observer_spec()
                 { "event compact during",
                   "a compact moves no slot out of its turn.",
                   &tests_reentrant_event_compact_during },
+                { "event filled by at",
+                  "two slots filled through at() are told apart.",
+                  &tests_reentrant_event_filled_by_at },
                 { "observer connect waits",
                   "a slot connected mid-notify waits for the next.",
                   &tests_reentrant_observer_connect_waits },
