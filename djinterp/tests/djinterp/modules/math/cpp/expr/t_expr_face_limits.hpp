@@ -74,25 +74,25 @@ namespace
                              D_CFG_MATH_EXPR_TAYLOR_COEFFICIENTS)     &&
                         (taylor.coefficients ==
                              m::expr_coefficients::symbolic)          &&
-                        (D_CFG_MATH_EXPR_COMPILE ==
-                             D_CFG_MATH_EXPR_COMPILE_WITH_TERM),
+                        (D_CFG_MATH_EXPR_BODIES ==
+                             D_CFG_MATH_EXPR_BODIES_WITH_TERM),
                         "a limit's and a Taylor polynomial's options made by "
                         "default, the knobs'");
         D_TESTS_EXPECT( (static_cast<int>(method::numeric) ==
-                             D_CFG_MATH_EXPR_LIMIT_NUMERIC)         &&
+                             D_CFG_MATH_EXPR_LIMIT_NUMERIC)        &&
                         (static_cast<int>(method::symbolic) ==
-                             D_CFG_MATH_EXPR_LIMIT_SYMBOLIC)        &&
+                             D_CFG_MATH_EXPR_LIMIT_SYMBOLIC)       &&
                         (static_cast<int>(m::expr_summation::pairs) ==
-                             D_CFG_MATH_EXPR_SUMMATION_PAIRS)       &&
+                             D_CFG_MATH_EXPR_SUMMATION_PAIRS)      &&
                         (static_cast<int>(
                              m::expr_coefficients::numbers) ==
-                             D_CFG_MATH_EXPR_TAYLOR_NUMBERS)        &&
+                             D_CFG_MATH_EXPR_TAYLOR_NUMBERS)       &&
                         (static_cast<int>(
                              m::expr_compiling::at_first_run) ==
-                             D_CFG_MATH_EXPR_COMPILE_AT_FIRST_RUN)  &&
+                             D_CFG_MATH_EXPR_BODIES_AT_FIRST_RUN)  &&
                         (static_cast<int>(
                              m::expr_compiling::at_each_run) ==
-                             D_CFG_MATH_EXPR_COMPILE_AT_EACH_RUN),
+                             D_CFG_MATH_EXPR_BODIES_AT_EACH_RUN),
                         "each enum's values cfg_expr.h's");
         D_TESTS_EXPECT( (m::internal::expr_tolerance_of(0.25L, 16, unit) ==
                              0.25L)         &&

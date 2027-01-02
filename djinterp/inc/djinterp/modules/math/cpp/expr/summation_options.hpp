@@ -46,7 +46,7 @@
 * _SERIES_PRECISION, _SERIES_TOLERANCE, _SERIES_EPSILONS, _SERIES_SCALE,
 * _SERIES_EXACT, _LIMIT, _LIMIT_SIDE, _LIMIT_PRECISION, _LIMIT_TOLERANCE,
 * _LIMIT_EPSILONS, _LIMIT_STEPS, _LIMIT_GENERIC, _TAYLOR_COEFFICIENTS and
-* _COMPILE give the options made by default: compensated summation; every
+* _BODIES give the options made by default: compensated summation; every
 * method, 2^20 terms, pairs of doubles, a tolerance of 16 epsilons of the
 * answer, and exact sums where they are known; a limit from both sides, by
 * rules, and in pairs to 16 epsilons where they do not know; symbolic
@@ -440,9 +440,9 @@ struct expr_taylor_options
 // others; or at each that does. cfg_expr.h's values are these.
 enum class expr_compiling
 {
-    with_term    = D_CFG_MATH_EXPR_COMPILE_WITH_TERM,     // 1
-    at_first_run = D_CFG_MATH_EXPR_COMPILE_AT_FIRST_RUN,  // 2
-    at_each_run  = D_CFG_MATH_EXPR_COMPILE_AT_EACH_RUN    // 3
+    with_term    = D_CFG_MATH_EXPR_BODIES_WITH_TERM,     // 1
+    at_first_run = D_CFG_MATH_EXPR_BODIES_AT_FIRST_RUN,  // 2
+    at_each_run  = D_CFG_MATH_EXPR_BODIES_AT_EACH_RUN    // 3
 };
 
 NS_INTERNAL

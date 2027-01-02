@@ -59,6 +59,11 @@
 * limit_exact.hpp and the like, are empty. Each public name is there in both
 * forms, with the same defaults and the same answers; what is internal may be
 * the source's alone.
+*   FROM C (S777). math/c/expr/expr.h is the language's entry for a caller that
+* is not C++, defined by src/djinterp/modules/math/cpp/expr/expr_entry.cpp, and
+* the module's djin, `math`, stands on it (math/c/math_djin.h). Its statuses
+* are expr_status's by number, and its options expr_syntax's and expr_context's
+* member for member: what is added to these is added there.
 *   LEVELS. C++11 and up, by the owner's ruling N1: below C++11 every header
 * of math/expr/ is empty.
 *

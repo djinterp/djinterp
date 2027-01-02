@@ -5,9 +5,9 @@
 # Builds and runs the math module's tests: every C harness under
 # tests/djinterp/modules/math/c/ (t_*.c, each in its submodule's folder) and
 # every face test under tests/djinterp/modules/math/cpp/ (t_*_face.cpp),
-# found afresh on each run, so a new test is in the next run. Each test prints "<name>: <n> checks, <m>
-# failures" last. A build passes when it compiles (warnings are errors), exits
-# 0, and its last line ends in ", 0 failures".
+# found afresh on each run, so a new test is in the next run. Each test prints
+# "<name>: <n> checks, <m> failures" last. A build passes when it compiles
+# (warnings are errors), exits 0, and its last line ends in ", 0 failures".
 #   Four tiers:
 #     smoke  every harness once, by gcc at C99, and every face test by g++ at
 #            three rungs: ISO strict C++98, C++14 and C++20, at the host's
@@ -42,7 +42,11 @@
 #            with -O2 by g++ and clang++, 64- and 32-bit, plain and testing;
 #            and each face test whose banner has the knob set to 1, linked
 #            with it 24 ways, at C++11, C++17 and C++23, so that one source
-#            serves programs of other levels. Needs what the full tier needs.
+#            serves programs of other levels. A test whose banner builds the
+#            language's entry for C links that too, and one whose banner
+#            builds the interpreter links it and what the module's djin calls:
+#            the djin, the option core, the kit's argument parser and the rest.
+#            Needs what the full tier needs.
 #   ISO strict C++98 is -std=c++98 -DD_CFG_ENV_ISO_STRICT=1
 # -DRE_STD_CFG_ISO_STRICT=1; with -m32 it leaves no 64-bit integer at all.
 #   One tier more, msvc, is a model of Windows as MSVC has it, on x86-64
@@ -146,9 +150,11 @@ strict="-DD_CFG_ENV_ISO_STRICT=1 -DRE_STD_CFG_ISO_STRICT=1"
 # the fused tier's: the host's fused multiply-add
 fused=""
 [[ "$(uname -m)" == x86_64 ]] && fused="-march=x86-64-v3"
-# the compiled tier's: the language declared, and the source that defines it
+# the compiled tier's: the language declared, and the folders of the sources
+# that define it, its entry for C, and the interpreter
 compiled="-DD_CFG_MATH_EXPR_COMPILED=1"
-language="src/djinterp/modules/math/cpp/expr/expr.cpp"
+language="src/djinterp/modules/math/cpp/expr"
+interp="src/djinterp/modules/interp/cpp"
 
 # the tests, and the names asked for
 find tests/djinterp/modules/math/c -name 't_*.c' | sort > "$tmp/harnesses"
@@ -285,29 +291,74 @@ core_of() {
     echo "$tmp/core-$cc-$2-$3.a"
 }
 
-# language_of <c++ compiler> <bits> <mode>
-#   the expression language's source built by that compiler, at that width and
-# in that mode, which a face test of the compiled tier links.
-language_of() {
-    echo "$tmp/language-$1-$2-$3.o"
+# objects_of <face test> <c++ compiler> <bits> <mode>
+#   the objects a face test of the compiled tier links, each built by that
+# compiler, at that width and in that mode: the expression language's source;
+# before it its entry for C, and the interpreter's sources, where the test's
+# banner builds them.
+objects_of() {
+    local kind kinds="language" all=""
+    grep -q -F "expr/expr_entry.cpp" "$1" && kinds="entry $kinds"
+    grep -q -F "modules/interp/cpp/" "$1" && kinds="djins evaluate read $kinds"
+    for kind in $kinds; do
+        all="$all${all:+ }$tmp/$kind-$2-$3-$4.o"
+    done
+    echo "$all"
 }
 
-# language_build <object>
-#   the command that builds it, but where the object goes.
-language_build() {
-    local cxx bits mode arch="" flag=""
-    IFS='-' read -r _ cxx bits mode <<< "$(basename "$1" .o)"
+# object_build <object>
+#   the command that builds one of them, but where the object goes: math's as
+# the tests are built, optimized; the interpreter's, whose own suites build
+# them so, with neither.
+object_build() {
+    local kind cxx bits mode arch="" flag="" how="-O2 $warn_cpp" source
+    IFS='-' read -r kind cxx bits mode <<< "$(basename "$1" .o)"
     [[ "$bits" == 32 ]] && arch=" -m32"
     [[ "$mode" == testing ]] && flag=" -DD_TESTING=1"
-    echo "$cxx -std=c++17 -O2 $warn_cpp $compiled$arch$flag -Iinc -c $language"
+    case "$kind" in
+        language) source="$language/expr.cpp" ;;
+        entry)    source="$language/expr_entry.cpp" ;;
+        read)     source="$interp/language.cpp"; how="-O0 -w" ;;
+        *)        source="$interp/$kind.cpp"; how="-O0 -w" ;;
+    esac
+    echo "$cxx -std=c++17 $how $compiled$arch$flag -Iinc -c $source"
 }
+
+# archives_of <face test> <c++ compiler> <bits> <mode>
+#   the archives a face test of the compiled tier links: core v2's units; before
+# them the djin's, where the test's banner builds the interpreter.
+archives_of() {
+    local core
+    core="$(core_of "$2" "$3" "$4")"
+    grep -q -F "modules/interp/cpp/" "$1" &&
+        core="${core/core-/djin-} $core"
+    echo "$core"
+}
+
 core_units="$(ls src/djinterp/modules/parse/c/expr/*.c | sort)
 src/djinterp/modules/parse/c/diagnostic.c
 src/djinterp/modules/parse/c/storage.c"
+# the module's djin and its settings, and what they and the interpreter call
+djin_units="src/djinterp/modules/math/c/math_djin.c
+src/djinterp/modules/math/c/settings.c"
+called_units="src/djinterp/modules/interp/c/djin.c
+$(ls src/djinterp/modules/parse/c/cli/arg_parser/*.c | sort)
+$(ls src/djinterp/c/filesys/file_{common,desc,dir,io,open,ops}.c)
+$(ls src/djinterp/c/filesys/file_{path,seek,stat,temp}.c)
+$(ls src/djinterp/c/option/option_{common,env,env_registry,set_common}.c)
+$(ls src/djinterp/c/text/{command_line,float_text,text_distance,text_wrap}.c)
+$(ls src/djinterp/c/util/{dregex,dvalue,sink_common}.c)
+src/djinterp/c/dio.c
+src/djinterp/c/dstdlib.c
+src/djinterp/c/text/symbol/ascii.c
+src/djinterp/c/text/unicode/utf.c"
+# filesys, among them, needs a 32-bit glibc's large files
+large="-D_FILE_OFFSET_BITS=64 -D_TIME_BITS=64"
 
 # the builds, one a line: "<name>|<label>|<source>|<compiler and flags>",
-# for a face test "|<archive>", core v2's units it links (core_of), and in the
-# compiled tier "|<object>", the language's source it links (language_of)
+# for a face test "|<archives>", core v2's units it links (core_of), and in the
+# compiled tier the djin's (archives_of) and "|<objects>", the language's source
+# and the rest it links (objects_of)
 : > "$tmp/jobs"
 host_bits="$(getconf LONG_BIT 2>/dev/null || echo 64)"
 while read -r src; do
@@ -421,8 +472,9 @@ while read -r src; do
                         [[ "$mode" == testing ]] && flag=" -DD_TESTING=1"
                         echo "$t|$cxx-$rung-$bits-$mode-compiled|$src|$cxx" \
                              "$(rung_flags "$rung") $warn_cpp" \
-                             "$compiled$arch$flag|$(core_of "$cxx" "$bits" \
-                             "$mode")|$(language_of "$cxx" "$bits" "$mode")"
+                             "$compiled$arch$flag|$(archives_of "$src" \
+                             "$cxx" "$bits" "$mode")|$(objects_of "$src" \
+                             "$cxx" "$bits" "$mode")"
                     done
                 done
             done
@@ -448,27 +500,34 @@ while read -r src; do
 done < "$tmp/faces"
 
 if [[ "$list" -eq 1 ]]; then
-    awk -F'|' '$5 != "" { print $5 }' "$tmp/jobs" | sort -u |
+    awk -F'|' '$5 != "" { print $5 }' "$tmp/jobs" | tr ' ' '\n' | sort -u |
         while read -r archive; do
             what="$(basename "$archive" .a)"
-            IFS='-' read -r _ cc bits mode <<< "$what"
+            IFS='-' read -r kind cc bits mode <<< "$what"
             arch=""
             [[ "$bits" == 32 ]] && arch=" -m32"
             flag=""
             [[ "$mode" == testing ]] && flag=" -DD_TESTING=1"
-            echo "$what.a: each of $(echo $core_units) by $cc -std=c99" \
+            units="$core_units"
+            [[ "$kind" == djin ]] && units="$djin_units"
+            [[ "$kind$bits" == djin32 ]] && arch="$arch $large"
+            echo "$what.a: each of $(echo $units) by $cc -std=c99" \
                  "-O2 -Wall -Wextra -Werror -pedantic-errors" \
                  "-D_XOPEN_SOURCE=700$arch$flag -Iinc -c, then ar rcs"
+            [[ "$kind" == djin ]] &&
+                echo "$what.a: each of $(echo $called_units) by $cc" \
+                     "-std=c99 -O0 -w -D_XOPEN_SOURCE=700$arch$flag -Iinc" \
+                     "-c, before it"
         done
-    awk -F'|' '$6 != "" { print $6 }' "$tmp/jobs" | sort -u |
+    awk -F'|' '$6 != "" { print $6 }' "$tmp/jobs" | tr ' ' '\n' | sort -u |
         while read -r object; do
-            echo "$(basename "$object"): $(language_build "$object")"
+            echo "$(basename "$object"): $(object_build "$object")"
         done
-    awk -F'|' '{ print $1 " " $2 ": " $4 " -Iinc " $3 \
-                       ( ($6 != "") ? " " substr($6, index($6, "language-")) \
-                                    : "" ) \
-                       ( ($5 != "") ? " " substr($5, index($5, "core-")) : "" ) \
-                       " -lm" }' "$tmp/jobs"
+    awk -F'|' -v tmp="$tmp/" \
+        '{ gsub(tmp, "", $5); gsub(tmp, "", $6)
+           print $1 " " $2 ": " $4 " -Iinc " $3 \
+                 ( ($6 != "") ? " " $6 : "" ) \
+                 ( ($5 != "") ? " " $5 : "" ) " -lm" }' "$tmp/jobs"
     exit 0
 fi
 
@@ -521,19 +580,25 @@ if [[ "$tier" == full || "$tier" == compiled ]]; then
     done
 fi
 
-# core v2's units, each archive the jobs name built once
-for archive in $(awk -F'|' '$5 != "" { print $5 }' "$tmp/jobs" | sort -u); do
-    IFS='-' read -r _ cc bits mode <<< "$(basename "$archive" .a)"
+# core v2's units, and the djin's, each archive the jobs name built once; what
+# the djin calls, which other suites build, with no optimization and no warning
+for archive in $(awk -F'|' '$5 != "" { print $5 }' "$tmp/jobs" |
+                     tr ' ' '\n' | sort -u); do
+    IFS='-' read -r kind cc bits mode <<< "$(basename "$archive" .a)"
     arch=""
     [[ "$bits" == 32 ]] && arch="-m32"
     flag=""
     [[ "$mode" == testing ]] && flag="-DD_TESTING=1"
     dir="${archive%.a}"
     mkdir -p "$dir"
-    for unit in $core_units; do
+    units="$core_units"
+    [[ "$kind" == djin ]] && units="$djin_units $called_units"
+    [[ "$kind$bits" == djin32 ]] && arch="$arch $large"
+    for unit in $units; do
+        how="-O2 -Wall -Wextra -Werror -pedantic-errors"
+        grep -q -x -F "$unit" <<< "$called_units" && how="-O0 -w"
         # shellcheck disable=SC2086
-        if ! log="$("$cc" -std=c99 -O2 -Wall -Wextra -Werror \
-                         -pedantic-errors -D_XOPEN_SOURCE=700 $arch $flag \
+        if ! log="$("$cc" -std=c99 $how -D_XOPEN_SOURCE=700 $arch $flag \
                          -Iinc -c "$unit" \
                          -o "$dir/$(basename "$unit" .c).o" 2>&1)"; then
             echo "$unit does not build by $cc $arch $flag:" >&2
@@ -544,11 +609,12 @@ for archive in $(awk -F'|' '$5 != "" { print $5 }' "$tmp/jobs" | sort -u); do
     ar rcs "$archive" "$dir"/*.o
 done
 
-# the expression language's source, each object the jobs name built once, as
-# many at a time as the tests: a minute or more, and up to 2 GB, each
-awk -F'|' '$6 != "" { print $6 }' "$tmp/jobs" | sort -u |
+# the expression language's source and the rest, each object the jobs name built
+# once, as many at a time as the tests: the language's a minute or more, and up
+# to 2 GB, each
+awk -F'|' '$6 != "" { print $6 }' "$tmp/jobs" | tr ' ' '\n' | sort -u |
     while read -r object; do
-        echo "$object|$(language_build "$object")"
+        echo "$object|$(object_build "$object")"
     done > "$tmp/objects"
 cat > "$tmp/object.sh" <<'EOF'
 #!/usr/bin/env bash
@@ -561,14 +627,15 @@ if ! log="$($cmd -o "$object" 2>&1)"; then
 fi
 EOF
 if [[ -s "$tmp/objects" ]]; then
-    echo "the expression language's source: $(wc -l < "$tmp/objects") builds"
+    echo "the expression language's source, and what its tests link beside" \
+         "it: $(wc -l < "$tmp/objects") builds"
     tr '\n' '\0' < "$tmp/objects" |
         xargs -0 -P "$jobs" -I{} bash "$tmp/object.sh" {} || exit 2
 fi
 
-# one build: compile in the tree, link core v2's units for a face test, and the
-# expression language's source in the compiled tier, run, report the run's last
-# line
+# one build: compile in the tree, link core v2's units for a face test, and in
+# the compiled tier the expression language's source and the rest, run, report
+# the run's last line
 cat > "$tmp/one.sh" <<'EOF'
 #!/usr/bin/env bash
 IFS='|' read -r name label src cmd core language <<< "$1"

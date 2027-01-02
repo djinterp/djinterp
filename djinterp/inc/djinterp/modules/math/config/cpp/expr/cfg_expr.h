@@ -16,19 +16,20 @@
 * precision, tolerance and its scale, and a limit's method, side, working
 * precision and tolerance; a Taylor polynomial's coefficients; and what a
 * text's own calls of sum, product and taylor may ask for, and give where they
-* have no value (expr/binder.hpp, S728); and whether each unit that includes
-* the language compiles it, or one source of its own does (S768).
+* have no value (expr/binder.hpp, S728); whether each unit that includes the
+* language compiles it, or one source of its own does (S768); and whether the
+* source of its calls for C defines them (S778).
 *   The stack's, the subintervals', the levels', the terms', the epsilons' and
 * the steps' knobs are of the value model, numbers validated as such; the
 * tolerances are floating-point literals, which summation_options.hpp validates;
-* the places', the exact series', the limits' generic and the compiled form's
-* are each 0 or 1; the word is a string literal; the redeclaration's, the
-* rule's, the difference's, the summation's, the methods', the precisions', the
-* scale's, the side's, the coefficients', the compiling's and the failure's are
-* enumerated, each naming one of its values, and are refused otherwise. Each is
-* #ifndef-guarded, so a definition made before the language is first included -
-* with -D, in cfg_custom.h, or in the including file - wins over the default
-* here.
+* the places', the exact series', the limits' generic, the compiled form's and
+* the entry's are each 0 or 1; the word is a string literal; the
+* redeclaration's, the rule's, the difference's, the summation's, the methods',
+* the precisions', the scale's, the side's, the coefficients', the compiling's
+* and the failure's are enumerated, each naming one of its values, and are
+* refused otherwise. Each is #ifndef-guarded, so a definition made before the
+* language is first included - with -D, in cfg_custom.h, or in the including
+* file - wins over the default here.
 *
 *   targets:  modules/math/cpp/expr/program.hpp -> D_CFG_MATH_EXPR_PROGRAM_STACK
 *             modules/math/cpp/expr/expr_common_options.hpp ->
@@ -38,7 +39,7 @@
 *             modules/math/cpp/expr/summation_options.hpp ->
 *             D_CFG_MATH_EXPR_SUMMATION, D_CFG_MATH_EXPR_SERIES*,
 *             D_CFG_MATH_EXPR_LIMIT*, D_CFG_MATH_EXPR_TAYLOR_COEFFICIENTS,
-*             D_CFG_MATH_EXPR_COMPILE
+*             D_CFG_MATH_EXPR_BODIES
 *             modules/math/cpp/expr/expr_common_options.hpp ->
 *             D_CFG_MATH_EXPR_SUM_TERMS, D_CFG_MATH_EXPR_FAILURE
 *             modules/math/cpp/expr/simplify.hpp ->
@@ -47,6 +48,8 @@
 *             D_CFG_MATH_EXPR_TAYLOR_ORDER
 *             each of modules/math/cpp/expr/'s headers that defines what a
 *             program calls -> D_CFG_MATH_EXPR_COMPILED
+*             src/djinterp/modules/math/cpp/expr/expr_entry.cpp ->
+*             D_CFG_MATH_EXPR_ENTRY
 *   requires: cfg_common.h (user overrides, the testing preset,
 *             D_CFG_IS_INT_LITERAL, D_CFG_IS_BOOL)
 *
@@ -65,15 +68,16 @@
 *
 * OPTIONS
 * -------
-*   Every knob but the stack's, the two of what is written out, and the compiled
-* form's is the default of an option taken at run time, its values the option's,
-* each described in its options header: the declarations' places, word and
-* redeclaration an expr_syntax's (expr/expr_common_options.hpp); the integral's
-* rule, subintervals and levels, and the difference (expr/numeric_options.hpp);
-* the summation, the series' method, terms, precision, tolerance, scale and
-* exactness, the limit's method, side, precision, tolerance, steps and generic,
-* the Taylor polynomial's coefficients, and what a compiled term compiles with
-* it (expr/summation_options.hpp); and a call's failure an expr_context's
+*   Every knob but the stack's, the two of what is written out, the compiled
+* form's and the entry's is the default of an option taken at run time, its
+* values the option's, each described in its options header: the declarations'
+* places, word and redeclaration an expr_syntax's
+* (expr/expr_common_options.hpp); the integral's rule, subintervals and levels,
+* and the difference (expr/numeric_options.hpp); the summation, the series'
+* method, terms, precision, tolerance, scale and exactness, the limit's method,
+* side, precision, tolerance, steps and generic, the Taylor polynomial's
+* coefficients, and what a compiled term compiles with it
+* (expr/summation_options.hpp); and a call's failure an expr_context's
 * (expr/expr_common_options.hpp).
 *
 * CONFIGURATION
@@ -106,13 +110,14 @@
 *     D_CFG_MATH_EXPR_LIMIT_EPSILONS           16 of them
 *     D_CFG_MATH_EXPR_LIMIT_STEPS              100000, 0 for no limit
 *     D_CFG_MATH_EXPR_LIMIT_GENERIC            0, no variable taken not 0
-*     D_CFG_MATH_EXPR_COMPILE                  with the term
+*     D_CFG_MATH_EXPR_BODIES                   compiled with the term
 *     D_CFG_MATH_EXPR_SUM_TERMS                2^24, 0 for no limit
 *     D_CFG_MATH_EXPR_SUM_FOLD_TERMS           1024, 0 for no limit
 *     D_CFG_MATH_EXPR_TAYLOR_ORDER             64, 0 for no limit
 *     D_CFG_MATH_EXPR_TAYLOR_COEFFICIENTS      symbolic
 *     D_CFG_MATH_EXPR_FAILURE                  a value, a NaN or an error's
 *     D_CFG_MATH_EXPR_COMPILED                 0, each unit compiles it
+*     D_CFG_MATH_EXPR_ENTRY                    as D_CFG_MATH_EXPR_COMPILED
 *
 *
 * requires:  C99   <--> C23, or
@@ -176,9 +181,9 @@ TABLE OF CONTENTS
          1.  D_CFG_MATH_EXPR_TAYLOR_SYMBOLIC
          2.  D_CFG_MATH_EXPR_TAYLOR_NUMBERS
     12. When a body is compiled in its working precision
-         1.  D_CFG_MATH_EXPR_COMPILE_WITH_TERM
-         2.  D_CFG_MATH_EXPR_COMPILE_AT_FIRST_RUN
-         3.  D_CFG_MATH_EXPR_COMPILE_AT_EACH_RUN
+         1.  D_CFG_MATH_EXPR_BODIES_WITH_TERM
+         2.  D_CFG_MATH_EXPR_BODIES_AT_FIRST_RUN
+         3.  D_CFG_MATH_EXPR_BODIES_AT_EACH_RUN
 2.  KNOBS
     -----
     1.  A compiled term
@@ -211,7 +216,7 @@ TABLE OF CONTENTS
          13. D_CFG_MATH_EXPR_LIMIT_EPSILONS
          14. D_CFG_MATH_EXPR_LIMIT_STEPS
          15. D_CFG_MATH_EXPR_LIMIT_GENERIC
-         16. D_CFG_MATH_EXPR_COMPILE
+         16. D_CFG_MATH_EXPR_BODIES
     5.  The calls in a text
          1.  D_CFG_MATH_EXPR_SUM_TERMS
          2.  D_CFG_MATH_EXPR_SUM_FOLD_TERMS
@@ -220,6 +225,7 @@ TABLE OF CONTENTS
          5.  D_CFG_MATH_EXPR_FAILURE
     6.  The language itself
          1.  D_CFG_MATH_EXPR_COMPILED
+         2.  D_CFG_MATH_EXPR_ENTRY
 3.  DERIVED
     -------
     1.  Where the language is defined
@@ -333,7 +339,8 @@ TABLE OF CONTENTS
 // 1.4.2
 // D_CFG_MATH_EXPR_SUMMATION_COMPENSATED
 //   constant: a compensated sum: each addition's rounding error kept, the
-// sum and its error two numbers of the type, normalized at each term.
+// sum and its error two numbers of the type, normalized at each term; of long
+// double, and rounded once, for a float or a double on an x87.
 #define D_CFG_MATH_EXPR_SUMMATION_COMPENSATED       2
 
 // 1.4.3
@@ -499,19 +506,19 @@ TABLE OF CONTENTS
 // these times (chunk 104).
 
 // 1.12.1
-// D_CFG_MATH_EXPR_COMPILE_WITH_TERM
+// D_CFG_MATH_EXPR_BODIES_WITH_TERM
 //   constant: with the term, so that a run compiles nothing.
-#define D_CFG_MATH_EXPR_COMPILE_WITH_TERM           1
+#define D_CFG_MATH_EXPR_BODIES_WITH_TERM            1
 
 // 1.12.2
-// D_CFG_MATH_EXPR_COMPILE_AT_FIRST_RUN
+// D_CFG_MATH_EXPR_BODIES_AT_FIRST_RUN
 //   constant: at the first run that asks for it, and kept for the others.
-#define D_CFG_MATH_EXPR_COMPILE_AT_FIRST_RUN        2
+#define D_CFG_MATH_EXPR_BODIES_AT_FIRST_RUN         2
 
 // 1.12.3
-// D_CFG_MATH_EXPR_COMPILE_AT_EACH_RUN
+// D_CFG_MATH_EXPR_BODIES_AT_EACH_RUN
 //   constant: at each run that asks for it, and not kept.
-#define D_CFG_MATH_EXPR_COMPILE_AT_EACH_RUN         3
+#define D_CFG_MATH_EXPR_BODIES_AT_EACH_RUN          3
 
 
 //==============================================================================
@@ -905,21 +912,29 @@ TABLE OF CONTENTS
 #endif
 
 // 2.4.16
-// D_CFG_MATH_EXPR_COMPILE
+// D_CFG_MATH_EXPR_BODIES
 //   knob: when a compiled term compiles the body of a series or a limit in its
 // working precision, and finds a limit by the rules, one of section 1.12's
-// values; D_CFG_MATH_EXPR_COMPILE_WITH_TERM by default. A finite sum's body,
+// values; D_CFG_MATH_EXPR_BODIES_WITH_TERM by default. A finite sum's body,
 // which pairs are asked for at run time alone, is compiled in them at the
 // first run that asks, unless D_CFG_MATH_EXPR_SUMMATION asks for all.
-#ifndef D_CFG_MATH_EXPR_COMPILE
-    #define D_CFG_MATH_EXPR_COMPILE D_CFG_MATH_EXPR_COMPILE_WITH_TERM
+// this knob's first name, a letter from the compiled form's (2.6.1): refused,
+// not taken for either (S773)
+#ifdef D_CFG_MATH_EXPR_COMPILE
+    #error "cfg_expr.h: D_CFG_MATH_EXPR_COMPILE is no knob: "                 \
+           "D_CFG_MATH_EXPR_COMPILED asks for the compiled form, "            \
+           "D_CFG_MATH_EXPR_BODIES says when bodies are compiled"
 #endif  // D_CFG_MATH_EXPR_COMPILE
 
+#ifndef D_CFG_MATH_EXPR_BODIES
+    #define D_CFG_MATH_EXPR_BODIES D_CFG_MATH_EXPR_BODIES_WITH_TERM
+#endif  // D_CFG_MATH_EXPR_BODIES
+
 // validated: one of section 1.12's values, 1 to 3, named
-#if ( (!D_CFG_IS_INT_LITERAL(D_CFG_MATH_EXPR_COMPILE))  ||                    \
-      (D_CFG_MATH_EXPR_COMPILE < 1)                     ||                    \
-      (D_CFG_MATH_EXPR_COMPILE > 3) )
-    #error "cfg_expr.h: D_CFG_MATH_EXPR_COMPILE must name one of its values"
+#if ( (!D_CFG_IS_INT_LITERAL(D_CFG_MATH_EXPR_BODIES))  ||                     \
+      (D_CFG_MATH_EXPR_BODIES < 1)                     ||                     \
+      (D_CFG_MATH_EXPR_BODIES > 3) )
+    #error "cfg_expr.h: D_CFG_MATH_EXPR_BODIES must name one of its values"
 #endif
 
 // 2.5    The calls in a text
@@ -1014,14 +1029,28 @@ TABLE OF CONTENTS
 // src/djinterp/modules/math/cpp/expr/expr.cpp defines it, in float, double and
 // long double and the math::complex of each: compile that source once, with
 // the program's compiler and knobs, and link it. Each unit of a program takes
-// the same value, from -D or cfg_custom.h. (D_CFG_MATH_EXPR_COMPILE is
-// another: when a term's bodies are compiled.)
+// the same value, from -D or cfg_custom.h.
 #ifndef D_CFG_MATH_EXPR_COMPILED
     #define D_CFG_MATH_EXPR_COMPILED 0
 #endif  // D_CFG_MATH_EXPR_COMPILED
 
 #if (!D_CFG_IS_BOOL(D_CFG_MATH_EXPR_COMPILED))
     #error "cfg_expr.h: D_CFG_MATH_EXPR_COMPILED must be 0 or 1"
+#endif
+
+// 2.6.2
+// D_CFG_MATH_EXPR_ENTRY
+//   knob: whether src/djinterp/modules/math/cpp/expr/expr_entry.cpp defines the
+// language's calls for C (math/c/expr/expr.h), or is empty: 1 defines them in
+// either form, and 0 in neither. By default it is as D_CFG_MATH_EXPR_COMPILED
+// is, since with that knob 0 the file compiles the language itself, minutes of
+// it at -O2, which a build of every source here would do for calls none makes.
+#ifndef D_CFG_MATH_EXPR_ENTRY
+    #define D_CFG_MATH_EXPR_ENTRY D_CFG_MATH_EXPR_COMPILED
+#endif  // D_CFG_MATH_EXPR_ENTRY
+
+#if (!D_CFG_IS_BOOL(D_CFG_MATH_EXPR_ENTRY))
+    #error "cfg_expr.h: D_CFG_MATH_EXPR_ENTRY must be 0 or 1"
 #endif
 
 

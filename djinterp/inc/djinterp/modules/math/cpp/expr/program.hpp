@@ -105,7 +105,7 @@
 * -------------
 *   D_CFG_MATH_EXPR_PROGRAM_STACK (modules/math/config/cpp/expr/cfg_expr.h):
 * operands kept in the caller's frame before the heap, 32 by default.
-* D_CFG_MATH_EXPR_COMPILE: when bodies are compiled, where no caller says. With
+* D_CFG_MATH_EXPR_BODIES: when bodies are compiled, where no caller says. With
 * D_CFG_MATH_EXPR_COMPILED 1 sections 2 and 3 are the language's own source's
 * alone. It compiles from C++11, as the language does.
 *
@@ -183,7 +183,7 @@ TABLE OF CONTENTS
 #include <string>   // std::string
 #include <vector>   // std::vector
 // djinterp
-#include "../../config/cpp/expr/cfg_expr.h"  // D_CFG_MATH_EXPR_COMPILE,
+#include "../../config/cpp/expr/cfg_expr.h"  // D_CFG_MATH_EXPR_BODIES,
                                              // D_INTERNAL_MATH_EXPR_DEFINED
 #include "../complex.hpp"                    // math::complex<T>
 #include "../math_common.hpp"                // NS_MATH
@@ -542,7 +542,7 @@ expr_compile(
     const expr_term&                _term,
     const std::vector<std::string>& _variables,
     expr_compiling                  _when =
-        static_cast<expr_compiling>(D_CFG_MATH_EXPR_COMPILE)
+        static_cast<expr_compiling>(D_CFG_MATH_EXPR_BODIES)
 )
 {
     D_STATIC_ASSERT(internal::expr_computed<Type>::value,
@@ -557,7 +557,7 @@ D_NODISCARD expr_result<expr_program<Type> >
 expr_compile(
     const expr_term& _term,
     expr_compiling   _when =
-        static_cast<expr_compiling>(D_CFG_MATH_EXPR_COMPILE)
+        static_cast<expr_compiling>(D_CFG_MATH_EXPR_BODIES)
 )
 {
     return expr_compile<Type>(_term, expr_variables(_term), _when);

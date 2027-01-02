@@ -7,10 +7,12 @@
 * (program.hpp), so that both give one answer. An infinite series' methods
 * are series_method.hpp's.
 *   A SUM adds its terms plainly, or compensated, as the sum of two numbers of
-* the type. A LIMIT, where the rules (limit_exact.hpp) are not asked or do not
-* know, is found by Richardson's extrapolation of the values at steps halving
-* towards the point, from either side or both, in the working precision asked
-* for; and each side estimates its error.
+* the type; of long double, and rounded once, where the target evaluates the
+* type wider than itself, as an x87 does float and double. A LIMIT, where the
+* rules (limit_exact.hpp) are not asked or do not know, is found by Richardson's
+* extrapolation of the values at steps halving towards the point, from either
+* side or both, in the working precision asked for; and each side estimates its
+* error.
 * summation.hpp's banner says what each gives, and summation_options.hpp
 * what each may be asked.
 *   A METHOD takes its function by reference, as an object called at a point
@@ -19,9 +21,10 @@
 *   STEPS. Step 27 (4c), its first part, wrote the methods, in
 * summation.hpp; its second part moved them here, below the folds; its
 * third the series' to a header of their own, and made a compensated sum
-* one of two numbers; its fourth gave a limit a working precision. Chunk 106
-* has a compensated sum's steps rounded to their type on an x87, where an
-* optimized build had kept its registers' digits and lost the error (S774).
+* one of two numbers; its fourth gave a limit a working precision. On an
+* x87 an optimized build kept a compensated sum's steps in its registers, wider
+* than their type, and lost the error: chunk 106 rounded each step (S774), and
+* chunk 107, as the owner ruled, runs such a sum in long double (S775).
 *
 * HOW TO USE
 * ----------
@@ -50,7 +53,7 @@ TABLE OF CONTENTS
 =================
 1.  SUMS
     ----
-    1.  expr_stored
+    1.  expr_sum_type
     2.  expr_compensated
     3.  expr_index_in
 2.  LIMITS
@@ -97,69 +100,57 @@ NS_INTERNAL
 //==============================================================================
 
     // 1.1
-    // expr_stored
-    //   function: _x rounded to its type: stored, where the target evaluates
-    // that type wider (math_common.h), as an x87 does float and double, whose
-    // registers an optimized build may read again after an assignment; and as
-    // it comes elsewhere, and of any other type.
+    // expr_sum_type<Type>
+    //   trait: the type a sum of Type's numbers runs in: Type itself; and long
+    // double for float and double where the target evaluates them wider
+    // (math_common.h), as an x87 does. An optimized build may keep such a
+    // number in a register of more digits than its type has, and the error a
+    // compensated sum adds back is then 0; a long double it keeps as it is.
     template<typename Type>
-    Type
-    expr_stored(
-        const Type& _x
-    )
+    struct expr_sum_type
     {
-        return _x;
-    }
+        typedef Type type;
+    };
 
-    inline float
-    expr_stored(
-        float _x
-    )
+#if D_MATH_FLT_EVAL_WIDE
+    template<>
+    struct expr_sum_type<float>
     {
-        if (D_MATH_FLT_EVAL_WIDE)
-        {
-            volatile float stored = _x;
+        typedef long double type;
+    };
+#endif  // D_MATH_FLT_EVAL_WIDE
 
-            return stored;
-        }
-
-        return _x;
-    }
-
-    inline double
-    expr_stored(
-        double _x
-    )
+#if D_MATH_DBL_EVAL_WIDE
+    template<>
+    struct expr_sum_type<double>
     {
-        if (D_MATH_DBL_EVAL_WIDE)
-        {
-            volatile double stored = _x;
-
-            return stored;
-        }
-
-        return _x;
-    }
+        typedef long double type;
+    };
+#endif  // D_MATH_DBL_EVAL_WIDE
 
     // 1.2
     // expr_compensated
-    //   struct: a running sum in Type, plain or compensated: the sum and its
-    // error, two numbers of Type normalized at each term, so that the error
-    // is added to exactly while it is below the sum's last place, however
-    // many terms there are, where Neumaier's grows with them. A sum that is
-    // not finite is its own total, with no error.
+    //   struct: a running sum of Type's numbers, plain or compensated: the sum
+    // and its error, two numbers of expr_sum_type's normalized at each term,
+    // so that the error is added to exactly while it is below the sum's last
+    // place, however many terms there are, where Neumaier's grows with them.
+    // Its total is rounded to Type, once; a plain sum is rounded at each term,
+    // as Type's own + is where Type is evaluated in itself. A sum that is not
+    // finite is its own total, with no error.
     template<typename Type>
     struct expr_compensated
     {
-        Type sum;
-        Type error;
-        bool compensated;
+        typedef typename expr_sum_type<Type>::type running;
+
+        running sum;
+        running error;
+        bool    compensated;
 
         explicit expr_compensated(
             bool _compensated
         )
-            : sum(Type(0.0)),
-              error(Type(0.0)),
+            : sum(running(0.0)),
+              error(running(0.0)),
               compensated(_compensated)
         {}
 
@@ -168,24 +159,28 @@ NS_INTERNAL
             Type _term
         )
         {
-            const Type next = expr_stored(sum + _term);
+            const running term = static_cast<running>(_term);
+            const running next = sum + term;
 
-            // plainly, or past the type's range
+            // plainly, rounded to Type; or past the running type's range
             if ( (!compensated) ||
-                 (!expr_work<Type>::finite(next)) )
+                 (!expr_work<running>::finite(next)) )
             {
-                sum   = next;
-                error = Type(0.0);
+                sum   = ( (compensated)
+                              ? next
+                              : static_cast<running>(
+                                    static_cast<Type>(next)) );
+                error = running(0.0);
 
                 return;
             }
 
             // the addition's error, Knuth's, and the error so far
-            const Type part = next - sum;
-            const Type lost = ((sum - (next - part)) + (_term - part)) +
-                              error;
+            const running part = next - sum;
+            const running lost = ((sum - (next - part)) + (term - part)) +
+                                 error;
 
-            sum   = expr_stored(next + lost);
+            sum   = next + lost;
             error = lost - (sum - next);
 
             return;
@@ -194,7 +189,7 @@ NS_INTERNAL
         Type
         total() const
         {
-            return (sum + error);
+            return static_cast<Type>(sum + error);
         }
     };
 

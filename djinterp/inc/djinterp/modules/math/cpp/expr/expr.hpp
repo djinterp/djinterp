@@ -353,7 +353,7 @@ public:
     compile(
         const std::vector<std::string>& _variables,
         expr_compiling                  _when =
-            static_cast<expr_compiling>(D_CFG_MATH_EXPR_COMPILE)
+            static_cast<expr_compiling>(D_CFG_MATH_EXPR_BODIES)
     ) const
     {
         const expr_result<expr_term> source = written(m_declared);
@@ -373,7 +373,7 @@ public:
     D_NODISCARD expr_result<expr_program<Type> >
     compile(
         expr_compiling _when =
-            static_cast<expr_compiling>(D_CFG_MATH_EXPR_COMPILE)
+            static_cast<expr_compiling>(D_CFG_MATH_EXPR_BODIES)
     ) const
     {
         const expr_result<expr_term> source = written(m_declared);
