@@ -24,7 +24,9 @@ else()
 endif()
 
 # Prefer the compiler/VS target over the machine running CMake. Pointer
-# width is the fallback for ordinary x86 builds and toolchain files.
+# width tells a 32-bit build on an x86-64 machine (GCC's and Clang's -m32,
+# which change neither name) from a 64-bit one, and is the fallback for
+# toolchain files that name no processor.
 set(_bitwisedom_cpu "${CMAKE_CXX_COMPILER_ARCHITECTURE_ID}")
 if(CMAKE_GENERATOR_PLATFORM)
     set(_bitwisedom_cpu "${CMAKE_GENERATOR_PLATFORM}")
@@ -40,7 +42,11 @@ elseif(_bitwisedom_cpu MATCHES "(armv[0-9]|^arm$)")
 elseif(_bitwisedom_cpu MATCHES "(riscv64)")
     set(_bitwisedom_arch "riscv64")
 elseif(_bitwisedom_cpu MATCHES "(x86_64|amd64|^x64$)")
-    set(_bitwisedom_arch "64")
+    if(CMAKE_SIZEOF_VOID_P EQUAL 4)
+        set(_bitwisedom_arch "32")
+    else()
+        set(_bitwisedom_arch "64")
+    endif()
 elseif(_bitwisedom_cpu MATCHES "(i[3-6]86|^x86$|^win32$)")
     set(_bitwisedom_arch "32")
 elseif(CMAKE_SIZEOF_VOID_P EQUAL 8)
