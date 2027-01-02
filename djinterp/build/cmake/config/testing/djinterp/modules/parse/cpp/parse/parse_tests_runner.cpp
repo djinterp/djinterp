@@ -1,41 +1,25 @@
-/******************************************************************************
-* djinterp [parse/test]                                 parse_tests_runner.cpp
+/*******************************************************************************
+* djinterp [parse]                                        parse_tests_runner.cpp
 *
-*   Runner (the main() entry point) for the parse.hpp unit suite.  Per the
-* DTest authoring guide a runner is thin: it selects the spec face of the
-* suite header, chooses a handful of options, and hands the spec to
-* run_module, whose exit code is the whole of main.  It carries no per-test
-* logic, no report formatting, and no templating - run_module inside
-* test_defaults.hpp owns all of that.
-*
-*   The suite exposes its spec through parse_spec() (the shortname is the
-* component with no test_ prefix to strip - the module is `parse`, so the
-* provider is parse_spec()).  Defining DTEST_SPEC_MODE before the include
-* selects that face; the section translation units, which define the tests_*
-* bodies, include the same header WITHOUT the macro.
-*
-* BUILD PREREQUISITE
-* ==================
-*   parse.hpp does not compile against result.hpp as shipped: it spells the
-* base of parse_result as functional::result, but result.hpp declares
-* result in ::djinterp and no `functional` namespace exists in the tree.
-* The two-token fix is recorded in the suite header's preamble
-* (parse_tests.hpp).  This runner needs no change under either repair.
+*   Entry point for the parse.hpp unit suite. The suite header, in its spec
+* face, gives the module's tree through parse_spec(); run_module runs it and
+* writes the run's one PDF report.
 *
 *
 * requires:  C++20
 * path:      /build/cmake/config/testing/djinterp/modules/parse/cpp/parse/parse_tests_runner.cpp
-*            parse_tests_runner.cpp
 * link(s):   ch-parsing.tex
-* author(s): Samuel 'teer' Neal-Blim                       created: 2026.07.23
-******************************************************************************/
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.23
+*                                                            revised: 2026.12.30
+*******************************************************************************/
 
-#define DTEST_SPEC_MODE     // suite exposes its spec provider, not fixtures
+// the suite's spec face: its tree, and not its fixtures
+#define DTEST_SPEC_MODE
 
 // std
-#include <string>
+#include <string>  // std::string
 // djinterp
-#include "parse_tests.hpp"
+#include "parse_tests.hpp"  // parse_spec, DTest's options and run_module
 
 
 int main()

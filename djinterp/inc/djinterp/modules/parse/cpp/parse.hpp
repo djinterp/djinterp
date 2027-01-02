@@ -58,7 +58,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/parse.hpp
 * link(s):   ch-parsing.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.01.11
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -318,6 +318,10 @@ bool operator!=(
 //     parse_result::make_ok(v)    success factory
 //     parse_result::make_error(.) failure factory from fields
 //
+//   It has result's own constructors too, the ones and_then and or_else
+// build the outcome that passes through with, so what those are given may
+// return a parse_result as well as a result.
+//
 //   The inherited result<>::ok() returning maybe<T> is shadowed
 // here by the boolean predicate the parse vocabulary wants; the
 // inherited form is reachable via functional::to_maybe on the base.
@@ -331,6 +335,11 @@ private:
 public:
     using value_type = ValueType;
     using error_type = DParseError;
+
+    // constructors (tagged)
+    //   constructors: result's own, by which and_then, or_else and the
+    // pipeline's factories build one of either side.
+    using base_type::base_type;
 
     DParseResult(
         const ValueType& _value
@@ -518,17 +527,14 @@ struct DParseState
 
     // advance
     //   method: moves the offset forward by _count elements, clamped
-    // to the end of the input.
+    // to the end of the input; any count will do, for the count is measured
+    // against what remains rather than added first.
     void advance(
         std::size_t _count = 1
     )
     {
-        m_offset += _count;
-
-        if (m_offset > m_length)
-        {
-            m_offset = m_length;
-        }
+        m_offset = (_count < remaining()) ? (m_offset + _count)
+                                          : m_length;
 
         return;
     }
@@ -569,13 +575,13 @@ struct DTextParseState : DParseState<char>
 
     // peek_at
     //   accessor: the character _ahead places past the cursor, or '\0'
-    // past the end.
+    // past the end, however far.
     D_NODISCARD char peek_at(
         std::size_t _ahead
     ) const
     {
-        return ((m_offset + _ahead) < m_length) ? m_data[m_offset + _ahead]
-                                                : '\0';
+        return (_ahead < remaining()) ? m_data[m_offset + _ahead]
+                                      : '\0';
     }
 
     // advance_tracking

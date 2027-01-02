@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/modules/parse/cpp/parse_tests_result.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.25
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 // std
 #include <stdexcept>  // std::runtime_error
@@ -649,15 +649,16 @@ bool tests_parse_result_inherited_map_err()
 
 /*
 tests_parse_result_inherited_and_then
-  Verifies monadic bind over a parse_result.  The callable must return the
-BASE result<U, parse_error>: see the PINNED note in the suite preamble and
-tests_parse_result_tagged_constructors_absent for why a parse_result-
-returning callable does not compile.
+  Verifies monadic bind over a parse_result.  The callable may return a
+result<U, parse_error> or a parse_result<U>, and the bind returns what it
+does.
   Tests the following:
   - a success is threaded through the callable,
   - a failure short-circuits and the callable is never invoked,
   - the original error propagates unchanged through the short circuit,
-  - binds compose, including one that fails in the middle.
+  - binds compose, including one that fails in the middle,
+  - a callable that returns a parse_result, on each branch, and to another
+    type of value.
 */
 bool tests_parse_result_inherited_and_then()
 {
@@ -718,18 +719,48 @@ bool tests_parse_result_inherited_and_then()
     D_PA_CHECK(composed.is_ok());
     D_PA_CHECK(composed.value() == 11);
 
+    // a callable that returns the refinement gives the refinement back
+    const auto name = [&calls](const int& _v)
+    {
+        ++calls;
+
+        return dp::DParseResult<std::string>(
+            std::string(static_cast<std::size_t>(_v),
+                        'n'));
+    };
+
+    calls = 0;
+
+    const dp::DParseResult<std::string> named = success.and_then(name);
+
+    D_PA_CHECK((std::is_same<decltype(success.and_then(name)),
+                             dp::DParseResult<std::string>>::value));
+    D_PA_CHECK(named.ok());
+    D_PA_CHECK(named.value() == std::string("nnnn"));
+    D_PA_CHECK(calls == 1);
+
+    // and carries the failure through to it, uninvoked
+    const dp::DParseResult<std::string> unnamed = failure.and_then(name);
+
+    D_PA_CHECK(!unnamed.ok());
+    D_PA_CHECK(calls == 1);
+    D_PA_CHECK(unnamed.error().status() == dp::DParseStatusMalformed);
+    D_PA_CHECK(unnamed.error().offset() == 2u);
+    D_PA_CHECK(unnamed.error().message() == std::string("stop"));
+
     return true;
 }
 
 /*
 tests_parse_result_inherited_or_else
   Verifies error-side recovery over a parse_result.  As with and_then, the
-recovery callable must return the BASE result.
+recovery callable may return a result or a parse_result.
   Tests the following:
   - a failure is handed to the recovery callable,
   - a success passes through and the callable is never invoked,
   - recovery may substitute a value derived from the error,
-  - recovery may also produce a different failure.
+  - recovery may also produce a different failure,
+  - recovery by a parse_result, and a success passing through as one.
 */
 bool tests_parse_result_inherited_or_else()
 {
@@ -779,6 +810,18 @@ bool tests_parse_result_inherited_or_else()
     D_PA_CHECK(re_failed.error().status() == dp::DParseStatusFailure);
     D_PA_CHECK(re_failed.error().offset() == 6u);
     D_PA_CHECK(re_failed.error().message() == std::string("unrecoverable"));
+
+    // recovery by the refinement gives the refinement back, on each branch
+    const auto resume = [](const dp::DParseError& _e)
+    {
+        return dp::DParseResult<int>(static_cast<int>(_e.offset()) + 1);
+    };
+
+    const dp::DParseResult<int> resumed = failure.or_else(resume);
+    const dp::DParseResult<int> kept    = success.or_else(resume);
+
+    D_PA_CHECK((resumed.ok()) && (resumed.value() == 7));
+    D_PA_CHECK((kept.ok()) && (kept.value() == 8));
 
     return true;
 }
@@ -948,23 +991,18 @@ bool tests_parse_result_pipeline_combinators()
 }
 
 /*
-tests_parse_result_tagged_constructors_absent
-  PINNED BEHAVIOUR.  Verifies the root cause of the refinement's one sharp
-edge: parse_result declares its own constructors and therefore does NOT
-inherit result's tagged (DOkTag / DErrTag) constructors.
-  result::and_then and result::or_else build their short-circuit branch by
-calling exactly those constructors on the callable's return type, so a
-callable returning parse_result<U> makes them ill-formed.  That failure is a
-hard error inside the function body rather than a substitution failure, so
-it cannot be probed with SFINAE; this test pins the missing constructors
-instead, which is the property that would have to change to fix it.
+tests_parse_result_tagged_constructors
+  Verifies that parse_result has result's tagged (DOkTag / DErrTag)
+constructors beside its own.  result::and_then and result::or_else build the
+outcome that passes through by calling exactly those on the callable's return
+type, so without them a callable returning parse_result<U> is ill-formed.
   Tests the following:
-  - the base IS constructible from (DOkTag, T) and (DErrTag, E),
-  - PINNED: parse_result is NOT constructible from either,
-  - the constructors parse_result does declare are all present,
-  - so base-returning callables are the supported form.
+  - the base is constructible from (DOkTag, T) and (DErrTag, E),
+  - and so is parse_result, each giving the side its tag names,
+  - the constructors parse_result declares are all present,
+  - and are implicit.
 */
-bool tests_parse_result_tagged_constructors_absent()
+bool tests_parse_result_tagged_constructors()
 {
     using base_type   = pa_fn::DResult<int, dp::DParseError>;
     using result_type = dp::DParseResult<int>;
@@ -977,12 +1015,21 @@ bool tests_parse_result_tagged_constructors_absent()
                                       err_tag_t,
                                       dp::DParseError>::value));
 
-    // PINNED: the refinement does not inherit them, which is precisely why
-    // and_then / or_else cannot round-trip through parse_result
-    D_PA_CHECK(!(std::is_constructible<result_type, ok_tag_t, int>::value));
-    D_PA_CHECK(!(std::is_constructible<result_type,
-                                       err_tag_t,
-                                       dp::DParseError>::value));
+    // and the refinement has them too
+    D_PA_CHECK((std::is_constructible<result_type, ok_tag_t, int>::value));
+    D_PA_CHECK((std::is_constructible<result_type,
+                                      err_tag_t,
+                                      dp::DParseError>::value));
+
+    const result_type held(ok_tag_t(ok_tag_t::DConstructTag()),
+                           6);
+    const result_type failed(err_tag_t(err_tag_t::DConstructTag()),
+                             dp::DParseError(dp::DParseStatusOverflow,
+                                             3u,
+                                             "tagged"));
+
+    D_PA_CHECK((held.ok()) && (held.value() == 6));
+    D_PA_CHECK((!failed.ok()) && (failed.error().offset() == 3u));
 
     // the constructors it does declare are all usable
     D_PA_CHECK((std::is_constructible<result_type, int>::value));

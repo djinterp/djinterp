@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/modules/parse/cpp/parse_tests_state.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.25
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 // std
 #include <cstring>  // std::strcmp
@@ -364,41 +364,57 @@ bool tests_parse_state_advance_clamps()
 }
 
 /*
-tests_parse_state_advance_overflow_wraps
-  PINNED BEHAVIOUR.  Verifies that advance adds its count to the offset
-before it clamps, so a count near SIZE_MAX wraps the addition and the offset
-moves BACKWARDS instead of clamping to the end.  A clamp expressed as
-`if (_count > length - offset) offset = length;` would instead leave the
-stream at the end.  This assertion is expected to invert when advance is
-made overflow-safe.
+tests_parse_state_advance_any_count
+  Verifies that advance and peek_at take any count: each measures its count
+against what remains instead of adding it to the offset first, where a count
+near SIZE_MAX would wrap round to a place before the cursor.
   Tests the following:
-  - advance(SIZE_MAX) from a mid-stream offset wraps to offset - 1,
-  - the resulting offset is below the length, so at_end() is false,
-  - the stream therefore reports input remaining that a clamp would deny,
-  - a count that overflows to exactly length is handled by the same path.
+  - advance(SIZE_MAX) from a mid-stream offset stops at the end,
+  - so does the count whose sum with the offset would wrap to zero,
+  - an offset set past the end comes back to it, even by a count of none,
+  - peek_at(SIZE_MAX) is '\0', not the character before the cursor.
 */
-bool tests_parse_state_advance_overflow_wraps()
+bool tests_parse_state_advance_any_count()
 {
     const std::size_t max_count = static_cast<std::size_t>(-1);
 
-    // from offset 5 over a length-10 input, offset + (2^64 - 1) wraps to
-    // 5 - 1 == 4 in modular arithmetic; the post-add value (4) is below the
-    // length, so the clamp branch is not taken and the offset stays at 4
-    dp::DParseState<char> state("abcdefghij", 10u, 5u);
+    // the largest count, from inside the stream
+    dp::DParseState<char> state("abcdefghij",
+                                10u,
+                                5u);
     state.advance(max_count);
 
-    D_PA_CHECK(state.m_offset == 4u);
-    D_PA_CHECK(state.m_offset < state.m_length);
-    D_PA_CHECK(!state.at_end());
+    D_PA_CHECK(state.m_offset == 10u);
+    D_PA_CHECK(state.at_end());
+    D_PA_CHECK(state.remaining() == 0u);
+    D_PA_CHECK(state.current() == nullptr);
 
-    // the wrap has made the stream claim MORE input than before the
-    // advance - a real over-run would have exhausted it
-    D_PA_CHECK(state.remaining() == 6u);
-    D_PA_CHECK(state.current() != nullptr);
-    D_PA_CHECK(*state.current() == 'e');
+    // a count that a sum would wrap to the very start
+    dp::DParseState<char> start("abcdefghij",
+                                10u,
+                                5u);
+    start.advance(max_count - 4u);
 
-    // the offset genuinely moved backwards from where it started
-    D_PA_CHECK(state.m_offset < 5u);
+    D_PA_CHECK(start.m_offset == 10u);
+    D_PA_CHECK(start.at_end());
+
+    // an offset past the end is brought back to it
+    dp::DParseState<char> past("abcdefghij",
+                               10u,
+                               12u);
+    past.advance(0u);
+
+    D_PA_CHECK(past.m_offset == 10u);
+
+    // looking ahead is measured the same way
+    const dp::DTextParseState text("abcdefghij",
+                                   10u,
+                                   5u);
+
+    D_PA_CHECK(text.peek_at(0u) == 'f');
+    D_PA_CHECK(text.peek_at(4u) == 'j');
+    D_PA_CHECK(text.peek_at(5u) == '\0');
+    D_PA_CHECK(text.peek_at(max_count) == '\0');
 
     return true;
 }
