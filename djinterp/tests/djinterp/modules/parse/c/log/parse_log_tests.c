@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/parse/c/log/parse_log_tests.c
 * link(s):   /docs/djinterp/c/log/log_design.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.29
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./parse_log_tests.h"  // corresponding header
 
@@ -414,9 +414,10 @@ d_tests_parse_log_records(void)
 d_tests_parse_log_notes
   A diagnostic's notes in its one record.
   Tests the following:
-  - one note is a level "notes" with one level, keyed "0": its words and
-    its span
-  - several are the same level, one level each, keyed "0", "1", in order
+  - one note is a list "notes" of one item: its words and its span
+  - several are the same list, in order
+  - in a text line, an item's facts are under its place in the list
+  - in a line of JSON, the list is an array, of one item as of several
 */
 bool
 d_tests_parse_log_notes(void)
@@ -429,6 +430,14 @@ d_tests_parse_log_notes(void)
                                "(",
                                1u)
     };
+    static const char               one[]   =
+        "\"notes\":[{\"text\":\"the innermost open operator begins here\","
+        "\"offset\":10,\"length\":1}]";
+    static const char               two[]   =
+        "\"notes\":[{\"text\":\"the innermost open operator begins here\","
+        "\"offset\":10,\"length\":1},"
+        "{\"text\":\"the first operator is here\","
+        "\"offset\":20,\"length\":1}]";
 
     D_TEST_REQUIRE(d_internal_log_reset());
 
@@ -472,6 +481,24 @@ d_tests_parse_log_notes(void)
                        "notes.1.text=\"the first operator is here\" "
                        "notes.1.offset=20 "
                        "notes.1.length=1\n"));
+
+    // the same two, as JSON
+    for (uint32_t i = 1u; i <= 2u; ++i)
+    {
+        D_TEST_REQUIRE(d_internal_log_reset());
+        d_log_set_writer(d_log_writer_json(),
+                         NULL);
+        D_TEST_REQUIRE(d_internal_log_report(&sink,
+                                             D_PARSE_EXPR_DIAG_UNCLOSED,
+                                             0u,
+                                             1u,
+                                             open,
+                                             1u,
+                                             i) == 0);
+        (void)d_ostream_flush(&d_tests_parse_log_out.os);
+        D_TEST_REQUIRE(strstr(d_tests_parse_log_out.text,
+                              (i == 1u) ? one : two) != NULL);
+    }
 
     return true;
 #else

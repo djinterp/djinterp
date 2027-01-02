@@ -9,7 +9,7 @@
 * path:      /src/djinterp/modules/parse/c/parse_log.c
 * link(s):   /docs/djinterp/c/log/log_design.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parse/c/parse_log.h"  // corresponding header
 
@@ -205,8 +205,8 @@ d_parse_log_detach(
 // 2.2    The hook
 //------------------------------------------------------------------------------
 // dj_internal_parse_log_keys
-//   constant: the keys of a diagnostic's notes' levels, in order, one for
-// each note an event can carry.
+//   constant: the keys of a diagnostic's notes, in order, one for each note
+// an event can carry; a writer that has arrays writes none of them.
 static const char* const dj_internal_parse_log_keys[] =
 {
     "0", "1", "2", "3", "4", "5", "6", "7"
@@ -485,11 +485,11 @@ d_parse_log_event(
                                            _event->text_size));
     }
 
-    // the notes, however many, as a level of levels: one shape to read
+    // the notes, however many, as a list: one shape to read
     if ( (_event->note_count > 0u) &&
-         (d_desc_enter(sink,
-                       "notes",
-                       NULL) != 0) )
+         (d_desc_enter_list(sink,
+                            "notes",
+                            NULL) != 0) )
     {
         // each note, as many as the event holds
         for (uint32_t i = 0u;

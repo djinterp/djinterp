@@ -10,8 +10,9 @@
 * parse names the log. The unit is a streaming hook
 * (diagnostic.h's d_parse_diag_sink_stream): attached to a sink, it writes
 * each diagnostic the sink accepts as one record of its code, at its grade's
-* level, with its facts, and its notes as a level "notes", keyed "0", "1",
-* ... in order however many there are, each with its words and its span.
+* level, with its facts, and its notes as a list "notes", in order however
+* many there are, each with its words and its span: an array of objects in
+* JSON, and in text a fact an item, notes.0.text, notes.0.offset and on.
 *   It asks for facts alone, since the log writes a record's text from its
 * code's template - the template parse writes the sink's text from - so a
 * run that only logs writes no text. A diagnostic whose emitter gave words of
